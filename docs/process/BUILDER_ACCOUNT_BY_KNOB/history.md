@@ -51,3 +51,16 @@
 - **Taken**: a further attempt after 499 T26, not enough because its one setting moves every builder's account together, so a launcher made by
   hand came back: `ACCOUNT=` on `make builders-start`, kept on the dispatch line for the resumes.
 - **Reopens**: a builder so started, or its resume, on another account while the named key had budget left; once (a GUESS).
+
+## One price table, and a new version priced by its family (2026-12-29, S1079, `spend_from_transcripts`)
+
+- **Weighed**: a further attempt after S2830, not enough because other: it listed the 5.6 models for the usage reports alone and left the cause, a
+  table by exact version, to this task. Sonnet 5.6 was still counted on a key at Opus 5.5's price, twice its own.
+- **Taken**: one table, `list_prices.rs` of `measure_usage`, for a key's spending and the usage reports (`GM_ESCALATIONS_FILTERED.complaint_proved`); an
+  unlisted version at its family's newest price and named by every command that weighs by it; the tokens cached in place of the dollars.
+- **Rejected**: a refusal on an unlisted version: each release would stop every builder on a key.
+- **Rejected**: the cache cleared by a version number: a price put right later would need the number raised by hand too.
+- **Rejected**: a crate of its own for the table: `lane_dispatch` already builds on `measure_usage` (S2865).
+- **Measurements**: read 2026-12-29: prices from platform.claude.com/docs/en/about-claude/pricing; no launch of 3,019 was on a key, and no cache of
+  dollars stood, so no recorded dollar moves.
+- **Reopens**: a release whose price is not its family's last, counted wrong for over a week (a GUESS).

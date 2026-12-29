@@ -2,32 +2,64 @@
 // A key account's month-to-date spend. Each builder launch the runner recorded on that account this month
 // (`l7r_lane_facts::launched`, its `account` field, written by `super::super::alone::start`) is matched to its session's
 // transcript: the first in the tree's directory under `projects` whose first timestamp is at or after the launch and within
-// [`WITHIN_S`] of it. The transcript's assistant turns are priced by their usage at [`PRICES`], each message once. The
+// [`WITHIN_S`] of it. The transcript's assistant turns are priced by their usage at the list prices ([`price`]), each message once. The
 // transcripts of the session's sub-agents (`<session>/subagents/*.jsonl`: a builder's plan review, its message-check) are counted
 // too, since they are billed to the same key.
 //
-// Each transcript's dollars are kept in [`CACHE`] with its size and counted again only once that changes; otherwise every
-// dispatch would read all of the month's transcripts again.
+// Each transcript's tokens by model are kept in [`CACHE`] with its size and counted again only once that changes; otherwise every
+// dispatch would read all of the month's transcripts again. Tokens are kept, never dollars: a price put right then reaches what was
+// counted before it, and an entry that holds dollars alone (written before S1079) is counted again.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
+use l7r_gate_measure_usage::measure::usage_log::list_prices::{price, Unlisted};
 use serde_json::{json, Map, Value};
 
-// Dollars a million tokens - input, output, cache read, cache write - by model; a model not named is priced as the first. The
-// prices are as of 2026-11-03, from the claude-api skill.
-// PROCESS: NONE
-// no setting: each row is one model's published price, keyed by its name, and nothing picks a model here
-pub const PRICES: [(&str, [f64; 4]); 3] = [
-    ("claude-opus-5-5", [4.0, 20.0, 0.20, 5.0]),
-    ("claude-sonnet-5-5", [2.0, 10.0, 0.10, 2.5]),
-    ("claude-haiku-5-5", [0.10, 0.50, 0.01, 0.125]),
-];
 // The longest a launch's session takes to write its first line.
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`
 pub const WITHIN_S: f64 = 600.0;
-// The dollars already counted, by transcript, in the lane's agents' directory.
+// The tokens already counted, by transcript, in the lane's agents' directory.
 pub const CACHE: &str = "key-spend.json";
+// A message's counts in the transcript, in the order [`Tokens`] has them.
+const FIELDS: [&str; 4] = [
+    "input_tokens",
+    "cache_creation_input_tokens",
+    "cache_read_input_tokens",
+    "output_tokens",
+];
+
+// Tokens by model: fresh, cache written, cache read, output.
+type Tokens = BTreeMap<String, [u64; 4]>;
+
+// What was spent: the dollars, and each model with no price of its own beside the one it was priced as.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Spent {
+    pub usd: f64,
+    pub unlisted: Unlisted,
+}
+
+impl Spent {
+    // Adds `tokens` at the list prices, a cache write at the 5-minute one.
+    fn add(&mut self, tokens: &Tokens) {
+        for (model, [fresh, write, read, output]) in tokens {
+            let p = price(model);
+            if !p.own {
+                self.unlisted.insert(model.clone(), p.row);
+            }
+            let [fresh_usd, write_usd, _, read_usd, output_usd] = p.dollars;
+            let each = [
+                (fresh, fresh_usd),
+                (write, write_usd),
+                (read, read_usd),
+                (output, output_usd),
+            ];
+            #[expect(clippy::cast_precision_loss, reason = "token counts far under 2^52")]
+            let sum: f64 = each.iter().map(|(n, usd)| **n as f64 * usd).sum();
+            self.usd += sum / 1e6;
+        }
+    }
+}
 
 // The directory of Claude Code's transcripts in the runner's environment `env`: `$CLAUDE_CONFIG_DIR/projects`, else
 // `$HOME/.claude/projects`.
@@ -39,11 +71,14 @@ pub fn projects(env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
         .map(|d| d.join("projects"))
 }
 
-// The month-to-date dollars of `account`'s builders in the clone of `common`, `month` (`YYYY-MM`) the launches counted; none where
+// What this month so far was spent by `account`'s builders in the clone of `common`, `month` (`YYYY-MM`) the launches counted; nothing where
 // `projects` is unknown.
 #[must_use]
-pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str) -> f64 {
-    let Some(projects) = projects else { return 0.0 };
+pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str) -> Spent {
+    let mut spent = Spent::default();
+    let Some(projects) = projects else {
+        return spent;
+    };
     let text = std::fs::read_to_string(l7r_lane_facts::launched::path(common)).unwrap_or_default();
     let cache_file = l7r_lane_facts::launched::path(common).with_file_name(CACHE);
     let mut cache: Map<String, Value> = std::fs::read_to_string(&cache_file)
@@ -51,7 +86,6 @@ pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str)
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_default();
     let before = cache.clone();
-    let mut usd = 0.0;
     for l in text
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -64,16 +98,15 @@ pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str)
         else {
             continue;
         };
-        usd += files(&session)
-            .iter()
-            .map(|f| cached(&mut cache, f))
-            .sum::<f64>();
+        for f in files(&session) {
+            spent.add(&cached(&mut cache, &f));
+        }
     }
     if cache != before {
         // a cache that cannot be written is read again next time, never a wrong sum
         let _ = std::fs::write(&cache_file, Value::Object(cache).to_string());
     }
-    usd
+    spent
 }
 
 // The session transcript of a launch into `tree` at `utc` under `projects` (see the module's comment); none where none is found.
@@ -122,28 +155,27 @@ pub fn files(session: &Path) -> Vec<PathBuf> {
     all
 }
 
-// The dollars of transcript `file`, from `cache` where its bytes are the cached ones, else counted and cached.
-fn cached(cache: &mut Map<String, Value>, file: &Path) -> f64 {
+// The tokens of transcript `file`, from `cache` where its bytes are the cached ones, else counted and cached.
+fn cached(cache: &mut Map<String, Value>, file: &Path) -> Tokens {
     let bytes = std::fs::metadata(file).map_or(0, |m| m.len());
     let key = file.to_string_lossy().into_owned();
-    if let Some(usd) = cache
+    if let Some(tokens) = cache
         .get(&key)
         .filter(|c| c["bytes"] == bytes)
-        .and_then(|c| c["usd"].as_f64())
+        .and_then(|c| serde_json::from_value(c["tokens"].clone()).ok())
     {
-        return usd;
+        return tokens;
     }
-    let usd = cost(&std::fs::read_to_string(file).unwrap_or_default());
-    cache.insert(key, json!({"bytes": bytes, "usd": usd}));
-    usd
+    let tokens = count(&std::fs::read_to_string(file).unwrap_or_default());
+    cache.insert(key, json!({"bytes": bytes, "tokens": tokens}));
+    tokens
 }
 
-// The dollars of a transcript's text: each assistant message once (by its id), its usage at its model's [`PRICES`].
-#[must_use]
-pub fn cost(text: &str) -> f64 {
-    let prices: BTreeMap<&str, [f64; 4]> = PRICES.into_iter().collect();
+// The tokens of a transcript's text by model: each assistant message once (by its id), one of no tokens left out (Claude Code writes
+// its own notices as messages of a model `<synthetic>`).
+fn count(text: &str) -> Tokens {
     let mut seen = HashSet::new();
-    let mut usd = 0.0;
+    let mut tokens = Tokens::new();
     for r in text
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -152,24 +184,15 @@ pub fn cost(text: &str) -> f64 {
         if r["type"] != "assistant" || !seen.insert(m["id"].to_string()) {
             continue;
         }
-        let p = m["model"]
-            .as_str()
-            .and_then(|n| prices.get(n))
-            .unwrap_or(&PRICES[0].1);
-        let u = &m["usage"];
-        let fields = [
-            "input_tokens",
-            "output_tokens",
-            "cache_read_input_tokens",
-            "cache_creation_input_tokens",
-        ];
-        #[expect(clippy::cast_precision_loss, reason = "token counts far under 2^52")]
-        let sum: f64 = fields
-            .iter()
-            .zip(p)
-            .map(|(f, rate)| u[f].as_u64().unwrap_or(0) as f64 * rate)
-            .sum();
-        usd += sum / 1e6;
+        let each = FIELDS.map(|f| m["usage"][f].as_u64().unwrap_or(0));
+        if each == [0; 4] {
+            continue;
+        }
+        let model = m["model"].as_str().unwrap_or("a model not named");
+        let sum = tokens.entry(model.to_owned()).or_default();
+        for (s, n) in sum.iter_mut().zip(each) {
+            *s += n;
+        }
     }
-    usd
+    tokens
 }

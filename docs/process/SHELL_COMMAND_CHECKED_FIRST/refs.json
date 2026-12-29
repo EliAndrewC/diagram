@@ -118,6 +118,10 @@
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/rm_target.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.rm_prompt"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address.rs",
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.sed_address"
     },
@@ -156,6 +160,8 @@
     "rust/guard/command_rules/src/guards/shell_check_hooks/message/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/prompt.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/prompt/tests.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/rm_target.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/rm_target/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs",
@@ -176,6 +182,10 @@
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
       "name": "specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1719-escape-triggers"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "S1047"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
@@ -323,6 +333,10 @@
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "S1047"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
       "name": "S1414"
     },
     {
@@ -336,6 +350,18 @@
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-24/word-origin/run.sh",
       "name": "rust/gate/crates/pages/src/runner/retry.rs"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-29/permission-prompts/results.md",
+      "name": "S1047"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-29/permission-prompts/results.md",
+      "name": "S2007"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-29/permission-prompts/tried.txt",
+      "name": "S2308"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/looks.jsonl",
@@ -504,6 +530,14 @@
       "rule": "SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/rm_target.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.rm_prompt"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/rm_target/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.rm_prompt"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address.rs",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.sed_address"
     },
@@ -582,6 +616,10 @@
     {
       "file": "rust/guard/src/guards/case_tables.rs",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/guard/src/guards/case_tables/shell_check.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.rm_prompt"
     },
     {
       "file": "rust/guard/src/guards/case_tables/shell_check.rs",

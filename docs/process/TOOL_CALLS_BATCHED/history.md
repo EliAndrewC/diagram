@@ -144,3 +144,15 @@
 - **Reopens**: a median above 4 turns a task-notification wake over the wakes of the last 100 landed tasks (a GUESS).
 - **Measurements**: F494's `measurements/2026-12-25/494-t15-hook-output-cost/results.md`; the wakes by the `coordinator-wake` lines of the
   event log.
+
+## 2026-12-29: each agent has a window of its own (S1294)
+
+- **Weighed**: the window kept under the session id alone, or an agent's id joined to it. This answers what 519 T60 asked, a first attempt.
+- **Taken**: `window_per_session` with the agent's id joined. In the agent transcripts kept, 33 of the 34 refusals of an agent counted more
+  single lookups than that agent had made in all its turns before; five of them had made no turn at all. The
+  last had made two of the three counted in its last six turns.
+- **Rejected**: the session id alone: an agent cannot batch lookups that another reader made, so the refusal asks what it cannot do.
+- **Rejected**: agents left out of the guard: an agent's own run of single reads costs its round trips as a session's does.
+- **Reopens**: a refusal of an agent that counts lookups it did not make.
+- **Measurements**:
+  - `measurements/results/2026-12-29T16-45-00Z/`: 34 refusals in agent transcripts, 33 of them, 2026-12-23 to 2026-12-25, counting others' lookups.

@@ -9,6 +9,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::super::super::events::ts;
+use super::super::list_prices::Unlisted;
 use super::super::{log, price};
 use super::rate::courses;
 use super::{key_of, list, text, Row};
@@ -23,6 +24,8 @@ pub struct Spend {
     pub share: f64,
     // Its tasks finished since, each `<feature> <task>`; a repair is none of them.
     pub finished: BTreeSet<String>,
+    // The models of either that no price is known for.
+    pub unlisted: Unlisted,
 }
 
 // The tasks of the line `row`, each `<feature> <task>`, and those it mended.
@@ -70,10 +73,12 @@ pub fn since(
         finished.extend(own.into_iter().filter(|n| inside(n)));
     }
     let (mut own, mut all) = (0.0, 0.0);
-    for (key, tokens) in price::of_tasks(lines.into_iter()) {
-        all += tokens;
+    let mut unlisted = Unlisted::new();
+    for (key, cost) in price::of_tasks(lines.into_iter()) {
+        unlisted.extend(cost.unlisted);
+        all += cost.tokens;
         if ours.contains(&key) {
-            own += tokens;
+            own += cost.tokens;
         }
     }
     let share = if all > 0.0 { own / all } else { 0.0 };
@@ -82,6 +87,7 @@ pub fn since(
         risen,
         share,
         finished,
+        unlisted,
     })
 }
 

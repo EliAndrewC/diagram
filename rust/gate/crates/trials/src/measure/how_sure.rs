@@ -427,7 +427,7 @@ fn periods(p: &Parsed, ask: &mut Ask, root: &Path) -> Result<String, String> {
         let least = longest(&before).max(longest(&after)) * told.longer();
         told.text += &known.needed(told.matters, least);
     }
-    Ok(told.text + &beside(root, &before, &after, &all))
+    Ok(told.text + &pool::unpriced(&all) + &beside(root, &before, &after, &all))
 }
 
 // Before a trial: what a run of each length can show.
@@ -456,7 +456,7 @@ fn beforehand(p: &Parsed, ask: &Ask, root: &Path) -> Result<String, String> {
         );
         let _ = writeln!(text, "| {h:.0} | {shown} |");
     }
-    Ok(text + "\n" + &known.needed(matters, 0.0))
+    Ok(text + "\n" + &known.needed(matters, 0.0) + &pool::unpriced(&all))
 }
 
 // A side given as figures, or as a file of them: a line is a figure, or an ISO UTC time and a figure. The figures of one half hour are

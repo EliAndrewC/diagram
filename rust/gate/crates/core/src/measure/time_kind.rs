@@ -151,6 +151,13 @@ pub const REPORTS: &[Report] = &[
         )],
     ),
     (
+        "builders-table",
+        &[(
+            Unmeasured,
+            "every minute (a tree's hold, its compiles and their waits; whether the builder waited on a compile is not read)",
+        )],
+    ),
+    (
         "tool-builds",
         &[(
             Unmeasured,
@@ -226,6 +233,7 @@ pub const REPORTS: &[Report] = &[
 // The subcommands of `l7r-gate measure` that state no time to a reader, or whose output a recipe or a recorded measurement reads.
 // PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`
 pub const NO_TIME: &[&str] = &[
+    "builder-context",
     "builder-turns",
     "standard-change",
     "trials",

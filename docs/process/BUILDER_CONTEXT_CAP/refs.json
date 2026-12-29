@@ -132,6 +132,10 @@
     {
       "file": "scripts/make/hooks.mk",
       "citation": "# PROCESS: BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
     }
   ],
   "named_by": [
@@ -218,6 +222,7 @@
     "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
     "scripts/make/hooks.mk",
+    "scripts/make/measure.mk",
     "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-context-cap-hooks.sh"
   ],
@@ -3403,6 +3408,10 @@
     {
       "file": "scripts/make/hooks.mk",
       "rule": "BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
     {
       "file": "tests/hooks/test-builder-confine-hooks.sh",

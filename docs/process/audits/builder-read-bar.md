@@ -5,7 +5,7 @@ for: a pool builder's call whose reads of files (a Read, whole or by its offset 
 measured: 2026-12-22
 measurement: 499 T16's estimate over 502 builder sessions 2026-12-17 to 12-20 (docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t16-context-cut/results.md): a whole read refused over 8,000 bytes, half the cut read back, keeps 67 of 97 capped sessions under the 300k cap and saves 6.5% of all tokens spent; at 12,000 bytes, 43 and 4.2%. 501 T80's over 646 sessions 2026-12-19 to 12-22 (docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md): one call's reads held to 8,000 bytes takes 72,000 tokens off a capped session's peak at the median, 36,000 with half read back, and 14 or 5 of 54 stops finish under the cap
 first-audit: done 2026-12-25 (S1048), 2.75 days after the sum went live, by 501 T80's measure.py and analyze.py over the opus-5-6 builder sessions started before the sum landed and those after it (its trial; opus-5-5 ones left out, since that model puts fewer reads in a call), 491's test rewrites apart, counting the reads that follow each refusal and the calls that split one read into several
-command: make guard-log GUARD=builder-confine; make tiers
+command: make builder-context SINCE=<the last audit>; make guard-log GUARD=builder-confine; make tiers
 falsifier: the capped share of opus-5-6 builder sessions not lower after the sum than before it, or the reads after a refusal costing more tokens than the reads they replaced
 threshold: either one over the week (GUESS)
 cost: a refusal and a ranged read where a builder needed all it asked for; one stat of each file a call reads, and a read of it up to the range's end
@@ -35,6 +35,11 @@ typed for it the two are about even, so what the bar saves can only be in the re
 274 sessions) and S1508 (this measurement as one `measure` subcommand).
 SINCE 2026-12-28 (S2538) the bar is 16,000 bytes, and 24,000 while the builder's context is under a third of its cap (S2211, then three
 times 8,000); why, with the figures, is in `docs/process/BUILDER_CONTEXT_CAP/history.md`.
+
+SINCE 2026-12-29 (S1508) the next audit is one command, `make builder-context SINCE=<ISO UTC> [UNTIL=<ISO UTC>]`: the capped share by bar,
+model and tree, and the bytes read of the same files after each refusal. A bar moved since is first given a row of `BARS` in
+`rust/gate/crates/measure_session/src/measure/builder_context.rs`; till then its builders stand under the bar before it, whose last column
+shows the new figure.
 
 <!-- PROCESS: GUARD_FIRINGS_LOGGED.refusals_budgeted -->
 Its refusals are held to their own budget, 1.2 turns with a read refused a builder, not to the 10 a day a guard is held to (S2246).
