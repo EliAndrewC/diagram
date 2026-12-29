@@ -197,6 +197,31 @@ fn short(r: &Value) -> String {
     )
 }
 
+// The rule of a firing (its event where it names none), read from its short line, whose columns before it are of fixed width.
+fn rule(row: &Indexed) -> &str {
+    let from = row
+        .l
+        .char_indices()
+        .nth(41)
+        .map_or(row.l.len(), |(at, _)| at);
+    let named = row.l[from..].split_whitespace().nth(1).unwrap_or_default();
+    named.split_once('/').map_or("", |(_, rule)| rule)
+}
+
+// `--count <rule>`: how many of `rows` are of that rule, and with `--of <rule>` how many that is for each hundred of the other's, so that
+// a busy day and a quiet one compare.
+fn counted(rows: &[Indexed], count: &str, of: Option<&str>) -> String {
+    let held = |name: &str| rows.iter().filter(|r| rule(r) == name).count();
+    let n = held(count);
+    let share = of.map_or_else(String::new, |of| {
+        let all = held(of);
+        let tenths = n * 1_000 / all.max(1);
+        let (whole, tenth) = (tenths / 10, tenths % 10);
+        format!(", {whole}.{tenth} for each 100 of the {all} of {of}")
+    });
+    format!("{n} firing(s) of {count}{share}\n")
+}
+
 // The listing: each firing's short line, or with `full` its entry read whole - its cwd, tool, every line of its command and its
 // context (an entry gone unreadable since it was indexed keeps its short line).
 fn render(dir: &Path, rows: &[Indexed], full: bool) -> Vec<String> {
@@ -236,7 +261,7 @@ fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
 }
 
 // PROCESS: GUARD_FIRINGS_LOGGED.census_rates
-// `l7r-gate measure guard-log [--guard G] [--since D] [--event E] [--full] [--dir D]`.
+// `l7r-gate measure guard-log [--guard G] [--since D] [--event E] [--count R [--of R]] [--full] [--dir D]`.
 pub fn cli(args: &[String], home: &Path) -> crate::Reply {
     let event = flag(args, "--event");
     if event.is_some_and(|e| !EVENTS.contains(&e)) {
@@ -256,6 +281,10 @@ pub fn cli(args: &[String], home: &Path) -> crate::Reply {
         .into_iter()
         .filter(|r| filter.matches(r))
         .collect();
+    if let Some(count) = flag(args, "--count") {
+        let said = counted(&rows, count, flag(args, "--of"));
+        return reply(said, String::new(), 0);
+    }
     if rows.is_empty() {
         return reply("(no matching firings)\n".to_owned(), String::new(), 0);
     }
