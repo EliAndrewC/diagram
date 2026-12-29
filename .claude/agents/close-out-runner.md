@@ -2,7 +2,7 @@
 name: close-out-runner
 description: Runs one mechanical step of the saved close-out workflow - the make commands its prompt names, verbatim, a reply written to the file named - and returns the structured result the script branches on, judging nothing.
 model: sonnet
-effort: medium
+effort: low
 tools: Bash, Read, Write
 omitClaudeMd: true
 ---
