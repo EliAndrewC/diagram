@@ -120,3 +120,9 @@ So: nothing waits on the GM's look at an example, and the history goes along as 
 ## 2026-12-28, 10:35 PM ET: the container's remake, tonight or later
 
 Asked whether to remake the container now and not after the move (Q14): "I'll be up for a while longer, so either now or later is fine for the container restart, whatever you think is best."
+
+## 2026-12-29, about 8:45 AM ET: the repositories are split first, the names come out after, and fewer of them
+
+Told that the script leaves some 1,500 names for hand work, the GM: "What map names does the script not handle?  Why do they need to be fixed by hand?  We said we were okay with map names in documentation, unit tests, etc as examples.  It's okay for the karo project to explain that it used to do a lot of map stuff."
+
+The session's answer: names of functions and variables (275) stay as they are; a message (213) is changed only where it would mislead someone on another project; 278 are rows to add to the script's list; what acts on a map folder or name, and the lookups of a task by its number alone, are mended before the Python project; none of it holds up the split. Q15, split the repositories first and make this smaller cleanup afterwards: "yes."
