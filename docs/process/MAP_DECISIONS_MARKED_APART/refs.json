@@ -620,6 +620,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "rust/gate/crates/checkpoint"
     },
     {
