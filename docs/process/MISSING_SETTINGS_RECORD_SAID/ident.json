@@ -51,6 +51,29 @@
     },
     {
       "kind": "looks",
+      "task": "F532.T62",
+      "rule": "guard_unanswered_said",
+      "past_cases": "none on record: no guard was listed when this was built",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: entries of `make guard-log GUARD=listed SINCE=<the day before> FULL=1` with the event failed-open that say exit 75 of a program that ~/.cache/l7r-tools/side/ kept at that time, and calls of a listed guard whose output holds the launcher's line `waiting for develop's shared`, those of a suite left out; 0 on 2026-12-29, above 0 is a miss",
+          "no_command": "whether the program was kept when the call was made is settled by reading its folder's time beside the entry",
+          "ongoing": true
+        },
+        "unbroken": {
+          "target": "call-cost",
+          "figure": "[\\s\\S]*PreToolUse Bash ([0-9.]+)",
+          "above": 60,
+          "before": 16.8
+        },
+        "used": {
+          "by_hand": "the look's reader: lines of .settings/project/guards.toml that start a program by scripts/gates/l7r-gate.sh project, counted; 0 on 2026-12-29, still 0 once F532.T63 has landed is a miss, minor",
+          "no_command": "a make target for the one count would be longer than the change"
+        }
+      }
+    },
+    {
+      "kind": "looks",
       "task": "F532.T23",
       "rule": "program_unstarted_said",
       "past_cases": "none on record: a report was built into the gate till now, so none could fail to start",

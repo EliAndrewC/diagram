@@ -107,3 +107,15 @@
 - **Taken**: the lines start the program by the launcher's `project <folder>` (F532.T24), which develop's refresh builds and keeps.
 - **Rejected**: a launcher arm of this task's own, each tree building the program as it does the drawing engines: a landing tree compiles nothing, and its push asks `work-budget-review`.
 - **Reopens**: a report refused or skipped because no kept build of its program stands.
+
+## 2026-12-29: a listed guard is started as a hook's query, and its kept program with no launcher between (532 T62, F532.T62)
+
+- **Weighed**: a first attempt at this trouble. F532.T21 said what is done where a guard's program is not built, but its start was no hook's query, so the launcher would have waited for the build, up to half an hour, and
+  never answered "not built". A plain bug: `a_program_is_asked_as_a_hook_s_query_so_nothing_is_built_in_the_call` failed on that code. No guard was listed yet, so no call met it.
+- **Taken**: `guard_unanswered_said`, unchanged. `l7r_os::listed::start_in_hook` asks as `TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles` has it; `start` and `asked`, which commands use, still wait for a build.
+- **Taken**: a program that develop's tools keep is started itself. Through the launcher `rust/maps/reviews` took 0.52 to 1.25 s, itself 0.04 to 0.06 s (5 runs each at load 42, 2026-12-28), and a guard's program is paid
+  for at every tool call. This is a second way of starting one; the keeping stays the launcher's (F532.T24), and what it does not keep goes to the launcher.
+- **Taken**: a suite's call (`--only`, marked by `l7r-guard.sh`) goes to the launcher as one typed, so a tree that changes a listed program has its suite judge that program and not develop's.
+- **Taken**: the program is built after the guard, so for some minutes a new guard may ask the last build's. They share the hook protocol alone, and an answer not understood is said.
+- **Rejected**: holding the guard back until the programs are built: a program that fails to build would hold back every guard's mending.
+- **Reopens**: a hook's call that stood while a listed program was built, or a guard and its program that had to change together.

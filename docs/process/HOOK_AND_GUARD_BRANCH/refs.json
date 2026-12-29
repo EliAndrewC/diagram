@@ -149,6 +149,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/untested.rs",
     "rust/guard/shared/base/src/kept_tree.rs",
     "rust/guard/shared/os/src/kept_build.rs",
+    "rust/guard/shared/os/src/listed/tests.rs",
     "rust/guard/src/bounded.rs",
     "scripts/container/setup-dev-env.sh",
     "scripts/gates/callgrind.sh",
@@ -372,6 +373,10 @@
     },
     {
       "file": "rust/guard/shared/os/src/kept_build.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/guard/shared/os/src/listed/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

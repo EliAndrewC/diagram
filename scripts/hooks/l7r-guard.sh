@@ -25,6 +25,8 @@ EVENT=${1:-}
 # the hook's mark (462 T573, at `build` below) is read here and goes no further: the guard binary and what it starts - a watchdog, the
 # idle tests' suites - are no hook's call, and a suite that inherited it would run the old binary beside a guard just edited
 HOOK=${L7R_GUARD_HOOK:-}; unset L7R_GUARD_HOOK
+# a suite's call of one guard, which no hook makes: the programs a project lists are then asked for this tree's own code (`listed::start_in_hook`)
+[ -n "$HOOK" ] || [ "$EVENT" != --only ] || export L7R_LISTED_SUITE=1
 # the paths by expansion, not by `$(cd ...)`: each subshell was a fork on every call, 7.7 ms of the wrapper's 8.6 (100 calls, 2026-11-07)
 HERE=${BASH_SOURCE[0]%/*}
 case "$HERE" in */..*|[!/]*) HERE="$(cd "$HERE" && pwd)" ;; esac  # settings call it by its absolute path; a relative call, or one through `..` (451 T61: writer-alive.sh reached it as lib/../, read `..` as the tree and ran a stale build), resolves

@@ -3,18 +3,108 @@
 // answer means is its caller's to say. One that gave none is an error, never an answer, so no caller can take it as passed.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use l7r_project::listed::{self, Listed};
+use l7r_text::layout::common_git_dir;
 
-use crate::tool::{ask_whole, Said};
+use crate::kept_build::link;
+use crate::tool::{account_home, ask_command, command, hook_query, Said};
 
 // `listed` started for the tree at `root`, `input` on its input; its answer without its trailing newlines.
 //
 // # Errors
 // It could not be started, by us or by the shell or launcher its line names, or ended with no exit code of its own.
 pub fn start(root: &Path, listed: &Listed, input: &str) -> Result<Said, String> {
-    match asked(root, listed, &[], input)? {
+    answered(listed, asked(root, listed, &[], input)?)
+}
+
+// Set by `scripts/hooks/l7r-guard.sh` for a suite's call of one guard (`--only`), which no hook makes.
+const SUITE: &str = "L7R_LISTED_SUITE";
+
+// [`start`] inside a hook, where nothing is compiled or waited for: a program the gate's launcher keeps is started itself ([`kept`]), and
+// any other as a hook's query, which its launcher answers at once with the code for a program not built.
+//
+// A suite's call is no hook's: it goes to the launcher as one typed, which runs the tree's own build where the tree's work is on the
+// program and says where the kept one is of other code, so that no suite is stamped green on it.
+// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles
+//
+// # Errors
+// As [`start`]'s.
+pub fn start_in_hook(root: &Path, listed: &Listed, input: &str) -> Result<Said, String> {
+    if set(SUITE).is_some() {
+        return start(root, listed, input);
+    }
+    let (program, words) = listed.program();
+    let said = if let Some(bin) = kept(listed) {
+        // the launcher takes `project` and the folder off
+        ask_command(direct(&bin, listed), root, &words[2..], input)
+    } else {
+        let mut query = command(&program);
+        hook_query(&mut query);
+        ask_command(query, root, &words, input)
+    };
+    answered(listed, judged(listed, said)?)
+}
+
+// `bin`, the kept program of `listed`, with the environment the launcher starts it with for a hook's query.
+fn direct(bin: &Path, listed: &Listed) -> Command {
+    let mut program = command(&bin.to_string_lossy());
+    hook_query(&mut program);
+    let build = std::fs::read_to_string(bin.with_extension("build.json")).unwrap_or_default();
+    program
+        .env_remove("L7R_GATE_HOOK")
+        .env_remove("L7R_STEP_SPANS")
+        .env("L7R_GATE_BUILD", build.trim_end())
+        .env("L7R_GATE_TREE", &listed.top)
+        .env("L7R_GATE_STARTED", bin);
+    program
+}
+
+// The build that the gate's launcher would run for a hook's query of `listed`, where its line is `scripts/gates/l7r-gate.sh project
+// rust/<folder>/<package>` and one is kept for this repository: `tools_which` and `tools_use` of `scripts/hooks/lib/tool-source.sh` answer
+// the same. None sends the call to the launcher. WHY NOT THE LAUNCHER ALWAYS: it is paid at every tool call a guard is listed for, and took
+// 0.5 to 1.25 s where the program itself took 0.04 (5 runs each, load 42, 2026-12-28).
+fn kept(listed: &Listed) -> Option<PathBuf> {
+    let words: Vec<&str> = listed.command.split_whitespace().collect();
+    let ["scripts/gates/l7r-gate.sh", "project", folder, ..] = words[..] else {
+        return None;
+    };
+    let name = format!(
+        "l7r-{}",
+        folder.strip_prefix("rust/")?.replace(['/', '_'], "-")
+    );
+    let tools = set("L7R_TOOLS_DIR").map(PathBuf::from);
+    // a target or cargo of its own and no tools named: a suite's fixture, which the launcher answers from that target
+    if tools.is_none() && set("L7R_GATE_TARGET").or(set("L7R_GATE_CARGO")).is_some() {
+        return None;
+    }
+    let tools = tools.or_else(|| Some(account_home()?.join(".cache/l7r-tools")))?;
+    let first = |file: PathBuf| {
+        let text = std::fs::read_to_string(file).ok()?;
+        text.lines().next().map(str::to_owned)
+    };
+    let on = first(tools.join("on"))?;
+    let ours = common_git_dir(Path::new(&on)) == common_git_dir(&listed.top);
+    let running = tools.join("side").join(format!("running.{name}"));
+    let named = link(&tools).ends_with("running") && running.exists();
+    let at = if named {
+        running
+    } else {
+        tools.join("side").join(&name)
+    };
+    let bin = at.join(&name);
+    (ours && first(at.join("clone"))? == on && bin.is_file()).then_some(bin)
+}
+
+fn set(name: &str) -> Option<String> {
+    l7r_text::env::opt(name).filter(|v| !v.is_empty())
+}
+
+// `said`, the answer of `listed`, without its trailing newlines; an error where the launcher had no program to run.
+fn answered(listed: &Listed, said: Said) -> Result<Said, String> {
+    match said {
         said if said.unbuilt() => Err(unstarted(listed, &said)),
         said => Ok(Said {
             code: said.code,
@@ -32,9 +122,12 @@ pub fn start(root: &Path, listed: &Listed, input: &str) -> Result<Said, String> 
 pub fn asked(at: &Path, listed: &Listed, more: &[&str], input: &str) -> Result<Said, String> {
     let (program, mut words) = listed.program();
     words.extend(more);
-    let said = ask_whole(at, &program, &words, input);
-    let said =
-        said.map_err(|e| listed.failed(&format!("it could not be started: {program}: {e}")))?;
+    judged(listed, ask_command(command(&program), at, &words, input))
+}
+
+// What a start of `listed` came to: its answer, or why there is none.
+fn judged(listed: &Listed, said: std::io::Result<Said>) -> Result<Said, String> {
+    let said = said.map_err(|e| listed.failed(&format!("it could not be started: {e}")))?;
     match said.code {
         // a shell's codes for a program that cannot be run and for one not found
         126 | 127 => Err(unstarted(listed, &said)),

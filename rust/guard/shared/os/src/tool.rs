@@ -1,6 +1,6 @@
 // Asking a tool the guards consult: a program run in a directory, its stdin given, its exit code and its stdout and stderr kept, the
 // trailing newlines stripped as the shell's `$(...)` strips them. A program that cannot start answers -1 with nothing; `ask_started`
-// says why it could not, and `ask_whole` strips nothing.
+// says why it could not, and `ask_command` strips nothing.
 
 use std::fs::File;
 use std::io::{Read, Write};
@@ -135,14 +135,19 @@ pub fn ask_started(dir: &Path, program: &str, args: &[&str], stdin: &str) -> std
     asked(command(program), dir, args, stdin, stripped)
 }
 
-// [`ask_started`] with the output and the errors byte for byte, for a caller that hands them on: a shell's `while read` loses a last line
-// that has no newline (F532.T24).
+// `program`, a command its caller made, run in `dir`, with the output and the errors byte for byte, for a caller that hands them on: a
+// shell's `while read` loses a last line that has no newline (F532.T24).
 //
 // # Errors
 //
 // As [`ask_started`]'s.
-pub fn ask_whole(dir: &Path, program: &str, args: &[&str], stdin: &str) -> std::io::Result<Said> {
-    asked(command(program), dir, args, stdin, whole)
+pub fn ask_command(
+    program: Command,
+    dir: &Path,
+    args: &[&str],
+    stdin: &str,
+) -> std::io::Result<Said> {
+    asked(program, dir, args, stdin, whole)
 }
 
 // What a program printed, its trailing newlines stripped.
@@ -255,7 +260,7 @@ pub fn gate_binary_in(script: &Path, target: Option<String>) -> Option<std::path
 
 // The account's home as `/etc/passwd` holds it for this process's user, which the launcher reads in place of `HOME` (a fixture may
 // set that).
-fn account_home() -> Option<std::path::PathBuf> {
+pub(crate) fn account_home() -> Option<std::path::PathBuf> {
     use std::os::unix::fs::MetadataExt;
     let uid = std::fs::metadata("/proc/self").ok()?.uid().to_string();
     let passwd = std::fs::read_to_string("/etc/passwd").ok()?;

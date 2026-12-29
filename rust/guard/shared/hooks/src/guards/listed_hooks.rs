@@ -14,6 +14,9 @@
 // stand still until a build of `develop` mended it. A list that this tree itself holds and that does not parse, or names no event of ours, refuses the call, since its
 // guards are off by an edit made here. The call that names the list's file passes, and so does one with [`ESCAPE`].
 //
+// A program kept with develop's tools is built after the guard is, so for some minutes a new guard may ask the program of the build before.
+// That is accepted: the two share the hook protocol alone, and an answer the guard does not read is said.
+//
 // The project is that of the first of these that lists a guard: the directory the call works in, the one the session was opened in
 // (`CLAUDE_PROJECT_DIR`), and the checkout this guard serves (`L7R_GUARD_TREE`). So a command run in a scratch repository is still judged.
 
@@ -25,7 +28,7 @@ use crate::protocol::{notice_once, Answer, Event, Guard, OnPass};
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::once;
 use l7r_base::state::field;
-use l7r_os::listed::start;
+use l7r_os::listed::start_in_hook;
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::Said;
@@ -106,7 +109,7 @@ fn passed(with: &Value) {
         top: of("top").into(),
     };
     let input = json!({"hook_event_name": ON_PASS, "with": with["with"]}).to_string();
-    if let Err(why) = start(Path::new(&of("root")), &program, &input) {
+    if let Err(why) = start_in_hook(Path::new(&of("root")), &program, &input) {
         eprintln!("{why}");
     }
 }
@@ -252,7 +255,7 @@ fn judge(event: &Event, session: &Session, places: &[PathBuf]) -> Vec<Answer> {
     input["hook_event_name"] = json!(event.name);
     let mut out = Vec::new();
     for program in all.iter().filter(|l| asked_at(&l.name, &event.name)) {
-        let said = start(&root, program, &input.to_string());
+        let said = start_in_hook(&root, program, &input.to_string());
         match said.and_then(|s| answers(&root, program, &s)) {
             Ok(said) => {
                 // the next program sees the call as this one left it, as the guards built in here do

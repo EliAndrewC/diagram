@@ -517,6 +517,11 @@ check "hook, none ever built: the call after the build runs what it built" "$(L7
 # ...and the mark goes no further than the wrapper: the guard binary, and a suite it starts, are no hook's call
 printf '#!/usr/bin/env bash\necho "mark [${L7R_GUARD_HOOK:-}]"\n' > "$HT/l7r-guard.good"
 check "hook: the mark is not handed on to the binary" "$(L7R_GUARD_TARGET="$HT" hook ok h7)" "mark []"
+# ...while a suite's call of one guard is told to the binary, which then asks a project's listed guards for this tree's own code (F532.T62);
+# a hook's call is not, so none builds there. Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
+printf '#!/usr/bin/env bash\necho "suite [${L7R_LISTED_SUITE:-}]"\n' > "$HT/l7r-guard.good"
+only() { L7R_GUARD_TARGET="$HT" "$T/scripts/hooks/l7r-guard.sh" --only x-hooks PreToolUse < /dev/null 2>/dev/null; }
+check "a suite's call of one guard is marked, a hook's is not" "$(only):$(L7R_GUARD_HOOK=1 only):$(L7R_GUARD_TARGET="$HT" hook ok h7)" "suite [1]:suite []:suite []"
 
 settle; rm -f "$W/target/guard.failed" "$W/target/guard.healed"  # (the sections above may leave a stamp or a build in flight)
 

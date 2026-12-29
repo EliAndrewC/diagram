@@ -243,3 +243,14 @@ fn the_session_s_project_judges_a_call_made_outside_it() {
     let held = matches!(&missing[0], Answer::Notice(t) if t.contains("guards.toml"));
     assert!(held, "{missing:?}");
 }
+
+// Catches a guard with no program kept that holds the call while its launcher waits for a build, up to half an hour: the launcher skips a
+// hook's query alone.
+// Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
+#[test]
+fn a_program_is_asked_as_a_hook_s_query_so_nothing_is_built_in_the_call() {
+    let does = "[ -z \"$L7R_GATE_HOOK\" ] || exit 75\necho waited for the build";
+    let told = said(does);
+    let skipped = matches!(&told[0], Answer::Notice(t) if t.contains("could not be started"));
+    assert!(skipped, "{told:?}");
+}

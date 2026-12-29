@@ -1,8 +1,11 @@
 // Tests of the programs a project lists, on real ones: what is judged here is whether each was started. The projects are made up.
 
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
-use super::{by_name, each, named};
+use l7r_project::listed::Listed;
+
+use super::{by_name, each, named, start_in_hook};
 use crate::tempdir::TempDir;
 
 fn project(name: &str, checks: &str) -> TempDir {
@@ -104,4 +107,95 @@ fn one_is_asked_by_its_name_with_words_and_input() {
     assert_eq!((said.code, said.out.as_str()), (2, "word\nin"));
     assert!(ask("other").unwrap().is_none());
     assert!(ask("unbuilt").unwrap_err().contains("exit 75"));
+}
+
+// A project whose list starts `rust/shop/two_words` by a launcher that says how it was asked, and the tools' directory beside it with that
+// program kept, which says what it was started with.
+fn shop(name: &str) -> (TempDir, Listed) {
+    let d = project(name, "");
+    let top = d.path();
+    let put = |rel: &str, text: &str| {
+        let at = top.join(rel);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(&at, text).unwrap();
+        std::fs::set_permissions(&at, std::fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    std::fs::create_dir(top.join(".git")).unwrap();
+    let launcher = "scripts/gates/l7r-gate.sh";
+    put(
+        launcher,
+        "#!/bin/sh\necho \"launcher [$L7R_GATE_HOOK] $*\"\n",
+    );
+    let says = |at: &str| {
+        let env = "[$L7R_GATE_HOOK] $L7R_GATE_NO_BUILD $L7R_GATE_BUILD ${L7R_GATE_TREE##*/} ${L7R_GATE_STARTED##*/}";
+        format!("#!/bin/sh\necho \"{at} {env} $* $(cat)\"\n")
+    };
+    for at in ["l7r-shop-two-words", "running.l7r-shop-two-words"] {
+        put(&format!("tools/side/{at}/l7r-shop-two-words"), &says(at));
+        put(
+            &format!("tools/side/{at}/l7r-shop-two-words.build.json"),
+            "id\n",
+        );
+        put(&format!("tools/side/{at}/clone"), &top.to_string_lossy());
+    }
+    put("tools/on", &format!("{}\n", top.display()));
+    l7r_text::env::set("L7R_TOOLS_DIR", top.join("tools"));
+    let listed = Listed {
+        name: "Stop".to_owned(),
+        command: format!("{launcher} project rust/shop/two_words judge a"),
+        list: top.join("guards.toml"),
+        top: top.to_path_buf(),
+    };
+    (d, listed)
+}
+
+fn hooked(d: &TempDir, listed: &Listed) -> String {
+    start_in_hook(d.path(), listed, "in").unwrap().out
+}
+
+// Catches a listed guard that pays the launcher at every tool call, and one started otherwise than the launcher starts it.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_kept_program_is_started_itself_the_running_build_s_first() {
+    let (d, listed) = shop("listed-kept");
+    let top = d.path().file_name().unwrap().to_string_lossy().into_owned();
+    let said = |at: &str| format!("{at} [] 1 id {top} l7r-shop-two-words judge a in");
+    assert_eq!(hooked(&d, &listed), said("l7r-shop-two-words"));
+    std::fs::create_dir(d.path().join("tools/running")).unwrap();
+    std::fs::write(d.path().join("tools/running/commit"), "0\n").unwrap();
+    assert_eq!(hooked(&d, &listed), said("running.l7r-shop-two-words"));
+}
+
+// Catches a hook that compiles or waits where no program is kept for this repository, and a kept one of another repository started.
+// Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
+#[test]
+fn with_none_kept_the_launcher_is_asked_as_by_a_hook() {
+    let (d, listed) = shop("listed-unkept");
+    let query = "launcher [1] project rust/shop/two_words judge a";
+    let other = TempDir::new("listed-other");
+    std::fs::create_dir(other.path().join(".git")).unwrap();
+    let tools = d.path().join("tools");
+    std::fs::write(tools.join("on"), other.path().to_string_lossy().as_ref()).unwrap();
+    assert_eq!(hooked(&d, &listed), query, "kept for another repository");
+    std::fs::write(tools.join("on"), d.path().to_string_lossy().as_ref()).unwrap();
+    std::fs::remove_file(tools.join("side/l7r-shop-two-words/l7r-shop-two-words")).unwrap();
+    assert_eq!(hooked(&d, &listed), query, "none kept");
+    // the real tools' directory, which keeps no such program, and a fixture's own target
+    l7r_text::env::unset("L7R_TOOLS_DIR");
+    l7r_text::env::set("HOME", d.path());
+    assert_eq!(hooked(&d, &listed), query);
+    l7r_text::env::set("L7R_GATE_TARGET", d.path());
+    assert_eq!(hooked(&d, &listed), query);
+}
+
+// Catches a suite that judges develop's kept program in place of the one its tree changes.
+// Asserts TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile.
+#[test]
+fn a_suite_s_call_goes_to_the_launcher_as_a_typed_one() {
+    let (d, listed) = shop("listed-suite");
+    l7r_text::env::set("L7R_LISTED_SUITE", "1");
+    assert_eq!(
+        hooked(&d, &listed),
+        "launcher [] project rust/shop/two_words judge a"
+    );
 }

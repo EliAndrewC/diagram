@@ -98,10 +98,6 @@
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
     },
     {
-      "file": "rust/maps/measures/src/lib.rs",
-      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
-    },
-    {
       "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
     }
