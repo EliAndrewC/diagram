@@ -2,7 +2,7 @@
 name: pace-look
 description: Judges the four-hourly look at finished tasks - for each figure past its limit, is it a cause or a chance, which landing began it, and the task that mends it or takes that landing out - started by the lane's runner on `make pace`, never dispatched by hand.
 model: opus
-effort: medium
+effort: low
 tools: Read, Grep, Bash
 omitClaudeMd: true
 ---
