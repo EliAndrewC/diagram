@@ -60,6 +60,14 @@ has its rule: the same run with nothing changed (`streak_refused_once`), and a g
     target, always run too: the first asks for a new run by name, and the second may write.
   - Past `KEEP`, 20, the oldest output goes. No source gives a reason for the figure. A hand-in's output is kept for no later ask, since it
     moves the tree. A check still going is `CHECK_OUTLIVES_ITS_CALL`'s.
+- **`red_output_given_whole`**: a kept output spares the run and not the asking, which is a call and a turn of the builder for what the
+  stand-in already held. The GM asked for the whole output with a word on what was done. The guard compares the output with what the call
+  gave the builder, line by line, so one that it has whole is not given twice.
+  - A green is not handed over: a builder that filtered it has its answer.
+  - A call cut, or moved to the background, before its check ended has met no red yet. The next ask, which follows the run or is given its
+    kept output, is handed it.
+  - `MOST` stands under the 10,000 characters past which the harness shows only a preview of a hook's text. The longest red kept in the trees
+    that day was 8,934 bytes. Past it both ends are given, since a `tail` hides the top and a `head` the bottom.
 - **`refused_batch_not_rerun`**: a runner started again takes up its open batch, so without this each restart runs the same red gate to
   the same refusal. The content is the whole tree under test: the changes, main, the tools built from it and any fix-up. With all of that
   unmoved it would end the same.
