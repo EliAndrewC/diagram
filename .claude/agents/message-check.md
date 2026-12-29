@@ -3,7 +3,7 @@ name: message-check
 description: Judges one changed guard message - a hook's refusal or notice text as its suite rendered it - for FIDELITY (nothing its reader needs is lost) and BREVITY (no word it can spare) - run on each message `make guard-messages` names unreviewed, from `make guard-messages BUNDLE=1`.
 tools: Read, Grep
 model: sonnet
-effort: medium
+effort: low
 omitClaudeMd: true
 ---
 
