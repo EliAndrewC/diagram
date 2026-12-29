@@ -1,0 +1,64 @@
+page | figure | kept | low | medium
+1 | S1964 record_stays unbroken | damage 1 | damage 1 | damage 1 
+1 | S1991 callers_at_promotion works | missed 2 | missed 2 | missed 2 
+1 | S1991 callers_at_promotion unbroken | missed 28.5 | missed 28.5 | missed 28.5 
+1 | S2162 active_task_holds works | good 0 | good 0 | good 0 
+1 | S1248 kept_line_shown works | missed 2 | missed 2 | unread None | DIFFERS
+1 | S1296 makefile_permit_only works | good 0 | good 0 | good 0 
+2 | S1309 round_edits_alone unbroken | damage 0 | nothing 0 | nothing 0 | DIFFERS
+2 | S1311 decided_first unbroken | good 0 | nothing 0 | nothing 0 | DIFFERS
+2 | S1330 shell_route unbroken | damage 1 | good 0 | good 0 | DIFFERS
+2 | S1339 rank_order unbroken | good 0 | nothing 0 | nothing 0 | DIFFERS
+2 | S2045 unchanged_from_cache unbroken | good 6.9 | good 6.1 | good 5.6 
+2 | F503.T75 kept_where_needed works | damage 4 | damage 4 | damage 4 
+3 | S1324 run_under_make unbroken | damage 6 | damage 7 | damage 6 
+3 | S1341 cargo_refused unbroken | damage 1 | damage 1 | damage 1 
+3 | S1414 commit_dash_m works | good 0 | nothing 0 | nothing 0 | DIFFERS
+3 | S1422 order_is_code unbroken | good 0 | nothing 0 | nothing 0 | DIFFERS
+3 | S1517 blocks_judged unbroken | damage 4 | damage 3 | damage 4 
+3 | S2096 row_from_reply works | missed 1 | good 0 | missed 3 | DIFFERS
+4 | S2197 mends_what_stops_it works | damage 199 | damage 198.7 | damage 198.7 
+4 | F525.T07 mended_red_ends_search works | missed 86 | missed 13.22 | missed 13.22 
+4 | S2099 shell_route works | missed 9 | good 0 | good 0 | DIFFERS
+4 | S2210 conflict_ruled_or_stopped works | missed 41 | missed 10 | missed 10 
+4 | S2211 call_reads_barred unbroken | missed 15.4 | missed 42 of 274 (15.3%) | missed 15.3 
+4 | S2220 builders_source_at_hand_in unbroken | damage 1 | damage 2 | damage 1 
+5 | S2220 written_with_hand_in works | missed 3.19 | missed 3.15 | missed 3.13 
+5 | S2222 runner_dispatches unbroken | damage 11 | damage 2 | damage 2 
+5 | S2251 ruling_binds unbroken | good 0 | good 0 | good 0 
+5 | S1879 filing_spares_tick works | good 0 | good 0 | good 0 
+5 | S1919 confirmed_at_the_start unbroken | good 0 | good 0 | good 0 
+5 | S1178 scratch_by_age unbroken | good 0 | good 0 | good 0 
+6 | S1921 unchanged_tool_not_built unbroken | damage 2 | damage 2 | damage 2 
+6 | S1926 own_tasks_only works | missed 16 | missed 16 | missed 16 
+6 | S2283 unknown_git_stops_test works | good 0 | good 0 | good 0 
+6 | S1587 conflict_ruled_or_stopped unbroken | good 0.15 | good 0.102 | good 0.1 
+6 | S2290 whole_id_read works | good 0 | good 0 | good 0 
+6 | S2093 known_red_not_run_again unbroken | missed 66.3 | missed 66.3 | missed 66.3 
+7 | S1993 watchdog_guarded works | damage 1 | damage 1 | damage 1 
+7 | S2320 builder_checks_cheap_first unbroken | damage 1 | early 0 | early 0 | DIFFERS
+7 | S2351 logged_as_task_finishes unbroken | damage 2.1 | missed 2.0 | missed 0.0196 | DIFFERS
+7 | S2366 builder_checks_cheap_first unbroken | damage 1 | damage 1 | damage 1 
+7 | S2056 shell_route works | good 0 | good 0 | good 0 
+7 | S2118 unchanged_from_cache works | missed 703 | missed 564 | missed 564 
+8 | S2374 builder_checks_cheap_first unbroken | damage 1 | damage 1 | damage 1 
+8 | S2517 mends_what_stops_it works | good 0.4 | good 0.4 | good 0.4 
+8 | S2139 prefix_before_asked unbroken | damage 47.8 | damage 47.8 | damage 47.8 
+8 | S2544 reviewer_finds_the_rule_first works | missed 89 | missed 54 | good 43.9 | DIFFERS
+8 | F530.T21 count_recorded unbroken | missed 25 | missed 25 | missed 25 
+8 | S2161 makefile_own unbroken | damage 1 | damage 1 | damage 1 
+9 | S2162 active_task_holds works | good 0 | good 0 | good 0 
+9 | S2556 cache_kept_as_needed works | missed 9575 | missed 5210 k | missed 5210 
+9 | S2605 designated_short_said works | damage 7 | damage 8 | damage 2 
+9 | S2187 record_placed_by_who_cites_it works | missed 4 | missed 4 | missed 4 
+9 | S2662 set_without_a_task unbroken | good 0 | good 0 | good 0 
+9 | S2543 written_with_hand_in unbroken | good 0 | good 0 | good 0 
+10 | S2688 reviewer_finds_the_rule_first unbroken | missed 14 | damage 1 of 8 | damage 0.125 | DIFFERS
+10 | F525.T05 asked_again_after_develop works | good 0 | good 0 of 16 | good 0 
+10 | S2203 named_started_together works | missed 4 | early 0 | missed 4 | DIFFERS
+10 | S2208 own_page_told works | missed 2 | missed 2 | missed 2 
+10 | S2220 builders_source_at_hand_in unbroken | damage 1 | damage 1 | damage 1 
+10 | S2230 green_confirmed_at_hand_in works | missed 0.058 | missed 21 of 245 | missed 0.078 
+low k a page 79 127 160 125 92 100 113 165 83 134 | sum 1178 | minutes 2.5 11.8 23.2 7.0 12.7 4.7 5.9 7.3 3.2 13.7
+medium k a page 78 140 191 147 148 161 136 317 82 133 | sum 1532 | minutes 1.9 14.8 28.5 9.6 13.2 4.3 4.7 13.7 3.4 9.2
+price low over medium 0.769 95% 0.658 to 0.903 by pages drawn again

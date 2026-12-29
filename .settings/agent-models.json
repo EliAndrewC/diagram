@@ -16,7 +16,7 @@
   "glyph-check": {"model":"opus","effort":"high","why":"Sonnet missed known findings","tried":"trial","when":"2026-10-17","where":"F383/research.md"},
   "impl-drift": {"model":"opus","effort":"medium","why":"Sonnet missed known findings","tried":"trial","when":"2026-10-17","where":"F383/research.md"},
   "intro-check": {"model":"opus","effort":"medium","why":"a judgment about a reader; no lower tier tried","tried":"no","when":"","where":""},
-  "measure-reader": {"model":"sonnet","effort":"medium","why":"a read-only measurement: it reads and counts (a GUESS)","tried":"no","when":"","where":""},
+  "measure-reader": {"model":"sonnet","effort":"low","why":"counts by a set procedure; on 60 kept figures low cost 23% less than medium and each missed one serious case in 36, inside the GM's bars (S2644)","tried":"trial","when":"2026-12-29","where":"docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md"},
   "message-check": {"model":"sonnet","effort":"medium","why":"one short guard message against a fixed rubric (a GUESS)","tried":"no","when":"","where":""},
   "modal-depiction": {"model":"opus","effort":"medium","why":"Sonnet missed known findings","tried":"trial","when":"2026-10-17","where":"F383/research.md"},
   "modal-form": {"model":"opus","effort":"medium","why":"Sonnet missed known findings","tried":"trial","when":"2026-10-17","where":"F383/research.md"},

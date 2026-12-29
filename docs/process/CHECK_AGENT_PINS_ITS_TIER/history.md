@@ -152,3 +152,14 @@
 - **Rejected**: its instructions mended now: it is inside the bars, and new words would owe a trial of their own.
 - **Reopens**: a serious fault that `note-mark-check` let by, or its edge misses past 20% on more than the one bundle tried.
 - **Measurements**: `measurements/2026-12-28/sonnet-5-6/results.md`, whose verdicts of the two are by the older rule.
+
+## The first agent below medium: `measure-reader` at low (2026-12-29, S2644, `downgrade_after_trial`)
+
+- **Weighed**: a first attempt for an agent; builders had gone to low before it (S2548, S2560). The GM: "I never tested out going below medium, and this
+  seems like a good time to at least see what that results in".
+- **Taken**: low, on 60 figures it had settled at medium, read again at both efforts. It costs 23% less (10% to 34%), missed one serious case in 36, as
+  medium did, and one edge case in 60.
+- **Rejected**: its words mended now: it is inside the bars, and new words would owe a trial of their own.
+- **Rejected**: the kept verdict as the answer key. Worked by hand, 3 of the 40 kept as a miss or a damage had been neither, and a fourth is none by the page as it is now.
+- **Reopens**: a miss or a damage it read as good, found later on more than one figure in twenty of those looked at.
+- **Measurements**: `measurements/2026-12-28/s2644-low-measure-reader/results.md`.

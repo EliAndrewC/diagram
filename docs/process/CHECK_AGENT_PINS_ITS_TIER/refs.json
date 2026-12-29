@@ -11,6 +11,10 @@
     },
     {
       "file": ".settings/sheets/model-and-effort.md",
+      "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
+    },
+    {
+      "file": ".settings/sheets/model-and-effort.md",
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.judged_by_sheet -->"
     },
     {
@@ -664,6 +668,334 @@
       "name": "S2596"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/cases.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/cases.py",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/compare.py",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/live.py",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S1248"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S1309"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S1311"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S1330"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S1339"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S1414"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S1422"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2096"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2099"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2203"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2220"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2320"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2351"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2400"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2560"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2562"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2582"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2592"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md",
+      "name": "S2688"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1178"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1248"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1296"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1309"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1311"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1324"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1330"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1339"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1341"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1414"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1422"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1517"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1587"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1879"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1919"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1921"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1926"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1964"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1991"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S1993"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2045"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2056"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2093"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2096"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2099"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2118"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2139"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2161"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2162"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2187"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2197"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2203"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2208"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2210"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2211"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2220"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2222"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2230"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2251"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2283"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2290"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2320"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2351"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2366"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2374"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2517"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2543"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2556"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2605"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2662"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "S2688"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "503 T75"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "525 T05"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "525 T07"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/verdicts.txt",
+      "name": "530 T21"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
       "name": ".settings/sheets/model-and-effort.md"
     },
@@ -1008,6 +1340,10 @@
     {
       "file": ".settings/CLAUDE.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.set_by_command"
+    },
+    {
+      "file": ".settings/sheets/model-and-effort.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
       "file": ".settings/sheets/model-and-effort.md",

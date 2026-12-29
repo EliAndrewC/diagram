@@ -55,6 +55,7 @@ beside it, `results.md`, is this sheet filled in twice.
 Look after: 24 hours (GUESS), taken by itself for the two builders' settings; it is a first word and rarely sure.
 
 What settles a builder's move is two arms side by side: 15% of price takes some 234 to 342 finished tasks an arm, 30% some 42 (S2548, S2596).
+<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->
 For a check, three runs a case on each tier (`model-trial` starts the first alone, and so does a script of your own), or the live runs its row's task names.
 
 ## Other settings that do affect a trial of it
@@ -75,6 +76,7 @@ Looked at and left off: `builders` and `compiler-places`, which move the minutes
 | 2026-12-28, S2625 | the step check on Sonnet again, its words mended | a program weighs the figures first; 15 steps | one verdict a step in 6 of 6 runs, as Opus gave: better words did it |
 | 2026-12-28 on, S2548 | builders, low against medium | by turns some two hours, then low for all but repairs; 78 tasks on low against 776 before | 24% less in price at the same sizes, no trouble shown to be worse: low stands (S2560); bugs found late: S2723 |
 | 2026-12-28 on, S2596 | small tooling changes on Sonnet | by turns; Sonnet at medium, the other arm mostly at low since the cut-over | open: S2606 |
+| 2026-12-29, S2644 | `measure-reader`, low against medium | 60 kept figures read again at both, those that differ worked by hand | 23% less in price; one serious case of 36 missed at each: low stands |
 | 2026-12-28 on, S2609 | plan review on Sonnet | ahead of its trial; one in ten read on Opus too | open: S2645 |
 
 The builders' two settings since: `make trials SET=<setting>`.

@@ -3,7 +3,7 @@ name: measure-reader
 description: A read-only measurement for the diagram project - counts, times or extracts figures from transcripts, logs, records and code it is pointed at and reports them with how each was got, editing nothing; dispatch it in place of an ad-hoc general-purpose reader.
 tools: Read, Grep, Glob, Bash
 model: sonnet
-effort: medium
+effort: low
 omitClaudeMd: true
 ---
 
