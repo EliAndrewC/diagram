@@ -5,14 +5,15 @@
 //
 // It is a finding because nothing else would tell of it: a tree still held reads as work under way, so whatever waits behind that
 // task or repair, promotion included, would stand with no one working it. It is said once for a hold and then hourly, from the
-// tree and `since` in the watchdog's own wake lines ([`said`]). A hold that `make pool-hold` keeps waiting ([`on_hold`]) is none: its
-// builder ended on purpose. Nor is one left by work outside the designated set ([`told`]), nor one whose run-list builder has just ended, while a
+// tree and `since` in the watchdog's own wake lines ([`said`]). A tree that waits on purpose ([`on_hold`]: `make pool-hold`, or a
+// run-early hold that names what it waits for) is none: its builder ended on purpose. Nor is one left by work outside the designated set ([`told`]), nor one whose run-list builder has just ended, while a
 // live runner has still to read its end ([`unread`]), nor one whose hand-briefed builder was just briefed or ended ([`by_hand`]).
 
 use std::path::Path;
 
 use l7r_lane::pool_hold::{holding, Held};
 use l7r_queue::builder_queue::policy::designated::Set;
+use l7r_queue::builder_queue::policy::early::Early;
 use l7r_queue::handout::idle::hand;
 use l7r_text::builder_pool::Tree;
 
@@ -51,23 +52,28 @@ pub fn orphaned(
         .collect()
 }
 
-// Whether `make pool-hold` holds all that the tree `t` is held for, by the holds `held` (`pool_hold::read`, which leaves out one whose
-// date has passed): the repair it was briefed for, by the pool's log's lines `pool`, else every one of its tasks. One task that is
-// not held is work that could go on. A task's name holds no repair of it.
+// Whether the tree `t` waits on purpose. One briefed for a repair, by the pool's log's lines `pool`, does where `make pool-hold` holds
+// the repair, by the holds `held` (`pool_hold::read_at_work`, which leaves out one whose date has passed). Any other does where each of
+// its tasks is held so, or is held off in `off` (`early::standing`) by a hold that names what it waits for, a time or a landing: one
+// held for the bound alone names nothing to wait for. One task not held is work that could go on. A task's name holds no repair of
+// it. The status line asks this too, so that the line and the watchdog never differ over a tree.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-pub fn on_hold(held: &[Held], pool: &[serde_json::Value], t: &Tree) -> bool {
+pub fn on_hold(held: &[Held], off: &[Early], pool: &[serde_json::Value], t: &Tree) -> bool {
     // most checks find no hold, and then the pool's log is not searched
-    if held.is_empty() || t.free() {
+    if (held.is_empty() && off.is_empty()) || t.free() {
         return false;
     }
     if let Some(r) = super::heal::repair_of(pool, t) {
         return holding(held, &r).is_some();
     }
     let key = t.feature.split('-').next().unwrap_or_default();
-    t.tasks
-        .iter()
-        .all(|x| holding(held, x).is_some() || holding(held, &format!("{key} {x}")).is_some())
+    t.tasks.iter().all(|x| {
+        let name = format!("{key} {x}");
+        holding(held, x).is_some()
+            || holding(held, &name).is_some()
+            || off.iter().any(|e| e.named && e.name == name)
+    })
 }
 
 // `trees` less those held for work outside the designated set `all` alone, which nobody works while `make designate` stands. A lane

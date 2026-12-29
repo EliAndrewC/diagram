@@ -103,3 +103,13 @@
   look or a step found again would never be filed.
 - **Taken**: the kept file records when its finding was first kept; a closed task of its header, filed since, settles it (`watch-settled`).
 - **Reopens**: a finding filed twice again, or one settled that no task holds.
+
+## A tree held off as stopped early: said as an orphan, or waiting (2026-12-28, S2751)
+
+- **Measurements**: 2 of the 55 trees said as orphans from 2026-12-21 to 2026-12-29 (UTC) stood under a `run-early` hold that named what it
+  waited for (`l7r-lane/watchdog.jsonl` joined to the lane log); 532 T25's wake of 2026-12-29T02:34:38Z started a desk helper for nothing.
+- **Weighed**: a first attempt: `on_hold` read `make pool-hold` alone, while the status line also read the named run-early holds.
+- **Weighed**: passing over every run-early hold, or those alone that name a time or a landing.
+- **Rejected**: every one: a hold for the bound alone names nothing to wait for, and the status line shows its tree empty.
+- **Taken**: `watchdog_idle_wake` as it stands; the watchdog and the status line ask one function whether a held tree waits.
+- **Reopens**: a tree under a named hold said as an orphan, or one whose hold ended left with no builder and not said.

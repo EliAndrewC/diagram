@@ -357,6 +357,16 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
     assert!(live.orphans(late, 600.0, &proc).is_empty());
     hold(Some(1));
     assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
+    // nor one whose task is held off as stopped early, until the time its builder named
+    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
+    let early = |until: &str| {
+        let line = serde_json::json!({"utc": "2026-12-13T14:00:00Z", "event": "move", "move": "run-early", "task": "477 T440", "until": until});
+        std::fs::write(&lane, format!("{line}\n")).unwrap();
+    };
+    early("2999-01-01T00:00:00Z");
+    assert!(live.orphans(late, 600.0, &proc).is_empty());
+    early("2026-12-13T14:10:00Z");
+    assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
     // nor one held for work outside the designated set, and a member's is, as with none designated
     let designated = |name: Option<&str>| {
         use l7r_lane::pool_hold::designated::{change, Designated};

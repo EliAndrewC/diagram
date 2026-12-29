@@ -7,8 +7,8 @@
 //
 // A held tree with no builder in which its own hand-in or filing still runs ([`own_work`]) is named by that work
 // ([`Active::handing_in`], [`Active::filing`]). The other held trees with no builder are named as waiting ([`Active::waiting`])
-// where `make pool-hold` holds every task of theirs (`orphan::on_hold`) or their builder's report names what it waits for
-// (`policy::early`), since such a tree stands idle on purpose, and as empty ([`Active::empty`]) otherwise. A tree whose builder ended with a question for the session (`orphan::asked`) is never empty, since the
+// where each task of theirs is held by `make pool-hold` or held off until what their builder's report names
+// (`orphan::on_hold`), since such a tree stands idle on purpose, and as empty ([`Active::empty`]) otherwise. A tree whose builder ended with a question for the session (`orphan::asked`) is never empty, since the
 // session holds it: once the question has stood unanswered for [`ASKING_S`] it is named as waiting for an answer
 // ([`Active::asking`]), and until then the line leaves it out ([`Active::asked`]). Once the session has answered in a handoff
 // (`l7r_queue::handout::idle::answered`) nothing is owed any more: it waits to be taken up again. Left out of both is a tree whose brief is under way, and, unless its builder's end is
@@ -132,9 +132,8 @@ pub(super) fn count(
     let clone = l7r_lane_facts::knobs::clone_of(common);
     let off = early::standing(common, &clone, secs);
     // PROCESS: STATUS_SEGMENT_KEPT.answered_waits
-    let awaits = |t: &Tree| off.iter().any(|e| e.named && e.name == t.holder());
     let (waiting, empty): (Vec<&Tree>, Vec<&Tree>) =
-        idle.partition(|t| orphan::on_hold(&on_hold, &briefs, t) || awaits(t));
+        idle.partition(|t| orphan::on_hold(&on_hold, &off, &briefs, t));
     out.waiting = waiting.into_iter().map(name).collect();
     let bound = asking_s(l7r_text::env::opt(ASKING_KNOB));
     // PROCESS: STATUS_SEGMENT_KEPT.asking_not_empty

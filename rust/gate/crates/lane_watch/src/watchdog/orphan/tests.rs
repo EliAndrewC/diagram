@@ -151,22 +151,48 @@ fn a_tree_waits_where_all_it_is_held_for_is_on_hold() {
         names.iter().map(one).collect()
     };
     let mut b9 = held("/w/b9", "2026-12-13T13:57:00Z");
-    assert!(!on_hold(&[], &[], &b9));
-    assert!(on_hold(&hold(&["477 T440"]), &[], &b9));
+    assert!(!on_hold(&[], &[], &[], &b9));
+    assert!(on_hold(&hold(&["477 T440"]), &[], &[], &b9));
     let brief = json!({"utc": "2026-12-13T13:57:00Z", "event": "brief", "tree": "/w/b9", "detail": "477 T440", "repair": "r7"});
     let pool = [brief];
-    assert!(!on_hold(&hold(&["477 T440"]), &pool, &b9));
-    assert!(on_hold(&hold(&["r7"]), &pool, &b9));
+    assert!(!on_hold(&hold(&["477 T440"]), &[], &pool, &b9));
+    assert!(on_hold(&hold(&["r7"]), &[], &pool, &b9));
     b9.feature = "477-lane".to_owned();
     b9.tasks.push("T441".to_owned());
-    assert!(!on_hold(&hold(&["477 T440"]), &[], &b9));
-    assert!(on_hold(&hold(&["477 T440", "477 T441"]), &[], &b9));
+    assert!(!on_hold(&hold(&["477 T440"]), &[], &[], &b9));
+    assert!(on_hold(&hold(&["477 T440", "477 T441"]), &[], &[], &b9));
     // a tree held for a repair by its id, and a free tree
     b9.feature = "main".to_owned();
     b9.tasks = vec!["r7".to_owned()];
-    assert!(on_hold(&hold(&["r7"]), &[], &b9));
+    assert!(on_hold(&hold(&["r7"]), &[], &[], &b9));
     b9.tasks.clear();
-    assert!(!on_hold(&hold(&["r7"]), &[], &b9));
+    assert!(!on_hold(&hold(&["r7"]), &[], &[], &b9));
+}
+
+// A tree waits too where each task not under `make pool-hold` is held off by a run-early hold that names what it waits for; a hold
+// for the bound alone names nothing, and a tree briefed for a repair is never held off so.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_tree_held_off_until_what_it_names_waits_too() {
+    let off = |name: &str, named: bool| l7r_queue::builder_queue::policy::early::Early {
+        name: name.to_owned(),
+        why: "held off until 477 T439 lands".to_owned(),
+        named,
+    };
+    let mut b9 = held("/w/b9", "2026-12-13T13:57:00Z");
+    assert!(on_hold(&[], &[off("477 T440", true)], &[], &b9));
+    assert!(!on_hold(&[], &[off("477 T440", false)], &[], &b9));
+    assert!(!on_hold(&[], &[off("477 T441", true)], &[], &b9));
+    let brief = json!({"utc": "2026-12-13T13:57:00Z", "event": "brief", "tree": "/w/b9", "detail": "477 T440", "repair": "r7"});
+    assert!(!on_hold(&[], &[off("477 T440", true)], &[brief], &b9));
+    b9.tasks.push("T441".to_owned());
+    assert!(!on_hold(&[], &[off("477 T440", true)], &[], &b9));
+    assert!(on_hold(
+        &[],
+        &[off("477 T440", true), off("477 T441", true)],
+        &[],
+        &b9
+    ));
 }
 
 // A builder that ended with a question for the session asked at its report's time, until a later brief of its tree answers it; a report
