@@ -237,6 +237,7 @@
     "rust/gate/crates/task_tick/src/tick/leaving.rs",
     "rust/gate/crates/task_tick/src/tick/tests.rs",
     "rust/gate/crates/task_tick/src/tick/tests/leaving.rs",
+    "rust/gate/programs/common/src/tests.rs",
     "rust/guard/shared/records/src/features.rs",
     "rust/guard/shared/records/src/features/archive/report.rs",
     "rust/guard/shared/records/src/features/archive/report/tests.rs",
@@ -842,6 +843,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests/leaving.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
+    },
+    {
+      "file": "rust/gate/programs/common/src/tests.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
       "file": "rust/guard/shared/records/src/features.rs",

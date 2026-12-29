@@ -6,29 +6,7 @@
 over. One reader gives them, from the tree the command works in and when it runs, as D2 has it for the lists. A file for each kind lets several
 builders fill them at once. Turned down: one file, which T21 to T27 would all edit.
 
-### D8 What a project hands over is started as a program, never built in (T20 to T27, T60; FR-017)
-
-`karo` starts each listed program with the event or the changed files on its input and reads its answer. One that cannot be started is said and
-never taken as passed. The map project's own go to `rust/maps/`, a package for each task, whose place on the map project's side T20 sets once.
-Turned down: code that `karo` is compiled with, since a Python project would then need Rust, and each project a `karo` of its own. The cost is one
-more program started where a guard of the project's is asked; T21 measures it.
-
-Each task frees packages of its own, tests included, so T21 to T27 and T60 go side by side once T19 and T20 are done:
-
-| task | packages under `rust/` |
-|---|---|
-| T21 | `guard/src`, `guard/tree_rules`, `guard/run_state`; `check_rounds`, `set_down`, `records` and `os` of `guard/shared` |
-| T22 | `checks`, `ci`, `rustc` |
-| T23 | `measure`, `measure_session`, `trials`, `programs/measure` |
-| T24 | `review_worlds`, `review_ledger`, `programs/reviews` |
-| T25 | `arbiter`, `bundle`, `owed` |
-| T26 | `cohort` and the `land_` packages |
-| T27 | the `lane_` packages, `process_checks`, `programs/common` and `programs/rest`; `lane` and `queue` of `guard/shared` |
-| T60 | `task` and the `task_` packages, `plan`; `lane_facts` and `tree_walk` of `guard/shared` |
-
-A map module that two of these call is taken out by the later one to land. A package that is the maps' whole, such as `claims`, stays in its folder: its side is
-told by the list, not by where it stands.
-
+<!-- plan-archive: T20 to T60 moved to plan-done.md, 2026-12-29 (feature 375 FR-044) -->
 ### D9 Which project is told by the tree, and two kinds of state are kept apart (T12, T31 to T34, T42; FR-021 to FR-026)
 
 - A command run in a tree is for the project whose repository that tree belongs to. Where there is no tree, as in the scheduler, the project comes

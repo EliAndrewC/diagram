@@ -54,6 +54,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/crates/measure/src/measure.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
@@ -177,6 +181,7 @@
     "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/land_run/src/inproc.rs",
     "rust/gate/crates/land_run/src/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
     "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/task/src/lib.rs",
     "rust/gate/crates/task/src/tests.rs",
@@ -739,6 +744,10 @@
     },
     {
       "file": "rust/gate/crates/land_run/src/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {

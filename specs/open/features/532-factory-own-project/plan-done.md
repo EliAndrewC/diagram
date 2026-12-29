@@ -119,3 +119,27 @@ The sample is added later by D16's link; its mount comes with the next remake af
 ### T71 Approach (checklist part A)
 
 The small change above. Found and left: for the minutes between the refresh of develop's gate and that of the kept `l7r-maps-tasks`, a verb the old build does not know reads as a refusal. Filed as a task of this feature.
+<!-- plan-archive: archived 2026-12-29 -->
+### D8 What a project hands over is started as a program, never built in (T20 to T27, T60; FR-017)
+
+`karo` starts each listed program with the event or the changed files on its input and reads its answer. One that cannot be started is said and
+never taken as passed. The map project's own go to `rust/maps/`, a package for each task, whose place on the map project's side T20 sets once.
+Turned down: code that `karo` is compiled with, since a Python project would then need Rust, and each project a `karo` of its own. The cost is one
+more program started where a guard of the project's is asked; T21 measures it.
+
+Each task frees packages of its own, tests included, so T21 to T27 and T60 go side by side once T19 and T20 are done:
+
+| task | packages under `rust/` |
+|---|---|
+| T21 | `guard/src`, `guard/tree_rules`, `guard/run_state`; `check_rounds`, `set_down`, `records` and `os` of `guard/shared` |
+| T22 | `checks`, `ci`, `rustc` |
+| T23 | `measure`, `measure_session`, `trials`, `programs/measure` |
+| T24 | `review_worlds`, `review_ledger`, `programs/reviews` |
+| T25 | `arbiter`, `bundle`, `owed` |
+| T26 | `cohort` and the `land_` packages |
+| T27 | the `lane_` packages, `process_checks`, `programs/common` and `programs/rest`; `lane` and `queue` of `guard/shared` |
+| T60 | `task` and the `task_` packages, `plan`; `lane_facts` and `tree_walk` of `guard/shared` |
+
+A map module that two of these call is taken out by the later one to land. A package that is the maps' whole, such as `claims`, stays in its folder: its side is
+told by the list, not by where it stands.
+

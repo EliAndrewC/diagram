@@ -56,10 +56,18 @@ pub fn carry(input: &str) -> Result<String, String> {
     claims::carry_keys(Path::new(&of.dir), "", &of.keys, &of.ruling)
 }
 
-// The claims the changed files, a path a line, owe a check, a JSON list of each one's `key` and `why`.
+// The keys of the claims that the checks in flight judge, one a line.
+pub fn judged(root: &Path) -> String {
+    let keys: Vec<String> = claims::in_flight_keys(root).into_iter().collect();
+    keys.join("\n")
+}
+
+// The claims the changed files, a path a line, owe a check, a JSON list of each one's `key`, `why` and `by`, the files it is owed through.
 pub fn owed(root: &Path, input: &str) -> Result<String, String> {
     let owed = claims::owed_in(root, &lines(input))?;
-    let rows = owed.iter().map(|o| json!({"key": o.key, "why": o.why}));
+    let rows = owed
+        .iter()
+        .map(|o| json!({"key": o.key, "why": o.why, "by": o.by}));
     Ok(json!(rows.collect::<Vec<_>>()).to_string())
 }
 

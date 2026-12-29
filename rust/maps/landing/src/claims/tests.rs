@@ -32,7 +32,7 @@ fn the_claims_that_the_changed_files_owe_are_listed() {
         serde_json::from_str::<Value>(&said.stdout).unwrap()
     };
     let key = "rust/phases/src/lib.rs::reach#reach";
-    assert_eq!(owed(LIB), json!([{"key": key, "why": "new"}]));
+    assert_eq!(owed(LIB), json!([{"key": key, "why": "new", "by": [LIB]}]));
     assert_eq!(owed("docs/a.md\n"), json!([]));
 }
 
@@ -163,4 +163,11 @@ fn a_round_marked_in_a_builder_s_tree_is_in_flight_from_the_lane_s_tree() {
     assert_eq!(seen(&lane), "/tmp/l7r-claims/t05");
     assert_eq!(seen(&root), "/tmp/l7r-claims/t05");
     assert_eq!(seen(&repo("landing-claims-flight-other")), "");
+    // the claims such a check judges, by the keys its bundle names
+    let bundle = root.join("t06");
+    put(&root, "t06/units.json", "{\"a::x#1\": {}, \"b::y#2\": {}}");
+    let mark = json!({"bundle": bundle, "at": mark["at"]});
+    std::fs::write(marks.join("1123456789abcdef.json"), mark.to_string()).unwrap();
+    let judged = ask(&lane, &["landing", "claims-judged"], b"").stdout;
+    assert_eq!(judged, "a::x#1\nb::y#2");
 }

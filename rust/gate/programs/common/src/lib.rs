@@ -16,13 +16,14 @@ pub mod moved_args;
 // A program's verbs: the reply where the verb is its own, `None` where it is not.
 pub type Dispatch<'a> = dyn Fn(&[String]) -> Option<Reply> + 'a;
 
-// What feature `d` owes its close check, the claims crate's implementation check handed in (`close_check::owed`).
+// What feature `d` owes its close check (`close_check::owed`), the project of its tree asked what the feature owes it (`close-owed` of its
+// tasks' list).
 //
 // # Errors
 //
 // `close_check::owed`'s: a feature's records that cannot be read.
 pub fn close_owed(d: &Path) -> Result<Vec<String>, String> {
-    l7r_gate_cohort::close_check::owed(d, l7r_gate_claims::claims::impl_check::missing_each)
+    l7r_gate_cohort::close_check::owed(d, l7r_gate_task_base::project::close_owed)
 }
 
 // The program `name` run: its command line read as bytes, its reply printed and its exit code taken (`own_tool::run` repeating the

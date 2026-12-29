@@ -80,9 +80,11 @@ fn a_moved_task_is_read_where_it_moved() {
     );
 }
 
-// The close check every program hands the state rule - a feature whose only open box is the GM review owes its report.
+// The close check every program hands the state rule: a feature whose only open box is the GM review owes its report, and what the
+// project lists as owed. Catches a feature read closed that the project's own check would keep open.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
-fn the_close_check_is_the_claims_crate_s() {
+fn the_close_check_asks_the_project_too() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let root = l7r_os::tempdir::TempDir::new("program-close-owed");
     let d = root.join("specs/open/features/200-a");
@@ -93,6 +95,13 @@ fn the_close_check_is_the_claims_crate_s() {
         super::close_owed(&d).unwrap(),
         ["200-a has no report.md - `make feature-report F=200 WRITE=1` writes it (FR-009)"]
     );
+    let list = root.join(".settings/project/tasks.toml");
+    std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+    std::fs::write(root.join("owed.sh"), "echo '[[\"a claim\"]]'\n").unwrap();
+    let line = format!("close-owed = \"sh {}/owed.sh\"\n", root.display());
+    std::fs::write(&list, line).unwrap();
+    let owed = super::close_owed(&d).unwrap();
+    assert!(owed.iter().any(|o| o.contains("a claim")), "{owed:?}");
 }
 
 // `main` ends its process on the reply: this test's own binary run again as the program, its line printed and its exit code taken.

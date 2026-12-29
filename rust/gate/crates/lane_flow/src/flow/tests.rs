@@ -177,7 +177,7 @@ fn retitled(tree: &Path, title: &str) {
 
 // What a feature's close check owes, as the gate's programs hand it to the state rule at their start (`close_owed`).
 fn close_owed(dir: &Path) -> Result<Vec<String>, String> {
-    l7r_gate_cohort::close_check::owed(dir, l7r_gate_claims::claims::impl_check::missing_each)
+    l7r_gate_cohort::close_check::owed(dir, l7r_gate_task_base::project::close_owed)
 }
 
 // The project's program `name` of its list `kind`, on `staging` and in `w`'s tree: a shell script beside the clone.

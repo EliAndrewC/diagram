@@ -1,3 +1,11 @@
+## 2026-12-29: The lane asks the project which claims hold a change, and every program its close check (F532.T27)
+
+- **Weighed**: a further attempt after F532.T79, not enough because it took the landing's calls into `claims` alone, and after F532.T82, not enough because it read the spare lines by what a package's sources name, and not by its whole tree of dependencies. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `claims-judged`, a new line of `.settings/project/landing.toml`, and `by` in each row of `claims-owed`. The close check asks `close-owed` of `tasks.toml`.
+- **Taken**: the test-only lines for `registry` and `research` leave 16 manifests.
+- **Rejected**: the rest of the lane and of `programs/rest` in the same change: too large for one builder. F532.T95 to F532.T98 take them.
+- **Reopens**: a line of the runner's log that a change's claims could not be read, 1 at a look.
+
 ## 2026-12-29: The words of the research pages and what a change of them owes leave the check rounds and the gate's core (F532.T91)
 
 - **Weighed**: a further attempt after F532.T65, not enough because it left these files for their size, and after F532.T89, F532.T90 and those F532.T65 names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.

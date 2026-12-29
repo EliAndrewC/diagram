@@ -15,21 +15,12 @@ const KEY: &str = "rust/phases/src/lib.rs::reach#reach";
 const CODE: &str =
     "// Research: reach - GUESS: 12 ft, the flow's own\npub fn reach() -> f64 {\n    12.0\n}\n";
 
-// `l7r-gate claims --root <root> args...`, its stdout; it must pass.
-fn claims(root: &std::path::Path, args: &[&str]) -> String {
-    let mut all = vec!["--root".to_owned(), root.to_string_lossy().into_owned()];
-    all.extend(args.iter().map(|a| (*a).to_owned()));
-    let got = l7r_gate_claims::claims::cli(&all);
-    assert_eq!(got.code, 0, "{args:?}: {}{}", got.stdout, got.stderr);
-    got.stdout
-}
-
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told.
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out.
 #[test]
 fn a_hand_in_owing_a_claims_check_says_so_at_once_and_is_held_before_the_gate_until_the_round() {
     let w = World::new("flow-claims-owed");
-    let row = format!("echo '[{{\"key\": \"{KEY}\", \"why\": \"new\"}}]'\n");
+    let row = format!("echo '[{{\"key\": \"{KEY}\", \"why\": \"new\", \"by\": [\"{LIB}\"]}}]'\n");
     super::listed(&w, ("landing", "claims-owed"), &row);
     put(&w.tree, LIB, CODE);
     let said = w.hand_in();
@@ -78,22 +69,9 @@ fn a_hand_in_owing_a_claims_check_says_so_at_once_and_is_held_before_the_gate_un
         row.starts_with("900 T01: held before the gate - 1 claim(s)"),
         "{row}"
     );
-    // the claims round recorded, nothing is held
-    let out = lane.join("b-round");
-    let bundle = out.to_string_lossy().into_owned();
-    claims(&lane, &["bundle", "--owed", "--out", &bundle]);
-    let reply = lane.join("reply.txt");
-    std::fs::write(&reply, format!("VERDICT {KEY} IN-STEP - fine [§1]\n")).unwrap();
-    claims(
-        &lane,
-        &[
-            "record",
-            "--bundle",
-            &bundle,
-            "--reply",
-            &reply.to_string_lossy(),
-        ],
-    );
+    // the claims round recorded, the project's program names none and nothing is held
+    let script = w.root.parent().unwrap().join("claims-owed.sh");
+    std::fs::write(script, "echo '[]'\n").unwrap();
     let after = claims_held(&lane, &[&change]);
     assert!(after.is_empty(), "{after:?}");
 }

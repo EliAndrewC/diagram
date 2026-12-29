@@ -157,3 +157,36 @@ fn a_candidate_with_no_engine_holds_nothing() {
     h.commit = git(t, &["rev-parse", "HEAD"]);
     assert!(held(t, &[&h]).is_empty());
 }
+
+// The project's list answers what is owed and what the checks in flight judge. Catches a change let through because its claims were asked
+// in another form than the list's, and one held for a claim a check judges; an answer that fails or does not read holds nothing.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out.
+#[test]
+fn the_project_s_list_says_what_is_owed_and_what_is_judged() {
+    use l7r_gate_core::ci::fixtures::{commit, git};
+    let dir = l7r_gate_task_tree::told::dir("lane-claims-listed");
+    let t = &dir.join("tree");
+    std::fs::create_dir_all(t).unwrap();
+    git(t, &["init", "-q", "-b", "main"]);
+    let list = "claims-owed = \"sh owed.sh\"\nclaims-judged = \"sh judged.sh\"\n";
+    commit(t, ".settings/project/landing.toml", list);
+    commit(t, LANDUSE, "pub fn x() {}\n");
+    let mut h = change("496", &["T12"]);
+    h.commit = git(t, &["rev-parse", "HEAD"]);
+    let asked = |script: &str, judged: &str| {
+        std::fs::write(t.join("owed.sh"), script).unwrap();
+        std::fs::write(t.join("judged"), judged).unwrap();
+        std::fs::write(t.join("judged.sh"), "cat judged\n").unwrap();
+        held(t, &[&h])
+    };
+    // the answer names the files it was given
+    let row = format!("[{{\"key\": \"{OFF}\", \"why\": \"new\", \"by\": [\"BY\"]}}]\n");
+    std::fs::write(t.join("row"), row).unwrap();
+    let row = "read -r by\nsed \"s|BY|$by|\" row\n";
+    let got = asked(row, "");
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(got[0].1.contains(&format!("owed (new): {OFF}")), "{got:?}");
+    assert!(asked(row, &format!("{OFF}\n")).is_empty());
+    assert!(asked("echo none\n", "").is_empty());
+    assert!(asked("exit 1\n", "").is_empty());
+}

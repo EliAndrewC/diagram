@@ -29,6 +29,7 @@ serde_json = { workspace = true }
 l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
 l7r_gate_review_worlds = { path = "../../gate/crates/review_worlds" }
 # one feature set a library in every test build (feature 451 T325): named for `testkit` alone
+l7r_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
 l7r_gate_registry = { path = "../../gate/crates/registry", features = ["testkit"] }
 l7r_gate_research = { path = "../../gate/crates/research", features = ["testkit"] }
 l7r_held_git = { path = "../../guard/shared/held_git" }

@@ -22,6 +22,7 @@ use std::path::Path;
 
 use l7r_gate_land_run::{gate_row, push_row, push_rows};
 use l7r_gate_lane_batch::run::fixup::head::Lint;
+use l7r_project::listed::LANDING;
 use serde_json::json;
 
 use super::super::{
@@ -189,7 +190,10 @@ fn gates(tree: &Path, env: &[(&str, &str)]) -> Vec<String> {
     for (g, child) in begun {
         let (code, out, err) = crate::ask::outcome(child.and_then(l7r_os::spawn::Started::ended));
         if code > 0 {
-            let flight = l7r_gate_claims::claims::flight_live(tree).ok();
+            let flight = l7r_os::listed::told(tree, (LANDING, "claims-in-flight"), "").ok();
+            // no list of claims, none in flight
+            let flight = flight.map(Option::unwrap_or_default);
+            let flight = flight.map(|said| said.lines().map(str::to_owned).collect::<Vec<_>>());
             rows.extend(flight.and_then(|f| gate_row(g, &(out + &err), &f)));
         }
     }

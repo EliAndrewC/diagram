@@ -1,19 +1,21 @@
 // A change that still owes a claims check, held out before the gate. The landing would refuse such a change only within an attempt,
 // and after the whole gate where another claims check is in flight, which is an attempt lost for everything in it.
 //
-// A claim bears on a change as the gate itself reads it (`l7r_gate_claims::claims::owed_in`): by the claim's unit file, or by a
-// question page that its check reads and the change edited. The change is held out as a hold in the first pass holds one after the
+// Which claims those are the project says, by two lines of its list `.settings/project/landing.toml`: `claims-owed`, given the changed files,
+// names each claim owed and the files it is owed through, and `claims-judged` the claims the checks in flight judge. A project that lists
+// neither has no claims, and nothing is held. The change is held out as a hold in the first pass holds one after the
 // gate ([`super::out`]): it stays on `staging` and `develop` for the batch after its claims round is recorded, and the rest land
 // past it.
 //
-// A claim that a check in flight is judging (`claims::in_flight_keys`, the keys its bundle names) does not hold, because the gate
+// A claim that a check in flight is judging does not hold, because the gate
 // waits for that check, which may record it. One that no check in flight judges does hold, even while other checks run: the gate
-// would wait for those to the end and find this one still owed. A bundle whose keys cannot be read covers no claim.
+// would wait for those to the end and find this one still owed.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_claims::claims::Owed;
+use l7r_project::listed::LANDING;
+use serde_json::Value;
 
 use super::super::change_of;
 use super::HandIn;
@@ -31,6 +33,14 @@ pub(super) const COMMANDS: [&str; 4] = [
 // PROCESS: GUESS
 const NAMED: usize = 3;
 
+// A claim owed a check: its key, the reason, and which of the files asked about it is owed through.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Owed {
+    pub key: String,
+    pub why: String,
+    pub by: Vec<String>,
+}
+
 // What the hold reads, as functions so that a test can answer them: a change's files, the owed claims that some files bear on, the
 // claims that the checks in flight judge.
 pub(super) struct Reads<'a> {
@@ -41,21 +51,61 @@ pub(super) struct Reads<'a> {
 }
 
 // Each change of `todo` that bears on an owed claim no check in flight judges, by its index, and its row, read in the candidate
-// `tree`. A reading that fails holds nothing, since the gate still refuses behind it. Public for the lane's flow test.
+// `tree`. A reading that fails is said and holds nothing, since the gate still refuses behind it. Public for the lane's flow test.
 // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out
 #[must_use]
 pub fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
     let files = |h: &HandIn| change_of(tree, h, false).files;
-    let owed = |f: &[String]| l7r_gate_claims::claims::owed_in(tree, f).unwrap_or_default();
+    let owed = |f: &[String]| or_said(owed_in(tree, f));
     held_by(
         todo,
         &Reads {
             files: &files,
             owed: &owed,
             tree,
-            in_flight: &l7r_gate_claims::claims::in_flight_keys,
+            in_flight: &|tree| or_said(judged(tree)),
         },
     )
+}
+
+// What was read, or nothing where it could not be, why said on the runner's stderr.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+fn or_said<T: Default>(read: Result<T, String>) -> T {
+    read.unwrap_or_else(|why| {
+        eprintln!(
+            "lane: the claims a change owes could not be read, so none is held for one: {why}"
+        );
+        T::default()
+    })
+}
+
+// The claims that `files` owe a check in `tree`, as the project says them; none where it lists no claims.
+fn owed_in(tree: &Path, files: &[String]) -> Result<Vec<Owed>, String> {
+    let said = l7r_os::listed::told(tree, (LANDING, "claims-owed"), &files.join("\n"))?;
+    let rows: Vec<Value> = serde_json::from_str(said.as_deref().unwrap_or("[]"))
+        .map_err(|e| format!("the project's `claims-owed` gave no answer that reads: {e}"))?;
+    let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
+    let one = |row: &Value| Owed {
+        key: text(&row["key"]),
+        why: text(&row["why"]),
+        by: row["by"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(text)
+            .collect(),
+    };
+    Ok(rows.iter().map(one).collect())
+}
+
+// The keys of the claims that the checks in flight judge, a line each as the project says them.
+fn judged(tree: &Path) -> Result<BTreeSet<String>, String> {
+    let said = l7r_os::listed::told(tree, (LANDING, "claims-judged"), "")?;
+    Ok(said
+        .unwrap_or_default()
+        .lines()
+        .map(str::to_owned)
+        .collect())
 }
 
 // [`held`] over what `r` reads. The owed claims are asked for once, over every change's files together.

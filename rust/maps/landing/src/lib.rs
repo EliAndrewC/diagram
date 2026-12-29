@@ -18,13 +18,14 @@ pub mod work_budget_view;
 pub const NAME: &str = "l7r-maps-landing";
 
 // The verbs, by their names in the list.
-const VERBS: [&str; 12] = [
+const VERBS: [&str; 13] = [
     "cohort",
     "engine-files",
     "work-budget-view",
     "claims",
     "claims-carry",
     "claims-in-flight",
+    "claims-judged",
     "claims-owed",
     "claims-rekey",
     "open-claims",
@@ -57,6 +58,7 @@ fn run(root: &Path, args: &[String], input: &mut dyn Read) -> Reply {
         "work-budget-view" => work_budget_view::lines(root).map(|l| l.join("\n")),
         "claims-carry" => all(input).and_then(|of| claims::carry(&of)),
         "claims-in-flight" => claims::in_flight(root),
+        "claims-judged" => Ok(claims::judged(root)),
         "claims-owed" => all(input).and_then(|files| claims::owed(root, &files)),
         "open-claims" => all(input).and_then(|of| claims::open(root, &of)),
         "follow-ups" => all(input).and_then(|of| claims::follow_ups(root, &of)),
