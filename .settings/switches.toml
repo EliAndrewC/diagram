@@ -40,10 +40,10 @@ who = "Eli Courtwright"
 utc = "2026-12-20T20:37:30Z"
 
 [compiler-places]
-state = "9"
-why = "the GM, 2026-12-28 5:25 PM ET, at 6 builders: 'would going up to four or five, that sounds like something that we probably have space for if we only have six builders, right?' (five for a slow build's first, from three); the processor stood idle 26% of the time at 6 and 7"
+state = "12"
+why = "the GM, 2026-12-29: 'Like, literally just raise it and see what happens'; from 01:00Z to 17:00Z builds waited 339 minutes with 7 to 9 compilers running at most looks and the processor waited for 16% of that time; 12 with 8 builders (2026-12-21) was before the crates were split"
 who = "Eli Courtwright"
-utc = "2026-12-28T22:26:44Z"
+utc = "2026-12-29T17:16:38Z"
 
 [research-trees]
 state = "9"
