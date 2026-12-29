@@ -935,6 +935,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": ".settings/project/checks.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": ".settings/project/names.toml"
     },
     {
@@ -1152,6 +1156,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "532 T30"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": "532 T64"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
