@@ -1372,6 +1372,10 @@
       "name": "S2726"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2778"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/results/2026-12-23T17-31-51Z/commands.txt",
       "name": "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
     }
