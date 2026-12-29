@@ -88,3 +88,9 @@ The session's answer: yes, with every project mounted from the start, since a mo
 > let's say we want to add a new project to a running container. We can create that project at /newproject within the running container, which will not be visible on the host until the next time we happen to restart the container. And we can have the configuration for the container be updated so that the next time it does start, it will volume in the additional volume. But then there just is that period of time where we're working within the container rather than working on a volumed directory, even though the path is the same. So we don't even have to restart the container to add a new project to it, right?
 
 The session's answer: right. The one hazard: the mount comes only with a container made anew, and making it anew deletes what stood in the old one, so the project is pushed or copied to the host first, and that is a check of the tooling's and nobody's memory.
+
+## 2026-12-28, night ET: a new project is a link to the shared folder until the container is made anew (the GM's answer to the hazard above)
+
+> everything that I would create would be under /host-l7r-repo anyway, so maybe the solution is that on an existing container we make /newproject a symlink to /host-l7r-project/newproject and when the container is rebuilt that just becomes volumed in. That seems elegant.
+
+(The folder is /host-l7r-repo.) The session's answer: yes, better than its own; the files are on the host from the first minute, so no copy and no check before a remake is needed. While it is a link, git gives the real path (/host-l7r-repo/newproject) where the link was named, so Karo resolves a project's path before it compares any two; and the rule that nothing under /host-l7r-repo is edited from the diagram's container gives way for the projects Karo is told to work on.
