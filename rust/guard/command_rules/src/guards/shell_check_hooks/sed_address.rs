@@ -6,9 +6,8 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::spelled::{command_at, names};
 
-use super::{script_words_past, segments, Word};
+use super::{runs, segments, Word};
 
 // A script's raw text opening on an expansion that may be empty: `$n`, `${n}` or `$(...)`, quoted or not. `${n:?}`, `${n:-1}` and
 // `$((...))` (arithmetic, never empty) are none.
@@ -114,14 +113,6 @@ fn in_place_scripts(seg: &[Word], at: usize) -> Vec<String> {
     scripts
 }
 
-// Where `seg` runs sed: its command word, past the script's own words, the variables it sets and its wrappers, each with its own options (`xargs -0`,
-// `sudo -u x`).
-fn runs_sed(seg: &[Word]) -> Option<usize> {
-    let (past, words) = script_words_past(seg);
-    let at = command_at(&words);
-    names(words.get(at)?, "sed").then_some(past + at)
-}
-
 // The rule's problem with `cmd`, or None.
 pub(super) fn empty_address(cmd: &str) -> Option<String> {
     if !cmd.contains("sed") || !cmd.contains('$') {
@@ -130,7 +121,7 @@ pub(super) fn empty_address(cmd: &str) -> Option<String> {
     segments(&l7r_text::shape::strip_heredocs(cmd))
         .iter()
         .find_map(|seg| {
-            let at = runs_sed(seg)?;
+            let at = runs(seg, "sed")?;
             in_place_scripts(seg, at)
                 .into_iter()
                 .find(|w| BARE_OPENING.is_match(w).unwrap_or(false))

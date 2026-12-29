@@ -30,6 +30,10 @@
       "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`"
     },
     {
+      "file": "rust/gate/crates/measure/src/measure/builders_table.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
       "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.clock_read`"
     },
@@ -100,6 +104,10 @@
     {
       "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
     }
   ],
   "named_by": [
@@ -137,6 +145,8 @@
     "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
     "rust/gate/crates/core/src/measure/time_kind.rs",
     "rust/gate/crates/measure/src/measure.rs",
+    "rust/gate/crates/measure/src/measure/builders_table.rs",
+    "rust/gate/crates/measure/src/measure/builders_table/tests.rs",
     "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
     "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
     "rust/gate/crates/measure_time/src/measure/spent/tests.rs",
@@ -169,12 +179,21 @@
     "scripts/gates/callgrind.sh",
     "scripts/gates/last-run.sh",
     "scripts/hooks/lib/build-slot.sh",
+    "scripts/make/measure.mk",
     "tests/hooks/test-l7r-gate.5.sh"
   ],
   "names": [
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S135"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S1259"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S1274"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -234,7 +253,15 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "451 T08"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "451 T426"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "451 T522"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -362,6 +389,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/builders_table/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs"
     },
     {
@@ -395,6 +426,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S1259"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S1274"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -435,6 +470,470 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
       "name": "451 T522"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/b.py",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/b.py",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "501 T18"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "502 T20"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "502 T29"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "509 T48"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "511 T12"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "511 T13"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "511 T19"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "511 T21"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "511 T22"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "511 T27"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "511 T63"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "511 T76"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "511 T93"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "516 T03"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "516 T08"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "516 T19"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "516 T54"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/c.py",
+      "name": "519 T07"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "501 T18"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "502 T20"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "502 T29"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "509 T48"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "511 T12"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "511 T13"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "511 T19"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "511 T21"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "511 T22"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "511 T27"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "511 T63"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "511 T76"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "511 T93"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "516 T03"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "516 T08"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "516 T19"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "516 T54"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/d.py",
+      "name": "519 T07"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/g.py",
+      "name": "502 T20"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/g.py",
+      "name": "511 T13"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/g.py",
+      "name": "511 T22"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/g.py",
+      "name": "511 T63"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/g.py",
+      "name": "516 T03"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/g.py",
+      "name": "516 T19"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/g.py",
+      "name": "519 T07"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/h.py",
+      "name": "502 T20"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/h.py",
+      "name": "511 T13"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/h.py",
+      "name": "511 T22"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/h.py",
+      "name": "511 T63"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/h.py",
+      "name": "516 T03"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/h.py",
+      "name": "516 T19"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/h.py",
+      "name": "519 T07"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/k.py",
+      "name": "511 T19"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/k.py",
+      "name": "511 T76"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/k.py",
+      "name": "516 T08"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "501 T18"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "502 T20"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "502 T29"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "509 T48"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "511 T12"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "511 T13"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "511 T19"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "511 T21"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "511 T22"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "511 T27"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "511 T63"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "511 T76"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "511 T93"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "516 T03"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "516 T08"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "516 T19"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "516 T54"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/m.py",
+      "name": "519 T07"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "rust/gate/crates/measure/src/measure/builders_table.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/reaching.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "scripts/hooks/lib/tool-source.sh"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "S1274"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "497 T97"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "497 T99"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "499 T03"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "499 T72"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "501 T18"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "502 T20"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "502 T29"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "502 T52"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "503 T14"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "509 T34"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "509 T48"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "509 T58"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "511 T12"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "511 T13"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "511 T19"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "511 T21"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "511 T22"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "511 T27"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "511 T63"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "511 T76"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "511 T81"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "511 T93"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "516 T03"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "516 T08"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "516 T19"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "516 T54"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
+      "name": "519 T07"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
@@ -545,6 +1044,14 @@
     {
       "file": "rust/gate/crates/measure/src/measure.rs",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/builders_table.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/builders_table/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
       "file": "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
@@ -705,6 +1212,10 @@
     {
       "file": "scripts/hooks/lib/build-slot.sh",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
       "file": "tests/hooks/test-l7r-gate.5.sh",

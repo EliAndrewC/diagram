@@ -13,7 +13,8 @@ Lookups a session knows it needs go in one message; a run of single bare reads i
   shape, folded and background ones included. It refuses nothing.
 - `bar_rearmed`: a refusal clears the window and doubles the bar, to 6 at most; each call that is not a quick bare read lowers
   it by 1, so a batch lowers it once for each of its calls, to 3 at least.
-- `window_per_session`: each session has a window of its own, kept under its session id.
+- `window_per_session`: each session has a window of its own, and so has each agent it runs: kept under the session id, and for an
+  agent's call its agent id too.
 - `wake_count_logged`: at each Stop of the coordinating session, in a tree whose builder pool holds a builder's tree, the wake's kind,
   its tool-calling turns and its model calls go to the event log as one line, which `make task-time` reads. A wake is a task
   notification, a message from the GM, a Stop hook's re-prompt or a compaction. The session is told nothing of the count.

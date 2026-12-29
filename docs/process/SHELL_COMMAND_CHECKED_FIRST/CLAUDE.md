@@ -12,9 +12,12 @@ A Bash command that cannot work, or that parses into something its writer did no
   `-F <file>` or `--trailer`. Instead: that address; other trailers pass.
 - `cut_conflict`: a `git merge`, `cherry-pick` or `revert` piped into `head`, `tail` or `grep`. Instead: run it unpiped or into a
   log file, then `git diff --name-only --diff-filter=U`; with that check after it in the same command, the pipe passes.
-- `heredoc_prompt`: a command that holds `$$(` anywhere: in a heredoc, in quotes, in a comment. Instead: `$$''(` in single quotes;
+- `heredoc_prompt`: a command that holds `$$(`, `$${` or `$$[` anywhere: in a heredoc, in quotes, in a comment. Instead: `$$''(` in single quotes;
   `\$\$(` in double quotes or in a pattern of `grep` or `sed` (`\$\$\(` with `-E` or `-P`); for a heredoc, write the file with the Write or Edit tool and run it
-  in a command of its own.
+  in a command of its own. Also, outside a heredoc, a `{` in an expansion's default (`${n:-{}}`; instead `[ -n "$n" ] || n='{}'`) and a `$`
+  that ends a line continued by `\` (instead: one line, or a file).
+- `rm_prompt`: an `rm` or `rmdir` whose target is `$v/` and then a `*`, `?`, `[`, `{` or `$`; is `*` or `./*`; or is `<folder>/*` after a
+  `cd`. Instead: `${v:?}/...`; the folder's full path before the `*`.
 - `sed_address`: a `sed -i` whose script opens on a variable or a `$(...)` that may be empty. Instead: `${n:?}`, a substitution's
   result assigned to `n` first.
 - `whole_disk`: a `find`, `bfs`, `du`, recursive `grep` or `rg` over `/`, or over `.` after a `cd /`, and a `pkill -f` of a `find`.
@@ -31,4 +34,4 @@ A Bash command that cannot work, or that parses into something its writer did no
 **Passed**:
 
 - `escape`: `<command>  # SHELL_CHECK_OK: <reason>` passes a command that is right as written, whichever rule holds it; not of use
-  for `heredoc_prompt`.
+  for `heredoc_prompt` and `rm_prompt`, whose commands would stop on the prompt.

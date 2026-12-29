@@ -7,13 +7,38 @@ use std::path::Path;
 
 use serde_json::Value;
 
+use super::list_prices::{price, Unlisted};
 use super::report::weigh;
 use super::sources;
 
-// A line's tokens as fresh ones of the base model, by price; none where it holds no work.
-fn line(row: &Value) -> Option<f64> {
+// What a piece of work cost: its tokens as fresh ones of the base model, by price, and its models with no price of their own.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Cost {
+    pub tokens: f64,
+    pub unlisted: Unlisted,
+}
+
+impl Cost {
+    // Adds `counts` of `model`; a model that spent nothing is not named.
+    fn spend(&mut self, model: &str, counts: &sources::Counts) {
+        let p = price(model);
+        if !p.own && counts[1..].iter().any(|n| *n > 0) {
+            self.unlisted.insert(model.to_owned(), p.row);
+        }
+        self.tokens += weigh(model, counts);
+    }
+
+    fn add(&mut self, more: Self) {
+        self.tokens += more.tokens;
+        self.unlisted.extend(more.unlisted);
+    }
+}
+
+// What a line's work cost; none where it holds no work.
+fn line(row: &Value) -> Option<Cost> {
     let parts = row["parts"].as_array().filter(|p| !p.is_empty())?;
-    let one = |p: &Value| {
+    let mut cost = Cost::default();
+    for p in parts {
         let n = |k: &str| p["tokens"][k].as_i64().unwrap_or(0);
         let counts = [
             0,
@@ -23,16 +48,16 @@ fn line(row: &Value) -> Option<f64> {
             n("cache_read"),
             n("output"),
         ];
-        weigh(p["model"].as_str().unwrap_or_default(), &counts)
-    };
-    Some(parts.iter().map(one).sum())
+        cost.spend(p["model"].as_str().unwrap_or("a model not named"), &counts);
+    }
+    Some(cost)
 }
 
-// The tokens of each task in the log's `lines`, by its holder's name as the pool's log has it (`<feature> <tasks>`).
+// The cost of each task in the log's `lines`, by its holder's name as the pool's log has it (`<feature> <tasks>`).
 #[must_use]
-pub fn of_tasks(lines: impl Iterator<Item = String>) -> HashMap<String, f64> {
-    let mut whole: HashMap<String, (String, f64)> = HashMap::new();
-    let mut later: Vec<(String, String, f64)> = Vec::new();
+pub fn of_tasks(lines: impl Iterator<Item = String>) -> HashMap<String, Cost> {
+    let mut whole: HashMap<String, (String, Cost)> = HashMap::new();
+    let mut later: Vec<(String, String, Cost)> = Vec::new();
     let rows = lines.filter(|l| l.contains("\"parts\":[") && l.contains("\"tasks\":["));
     for row in rows.filter_map(|l| serde_json::from_str::<Value>(&l).ok()) {
         let Some(cost) = line(&row) else {
@@ -51,24 +76,24 @@ pub fn of_tasks(lines: impl Iterator<Item = String>) -> HashMap<String, f64> {
     }
     for (key, after, cost) in later {
         if let Some((_, sum)) = whole.get_mut(&key).filter(|(at, _)| after >= *at) {
-            *sum += cost;
+            sum.add(cost);
         }
     }
     whole.into_iter().map(|(k, (_, cost))| (k, cost)).collect()
 }
 
-// The tokens of the session that worked in the tree `tree` from `from` to `to`, its agents' with them, read from its transcripts under
+// The cost of the session that worked in the tree `tree` from `from` to `to`, its agents' with them, read from its transcripts under
 // `projects`: the log of finished tasks has no line of a research session. None where no transcript of it stands.
 #[must_use]
-pub fn of_session(projects: &Path, tree: &str, span: (f64, f64)) -> Option<f64> {
+pub fn of_session(projects: &Path, tree: &str, span: (f64, f64)) -> Option<Cost> {
     // Claude Code names a project's directory so
     let name = tree.replace(|c: char| !c.is_ascii_alphanumeric(), "-");
     let calls = sources::within(&projects.join(name), span);
-    let one = |(model, n): &(String, sources::Counts)| {
-        let [turns, fresh, short, long, read, output] = *n;
-        weigh(model, &[turns, fresh, short + long, 0, read, output])
-    };
-    (!calls.is_empty()).then(|| calls.iter().map(one).sum())
+    let mut cost = Cost::default();
+    for (model, [turns, fresh, short, long, read, output]) in &calls {
+        cost.spend(model, &[*turns, *fresh, short + long, 0, *read, *output]);
+    }
+    (!calls.is_empty()).then_some(cost)
 }
 
 #[cfg(test)]
@@ -102,7 +127,7 @@ mod tests {
         )
         .unwrap();
         let span = (epoch("2026-12-25T04:34:00Z"), epoch("2026-12-25T04:40:00Z"));
-        let price = |tree: &str| of_session(&dir, tree, span);
+        let price = |tree: &str| of_session(&dir, tree, span).map(|c| c.tokens);
         assert_eq!(price("/diagram/.worktrees/pages3"), Some(420.0));
         assert_eq!(price("/diagram/.worktrees/pages4"), None);
     }
@@ -147,7 +172,38 @@ mod tests {
         let got = of_tasks(lines.into_iter());
         assert_eq!(got.len(), 1, "{got:?}");
         // 100 + 40 * 5/4 + 200 * 0.2/4 + 10 * 20/4, and as much again with 20 of output
-        let off = (got["standalone S1"] - (210.0 + 260.0)).abs();
+        let off = (got["standalone S1"].tokens - (210.0 + 260.0)).abs();
         assert!(off < 1e-6, "{got:?}");
+        assert!(got["standalone S1"].unlisted.is_empty(), "{got:?}");
+    }
+
+    // Catches a task's price that rests on another model's and does not say so, in its own line or in the work since.
+    // Asserts BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts.
+    #[test]
+    fn a_task_s_models_with_no_price_are_named_unless_they_spent_nothing() {
+        let part = |model: &str, fresh: i64| {
+            format!(r#"{{"model":"{model}","tokens":{{"fresh":{fresh}}}}}"#)
+        };
+        let line = |more: &str, parts: &[String]| {
+            let parts = parts.join(",");
+            format!(
+                r#"{{"utc":"2026-12-26T01:00:00Z","feature":"standalone","tasks":["S1"]{more},"parts":[{parts}]}}"#
+            )
+        };
+        let own = [part("claude-sonnet-5-7", 100), part("<synthetic>", 0)];
+        let since = [
+            part("claude-opus-5-7", 100),
+            r#"{"tokens":{"fresh":4}}"#.to_owned(),
+        ];
+        let after = r#","after":"2026-12-26T01:00:00Z""#;
+        let got = of_tasks([line("", &own), line(after, &since)].into_iter());
+        let got = &got["standalone S1"];
+        let named = [
+            ("a model not named", "claude-opus-5-5"),
+            ("claude-opus-5-7", "claude-opus-5-6"),
+            ("claude-sonnet-5-7", "claude-sonnet-5-6"),
+        ];
+        assert_eq!(got.unlisted, named.map(|(m, r)| (m.to_owned(), r)).into());
+        assert!((got.tokens - 154.0).abs() < 1e-6, "{got:?}");
     }
 }

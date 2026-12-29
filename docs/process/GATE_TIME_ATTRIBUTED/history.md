@@ -110,3 +110,12 @@
 - **Rejected**: more taken out of that stretch. S2351 had done it: it reached `develop` at 12:05Z and the shared tools at 12:34Z, and the first three
   hand-ins on that build took 0.01 to 0.02 s. The 11 s measured after 10:18Z, when it was only handed in, were the old build's.
 - **Reopens**: a second or more at the median past a hand-in's `end` that neither `usage` nor `lane-start` holds.
+
+## One command prints the builders' table (2026-12-29, S1274)
+
+- **Weighed**: a further attempt after 451 T08, 451 T522 and S135, not enough because they book compile time to its run and list it, and
+  count no requests: the GM's table of 2026-12-23 (RN-249, RN-250), which sets them and the crates a change calls for beside the runs, stood in no report.
+- **Taken**: `compile_by_crate`: `make builders-table`, a row a task. A request is one `run` of a check. A crate is expected where the task's
+  commit changed it or one it builds on, and it was not built since in that hold, read from the compile lines' own `units`.
+- **Rejected**: the edits read from transcripts, as that day's scripts had them: they missed a file written by a script, and gave a range.
+- **Reopens**: a compile line that names no `units` on a green run, or a check whose repeated call writes lines under a `run` of its own.
