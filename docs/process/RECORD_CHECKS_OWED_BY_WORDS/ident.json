@@ -7,7 +7,8 @@
     {
       "kind": "event",
       "case": "`RECORD_CHECKS_OK` and `CHECK_NOT_OWED_OK` escapes above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-24); or a fault found in words the listing said owed nothing"
-    }
+    },
+    {"kind": "looks", "task": "F532.T93", "rule": "foreign_build_reasked", "figures": {"works": {"by_hand": "the session: lines of <git common dir>/l7r-lane/attempts/ written since the landing that hold `uncommitted code (` and name in the brackets only files, no Cargo.toml, under rust/maps/ or rust/gate/programs/ that the answer's table in rust/gate/crates/owed/src/answer_code.rs does not name; 0 on 2026-12-29, above 0 is a miss", "no_command": "no make target reads the attempts' logs or the kept answers for these words"}, "unbroken": {"by_hand": "the session: programs that record a record or claims answer (callers of `owed::answer` or `stamp_build`, or of a verb that does, outside tests) and stand under rust/maps/ or rust/gate/programs/ with no line in that answer's table; 0 on 2026-12-29, above 0 is a miss", "no_command": "which program hands a verb on is read in its code", "ongoing": true}, "used": {"by_hand": "the session: files of <git common dir>/record-checks/ whose `dirty` names a path under rust/maps/ or rust/gate/programs/; 0 of 22,002 with a `dirty` on 2026-12-29, below 1 at the third look is a miss", "no_command": "no make target reads the attempts' logs or the kept answers for these words"}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/core/src/record/units.rs decides what each change owes, and rust/gate/crates/owed/src/record/owed.rs lists it"},

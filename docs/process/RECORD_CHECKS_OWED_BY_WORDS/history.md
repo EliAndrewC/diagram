@@ -202,3 +202,13 @@
 - **Rejected**: a tick with a reason: it says that the check ran.
 - **Rejected**: the box left out: a forgotten check would look the same.
 - **Reopens**: a check found owed at a task's close whose box said that none was.
+
+## The project's own tools and the gate's programs (2026-12-29, 532 T93)
+
+- **Weighed**: a further attempt after 451 T224, not enough because of a plain bug, no test asking a path of the folders made since. The
+  rule knew another crate's code by `rust/gate/crates` and `rust/guard` alone, so an uncommitted file of
+  any package under `rust/maps` or `rust/gate/programs` counted as code of every answer. Seen in a test on the old code, in no log.
+- **Rejected**: leaving both folders out whole: `rust/maps/bundles` records the answers of an accepted round, `rust/maps/landing` runs the
+  claims commands, and the programs `rest` and `common` hand the verbs on, so their code can run in an answer.
+- **Taken**: both folders are other crates' code, the project's read from its list `tools`; the two tables name those four.
+- **Reopens**: a program that records an answer and that neither table names.

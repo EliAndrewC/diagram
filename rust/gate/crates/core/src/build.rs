@@ -143,8 +143,9 @@ pub fn dirty(build: &Value) -> Map<String, Value> {
 //   since whether a file is test-only is its `mod` line's `cfg`, not its name;
 // - a Markdown file anywhere else (`docs/guards.md`): no, it cannot run, and [`closure::gaps`] fails on a file a crate of the
 //   closure includes from outside it;
-// - a file of another crate of `rust/gate/crates` or of `rust/guard`: no, but for its `Cargo.toml` (a feature it turns on in a
-//   shared crate changes that crate for every verb);
+// - a file of another crate of `rust/gate/crates`, `rust/gate/programs`, `rust/guard` or a folder of the project's own tools (the list
+//   `tools` of `.settings/project/names.toml`): no, but for its `Cargo.toml` (a feature it turns on in a shared crate changes that
+//   crate for every verb). So a table names each program that hands its verbs on;
 // - anything else the launcher stamps (`rust/Cargo.toml`, `rust/Cargo.lock`, `.cargo/config.toml`, a file of `rust/gate`
 //   itself, a path this rule does not know): yes, since every verb may be built from it.
 #[must_use]
@@ -162,7 +163,10 @@ pub fn runs_in(path: &str, closure: &[&str]) -> bool {
     if is_a(path, "md") {
         return false;
     }
-    let anothers = under("rust/gate/crates") || under("rust/guard");
+    let anothers = ["rust/gate/crates", "rust/gate/programs", "rust/guard"]
+        .into_iter()
+        .chain(l7r_project::here().list("tools"))
+        .any(under);
     !anothers || path.ends_with("/Cargo.toml")
 }
 
@@ -522,7 +526,7 @@ mod tests {
     }
 
     // A dirty file mixes the answers its own closure's code can run in: a Markdown file the closure holds, a manifest of any crate and a
-    // path of no known crate, and never a `CLAUDE.md` or another crate's code.
+    // path of no known crate, and never a `CLAUDE.md` or another crate's code, a program's and the project's own tools' among them.
     // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
     fn a_dirty_file_mixes_only_the_answers_its_code_can_run_in() {
@@ -539,6 +543,13 @@ mod tests {
             ("rust/Cargo.lock", true),
         ] {
             assert_eq!((path, runs_in(path, CLOSURE)), (path, runs));
+        }
+        let tools = l7r_project::here().list("tools");
+        assert!(!tools.is_empty());
+        for dir in tools.into_iter().chain(["rust/gate/programs"]) {
+            let (code, manifest) = (format!("{dir}/x/src/lib.rs"), format!("{dir}/x/Cargo.toml"));
+            assert!(!runs_in(&code, CLOSURE) && runs_in(&manifest, CLOSURE));
+            assert!(runs_in(&code, &[&format!("{dir}/x")]));
         }
     }
 

@@ -385,6 +385,30 @@
   "names": [
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "rust/gate/programs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "rust/maps"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "rust/maps/bundles"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "rust/maps/landing"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "S125"
     },
     {
@@ -504,6 +528,10 @@
       "name": "528 T64"
     },
     {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "532 T93"
+    },
+    {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/gate/crates/bundle/src/record/bundle/check/behind.rs"
     },
@@ -530,6 +558,10 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/unowned/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/owed/src/answer_code.rs"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
@@ -581,7 +613,15 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/programs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/guard/shared/lane_facts/src/research_boxes.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/maps"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
@@ -598,6 +638,10 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "scripts/gates/entry-gate.sh"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "532 T93"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/measurements/2026-12-25/511-t56-record-owed-day/results.md",
