@@ -182,7 +182,8 @@ fn a_replay_is_held_to_the_same_minutes_in_any_task_but_a_measurement() {
             "{text}"
         );
         assert!(
-            text.contains("Name a sample of the cases first") && text.contains("TRIAL_OK="),
+            text.contains("Name a sample of the cases first")
+                && text.contains("TRIAL_OK=\"<reason: 2+ words, 8+ characters>\""),
             "{text}"
         );
     }

@@ -400,9 +400,7 @@ fn joined(mut spans: Vec<(f64, f64)>) -> f64 {
 
 // The refusal of `who`'s next call that `held` counts, `spent` minutes in.
 pub(crate) fn refusal(who: &str, held: Held, spent: f64) -> String {
-    let pass = format!(
-        "{TOKEN}=\"<reason>\" in the command, the reason two words or more and eight characters."
-    );
+    let pass = format!("{TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command.");
     if held == Held::Replays {
         return format!(
             "BLOCKED (builder-confine): {who} has waited {spent:.0} minutes on replays over past cases and callgrind runs, and {MOST_MIN:.0} is the most for all of a task's together.\n\nDecide on the cases judged so far, and say in the section or report how many of how many they are. Need the rest? Leave it running and do the plan section and the tests meanwhile, then read its output without waiting. Need another replay? Name a sample of the cases first, and have one process judge them all, not a start for each.\n\nNo replay, or one the change cannot be decided without: {pass}"
