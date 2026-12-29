@@ -321,6 +321,14 @@
       "name": "S1974"
     },
     {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "532 T33"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "532 T40"
+    },
+    {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/why.md",
       "name": ".claude/settings.json"
     },
