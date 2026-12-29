@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges -->"
     },
     {
+      "file": ".claude/agents/spec-amend.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->"
+    },
+    {
       "file": ".claude/agents/spec-fidelity.md",
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first -->"
     },
@@ -232,6 +236,7 @@
   ],
   "named_by": [
     ".claude/agents/plan-review.md",
+    ".claude/agents/spec-amend.md",
     ".claude/agents/spec-fidelity.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/instructions/builder/fix.md",
@@ -1102,6 +1107,10 @@
     {
       "file": ".claude/agents/plan-review.md",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges"
+    },
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
     },
     {
       "file": ".claude/agents/spec-fidelity.md",
