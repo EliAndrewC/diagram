@@ -669,6 +669,10 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/measurements/looks.jsonl",
+      "name": "docs/generated/claims-index.json"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/measurements/looks.jsonl",
       "name": "rust/gate/crates/owed/src/answer_code.rs"
     },
     {
