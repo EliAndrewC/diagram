@@ -44,7 +44,7 @@
   "source-applicability": {"model":"opus","effort":"high","why":"a judgment of a source; no lower tier tried","tried":"no","when":"","where":""},
   "source-filter": {"model":"opus","effort":"medium","why":"judges a source with no question in hand, and a wrong NOT-KEPT tells every later session to skip the page; no lower tier tried","tried":"no","when":"","where":""},
   "source-reader": {"model":"opus","effort":"high","why":"Sonnet missed known findings, NOT-FOUND on two claims whose passages Opus found","tried":"trial","when":"2026-09-19","where":"F251/research.md"},
-  "spec-amend": {"model":"opus","effort":"medium","why":"high was a guess and never measured; moved to medium ahead of its reading at the GM's word (2026-12-28, asked again 12-29); S2783 reads its live runs, ten first","tried":"no","when":"","where":""},
+  "spec-amend": {"model":"opus","effort":"low","why":"its effort was never measured; moved ahead of its reading at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); S2783 reads its live runs, ten first","tried":"no","when":"","where":""},
   "spec-cycle": {"model":"sonnet","effort":"medium","why":"moved to Sonnet ahead of its trial by the GM, 2026-12-28: runs the amend-and-judge loop, judging nothing itself; no run there yet when S2582 read the others","tried":"no","when":"","where":"S2653"},
   "spec-fidelity": {"model":"opus","effort":"high","why":"Sonnet missed known findings","tried":"trial","when":"2026-10-17","where":"F383/research.md"},
   "spec-fidelity-verify": {"model":"opus","effort":"high","why":"Opus at medium missed known findings","tried":"trial","when":"2026-09-19","where":"F251/research.md"},
