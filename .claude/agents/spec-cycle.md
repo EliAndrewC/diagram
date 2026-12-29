@@ -2,7 +2,7 @@
 name: spec-cycle
 description: Runs one spec or plan amendment from draft to FAITHFUL - dispatches spec-amend, spec-fidelity and each later round, writes the ledger rows, aligns the task line - and returns one line; the coordinating session's ONE dispatch for an amendment.
 model: sonnet
-effort: medium
+effort: low
 tools: Agent, SendMessage, Read, Grep, Bash, Edit
 omitClaudeMd: true
 ---
