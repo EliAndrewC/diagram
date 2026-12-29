@@ -36,7 +36,7 @@
   "research-pass": {"model":"opus","effort":"medium","why":"judges what a source attests; no lower tier tried","tried":"no","when":"","where":""},
   "restart-review": {"model":"opus","effort":"high","why":"judges in the session's place whether a stopped task's builders make progress; round-arbiter's tier (a GUESS)","tried":"no","when":"","where":""},
   "round-arbiter": {"model":"opus","effort":"high","why":"judges a process in the GM's place at a round cap, and its ruling binds; no lower tier tried","tried":"no","when":"","where":""},
-  "rule-check": {"model":"sonnet","effort":"high","why":"moved to Sonnet ahead of its trial by the GM, 2026-12-28: one change in five is read on Opus too","tried":"no","when":"","where":"S2592"},
+  "rule-check": {"model":"sonnet","effort":"medium","why":"high was a guess and never measured; moved to medium ahead of its reading at the GM's word (2026-12-28, asked again 12-29); S2783 reads its live runs, ten first","tried":"no","when":"","where":""},
   "session-desk": {"model":"sonnet","effort":"low","why":"low ahead of its reading: it acts in the live lane and cannot be replayed, so its live runs are read (S2782); 94 runs at medium cost 54 k in the middle, and measure-reader at low cost 23% less with no more missed (S2644)","tried":"no","when":"","where":"S2782"},
   "settlement-review": {"model":"sonnet","effort":"high","why":"Sonnet found the seeded fault in every run, as Opus did","tried":"trial","when":"2026-10-01","where":"F294/measure/T34-results.md"},
   "size-audit": {"model":"opus","effort":"high","why":"Sonnet found the seeded fault in 2 of 3 runs","tried":"trial","when":"2026-10-01","where":"F294/measure/T34-results.md"},
