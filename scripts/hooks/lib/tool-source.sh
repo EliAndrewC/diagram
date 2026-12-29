@@ -181,6 +181,16 @@ tools_ref() {
 # else: no setting turns the tools off (S2147). Read with no process started: the gate's every call in the clone asks it.
 tools_develop() { tools_ref "$1" develop; TOOLS_WANT=$TOOLS_REF; }
 
+# tools_run: TOOLS_RUN, the build that hooks and commands run: the running one where `make running-build` named one (tool-running.sh), else the
+# newest good one
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+tools_run() {
+  local s
+  TOOLS_RUN=$TOOLS/good
+  # by its own folder, `good.<commit>`, which is what the launchers know a kept build by
+  if { read -r s < "$TOOLS/running/commit"; } 2>/dev/null && [ -d "$TOOLS/good.$s" ]; then TOOLS_RUN=$TOOLS/good.$s; fi
+}
+
 # tools_first <file>: TOOLS_LINE, the file's first line, empty where it is missing
 tools_first() { TOOLS_LINE=; [ -r "$1" ] && read -r TOOLS_LINE < "$1"; return 0; }
 
@@ -238,7 +248,10 @@ tools_check() {
   # (`tools_holds`, 463 T147)
   [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$clone" ] && tools_holds "$TOOLS_LINE" "$clone" && return 0
   mkdir -p "$TOOLS" || return 0
-  [ "$TOOLS_LINE" = "$clone" ] || printf '%s\n' "$clone" > "$TOOLS/on"
+  if [ "$TOOLS_LINE" != "$clone" ]; then
+    printf '%s\n' "$clone" > "$TOOLS/on"
+    [ ! -e "$TOOLS/running/clone" ] || printf '%s\n' "$clone" > "$TOOLS/running/clone"
+  fi
   # a good build of develop's very tip is the same program whichever clone built it: stamped this clone's, so `tools_use` serves it
   tools_first "$TOOLS/good/commit"
   if [ "$TOOLS_LINE" = "$TOOLS_WANT" ]; then
@@ -327,8 +340,10 @@ tools_develop_wait() {
 # was a build from before it put every session on a tool that did not know the new layout (`make file-staged` refused 'a linked
 # tree, not the clone'); until a build of the new clone's develop passes, each tree runs its own. `l7r-guard.sh`'s hook reads the same.
 tools_use() {
-  local at=$TOOLS/good
-  ! tools_side_paths "$2" || at=$TOOLS/side/$2  # the search and browser programs' own place (tool-refresh.sh)
+  local at
+  tools_run; at=$TOOLS_RUN
+  # the search and browser programs' own place (tool-refresh.sh), the running build's where one is named
+  ! tools_side_paths "$2" || { at=$TOOLS/side/running.$2; [ "$TOOLS_RUN" != "$TOOLS/good" ] && [ -e "$at" ] || at=$TOOLS/side/$2; }
   TOOLS_BIN=
   tools_first "$TOOLS/on"
   [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" = "$1" ] && [ -x "$at/$2" ] || return 0
@@ -495,6 +510,8 @@ tools_which() {
   if tools_never "$tree"; then kept=1; fi
   if [ -z "$TOOLS_CLONE" ]; then TOOLS_LINE=
   else
+    # a call waits for no newer build than the one named as running: the refresh goes on beside it
+    tools_run; [ "$TOOLS_RUN" = "$TOOLS/good" ] || set -- "$1" "$2" "$3"
     if [ "${4:-}" = ahead ]; then tools_ahead "$TOOLS_CLONE" "$name"; else tools_check "$TOOLS_CLONE" ${4:-}; fi
     [ -z "$side" ] || { tools_side_start "$TOOLS_CLONE"; tools_side_paths "$name"; }  # the start's look at each of the two moved SIDE_PATHS
     tools_first "$TOOLS/on"
@@ -553,9 +570,9 @@ tools_no_compile() {
 tools_good() {
   local on
   TOOLS_BIN=
-  tools_first "$TOOLS/on"; on=$TOOLS_LINE
-  [ -n "$on" ] && [ -e "$on/.git" ] && [ -x "$TOOLS/good/$1" ] || return 1
-  tools_first "$TOOLS/good/clone"; [ "$TOOLS_LINE" = "$on" ] && TOOLS_BIN=$TOOLS/good/$1
+  tools_run; tools_first "$TOOLS/on"; on=$TOOLS_LINE
+  [ -n "$on" ] && [ -e "$on/.git" ] && [ -x "$TOOLS_RUN/$1" ] || return 1
+  tools_first "$TOOLS_RUN/clone"; [ "$TOOLS_LINE" = "$on" ] && TOOLS_BIN=$TOOLS_RUN/$1
 }
 
 # tools_behind <tree> <name> <subcommand> <stamp dir>: true where <tree>'s HEAD holds a change of the code <name> <subcommand> runs
@@ -563,7 +580,7 @@ tools_good() {
 # answer is kept by the build and HEAD, so a later call pays one `git rev-parse`
 tools_behind() {
   local tree=$1 sha head was= stamp
-  tools_first "$TOOLS/good/commit"; sha=$TOOLS_LINE
+  tools_run; tools_first "$TOOLS_RUN/commit"; sha=$TOOLS_LINE
   [ -n "$sha" ] && head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && [ "$sha" != "$head" ] || return 1
   tools_crate_of "$2" "$3"; stamp=$4/.tools-behind.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}
   [ ! -r "$stamp" ] || read -r was < "$stamp"

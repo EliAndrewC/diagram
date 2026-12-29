@@ -436,7 +436,8 @@ _build_slot_gate() {
 # It sets BUILD_SLOT_FIRST too: 1 where no such mark stands and the tree is held by one of the priority's first (`first`, 511 T22).
 # PROCESS: COMPILER_PLACES_SHARED.awaited_is_critical
 build_slot_critical_of() {
-  local ask=${L7R_TOOLS_DIR:-${real:-$HOME}/.cache/l7r-tools}/good/l7r-rust
+  local ask=${L7R_TOOLS_DIR:-${real:-$HOME}/.cache/l7r-tools}/running/l7r-rust
+  [ -x "$ask" ] || ask=${ask%/running/*}/good/l7r-rust
   BUILD_SLOT_CRITICAL=${L7R_BUILD_CRITICAL:-} BUILD_SLOT_FIRST=
   [ -z "${BUILD_SLOT_CRITICAL//[[:space:]]/}" ] && [ -z "${L7R_BUILD_SLOT_HELD:-}" ] && [ -x "$ask" ] || return 0
   L7R_GATE_TREE=$1 "$ask" critical < /dev/null > /dev/null 2>&1 && BUILD_SLOT_CRITICAL=1
@@ -518,7 +519,7 @@ cargo_log_apart() {
 build_slot_writer() {
   local gate=${L7R_TOOL_PHASE_GATE:-}
   if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
-    gate=$2/good/l7r-gate; [ -x "$gate" ] || gate=$1/tool/l7r-gate
+    gate=$2/running/l7r-gate; [ -x "$gate" ] || gate=$2/good/l7r-gate; [ -x "$gate" ] || gate=$1/tool/l7r-gate
   fi
   printf '%s\n' "$gate"
 }

@@ -191,9 +191,9 @@ impl Config {
             ),
             gate: set("SCRATCH_SWEEP_GATE").map_or_else(
                 || {
-                    set("L7R_TOOLS_DIR")
-                        .map_or_else(|| home.join(".cache/l7r-tools"), PathBuf::from)
-                        .join("good/l7r-gate")
+                    let tools = set("L7R_TOOLS_DIR")
+                        .map_or_else(|| home.join(".cache/l7r-tools"), PathBuf::from);
+                    l7r_os::kept_build::link(&tools).join("l7r-gate")
                 },
                 PathBuf::from,
             ),

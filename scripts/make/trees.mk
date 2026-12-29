@@ -49,3 +49,7 @@ layout-restore:  ## [project] THE MOVE UNDONE (feature 463 T116, plan D6; step 7
 .PHONY: project-add
 project-add:   ## [project] a project added to this running container, with no remake: its folder under the laptop's shared one where there is none, a link to it at its path (AT=, else /<NAME>), and its row in this tree's .settings/project/projects.toml, to be landed with your work; run again for a listed one, as after a remake that did not mount it, it makes the link alone; refused where something else stands at the path; which other project is worked is that file's other=, changed by hand (F532.T42)   NAME=<project> [AT=<its path>] [FOLDER=<its folder's name>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" project-add "$$NAME" "$(AT)" "$(FOLDER)"
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+.PHONY: running-build
+running-build:   ## [project] the one build of the tools that every project's hooks and commands run: which it is, the newest good one, and the kept ones; TO= moves it, forward or back, and nothing else does; refused for a build that is not on develop, is not kept whole or does not start; with none named yet, develop's newest good build runs (F532.T33)   [TO=<commit>|newest|back]
+	@"$$(git rev-parse --show-toplevel)/scripts/hooks/lib/tool-running.sh" "$(TO)"

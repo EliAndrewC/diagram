@@ -70,3 +70,13 @@ the commit that added it. Such a tie is so caught within one look. SC-003 is rea
 The general part moves to a factory package or page and its callers follow; the rest stays. The tasks leave the rows of
 `.settings/split/by-hand.json` alone, since they would all edit that file; T30 takes them out.
 
+<!-- plan-archive: archived 2026-12-29 -->
+### T21 repair r763 (check-4725: a shell write of `.settings/project/guards.toml` passed as no guard write)
+
+**Small change.** T21 put `guards.toml` on the list of guard files (`guard_files::named`), and `make-only-hooks` keeps name lists of its own for the shell's writes, `GUARD_FILE` and `GUARD_NAMES`, which did not get it; T21's builder ran the changed crates' tests alone, so the test in `command_rules` that holds the lists together ran first at the correctness tier. Both lists now name the file, and so does `files_held` in `docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md`. Every other file that `named` holds passes the same test, so no other site lacks a name; the test now also asks a write by the bare name after a `cd`, the one form that shows a name missing from `GUARD_NAMES`. The lists stay apart: the patterns are searched in a command's text, where a path may be in pieces, and `named` judges one whole path. Mended beside it: `make project-add` (T42) handed `NAME`, a free-text variable, to the shell through make, which kept section 6 of `tests/hooks/test-make-only-hooks.sh` red; its recipe now names the shell's own variable.
+
+**Aims.** (1) No complaint: a red test, `a_write_the_walk_cannot_place_is_a_guard_write_for_every_guard_file`, in check-4725 and on develop alone. (2) It counts nothing; it is one file missing from two lists. (3) The missing name is the cause and is added; the test over every held file keeps the next one from being left out.
+
+### T21 Approach (checklist part A)
+
+The small change above; nothing is left.

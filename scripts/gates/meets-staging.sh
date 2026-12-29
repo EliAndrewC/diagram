@@ -15,7 +15,8 @@ gate="$here/l7r-gate.sh"
 # THE COPY KEPT WITH DEVELOP'S TOOLS BUILD ANSWERS, where it serves this tree's repository: it starts its program at once. The tree's own
 # launcher first finds which build fits the tree's sources, some 15 processes that took 7 to 10 s of LIMIT on a busy machine (S8). Read by
 # the shell alone, no process started; a tree with no such copy asks its own launcher.
-kept="${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good" at='' main=''
+kept="${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/running" at='' main=''
+[ -e "$kept/commit" ] || kept="${kept%/*}/good"
 [ ! -f "$here/../../.git" ] || read -r _ at < "$here/../../.git"
 [ ! -r "$kept/main-checkout" ] || read -r main < "$kept/main-checkout"
 ask=$gate

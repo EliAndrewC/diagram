@@ -122,3 +122,15 @@
 - **Rejected**: the kept build always: an own build made since may hold the change the tree is trying.
 - **Rejected**: the build that the lane's runner names, taken by every call: it would pass by the check that a kept build knows the command.
 - **Reopens**: a record misread by a tree's own old build, or a call whose tree's own newer build was passed over.
+
+## The running build is named, and moved by one command (2026-12-28, F532.T33)
+
+- **Weighed**: hooks and commands following `develop`'s newest good build within minutes, as `guard_from_develop` has had it since
+  2026-11-29, against one build that stays until we move it, which 532 FR-024 asks for once several projects share the tools.
+- **Taken**: `running_build_named`: a link beside `good`, moved by `make running-build` alone. `develop`'s refresh goes on beside it.
+- **Taken**: with none named, the newest good build runs, as before. Until the move the tools' own repository is the only project, and
+  its fixes are to reach every session in minutes. The move (F532.T40) names the first.
+- **Rejected**: a build named as this lands: each fix of a tool would wait for a move made by hand, with no other project to protect.
+- **Rejected**: a builder's tree held to the running build: it tries a change of the tools, which that build lacks.
+- **Reopens**: a build that ran in place of the one named, or a fault mended on `develop` that stood for a day because nobody moved the
+  running build.

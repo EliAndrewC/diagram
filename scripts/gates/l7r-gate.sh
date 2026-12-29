@@ -74,16 +74,28 @@ case ${1:-} in record|page-session|arbiter|push-checks) export L7R_RECORD_PLACES
 # PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 # THE COPY KEPT WITH DEVELOP'S TOOLS BUILD (`tools_shell`, ../hooks/lib/tool-refresh.sh), which the hooks' guards ask: it runs the
 # programs beside its `scripts/` and builds nothing. The tree it answers for is the one the build came from (`clone`), else the main
-# checkout it serves; an engine, of which no build is kept, is that tree's own launcher's.
+# checkout it serves, or the tree another project's Makefile names in L7R_PROJECT_TREE (F532.T33); an engine, of which no build is kept, is that tree's own launcher's.
 if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/l7r-gate" ]; then
   at=; [ -r "$TREE/clone" ] && read -r at < "$TREE/clone"
   [ -n "$at" ] && [ -e "$at/.git" ] || read -r at < "$TREE/main-checkout"
-  case ${BIN##*/}:${1:-} in
+  [ ! -e "${L7R_PROJECT_TREE:-/}/.git" ] || at=$L7R_PROJECT_TREE
+  # another project has no launcher of ours to hand the search and browser programs on to: the kept program itself, the running build's
+  # first. Its engines are its own, built by its own Makefile
+  side= engine=exec
+  if [ "$at" = "${L7R_PROJECT_TREE:-}" ]; then
+    not_here() { echo "l7r-gate: refused - '$2' is an engine of the project's own, and this build holds none: its own Makefile builds and runs it" >&2; exit 1; }
+    engine=not_here
+    case ${BIN##*/} in l7r-browser|l7r-embed)
+      for d in "${TREE%/*}/side/running.${BIN##*/}" "${TREE%/*}/side/${BIN##*/}"; do side=$d/${BIN##*/}; [ ! -x "$side" ] || break; done
+      [ -x "$side" ] || { echo "l7r-gate: refused - no ${BIN##*/} is kept in ${side%/*}; any call of it in the tools' own project builds it" >&2; exit 1; } ;;
+    esac
+  fi
+  case ${side:+kept}${BIN##*/}:${1:-} in
     l7r-browser:*) exec "$at/scripts/gates/l7r-gate.sh" browser "$@" ;;
     l7r-embed:*) exec "$at/scripts/gates/l7r-gate.sh" embed "$@" ;;
-    l7r-gate:building-maps|l7r-gate:hamlet) exec "$at/scripts/gates/l7r-gate.sh" "$@" ;;
+    l7r-gate:building-maps|l7r-gate:hamlet) $engine "$at/scripts/gates/l7r-gate.sh" "$@" ;;
   esac
-  BIN=$TREE/${BIN##*/}
+  BIN=${side:-$TREE/${BIN##*/}}
   [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || { printf '%s\n' "$BIN"; exit 0; }
   L7R_GATE_BUILD=; [ -r "$BIN.build.json" ] && L7R_GATE_BUILD=$(< "$BIN.build.json")
   export L7R_GATE_BUILD L7R_GATE_TREE="$at" L7R_GATE_FRESH="$BIN" L7R_GATE_STARTED="$BIN"
@@ -284,7 +296,8 @@ if [ "$TOOLS_WHICH" = kept ]; then
   # a light tree and a paperwork one stand at older commits: the kept build their sources match goes first, the match kept in the
   # tree's target or, a paperwork tree having none, its own git directory
   match=
-  if [ -n "$SIDE" ]; then :
+  tools_run
+  if [ -n "$SIDE" ] || [ "$TOOLS_RUN" != "$TOOLS/good" ]; then :  # a build named as running is every such tree's
   elif tools_paper "$TREE"; then match="$TOOLS_PAPER/.tools-same.$SHARED$TAG"
   elif tools_light "$TREE"; then match="$TARGET/tool/.tools-same.$SHARED$TAG"; fi
   use_kept() {

@@ -76,7 +76,7 @@ const LISTED: &str = "LISTED - a page the modal's Drawing: names - how our maps 
 // <key> <out>`), so that the gate never compiles a browser.
 #[cfg(not(test))]
 fn crop_command(root: &Path) -> Command {
-    let mut cmd = Command::new(tree_of(root).join("scripts/gates/l7r-gate.sh"));
+    let mut cmd = Command::new(l7r_os::kept_build::launcher(&tree_of(root)));
     cmd.args(["browser", "crop"]);
     cmd
 }

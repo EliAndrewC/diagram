@@ -409,6 +409,9 @@ tools_prune() {
   # are kept, and starts others by its own path.
   local keep=${L7R_TOOLS_KEEP:-8} n=0 pins=" $* " w h f d targets=${L7R_TOOLS_TARGETS:-$HOME/.cache/l7r-cargo-target}
   [ "$keep" -ge 2 ] 2>/dev/null || keep=2
+  # the running build and the one before it (tool-running.sh), however old
+  # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+  for f in running running.before; do tools_first "$TOOLS/$f/commit"; pins="$pins $TOOLS_LINE"; done
   while read -r w h; do
     case $w in
       worktree) f=$h ;;
@@ -570,7 +573,7 @@ tools_side_build() {
     fi
     rm -f "$dir/failed.$b"
     # the one before it stays: a search server started from it may start itself again by its own path
-    ls -1dt "$dir/$b".*/ 2>/dev/null | tail -n +3 | xargs -r -d '\n' rm -rf
+    ls -1dt "$dir/$b".*/ 2>/dev/null | tail -n +3 | grep -vxF -e "$dir/$(readlink "$dir/running.$b" 2>/dev/null)/" -e "$dir/$(readlink "$dir/before.$b" 2>/dev/null)/" | xargs -r -d '\n' rm -rf
     echo "l7r-tools: develop's ${sha:0:10} is $b's build"
   done
   tools_replaced "$tgt"

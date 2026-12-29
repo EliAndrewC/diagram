@@ -52,12 +52,12 @@ fn free(dir: &Path) -> Option<f64> {
     text.lines().last()?.trim().parse().ok()
 }
 
-// The guard that sweeps: the shared tools' last good build, which moves on with `develop`, else the one beside the runner's own `exe`.
+// The guard that sweeps: the shared tools' running build (`l7r_os::kept_build`), else the one beside the runner's own `exe`.
 fn guard(exe: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
     let set = |k: &str| env(k).filter(|v| !v.is_empty()).map(PathBuf::from);
     let tools = set("L7R_TOOLS_DIR").or_else(|| Some(set("HOME")?.join(".cache/l7r-tools")));
     tools
-        .map(|t| t.join("good/l7r-guard"))
+        .map(|t| l7r_os::kept_build::link(&t).join("l7r-guard"))
         .into_iter()
         .chain([exe.with_file_name("l7r-guard")])
         .find(|p| p.is_file())

@@ -14,6 +14,10 @@
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
+      "file": "rust/guard/shared/os/src/kept_build.rs",
+      "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "rust/guard/src/bounded.rs",
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.over_bound_passes"
     },
@@ -70,6 +74,10 @@
       "citation": "#   PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
+      "file": "scripts/hooks/l7r-hook",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "scripts/hooks/l7r-kept.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
@@ -79,11 +87,15 @@
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
-      "file": "scripts/hooks/lib/tool-source.sh",
-      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+      "file": "scripts/hooks/lib/tool-running.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "scripts/hooks/lib/tool-source.sh",
@@ -96,10 +108,22 @@
     {
       "file": "scripts/hooks/lib/tool-source.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "scripts/land-tooling.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/make/trees.mk",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     }
   ],
   "named_by": [
@@ -124,6 +148,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs",
     "rust/gate/crates/lane_tier/src/snapshot/untested.rs",
     "rust/guard/shared/base/src/kept_tree.rs",
+    "rust/guard/shared/os/src/kept_build.rs",
     "rust/guard/src/bounded.rs",
     "scripts/container/setup-dev-env.sh",
     "scripts/gates/callgrind.sh",
@@ -132,8 +157,10 @@
     "scripts/hooks/l7r-hook",
     "scripts/hooks/l7r-kept.sh",
     "scripts/hooks/lib/tool-refresh.sh",
+    "scripts/hooks/lib/tool-running.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/land-tooling.sh",
+    "scripts/make/trees.mk",
     "tests/hooks/test-l7r-gate.17.sh",
     "tests/hooks/test-l7r-gate.19.sh",
     "tests/hooks/test-l7r-guard.sh",
@@ -226,6 +253,14 @@
       "name": "528 T48"
     },
     {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "532 T33"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "532 T40"
+    },
+    {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": ".tooling/logs/review-ledger"
     },
@@ -255,11 +290,23 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "scripts/hooks/lib/tool-running.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "tests/hooks/test-one-build.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S1974"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "532 T33"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "532 T40"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
@@ -316,6 +363,10 @@
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
+      "file": "rust/guard/shared/os/src/kept_build.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "rust/guard/src/bounded.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
     },
@@ -365,6 +416,10 @@
     },
     {
       "file": "scripts/hooks/l7r-hook",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/hooks/l7r-hook",
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
@@ -377,15 +432,31 @@
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-running.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "scripts/hooks/lib/tool-source.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "scripts/land-tooling.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/make/trees.mk",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "tests/hooks/test-l7r-gate.17.sh",
@@ -406,6 +477,10 @@
     {
       "file": "tests/hooks/test-l7r-hook.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
+    },
+    {
+      "file": "tests/hooks/test-l7r-hook.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "tests/hooks/test-one-build.sh",

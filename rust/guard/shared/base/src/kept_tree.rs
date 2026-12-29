@@ -16,24 +16,27 @@ pub const MARK: &str = "main-checkout";
 #[must_use]
 pub fn files(tree: impl Into<PathBuf>) -> PathBuf {
     let tree = tree.into();
+    let project = std::env::var_os("L7R_PROJECT_TREE").map(PathBuf::from);
     std::env::current_exe()
         .ok()
-        .and_then(|exe| kept(&exe, &tree))
+        .and_then(|exe| kept(&exe, &tree, project.as_deref()))
         .unwrap_or(tree)
 }
 
-// The kept build that `exe` stands in, where its scripts serve `tree`. It is named by the link `good` where one stands, never by its
+// The kept build that `exe` stands in, where its scripts serve `tree`. It is named by the link that runs, `running` or `good`, never by its
 // own directory `good.<commit>`: a guard writes these paths into commands and loops that outlive the build, which is removed once
-// enough newer ones are kept.
-fn kept(exe: &Path, tree: &Path) -> Option<PathBuf> {
+// enough newer ones are kept. `project` is the main checkout of another project whose hooks started that build (`L7R_PROJECT_TREE`, set by
+// `scripts/hooks/l7r-hook`): it holds no scripts of its own, so the build serves it too.
+fn kept(exe: &Path, tree: &Path, project: Option<&Path>) -> Option<PathBuf> {
     let dir = exe.parent()?;
+    let told = project.is_some_and(|p| p == tree);
     let serves = |d: &Path| {
-        std::fs::read_to_string(d.join(MARK)).is_ok_and(|t| Path::new(t.trim_end()) == tree)
+        std::fs::read_to_string(d.join(MARK)).is_ok_and(|t| told || Path::new(t.trim_end()) == tree)
     };
     if !serves(dir) {
         return None;
     }
-    let link = dir.with_file_name("good");
+    let link = l7r_os::kept_build::link(dir.parent()?);
     let built = dir
         .file_name()
         .is_some_and(|n| n.to_string_lossy().starts_with("good."));
@@ -57,13 +60,18 @@ mod tests {
         let (main, build) = (Path::new("/repo"), d.path().join("good.0123"));
         let exe = build.join("l7r-guard");
         std::fs::create_dir_all(&build).unwrap();
+        let kept = |e: &Path, t: &Path| super::kept(e, t, None);
         assert_eq!(kept(&exe, main), None, "no scripts kept in the build");
         std::fs::write(build.join(MARK), "/repo\n").unwrap();
         assert_eq!(kept(&exe, Path::new("/fixture")), None);
         assert_eq!(kept(&exe, main), Some(build.clone()), "no link yet");
         let link = d.path().join("good");
         std::os::unix::fs::symlink("good.0123", &link).unwrap();
-        assert_eq!(kept(&exe, main), Some(link));
+        assert_eq!(kept(&exe, main), Some(link.clone()));
+        // another project's main checkout, named by its hooks, is served by the same build; a fixture beside it is not
+        let other = Some(Path::new("/other"));
+        assert_eq!(super::kept(&exe, Path::new("/other"), other), Some(link));
+        assert_eq!(super::kept(&exe, Path::new("/fixture"), other), None);
         // a build still being checked reads its own files, never the last good one's
         let new = d.path().join("new.develop");
         std::fs::create_dir_all(&new).unwrap();

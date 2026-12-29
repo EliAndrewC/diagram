@@ -140,11 +140,11 @@ fn a_new_program_among_the_kept_tools_is_seen_whichever_name_started_the_watch()
     for d in ["good", "good.aaaa", "tool"] {
         std::fs::create_dir_all(at(d)).unwrap();
     }
-    std::fs::write(at("running"), "one program").unwrap();
+    std::fs::write(at("me"), "one program").unwrap();
     let new = |started: &str| {
         let started = at(started).display().to_string();
         let env = |n: &str| (n == "L7R_GATE_STARTED").then(|| started.clone());
-        outrun(&env, &at("running"))
+        outrun(&env, &at("me"))
     };
     // none laid yet
     assert!(!new("good/l7r-gate"));
@@ -153,7 +153,12 @@ fn a_new_program_among_the_kept_tools_is_seen_whichever_name_started_the_watch()
     std::fs::write(at("good/l7r-gate"), "two program").unwrap();
     assert!(new("good/l7r-gate") && new("good.aaaa/l7r-gate"));
     assert!(!new("tool/l7r-gate"));
-    assert!(!outrun(&|_| None, &at("running")));
+    // the build named as running is the one followed, not the newest
+    std::fs::create_dir(at("running")).unwrap();
+    std::fs::write(at("running/commit"), "aaaa").unwrap();
+    std::fs::write(at("running/l7r-gate"), "one program").unwrap();
+    assert!(!new("good/l7r-gate") && !new("good.aaaa/l7r-gate"));
+    assert!(!outrun(&|_| None, &at("me")));
 }
 
 // Catches a watch that restarts at each of the day's builds, and one that never does.

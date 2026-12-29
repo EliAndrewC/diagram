@@ -42,14 +42,15 @@ pub const STANDS_S: f64 = 1800.0;
 // The line of the watchdog's log that says a watch took a new build unasked.
 pub const TOOK: &str = "took-build";
 
-// The kept tools' current `l7r-gate`, for a process that their launcher started from them (`L7R_GATE_STARTED`, `good/l7r-gate` or
+// The kept tools' running `l7r-gate` (`l7r_os::kept_build`), for a process that their launcher started from them (`L7R_GATE_STARTED`, `good/l7r-gate` or
 // `good.<commit>/l7r-gate`). None for a tree's own build or a test, which follow no kept tools.
 fn kept(env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
     let started = PathBuf::from(env("L7R_GATE_STARTED")?);
     let dir = started.parent()?;
     let name = dir.file_name()?.to_str()?;
+    let tools = dir.parent()?;
     (name == "good" || name.starts_with("good."))
-        .then(|| dir.with_file_name("good").join("l7r-gate"))
+        .then(|| l7r_os::kept_build::link(tools).join("l7r-gate"))
 }
 
 // Whether the kept tools' program is another than `running`. One that is not there, as while a new build is laid, is no new one.

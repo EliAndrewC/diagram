@@ -55,7 +55,20 @@ serves() { # <kept build>: it has scripts, of the tools' own tree, for this main
   [ -x "$1/scripts/hooks/l7r-kept.sh" ] && read -r on < "$t/on" && [ -e "$on/.git" ] \
     && read -r at < "$1/clone" && [ "$at" = "$on" ] && read -r at < "$1/main-checkout" && [ "$at" = "$m" ]
 } 2>/dev/null
-if serves "$t/good"; then k=$t/good/scripts; fi
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+# THE RUNNING BUILD (F532.T33), where `make running-build` named one (lib/tool-running.sh), is asked in place of develop's newest
+g=$t/good; [ ! -e "$t/running/commit" ] || g=$t/running
+# ANOTHER PROJECT'S SETTINGS START THIS FILE FROM THE RUNNING BUILD ITSELF, having no `scripts/` of their own:
+# `~/.cache/l7r-tools/running/scripts/hooks/l7r-hook <event>`. The main checkout is then the one that build serves, and the guards are
+# told the project's own, read from its `.git` with no process started
+unset L7R_PROJECT_TREE
+case $d in "$t"/running/scripts/hooks)
+  { read -r m < "$t/running/main-checkout"; } 2>/dev/null
+  p=${CLAUDE_PROJECT_DIR:-}
+  if [ -f "$p/.git" ]; then read -r _ p < "$p/.git"; p=${p%/.git/worktrees/*}; fi
+  if [ -e "$p/.git" ] && ! [ "$p" -ef "$m" ]; then export L7R_PROJECT_TREE="$p"; fi ;;
+esac
+if serves "$g"; then k=$g/scripts; fi
 if [ "${1:-}" = setup ]; then
   s=$k/container/setup-dev-env.sh
   { [ -n "$k" ] && [ -f "$s" ] && bash -n "$s" 2>/dev/null; } || s=$m/scripts/container/setup-dev-env.sh
@@ -85,7 +98,7 @@ E
 earlier() { # e: the scripts of the newest kept build whose guard is not the program that crashed (builds share one, hard-linked)
   while IFS= read -r e; do
     e=${e%/}
-    if serves "$e" && [ -x "$e/l7r-guard" ] && ! cmp -s "$e/l7r-guard" "$t/good/l7r-guard"; then e=$e/scripts; return 0; fi
+    if serves "$e" && [ -x "$e/l7r-guard" ] && ! cmp -s "$e/l7r-guard" "$g/l7r-guard"; then e=$e/scripts; return 0; fi
   done << E
 $(ls -1dt "$t"/good.*/ 2>/dev/null)
 E
@@ -102,7 +115,7 @@ if [ "$rc" = 99 ]; then
       rc=$now
       # logged here, since the main checkout's copy, which logs a crash it meets, is not asked
       printf '%s' "$in" | bash -c 'INPUT=$(cat); . "$1"; guard_log l7r-guard develop-crashed "$2" develop-crashed' - "$e/hooks/lib/guardlog.sh" \
-        "develop's guard ($t/good/l7r-guard) exit $code on ${1:-}; the build before it (${e%/scripts}) answered (S94)" > /dev/null 2>&1 ;;
+        "develop's guard ($g/l7r-guard) exit $code on ${1:-}; the build before it (${e%/scripts}) answered (S94)" > /dev/null 2>&1 ;;
     esac
   fi
   rm -f "$said"
@@ -112,7 +125,7 @@ case $rc in
   82) exit 2 ;;
   97) export L7R_GUARD_PAST_BOUND=1 ;;
   99) ;;  # its guard crashed, and it said so; no earlier build answered
-  *) n="l7r-hook: develop's scripts in $t/good/scripts failed on ${1:-} (exit $rc), so $h answered: \`sh -n\` its l7r-kept.sh, and fix it on develop"
+  *) n="l7r-hook: develop's scripts in $g/scripts failed on ${1:-} (exit $rc), so $h answered: \`sh -n\` its l7r-kept.sh, and fix it on develop"
     echo "$n" >&2
     # the next command that runs the tools says it (scripts/gates/l7r-gate.sh)
     [ -e "$t/notice" ] || { echo "$n" > "$t/notice"; } 2>/dev/null ;;

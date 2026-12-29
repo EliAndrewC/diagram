@@ -23,16 +23,15 @@ use super::staging_start::{named_tasks, now, subject_tasks, DEVELOP, STAGING};
 // What the tools are built from or run by.
 const TOOLS: [&str; 4] = ["rust/gate", "rust/guard", "scripts", "Makefile"];
 
-// The file that names the commit of the tools' last good build (`scripts/hooks/lib/tool-source.sh`, THE LAYOUT).
+// The file that names the commit of the build of the tools that runs (`l7r_os::kept_build`;`scripts/hooks/lib/tool-source.sh`, THE LAYOUT).
 #[must_use]
 pub fn build_file() -> PathBuf {
     let set = |k: &str| l7r_text::env::opt(k).filter(|v| !v.is_empty());
-    set("L7R_TOOLS_DIR")
-        .map_or_else(
-            || PathBuf::from(set("HOME").unwrap_or_default()).join(".cache/l7r-tools"),
-            PathBuf::from,
-        )
-        .join("good/commit")
+    let tools = set("L7R_TOOLS_DIR").map_or_else(
+        || PathBuf::from(set("HOME").unwrap_or_default()).join(".cache/l7r-tools"),
+        PathBuf::from,
+    );
+    l7r_os::kept_build::link(&tools).join("commit")
 }
 
 // The commit the tools are built from: the last good build's, else develop's tip where that file cannot be read or names no commit
@@ -135,7 +134,7 @@ impl ToolWaits {
             format!("{} {}", h.feature, h.task)
         };
         Some(format!(
-            "it waits on {name}, whose hand-in {} changed the tools and is not in their shared build yet, the only one a light tree runs; it waits for the promotion of staging and the build of it (S1630)",
+            "it waits on {name}, whose hand-in {} changed the tools and is not in their shared build yet, the only one a light tree runs; it waits for the promotion of staging and the build of it, and where `make running-build` names an older build, for that to be moved (S1630)",
             h.sha.get(..10).unwrap_or(&h.sha)
         ))
     }

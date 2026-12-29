@@ -10,6 +10,7 @@ pub mod file_swap;
 pub mod held;
 pub mod html_text;
 pub mod iso;
+pub mod kept_build;
 pub mod listed;
 pub mod log;
 pub mod made;

@@ -516,14 +516,14 @@ fn rebuilt(env: &Env) -> Option<PathBuf> {
     (running != there).then_some(exe)
 }
 
-// The path a sampler watches for its next build: that of the shared tools' `good` link where `exe` sits in a versioned build beside
+// The path a sampler watches for its next build: that of the shared tools' link that runs (`l7r_os::kept_build`: `running`, else `good`) where `exe` sits in a versioned build beside
 // it (`<tools>/good.<commit>/l7r-gate`, the `good` link naming the newest), else `exe` itself. `current_exe` resolves the link, and
 // a versioned file is never written again, so a sampler watching `exe` there would never see a build.
 pub(super) fn stable(exe: &Path) -> PathBuf {
     let linked = || {
         let dir = exe.parent()?;
         dir.file_name()?.to_str()?.strip_prefix("good.")?;
-        let path = dir.parent()?.join("good").join(exe.file_name()?);
+        let path = l7r_os::kept_build::link(dir.parent()?).join(exe.file_name()?);
         path.exists().then_some(path)
     };
     linked().unwrap_or_else(|| exe.to_path_buf())

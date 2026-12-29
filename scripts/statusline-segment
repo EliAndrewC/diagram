@@ -17,7 +17,8 @@
 # `<home>/.cache/l7r-tools/good/`), never cargo or make; no build there prints nothing. A BUILD FROM BEFORE 470 T162 refuses
 # `--cached` (exit 2, its usage), so its refusal falls back to the plain `lane segment` (470 T163), the refusal's usage never shown.
 cd "${BASH_SOURCE[0]%/*}/.." 2>/dev/null || exit 0
-gate=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-gate
+gate=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/running/l7r-gate  # the build named as running (F532.T33)
+[ -x "$gate" ] || gate=${gate%/running/*}/good/l7r-gate
 [ -x "$gate" ] || exit 0
 # seconds, `FRESH` and `STALE` of `segment/kept.rs`
 fresh=10 stale=120

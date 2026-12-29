@@ -75,7 +75,7 @@ is "print-fresh" "$TOOLS/good/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate check)"
 is "a clone that is gone: the main checkout" "gate check tree=$M build=id" "$(echo /gone > "$G/clone"; gate check; echo "$C" > "$G/clone")"
 stub "$C/scripts/gates/l7r-gate.sh" clone-launcher
 is "an engine is the tree's own launcher's" "clone-launcher browser lit|" "$(gate browser lit < /dev/null)"
-is "the hamlet driver too" "clone-launcher hamlet x|" "$(gate hamlet x < /dev/null)"
+engine=hamlet; is "the other engine too" "clone-launcher $engine x|" "$(gate "$engine" x < /dev/null)"
 is "the embedder too" "clone-launcher embed x|" "$(gate embed x < /dev/null)"
 git -C "$C" checkout -q -- .
 is "the guard log's entry names the main checkout" "guard-tree=$M" "$(
@@ -190,6 +190,64 @@ echo "$S1" > "$G/commit"; tools_shell_none "$G"; tools_refresh "$C" "$S1" > /dev
 is "a build kept before its scripts were" "$M" "$(cat "$TOOLS/good/main-checkout" 2>/dev/null)"
 tools_shell_none "$TOOLS/good.$S2"; echo "$S2" > "$TOOLS/good.$S2/commit"; tools_refresh "$C" "$S2" > /dev/null 2>&1
 has "a refusal is the tools' notice" "its hooks' shell has a syntax error in scripts/hooks/lib/guardlog.sh, so every hook runs develop's last good one" "$(cat "$TOOLS/notice" 2>/dev/null)"
+
+echo "6b. the running build: named by one command, run by every hook and command, moved by nothing else"
+# Asserts HOOK_AND_GUARD_BRANCH.running_build_named: red where a call follows develop's newest once a build is named, where the refresh or
+# the pruning takes it away, or where a build that passed no promotion is named
+running() { L7R_TOOLS_DIR="$TOOLS" "$ROOT/scripts/hooks/lib/tool-running.sh" "$@" 2>&1; }
+at() { readlink "$TOOLS/running" 2>/dev/null; }
+git -C "$C" branch -f develop "$S2"; echo "$C" > "$TOOLS/on"
+for s in "$S1" "$S2"; do
+  programs "$TOOLS/good.$s"; echo "$s" > "$TOOLS/good.$s/commit"
+  printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$L7R_GUARD_TREE"; exit ${GUARD_RC:-0}\n' "${s:0:10}" > "$TOOLS/good.$s/l7r-guard"
+done
+ln -sfn "good.$S2" "$TOOLS/good"
+has "none named: said, develop's newest" "${S2:0:10}, develop's newest good build; none is named" "$(running)"
+hook PreToolUse; is "...and run" "${S2:0:10} PreToolUse|$M 0" "$OUT $RC"
+has "one is named" "running-build: ${S1:0:10} of " "$(running "$S1")"
+has "...with the newest beside it" "newest good build: ${S2:0:10}, 1 commits on" "$(running)"
+hook PreToolUse; is "a hook runs it, not the newest" "${S1:0:10} PreToolUse|$M 0" "$OUT $RC"
+( . "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_good l7r-guard; echo "$TOOLS_BIN"; tools_use "$C" l7r-gate; echo "$TOOLS_BIN"
+  tools_clone_of() { tools_common_of "$1"; TOOLS_CLONE=$C; } # (no registry stands here to name it)
+  tools_check() { echo "check ${2:-none}"; }; tools_ahead() { echo waited; }; tools_which "$C" l7r-gate tools wait; echo "$TOOLS_BIN" ) > "$TMP/runs"
+is "the launchers run it, and wait for no newer build" "$TOOLS/good.$S1/l7r-guard $TOOLS/good.$S1/l7r-gate check none $TOOLS/good.$S1/l7r-gate" "$(paste -sd' ' "$TMP/runs")"
+tools_refresh "$C" "$S2" > /dev/null 2>&1; touch -d '9 days ago' "$TOOLS/good.$S1"
+for i in 1 2 3 4; do mkdir -p "$TOOLS/good.x$i"; done
+L7R_TOOLS_KEEP=2 L7R_TOOLS_TARGETS="$TMP/none.d" tools_prune "$C" "$S2"
+is "develop's refresh and the pruning leave it" "good.$S1 yes" "$(at) $([ -e "$TOOLS/running/commit" ] && echo yes)"
+git -C "$C" checkout -q --detach "$S2" 2>/dev/null; git -C "$C" commit -q --allow-empty -m "not promoted"; S5=$(git -C "$C" rev-parse HEAD)
+programs "$TOOLS/good.$S5"
+has "refused: a build not on develop" "is not on develop, so it passed no promotion" "$(running "$S5")"
+has "refused: no such commit" "no build is 'nonsense'" "$(running nonsense)"
+has "refused: none kept" "has no kept build" "$(running "$(git -C "$C" rev-parse "$S1^")")"
+has "refused: one that does not start" "failed l7r-guard --self-check" "$(GUARD_RC=1 running newest)"
+is "...and nothing moved" "good.$S1" "$(at)"
+mv "$TOOLS/running.log" "$TMP/log"; mkdir "$TOOLS/running.log"; running newest > /dev/null
+is "a move cut short leaves the build that ran" "good.$S1" "$(at)"; rmdir "$TOOLS/running.log"; mv "$TMP/log" "$TOOLS/running.log"
+running newest > /dev/null; is "...and the same command again makes it whole: moved forward" "good.$S2" "$(at)"
+running back > /dev/null; is "and back" "good.$S1" "$(at)"
+is "each move is a line of the log" 3 "$(wc -l < "$TOOLS/running.log")"
+mkdir -p "$TOOLS/side"; for s in "$S1" "$S2"; do mkdir -p "$TOOLS/side/l7r-embed.$s"; cp "$TOOLS/good/l7r-rust" "$TOOLS/side/l7r-embed.$s/l7r-embed"; echo "$C" > "$TOOLS/side/l7r-embed.$s/clone"; done
+ln -sfn "l7r-embed.$S2" "$TOOLS/side/l7r-embed"
+running newest > /dev/null; running back > /dev/null
+is "the search program is the one that build holds" "$TOOLS/side/running.l7r-embed/l7r-embed l7r-embed.$S1" \
+  "$( . "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_use "$C" l7r-embed; echo "$TOOLS_BIN $(readlink "$TOOLS/side/running.l7r-embed")")"
+is "...and the one before it is named, which the pruning spares" "l7r-embed.$S2" "$(readlink "$TOOLS/side/before.l7r-embed")"
+
+echo "6c. another project, with no scripts of its own: its hook settings and its small Makefile start the running build"
+P="$TMP/other"; git init -q "$P"; git -C "$P" commit -q --allow-empty -m base; git -C "$P" worktree add -q --detach "$P/w"
+printf 'export L7R_PROJECT_TREE := $(CURDIR)\ncheck:\n\t@%s/running/scripts/gates/l7r-gate.sh check x\n' "$TOOLS" > "$P/Makefile"
+other() { OUT=$(printf '%s' "$IN" | L7R_TOOLS_DIR="$TOOLS" CLAUDE_PROJECT_DIR="$1" "$TOOLS/running/scripts/hooks/l7r-hook" PreToolUse 2>/dev/null); RC=$?; }
+other "$P"; is "its hook: the running guard, told the project" "${S1:0:10} PreToolUse|$P 0" "$OUT $RC"
+other "$P/w"; is "...from a work tree of it, its main checkout" "${S1:0:10} PreToolUse|$P 0" "$OUT $RC"
+GUARD_RC=2 other "$P"; is "...a block is a block" 2 "$RC"
+other "$C"; is "the tools' own project is served as before" "${S1:0:10} PreToolUse|$M 0" "$OUT $RC"
+is "its make: the running gate, answering for the project" "gate check x tree=$P build=id" "$(make -s -C "$P" check)"
+own() { L7R_PROJECT_TREE="$P" "$TOOLS/running/scripts/gates/l7r-gate.sh" "$@" 2>&1; }
+is "its record search: the kept program, with no launcher in the project" "rust x" "$(own embed x)"
+has "a program that is not kept is refused in words" "no l7r-browser is kept" "$(own browser x)"
+has "an engine is its own Makefile's" "is an engine of the project's own" "$(own "$engine" x)"
+rm -f "$TOOLS/running" "$TOOLS/running.before"
 
 echo "7. the setup: provisioned once for each copy of it, whichever copy a session runs"
 SD="$TMP/stamps"; mkdir -p "$SD"

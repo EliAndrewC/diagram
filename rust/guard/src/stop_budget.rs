@@ -76,7 +76,7 @@ fn shipped() -> PathBuf {
     let set = |name: &str| std::env::var_os(name).map(PathBuf::from);
     let tools =
         || set("L7R_TOOLS_DIR").unwrap_or_else(|| set("HOME").unwrap().join(".cache/l7r-tools"));
-    set("GUARD").unwrap_or_else(|| tools().join("good/l7r-guard"))
+    set("GUARD").unwrap_or_else(|| l7r_os::kept_build::link(&tools()).join("l7r-guard"))
 }
 
 // One Stop of the guard on `input`, its logs and state kept in `log`: its CPU seconds and its seconds waiting. It must have ended as a

@@ -87,10 +87,10 @@ pub struct Process {
     pub retry_wait: Duration,
 }
 
-// The program that starts the browser: the launcher of the tree `root` is in.
+// The program that starts the browser: the launcher for the tree `root` is in.
 #[must_use]
 pub fn launcher(root: &Path) -> PathBuf {
-    l7r_gate_core::record::repo::tree_of(root).join("scripts/gates/l7r-gate.sh")
+    l7r_os::kept_build::launcher(&l7r_gate_core::record::repo::tree_of(root))
 }
 
 impl Process {

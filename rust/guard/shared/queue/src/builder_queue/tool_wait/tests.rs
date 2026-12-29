@@ -49,7 +49,7 @@ fn a_light_task_waits_until_the_build_holds_the_hand_in_it_waited_for() {
     );
     let tip = git(&clone, &["rev-parse", STAGING]);
     let before = git(&clone, &["rev-parse", DEVELOP]);
-    let why = format!("it waits on S1522, whose hand-in {} changed the tools and is not in their shared build yet, the only one a light tree runs; it waits for the promotion of staging and the build of it (S1630)", &tip[..10]);
+    let why = format!("it waits on S1522, whose hand-in {} changed the tools and is not in their shared build yet, the only one a light tree runs; it waits for the promotion of staging and the build of it, and where `make running-build` names an older build, for that to be moved (S1630)", &tip[..10]);
     let held = Some(("T01".to_owned(), why));
     assert_eq!(asked(&clone, &["T01"], ""), held);
     // promoted, its build still the one before

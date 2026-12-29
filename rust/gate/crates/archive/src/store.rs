@@ -46,7 +46,7 @@ pub fn git_env(token: &str) -> Vec<(String, String)> {
 #[must_use]
 pub fn token(root: &Path) -> String {
     token_from(
-        &l7r_gate_core::record::repo::tree_of(root).join("scripts/gates/l7r-gate.sh"),
+        &l7r_os::kept_build::launcher(&l7r_gate_core::record::repo::tree_of(root)),
         &l7r_gate_core::record::repo::mirror_of(root),
     )
 }

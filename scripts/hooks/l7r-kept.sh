@@ -12,6 +12,8 @@
 # POSIX sh, and apart from l7r-guard.sh: every hook call pays for it, and that file is bash, which takes about 2 ms longer to start.
 k=${0%/scripts/hooks/*}
 read -r L7R_GUARD_TREE < "$k/main-checkout"; export L7R_GUARD_TREE
+# another project's main checkout, where its hook settings started this copy (scripts/hooks/l7r-hook, F532.T33)
+[ -z "${L7R_PROJECT_TREE:-}" ] || L7R_GUARD_TREE=$L7R_PROJECT_TREE
 # the hook's mark goes no further, as in l7r-guard.sh: a suite or a watchdog the guard starts is no hook's call
 said=${L7R_GUARD_CRASH_SAID:-}; unset L7R_GUARD_HOOK L7R_GUARD_CRASH_SAID
 "$k/l7r-guard" "$@"

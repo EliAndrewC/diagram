@@ -17,6 +17,10 @@ The guards and gate tools every call runs, and the scripts that start them, are 
 - `over_bound_passes`: a hook's call whose guard would hold more than 500 MB (a GUESS, `MOST` in `rust/guard/src/bounded.rs`) ends by itself
   with exit 97. No other copy is asked: the call goes through unguarded, its reader is told, and the guard log has it as `past-bound`.
 - `failed_build_falls_back`: while `develop`'s last build of the tools stands failed, the last build that passed goes on running.
+- `running_build_named`: once `make running-build TO=<commit>|newest|back` has named a build, that one runs for every project's hooks and
+  commands, in place of `develop`'s newest, and nothing else moves it. It is a kept build that `develop` holds and that starts. With no
+  `TO=` the command says which build runs. Until one is named, `develop`'s newest good build runs. A builder's tree may still run the
+  kept build nearest its own code, or its own.
 - `failed_build_opens_repair`: a tip of `develop` whose tools do not build for its code opens one repair, handed out before other work; a
   later failing tip joins it, and a good build closes it unless a builder holds it. A build stopped by a signal, or short of disk or
   memory, opens none and is started again after 10 minutes (a GUESS).
