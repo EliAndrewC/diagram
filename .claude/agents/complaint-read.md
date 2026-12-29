@@ -2,7 +2,7 @@
 name: complaint-read
 description: Tries, as one who chose and built nothing, the number a complaint of the GM's is judged by, and once that number passes tries to prove the complaint NOT done - started by the lane's runner on `make complaints`, never dispatched by hand.
 model: opus
-effort: high
+effort: medium
 tools: Read, Grep, Bash
 omitClaudeMd: true
 ---

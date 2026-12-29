@@ -5,7 +5,7 @@
   "claims-triage": {"model":"opus","effort":"medium","why":"impl-drift's question pre-sorted, a judgment; no lower tier tried","tried":"no","when":"","where":""},
   "close-out-runner": {"model":"sonnet","effort":"medium","why":"one mechanical step of the saved close-out workflow, judging nothing; process-measurer's tier (a GUESS)","tried":"no","when":"","where":""},
   "complaint-count": {"model":"opus","effort":"medium","why":"chooses the number a complaint of the GM's is judged by, and counts its sources (a GUESS)","tried":"no","when":"","where":""},
-  "complaint-read": {"model":"opus","effort":"high","why":"tries that number and proves a mend wrong, in the GM's place; restart-review's tier (a GUESS)","tried":"no","when":"","where":""},
+  "complaint-read": {"model":"opus","effort":"medium","why":"high was a guess and never measured; moved to medium ahead of its reading at the GM's word (2026-12-28, asked again 12-29); S2783 reads its live runs, ten first","tried":"no","when":"","where":""},
   "decision-quiz-grader": {"model":"session","effort":"session","why":"grading an answer in other words is judgment, tried on the session's model","tried":"live","when":"2026-12-12","where":"docs/process/audits/decision-quiz-agents.md"},
   "decision-quiz-reader": {"model":"sonnet","effort":"medium","why":"answers a quiz from its bundle alone, reading; the tier of the trial's readers (a GUESS)","tried":"no","when":"","where":""},
   "decision-quiz-writer": {"model":"session","effort":"session","why":"writing a key is judgment, tried on the session's model","tried":"live","when":"2026-12-12","where":"docs/process/audits/decision-quiz-agents.md"},
