@@ -238,6 +238,8 @@ fn a_coverage_run_writes_its_family_s_build_and_each_crate_s_run() {
     // the family's build counts the crates cargo compiled, a run none
     let counted: Vec<&Value> = lines.iter().map(|l| &l["compiled"]).collect();
     assert_eq!(counted, [&Value::from(1), &Value::Null]);
+    // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive.
+    assert!(lines.iter().all(|l| l["drive"] == "laptop"), "{lines:?}");
     // a failing crate's run says its code
     std::fs::write(world.target.join("failtest"), "").unwrap();
     let fresh = world.map(|w| World {

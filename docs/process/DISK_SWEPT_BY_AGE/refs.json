@@ -59,6 +59,10 @@
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.outside_swept_too"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age"
     },
     {
@@ -148,6 +152,10 @@
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.outside_swept_too"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
@@ -252,6 +260,10 @@
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.only_under_root"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.outside_swept_too"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs",
@@ -575,6 +587,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "name": "S2305"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "S2737"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
@@ -1172,6 +1188,10 @@
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
+      "rule": "DISK_SWEPT_BY_AGE.outside_swept_too"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
       "rule": "DISK_SWEPT_BY_AGE.snapshots_by_age"
     },
     {
@@ -1252,6 +1272,10 @@
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "rule": "DISK_SWEPT_BY_AGE.outside_swept_too"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
       "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
     },
     {
@@ -1281,6 +1305,10 @@
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo/tests.rs",
       "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.outside_swept_too"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo/tests.rs",
@@ -1340,6 +1368,10 @@
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs",
+      "rule": "DISK_SWEPT_BY_AGE.outside_swept_too"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs",
       "rule": "DISK_SWEPT_BY_AGE.scratch_moved"
     },
     {
@@ -1385,6 +1417,10 @@
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/tests.rs",
       "rule": "DISK_SWEPT_BY_AGE.only_under_root"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.outside_swept_too"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/tests.rs",

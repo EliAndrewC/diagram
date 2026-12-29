@@ -15,6 +15,7 @@ publish = false
 reads = [".settings/knobs.json", ".settings/CLAUDE.md", ".settings/sheets/"]
 readers = [
     "knobs::tests::the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own",
+    "knobs::tests::the_builds_outside_take_builder_trees_or_none_and_an_absolute_folder",
     "knobs::tests::every_setting_has_its_place_and_every_sheet_its_setting",
 ]
 

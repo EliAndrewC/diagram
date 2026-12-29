@@ -24,6 +24,8 @@ l7r_text = { path = "../../../guard/shared/text" }
 l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+# which drive a build's folder is on (`phase.rs`)
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 serde_json = { workspace = true }
 

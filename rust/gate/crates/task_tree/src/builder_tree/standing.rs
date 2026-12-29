@@ -8,6 +8,7 @@ use std::process::Command;
 
 use l7r_gate_core::Reply;
 use l7r_lane::lane_log;
+use l7r_lane_facts::builds_outside;
 use l7r_records::features::marks;
 use l7r_text::builder_pool::{self, Tree};
 
@@ -22,11 +23,14 @@ use crate::{git, reply};
 const TOOLS_ROLES: [&str; 7] = builder_pool::ROLES;
 
 // The size of a tree's build cache as `du -sh` says it, `none` where there is none.
-fn cache_size(cache: &Path) -> String {
+pub(super) fn cache_size(cache: &Path) -> String {
     if !cache.is_dir() {
         return "none".to_owned();
     }
-    let out = Command::new("du").arg("-sh").arg(cache).output();
+    let out = Command::new("du")
+        .arg("-sh")
+        .arg(builds_outside::real(cache))
+        .output();
     size_word(&out.map(|o| text(&o.stdout)).unwrap_or_default())
 }
 
@@ -81,7 +85,7 @@ fn find(trees: &[Tree], arg: &str) -> Option<usize> {
 pub(super) fn forget(p: &Pool, env: &Env, tree: &Path, why: &str) -> PathBuf {
     git(&p.clone, &["worktree", "prune"]);
     let cache = builder_pool::cache(&env.cache, tree);
-    let _ = std::fs::remove_dir_all(&cache);
+    let _ = builds_outside::removed(&cache);
     note(p, env, "drop", tree, why);
     cache
 }

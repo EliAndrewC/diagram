@@ -77,6 +77,7 @@ const LOOSE: u64 = 1_000_000;
 const KEPT: &str = "l7r-tmp-kept";
 
 // The sweep's knobs.
+#[derive(Clone)]
 pub(crate) struct Knobs {
     pub incremental: Duration,
     pub old: Duration,
@@ -232,7 +233,44 @@ struct Round<'a> {
     cut: bool,
 }
 
-impl Round<'_> {
+impl<'a> Round<'a> {
+    fn new(c: &'a Config, now: SystemTime, act: bool) -> Self {
+        Self {
+            c,
+            now,
+            act,
+            began: Instant::now(),
+            sums: [(0, 0); PARTS.len()],
+            lines: Vec::new(),
+            skipped: Vec::new(),
+            reached: Vec::new(),
+            folders: 0,
+            cut: false,
+        }
+    }
+
+    // The build directories on the external drive, before those here, which are more and would leave them no time: the bytes freed on each
+    // drive, by its folder. They are kept apart from the sums of this sweep, which are the laptop's disk's.
+    // PROCESS: DISK_SWEPT_BY_AGE.outside_swept_too
+    fn outside(&mut self) -> serde_json::Value {
+        let mut freed = serde_json::Map::new();
+        for o in self.c.outside_there() {
+            let _ = std::fs::create_dir_all(&o.state);
+            let mut there = Round {
+                began: self.began,
+                ..Round::new(&o, self.now, self.act)
+            };
+            there.trees();
+            self.lines.push(format!(
+                "  {:>9}  on {}",
+                gb(there.freed()),
+                o.cargo.display()
+            ));
+            freed.insert(o.cargo.display().to_string(), json!(there.freed()));
+        }
+        freed.into()
+    }
+
     fn before(&self, age: Duration) -> SystemTime {
         self.now.checked_sub(age).unwrap_or(UNIX_EPOCH)
     }
@@ -623,19 +661,9 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
     }
     let sweep = || {
         let live = live_paths(&c.proc)?;
-        let mut round = Round {
-            c,
-            now,
-            act,
-            began: Instant::now(),
-            sums: [(0, 0); PARTS.len()],
-            lines: Vec::new(),
-            skipped: Vec::new(),
-            reached: Vec::new(),
-            folders: 0,
-            cut: false,
-        };
+        let mut round = Round::new(c, now, act);
         let before = super::super::disk::free(&c.cargo);
+        let outside = round.outside();
         round.sweep(&live);
         let took = round.began.elapsed();
         let written = if act {
@@ -655,6 +683,7 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
                 "tmp_free_after": super::super::disk::free(&c.tmp),
                 "freed": json!({(passed::DISKS[0]): freed[0], (passed::DISKS[1]): freed[1]}),
                 "passed": over,
+                "outside": outside,
             });
             record(c, &line)
         } else {

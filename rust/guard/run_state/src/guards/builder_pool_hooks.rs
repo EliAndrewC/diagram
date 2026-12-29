@@ -31,6 +31,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_lane_facts::builds_outside::real;
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::builder_pool;
@@ -148,7 +149,13 @@ pub(crate) fn refusal(
                 "mv" if t.into => None,
                 _ => pool
                     .iter()
-                    .any(|p| chill::chills(&path, &p.tree, &builder_pool::cache(cache, &p.tree)))
+                    .any(|p| {
+                        let cache = builder_pool::cache(cache, &p.tree);
+                        // the folder on the external drive that a linked cache leads to, too
+                        [real(&cache), cache]
+                            .iter()
+                            .any(|c| chill::chills(&path, &p.tree, c))
+                    })
                     .then_some(REMOVE),
             }
         })

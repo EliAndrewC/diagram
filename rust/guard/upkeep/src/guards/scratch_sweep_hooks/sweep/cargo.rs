@@ -13,7 +13,7 @@
 //
 // What at the cache's root is no build directory goes once idle past the threshold and held by none: a loose file (`loose`), and a
 // shell of cargo's markers alone (`shell`). The root's own `CACHEDIR.TAG` stays, since it marks the whole cache as one to backup
-// tools.
+// tools, and so does the external drive's marker.
 //
 // The live trees: a tree's build directory is named for its basename, so a worktree made outside the clones directory builds into a
 // directory shared by every tree of that name. A name any registered worktree of the mirror or a clone still has is live, and so are a
@@ -99,14 +99,14 @@ pub(super) const STRAY: &str =
     "a loose file no build reads or writes (at the cache's root, or a profile at a coverage directory's target top)";
 
 // The loose files idle since `cutoff` (a held one is left out with every plan's, `items`): every file at the cache's root but
-// `CACHEDIR.TAG`, and a `*.profraw` at the top of a build directory's `cover-<family>/target/`. No build
+// `CACHEDIR.TAG` and the external drive's marker, and a `*.profraw` at the top of a build directory's `cover-<family>/target/`. No build
 // reads or writes such a file.
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) fn loose(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
     let mut found: Vec<PathBuf> = Vec::new();
     for (entry, name, meta) in children(&c.cargo) {
         if !meta.is_dir() {
-            if name != MARKERS[1] {
+            if name != MARKERS[1] && name != l7r_lane_facts::builds_outside::MARKER {
                 found.push(entry);
             }
             continue;

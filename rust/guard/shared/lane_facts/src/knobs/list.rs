@@ -13,6 +13,8 @@ use std::sync::{Arc, LazyLock};
 use l7r_text::kept_text;
 use serde_json::{Map, Value};
 
+use crate::builds_outside;
+
 // The list, under the tree that holds the record.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant
 pub const LIST: &str = ".settings/knobs.json";
@@ -50,6 +52,10 @@ pub enum Takes {
     Whole,
     // `number`: a number, 0 or more, a decimal point allowed.
     Number,
+    // `trees`: pool trees by name, a space between, none of them a tool's; or `none`.
+    Trees,
+    // `folder`: an absolute path.
+    Folder,
 }
 
 impl Takes {
@@ -68,6 +74,8 @@ impl Takes {
             "count" => Some(Self::Count),
             "whole" => Some(Self::Whole),
             "number" => Some(Self::Number),
+            "trees" => Some(Self::Trees),
+            "folder" => Some(Self::Folder),
             _ => None,
         }
     }
@@ -128,6 +136,11 @@ impl Knob {
             Takes::Count => "a whole number, at least 1".to_owned(),
             Takes::Whole => "a whole number, 0 or more".to_owned(),
             Takes::Number => "a number, 0 or more (2.5)".to_owned(),
+            Takes::Trees => {
+                "pool trees, a space between (b1 b2), or none; never a tool's (land, check)"
+                    .to_owned()
+            }
+            Takes::Folder => "a folder's absolute path".to_owned(),
         }
     }
 
@@ -169,6 +182,10 @@ impl Knob {
             Takes::Number => value
                 .parse::<f64>()
                 .is_ok_and(|n| n.is_finite() && n >= 0.0),
+            Takes::Trees => value
+                .split(' ')
+                .all(|t| target(t) && builds_outside::may_move(t)),
+            Takes::Folder => value.len() > 1 && Path::new(value).is_absolute(),
         };
         if fits {
             return Ok(());
@@ -248,7 +265,7 @@ impl Knobs {
         };
         let (Some(takes), Some(default)) = (Takes::read(&row["takes"]), row["default"].as_str())
         else {
-            return Err(format!("the {name} row of {LIST} is MALFORMED: it needs takes (a list of words, or seconds, targets, count, whole or number) and default (a string)"));
+            return Err(format!("the {name} row of {LIST} is MALFORMED: it needs takes (a list of words, or seconds, targets, count, whole, number, trees or folder) and default (a string)"));
         };
         Ok(Knob {
             name: name.to_owned(),

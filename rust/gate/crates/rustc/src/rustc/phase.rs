@@ -237,6 +237,13 @@ pub(super) fn stretch<T>(
     got
 }
 
+// The drive the run's builds write to, read from the folder itself (`builds_outside::drive`).
+// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive
+fn drive(world: &World) -> String {
+    let target = world.target_override.as_ref().map(PathBuf::from);
+    l7r_lane_facts::builds_outside::drive(target.as_ref().unwrap_or(&world.target))
+}
+
 // `wrote`, for a compile: its `compiled` count where cargo gave one, and its `units`.
 pub(super) fn wrote_compiled<P: AsRef<Path>>(
     world: &World,
@@ -266,6 +273,7 @@ pub(super) fn wrote_lint(
     let mut fields = serde_json::Map::new();
     fields.insert("crates".into(), json!([shown(world, manifest)]));
     compiled.write(&mut fields);
+    fields.insert("drive".into(), json!(drive(world)));
     if let Some(lints) = lints {
         fields.insert("lints".into(), json!(lints));
     }
@@ -366,6 +374,7 @@ fn write<P: AsRef<Path>>(
         row.insert("only".into(), json!(only.join(" ")));
     }
     scratched(world, step, &mut row);
+    row.insert("drive".into(), json!(drive(world)));
     if let Some(alive) = alive {
         row.insert("alive".into(), json!(alive.display().to_string()));
     }

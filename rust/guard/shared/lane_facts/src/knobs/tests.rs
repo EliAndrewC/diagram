@@ -264,7 +264,7 @@ fn a_list_that_does_not_parse_is_refused_and_a_row_that_does_not_read_is_refused
         listed(&t, &json!({"later-knob": row}).to_string());
         assert_eq!(
             value(t.path(), "later-knob").unwrap_err(),
-            "the later-knob row of .settings/knobs.json is MALFORMED: it needs takes (a list of words, or seconds, targets, count, whole or number) and default (a string)"
+            "the later-knob row of .settings/knobs.json is MALFORMED: it needs takes (a list of words, or seconds, targets, count, whole, number, trees or folder) and default (a string)"
         );
         assert_eq!(
             value(t.path(), REVIEW_TIER),
@@ -525,4 +525,26 @@ fn a_refused_value_names_the_command_that_sets_the_setting() {
     listed(&t, &json!({"claims": row}).to_string());
     let err = value(t.path(), "claims").unwrap_err();
     assert!(err.ends_with(" - make claims-clean"), "{err}");
+}
+
+// Would catch: the share set to name the lane's or a checking tree, or the drive's folder given as a relative path.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn the_builds_outside_take_builder_trees_or_none_and_an_absolute_folder() {
+    let rows = tracked();
+    let list = super::Knobs(std::sync::Arc::new(rows.as_object().unwrap().clone()));
+    let trees = list.knob("builds-outside").unwrap();
+    for good in ["none", "b1", "b1 b2 b12"] {
+        assert_eq!(trees.takes(good), Ok(()), "{good}");
+    }
+    for bad in ["", "b1 land", "check", "check-develop", "b1,b2", "b1  b2"] {
+        let held = trees.takes(bad).unwrap_err().contains("never a tool's");
+        assert!(held, "{bad}");
+    }
+    let at = list.knob("builds-outside-at").unwrap();
+    assert_eq!(at.takes("/ext/builds"), Ok(()));
+    for bad in ["", "/", "ext/builds"] {
+        let held_2 = at.takes(bad).unwrap_err().contains("absolute path");
+        assert!(held_2, "{bad}");
+    }
 }

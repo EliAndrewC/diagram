@@ -6,7 +6,8 @@
     {
       "kind": "event",
       "case": "a new container is created: whether each cache is mounted, and holds files older than the container"
-    }
+    },
+    {"kind": "looks", "task": "S2737", "rule": "outside_by_setting", "past_cases": "caught 1848 of 5593, stopped 0 of 5537", "figures": {"works": {"by_hand": "the session: the last line of measurements/by-drive.sh <from> <to>, the middle ratio outside to laptop of the same compiles, over a stretch within one state of the write limit; none before the drive is mounted, above 1.0 is a miss", "no_command": "the stretch is chosen by the write limit's hours"}, "unbroken": {"by_hand": "the session: builders' builds since the landing that failed on a folder of the external drive for the drive's sake (Input/output error, Read-only file system, No such file or directory under builds-outside-at); 0 before, above 0 is a miss", "no_command": "the words stand in the builders' transcripts alone", "ongoing": true}, "used": {"by_hand": "the session: build lines with a drive other than laptop, by the first lines of measurements/by-drive.sh; 0 before the drive is mounted, and 0 after it is a miss", "no_command": "whether the drive is mounted is the host's to say"}}}
   ],
   "enforcement": [
     {

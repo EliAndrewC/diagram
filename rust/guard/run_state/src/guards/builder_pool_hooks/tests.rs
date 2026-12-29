@@ -118,6 +118,16 @@ fn a_pool_tree_and_its_build_cache_are_not_removed_by_hand() {
         assert_eq!(ask(&cmd, &main), None, "{cmd}");
     }
     assert_eq!((verb("ls x"), verb("git status")), (None, None));
+    // the cache a link to the external drive: its folder there is guarded too, and the link itself
+    let caches = main.parent().unwrap().join("h/.cache/l7r-cargo-target");
+    let _ = std::fs::remove_dir_all(caches.join("b1"));
+    std::fs::create_dir_all(&caches).unwrap();
+    std::os::unix::fs::symlink("/ext/builds/b1", caches.join("b1")).unwrap();
+    let here = |cmd: &str| refusal(cmd, &m, &main, "/h", &caches);
+    assert_eq!(here("rm -rf /ext/builds/b1"), Some(REMOVE));
+    let link = format!("rm -rf {}/b1", caches.display());
+    assert_eq!(here(&link), Some(REMOVE));
+    assert_eq!(here("rm -rf /ext/builds/b7"), None);
 }
 
 // Asserts BUILDER_TREES_FROM_POOL.made_by_pool.

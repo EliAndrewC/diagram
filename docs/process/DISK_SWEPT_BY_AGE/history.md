@@ -100,3 +100,12 @@
 - **Rejected**: a larger fall or a longer count of sweeps, since the low points of a day are what the builds leave alone; the trend after a
   dip under the floor, which was said as it stood and would be said again all day; and a trend on less than two days of record.
 - **Reopens**: a gate refused for want of space with nothing said the day before, or a finding of a disk that then had room all day.
+
+## The caches on the external drive (2026-12-28, S2737)
+
+- **Weighed**: what sweeps a build directory that is a link to the external drive (`BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting`). As
+  they stood the sweeps passed over a link, so such a cache would only grow.
+- **Taken**: `outside_swept_too`: the drive's folder swept as a second cache, in the prompt's sweep, `make cache-clean`, the dead builds and
+  the hourly sweep, where it comes first because its few trees would else be left without time.
+- **Rejected**: the sweeps following the link, since a process holds a file by its real path and a held build would read as free.
+- **Reopens**: the external drive filling, or the hourly sweep reaching fewer of the laptop's trees for it.

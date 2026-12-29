@@ -22,6 +22,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_lane_facts::builds_outside::real;
 use l7r_text::builder_pool::{self, Tree};
 
 use super::base::DEVELOP;
@@ -50,7 +51,7 @@ fn past(p: &Pool, trees: &[Tree], env: &Env) -> Vec<Tree> {
         .filter(|t| super::close_out::holding(&p.common, &t.tree).is_none())
         .filter(|t| {
             !cwd_in(&env.proc, &t.tree)
-                && !cwd_in(&env.proc, &builder_pool::cache(&env.cache, &t.tree))
+                && !cwd_in(&env.proc, &real(&builder_pool::cache(&env.cache, &t.tree)))
                 && launched::working(&p.common, &env.proc, &t.tree).is_none()
         })
         .cloned()

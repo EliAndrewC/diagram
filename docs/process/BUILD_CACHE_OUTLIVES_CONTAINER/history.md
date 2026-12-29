@@ -27,3 +27,16 @@
   - `measurements/results/2026-12-25T06-41-18Z/` - the cargo cache mounted, with files older than the container; the tool builds not
     mounted, their folder missing, none older.
 - **Reopens**: the next new container starting without either cache.
+
+## Some builder trees on the external drive (2026-12-28, S2737)
+
+- **Weighed**: how the build folders are shared between the laptop's drive, held to 60 MB/s of writes for most of the day, and the new
+  external one. A first attempt: `make rule-history` finds no earlier one. A mount for each tree; the whole cache outside; or one mount, and
+  a link for each tree a setting names.
+- **Taken**: the last (`outside_by_setting`), starting with b1, b2 and b5, 59% of the starts of b1 to b6 since 2026-12-27 12:00Z; and the
+  drive on each build's line (`build_names_drive`). Of all builder trees' builds from then to 2026-12-29 00:00Z those three had 1848 of 5593
+  (`measurements/by-tree.sh`): with more than six builders the start is a third of the builds, and the setting is what raises it.
+- **Rejected**: a mount for each tree, since changing the share would remake the container; the whole cache outside, since the lane's and the
+  checks' folders would stop with an unplugged drive; and copying a folder as it moves, since what the drive last took may be half written.
+- **Reopens**: the same compiles no faster outside in like hours, when wear and free space decide; or a builder's build failed because its
+  drive went away.

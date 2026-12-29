@@ -343,6 +343,11 @@ fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
         (&built["rebuilt"], &built["tokens_lent"]),
         (&want, &Value::from(5))
     );
+    // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive.
+    // the artifacts here name no file, so no drive is said; one that does says its own
+    assert_eq!(built["drive"], Value::Null);
+    let named = r#"{"reason":"compiler-artifact","filenames":["/h/l7r-cargo-target/b1/tool/x"]}"#;
+    assert_eq!(super::drive(named).as_deref(), Some("laptop"));
 }
 
 // Catches a line whose processor seconds are another span's, and a count that does not fit the spans written as if it did.

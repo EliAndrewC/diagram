@@ -129,8 +129,12 @@ fn the_move_and_its_restore_make_and_remove_the_trees_on_the_same_world() {
     assert_eq!(builder_pool::read_all(&common).len(), 12);
     assert_eq!(layout_lines(&root).len(), 2);
 
-    // a warmed cache of one tree, removed with it; another tree's cache kept
-    std::fs::create_dir_all(e.cache.join("b1/debug")).unwrap();
+    // a warmed cache of one tree, a link to the external drive, removed with it and its folder there; another tree's cache kept
+    // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+    let outside = dir.join("ext/builds/b1");
+    std::fs::create_dir_all(outside.join("debug")).unwrap();
+    std::fs::create_dir_all(&e.cache).unwrap();
+    std::os::unix::fs::symlink(&outside, e.cache.join("b1")).unwrap();
     std::fs::create_dir_all(e.cache.join("repo-b1")).unwrap();
     let back = layout(&root, &dir, "restore", "trees");
     assert_eq!(back.code, 0, "{}{}", back.stdout, back.stderr);
@@ -139,7 +143,7 @@ fn the_move_and_its_restore_make_and_remove_the_trees_on_the_same_world() {
         assert!(!root.join(".worktrees").join(role).exists(), "{role}");
     }
     assert_eq!(worktrees(&root), 1);
-    assert!(!e.cache.join("b1").exists());
+    assert!(!e.cache.join("b1").is_symlink() && !outside.exists());
     assert!(e.cache.join("repo-b1").exists());
     has(
         &back.stdout,

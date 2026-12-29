@@ -40,6 +40,7 @@ pub const GUARD: Guard = Guard {
 const DAY: f64 = 86_400.0;
 
 // What the guard and its sweep read; every path and every threshold is a seam, so that the tests sweep a fixture tree.
+#[derive(Clone)]
 pub(crate) struct Config {
     // `/tmp/claude-<uid>`, the uid this process's own.
     pub root: PathBuf,
@@ -214,6 +215,38 @@ impl Config {
         self.space.or_else(|| disk::df(&self.cargo))
     }
 
+    // The same for each folder of the external drive that a linked build directory leads to (`builds_outside`), found by the links and not
+    // by the setting, so that a fixture's cache leads to no real drive. The build directories there are swept by the rules of those here,
+    // under their own paths, which are the ones `/proc` names, with a budget and marks of their own.
+    // PROCESS: DISK_SWEPT_BY_AGE.outside_swept_too
+    pub(crate) fn outside(&self) -> Vec<Self> {
+        let mut roots: Vec<PathBuf> = std::fs::read_dir(&self.cargo)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| {
+                let to = std::fs::read_link(e.path()).ok()?;
+                let same = to.file_name() == Some(&*e.file_name());
+                to.parent().filter(|_| same).map(PathBuf::from)
+            })
+            .collect();
+        roots.sort();
+        roots.dedup();
+        let at = |cargo| Self {
+            cargo,
+            state: self.state.join("outside"),
+            ..self.clone()
+        };
+        roots.into_iter().map(at).collect()
+    }
+
+    // [`Config::outside`], those whose drive is there.
+    pub(crate) fn outside_there(&self) -> Vec<Self> {
+        let mut all = self.outside();
+        all.retain(|o| l7r_lane_facts::builds_outside::there(&o.cargo).is_ok());
+        all
+    }
+
     // The configuration from the environment, through `l7r_text::env`, so that a test reads its own.
     fn read() -> Self {
         Self::from_env(&l7r_text::env::opt, uid())
@@ -372,7 +405,7 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
             // the sweep's lock is taken only where a tree moved, so a look that finds none holds up no other sweep
             let items = if dry {
                 Some(run())
-            } else if sweep::dead_moved(c) {
+            } else if sweep::dead_moved(c) || c.outside_there().iter().any(sweep::dead_moved) {
                 locked_by(c, run)
             } else {
                 Some(Vec::new())
@@ -417,7 +450,11 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
 // The dead builds (`sweep/dead.rs`) removed, each profile's on the guard log as `by`; only listed where `dry`.
 fn dead_builds(c: &Config, dry: bool, by: &str) -> Vec<sweep::Item> {
     // a prompt's own start reads only the trees that moved; the others, asked for space, read all
-    let items = sweep::dead_builds(c, dry, by == "dead-builds" && !dry);
+    let moved = by == "dead-builds" && !dry;
+    let mut items = sweep::dead_builds(c, dry, moved);
+    for o in c.outside_there() {
+        items.extend(sweep::dead_builds(&o, dry, moved));
+    }
     for item in items.iter().filter(|_| !dry) {
         record(
             &json!({ "session_id": c.keep }),

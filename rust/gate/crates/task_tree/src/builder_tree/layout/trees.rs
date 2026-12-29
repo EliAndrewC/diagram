@@ -285,7 +285,7 @@ fn remove_cache(at: &Path, gone: bool, kept: &[Tree], env: &Env, u: &mut Undone)
     if !gone || shared || cache == env.cache || !cache.is_dir() {
         return;
     }
-    match std::fs::remove_dir_all(&cache) {
+    match l7r_lane_facts::builds_outside::removed(&cache) {
         Ok(()) => {
             let _ = writeln!(
                 u.out,

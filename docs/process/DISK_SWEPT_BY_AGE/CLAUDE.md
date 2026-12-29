@@ -26,6 +26,8 @@ or `make disk-sweep DRY=0` (without it, a list). A build holds up only its own b
   builder's large scratch, written there from the start.
 - `bundles_on_image`: `/tmp/l7r-check` and `/tmp/l7r-pass` are links into `.git/l7r-tmp-kept`, made by the hourly sweep.
 - `only_under_root`: there, nothing goes but by a path strictly under its fixed root, through no symbolic link.
+- `outside_swept_too`: a build directory on the external drive, reached by its link in the cache, goes by the same rules under its real path:
+  a budget of its own, its bytes said apart, nothing while the drive is not there, and never the drive's marker.
 - `git_cleaned_nightly`: a lane runner starts `git gc` once a night, from 3 to 6 AM ET; git's own start behind a commit waits for 200,000
   loose objects (`gc.auto`, set by `make git-settings`).
 - `tools_replaced`: a refresh of the shared tools removes from its own target all but a kind's newest 2 builds and those under 6 h old.

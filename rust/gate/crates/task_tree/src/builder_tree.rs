@@ -47,6 +47,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use l7r_gate_core::Reply;
+use l7r_lane_facts::builds_outside::{self, Share};
 use l7r_queue::builder_queue::light;
 use l7r_records::features::marks;
 use l7r_text::builder_pool::{self, Tree};
@@ -495,6 +496,19 @@ fn counted(
     Some(refusal)
 }
 
+// The handed-out tree's build folder put on the drive the settings name, before its builder starts; a light tree has none.
+// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting
+fn placed(p: &Pool, tree: &Path, env: &Env) -> String {
+    let light = builder_pool::read_all(&p.common)
+        .iter()
+        .any(|t| t.tree == tree && t.light());
+    Share::of(&p.common)
+        .filter(|_| !light)
+        .map_or_else(String::new, |share| {
+            builds_outside::placed(&share, &env.cache, tree, &env.proc)
+        })
+}
+
 // Whether the take passes over pool entry `t`: held, a tool's, of the other set (`light`), gone from disk, held by a close-out, or free
 // with the runner's launched builder still working there (`busy` set). The last three are said in `notes`.
 fn passed_over(
@@ -792,6 +806,8 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             let mut r = take(&p, &tasks, &feature, how, at, keep, env);
             r.stderr.insert_str(0, &again);
             if r.code == 0 {
+                r.stderr
+                    .push_str(&placed(&p, Path::new(r.stdout.trim()), env));
                 r.stderr.push_str(&task_branch::made(
                     &p.common,
                     Path::new(r.stdout.trim()),

@@ -178,12 +178,13 @@ fn cpu_of(said: Option<&str>, spans: usize) -> Option<Vec<f64>> {
     all.filter(|a| a.len() == spans)
 }
 
-// The build's own fields: `rebuilt` and `units` from cargo's JSON file, where it can be read, and `tokens_lent`; None where the count is not a whole
+// The build's own fields: `rebuilt`, `drive` and `units` from cargo's JSON file, where it can be read, and `tokens_lent`; None where the count is not a whole
 // number.
 fn build_fields(cargo_json: Option<&str>, lent: Option<&str>) -> Option<Vec<(String, Value)>> {
     let mut out = Vec::new();
     if let Some(text) = cargo_json.and_then(|p| std::fs::read_to_string(p).ok()) {
         out.push(("rebuilt".to_owned(), Value::from(rebuilt(&text))));
+        out.extend(drive(&text).map(|d| ("drive".to_owned(), Value::from(d))));
         let units = l7r_gate_rustc_base::why::of_file(&text);
         if !units.is_empty() {
             out.push(("units".to_owned(), Value::Array(units)));
@@ -196,6 +197,15 @@ fn build_fields(cargo_json: Option<&str>, lent: Option<&str>) -> Option<Vec<(Str
         ));
     }
     Some(out)
+}
+
+// The drive cargo wrote to, by the first artifact it names; none where it names none.
+// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive
+fn drive(text: &str) -> Option<String> {
+    let read = |l: &str| serde_json::from_str::<Value>(l).ok();
+    let mut all = text.lines().filter_map(read);
+    let first = all.find_map(|v| Some(v["filenames"].get(0)?.as_str()?.to_owned()))?;
+    Some(l7r_lane_facts::builds_outside::drive(Path::new(&first)))
 }
 
 // The targets cargo compiled, in order, once each: every `compiler-artifact` line with `"fresh": false`. A build script (kind

@@ -443,3 +443,45 @@ fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_de
     assert!(!super::still_dead(&c, &k.join("held"), Some(&held)));
     assert!(!super::still_dead(&c, &k.join("wt64"), None));
 }
+
+// Would catch: the caches on the external drive left out of the whole sweep or of `make cache-clean`, the drive's marker taken for a loose
+// file, which would send every tree back to the laptop, or a live tree's link taken for a dead directory.
+// Asserts DISK_SWEPT_BY_AGE.outside_swept_too.
+#[test]
+fn a_linked_build_directory_is_swept_by_the_same_rules_and_the_drive_s_marker_stays() {
+    let (base, mut c) = world();
+    c.state = base.join("state");
+    c.root = base.join("root");
+    std::fs::create_dir_all(&c.root).unwrap();
+    let drive = base.join("ext/builds");
+    let marker = drive.join(l7r_lane_facts::builds_outside::MARKER);
+    put(&drive, &marker, 30);
+    put(&drive, &drive.join("stray"), 30);
+    put(&drive, &drive.join("b1/debug/x"), 30);
+    built_from(&drive, &drive.join("gone"), &drive.join("no/such/tree"), 9);
+    std::fs::create_dir_all(&c.cargo).unwrap();
+    for name in ["b1", "gone"] {
+        std::os::unix::fs::symlink(drive.join(name), c.cargo.join(name)).unwrap();
+    }
+    let now = SystemTime::now();
+    let want = [drive.join("gone"), drive.join("stray")];
+    let sorted = |items: Vec<super::super::Item>| {
+        let mut found: Vec<PathBuf> = items.into_iter().map(|i| i.path).collect();
+        found.sort();
+        found
+    };
+    assert_eq!(sorted(super::super::outside_plan(&c, now)), want);
+    let whole = super::super::plan(&c, now, 0);
+    let ours = |i: &super::super::Item| i.path.starts_with(&drive);
+    assert_eq!(sorted(whole.into_iter().filter(ours).collect()), want);
+    for item in super::super::outside_plan(&c, now) {
+        let held = super::super::take(&c, &item, now);
+        assert!(held, "{}", item.path.display());
+    }
+    assert!(marker.exists() && drive.join("b1/debug/x").exists() && !drive.join("gone").exists());
+    // a link to anything but a folder of its own name leads to no drive
+    std::fs::remove_file(c.cargo.join("b1")).unwrap();
+    std::fs::remove_file(c.cargo.join("gone")).unwrap();
+    std::os::unix::fs::symlink(&drive, c.cargo.join("b1")).unwrap();
+    assert!(c.outside().is_empty());
+}

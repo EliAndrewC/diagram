@@ -4,6 +4,7 @@
 
 pub mod agent;
 pub mod builder_brief;
+pub mod builds_outside;
 pub mod busy_day;
 pub mod call_time;
 pub mod context;

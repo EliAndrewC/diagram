@@ -164,7 +164,8 @@ fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
 pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
     let run = || -> String {
         let mut gone = dead_builds(c, dry, "cache-clean");
-        let plan = sweep::cache_plan(c, now, (0, if dry { total(&gone) } else { 0 }));
+        let mut plan = sweep::cache_plan(c, now, (0, if dry { total(&gone) } else { 0 }));
+        plan.extend(sweep::outside_plan(c, now));
         if dry {
             gone.extend(plan);
             return report(&gone, "would remove");

@@ -874,3 +874,16 @@ fn a_git_that_cannot_name_the_tree_s_git_dir_is_an_error_never_a_relative_path()
     super::handed_out_at(&dir.path().join("gone"), "head");
     assert!(!Path::new(super::BASE).exists());
 }
+
+// Would catch: a cache on the external drive listed with its link's size, nothing, in place of its folder's.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn a_cache_on_the_external_drive_has_the_size_of_its_folder_there() {
+    let dir = l7r_os::tempdir::TempDir::new("pool-size-linked");
+    let (to, cache) = (dir.join("ext/b1"), dir.join("b1"));
+    std::fs::create_dir_all(&to).unwrap();
+    std::fs::write(to.join("lib"), vec![1_u8; 3 << 20]).unwrap();
+    std::os::unix::fs::symlink(&to, &cache).unwrap();
+    let size = super::standing::cache_size(&cache);
+    assert!(size.starts_with("3."), "{size}");
+}

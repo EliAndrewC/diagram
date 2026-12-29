@@ -99,18 +99,7 @@ pub(super) fn act(c: &Config, now: SystemTime) -> String {
 
 // A sweep's own steps, for a test that asks one of them.
 fn round(c: &Config, now: SystemTime) -> Round<'_> {
-    Round {
-        c,
-        now,
-        act: true,
-        began: Instant::now(),
-        sums: [(0, 0); PARTS.len()],
-        lines: Vec::new(),
-        skipped: Vec::new(),
-        reached: Vec::new(),
-        folders: 0,
-        cut: false,
-    }
+    Round::new(c, now, true)
 }
 
 // The entries the last sweep's record gives `part`.
@@ -574,4 +563,32 @@ fn what_would_not_go_is_not_counted() {
     assert!(!round.remove(super::Part::Old, &c.cargo, &c.cargo.join("x")));
     assert!(!round.remove(super::Part::Old, &c.cargo, &c.cargo));
     assert_eq!(round.freed(), 0);
+}
+
+// Would catch: a linked build directory whose old builds nobody ever sweeps, since the sweep follows no link; one swept while a process
+// holds it by its real path; or its bytes counted as freed on the laptop's disk.
+// Asserts DISK_SWEPT_BY_AGE.outside_swept_too.
+#[test]
+fn the_build_directories_on_the_external_drive_are_swept_and_counted_apart() {
+    let (base, c) = world("outside");
+    let drive = base.join("ext/builds");
+    for name in ["b1", "b2"] {
+        profile(&drive.join(name).join("debug"));
+        put(&drive.join(name).join("debug/incremental/a-1/x"));
+        std::os::unix::fs::symlink(drive.join(name), c.cargo.join(name)).unwrap();
+    }
+    let old = |name: &str| drive.join(name).join("debug/incremental/a-1").exists();
+    let last = || lines(&c).pop().unwrap()["outside"].clone();
+    // no marker: the drive is not there, and nothing is asked of it
+    act(&c, at(30));
+    assert!(old("b1") && old("b2"));
+    assert_eq!(last(), serde_json::json!({}));
+    std::fs::write(drive.join(l7r_lane_facts::builds_outside::MARKER), "").unwrap();
+    let held = hold(&drive.join("b2/debug/deps"));
+    act(&c, at(30));
+    drop_held(held);
+    assert!(!old("b1") && old("b2"));
+    let at = drive.display().to_string();
+    assert!(last()[&at].as_u64().unwrap() > 0);
+    assert_eq!(entries(&c, "incremental"), 0);
 }

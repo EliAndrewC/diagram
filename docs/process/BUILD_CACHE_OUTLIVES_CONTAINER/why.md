@@ -10,3 +10,12 @@ line in `.gitignore`, and every tree then compiled from nothing.
     into it first; from then on they are kept.
   - Why the rest of `~/.cache` is left out is not recorded. `scripts/container/setup-dev-env.sh` installs what a session needs there.
   - The limit: a mount keeps what is in the folder and no more. What the disk sweeps take, or a hand empties, is built again.
+- `outside_by_setting`: one mount of the whole drive and a link a tree let the share change while the container runs; a mount for each tree
+  would need it made anew.
+  - Why a marker and a write: with the drive away its folder may stand empty, and an unplugged drive still answers some reads from memory.
+  - Why a folder starts empty: cargo judges a file by its time, so a half-written one from an unplugged drive would pass as built. It costs
+    a tree one full rebuild at each move.
+  - Why not whole `l7r-tools`: ruled out on 2026-12-25, over comparisons of paths that a link breaks.
+  - The limit: the drive is looked for before a builder starts, never during its work. One unplugged then fails that builder's builds, and
+    one unplugged and put back between two builders is not noticed, its folder kept.
+- `build_names_drive`: a folder removed and made again stands on the laptop whatever the setting says, so the line is read from the folder.

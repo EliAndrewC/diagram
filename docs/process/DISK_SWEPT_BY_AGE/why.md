@@ -125,9 +125,13 @@ goes only when space is short.
   Two things read an old one: a verdict being recorded, which reads its bundle's `MANIFEST.md`, and a session resumed. A plan
   verdict's hash is kept in the plan and needs no bundle. Age alone takes them, not the landing of their task: few names say the task.
 - **`only_under_root`: it deletes with nobody watching.** An empty name in a path built from parts, or a link, could turn one entry's
-  removal into its root's or another folder's. The roots are three: the build cache (`~/.cache/l7r-cargo-target`), `/tmp`, which scratch is
+  removal into its root's or another folder's. The roots are four: the build cache (`~/.cache/l7r-cargo-target`), its
+  part on the external drive, `/tmp`, which scratch is
   moved out of, and `.git/l7r-tmp-kept`, which it is moved into and later deleted from. A path that fails the test is left where it
   stands and not counted. The sweeps at a prompt run with nobody watching too; why the rule covers the hourly one alone is not recorded.
+- **`outside_swept_too`: a link would hide a tree's builds from every sweep.** The sweeps follow no link, and `/proc` names a held file by its
+  real path, so the drive's folder is swept as a second cache and not through the link. Its bytes are kept apart because the disk whose
+  room is watched is the laptop's. The folder is found by the links, not by the setting, so a test's cache never leads to the real drive.
 - **`git_cleaned_nightly`: once a night is enough, and a commit is the wrong moment.** The builders commit all day, so a cleanup started
   by a commit runs beside their builds. Loose objects cost little until then. The hours (`NIGHT`) and the 200,000 are GUESSES: the
   first are the hours when the container has more memory, the second is some days' objects, so git cleans by itself only where the

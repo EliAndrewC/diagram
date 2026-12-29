@@ -40,7 +40,18 @@ pub(crate) fn plan(c: &Config, now: SystemTime, listed: u64) -> Vec<Item> {
     };
     let mut out = aged(c, &root, now);
     out.extend(share(c, &live, budgeted(c, now, (0, listed))));
-    items(out, &live)
+    let mut out = items(out, &live);
+    out.extend(outside_plan(c, now));
+    out
+}
+
+// The cache's share of each folder on the external drive that is there.
+// PROCESS: DISK_SWEPT_BY_AGE.outside_swept_too
+pub(crate) fn outside_plan(c: &Config, now: SystemTime) -> Vec<Item> {
+    let all = c.outside_there();
+    all.iter()
+        .flat_map(|o| cache_plan(o, now, (0, 0)))
+        .collect()
 }
 
 // The cache's whole share: the dead build directories and the idle profiles, the prune's stale builds and the loose files, then live
@@ -240,6 +251,10 @@ pub(crate) fn cache_plan(c: &Config, now: SystemTime, asked: (u64, u64)) -> Vec<
 // and a directory by [`remove_aside`]. Whether it went.
 // PROCESS: DISK_SWEPT_BY_AGE.live_kept
 pub(crate) fn take(c: &Config, item: &Item, planned: SystemTime) -> bool {
+    let within = |o: &&Config| item.path.starts_with(&o.cargo);
+    if let Some(o) = c.outside().iter().find(within) {
+        return take(o, item, planned);
+    }
     if item.why == prune::WHY {
         prune::still_stale(c, &item.path, SystemTime::now()) && remove(item)
     } else if item.why == cargo::STRAY || !item.path.starts_with(&c.cargo) {

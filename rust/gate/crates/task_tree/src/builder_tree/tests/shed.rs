@@ -105,7 +105,13 @@ fn a_tree_held_changed_off_the_branches_or_in_use_is_kept() {
     let at = |n: usize| dir.join(format!("repo/.worktrees/b{n}"));
     // b2 holds a change, a process stands in b3, b4's HEAD is on neither branch, a process builds in b5's cache, b6 stays held
     put(&at(2), "scripts/new.py", "y = 1\n");
-    for (pid, place) in [("41", at(3)), ("42", e.cache.join("b5/debug"))] {
+    // b5's cache is a link to the external drive: a process there is named in /proc by the drive's own path
+    // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+    let outside = dir.join("ext/builds/b5");
+    std::fs::create_dir_all(outside.join("debug")).unwrap();
+    std::fs::remove_dir_all(e.cache.join("b5")).unwrap();
+    std::os::unix::fs::symlink(&outside, e.cache.join("b5")).unwrap();
+    for (pid, place) in [("41", at(3)), ("42", outside.join("debug"))] {
         std::fs::create_dir_all(e.proc.join(pid)).unwrap();
         std::os::unix::fs::symlink(place, e.proc.join(pid).join("cwd")).unwrap();
     }
@@ -121,6 +127,7 @@ fn a_tree_held_changed_off_the_branches_or_in_use_is_kept() {
     std::fs::remove_dir_all(&e.proc).unwrap();
     release(&root, "T01", &e);
     assert_eq!(names(&root), ["b1", "b2", "b6"]);
+    assert!(!outside.exists() && !e.cache.join("b5").is_symlink());
 }
 
 // A tree git will not remove (locked, or a change written since it was read) stays in the pool with its cache.
@@ -243,4 +250,37 @@ fn the_trees_a_repair_or_fix_up_took_past_the_builder_count_stay_warm() {
     let gone = shed::for_floor(&root, &var);
     assert_eq!(gone.len(), 3, "{gone:?}");
     assert_eq!(names(&root), ["b1", "b2", "b3", "b4"]);
+}
+
+// Would catch: a handout that does not ask where its tree's build folder belongs, the tree's folder left on the external drive when the
+// tree is dropped, or a light tree given one.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
+#[test]
+fn a_handout_puts_its_tree_on_the_external_drive_and_a_drop_takes_it_off() {
+    let (dir, root, mut e) = pool("pool-outside", 1, 1);
+    let drive = dir.join("ext/builds");
+    let put = |path: &Path, text: &str| {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    };
+    put(&drive.join(l7r_lane_facts::builds_outside::MARKER), "");
+    let rows = serde_json::json!({
+        "builds-outside": {"takes": "trees", "default": "b1"},
+        "builds-outside-at": {"takes": "folder", "default": drive},
+    });
+    let list = l7r_lane_facts::knobs::list::LIST;
+    let home = l7r_lane_facts::knobs::clone_of(&common_of(&root));
+    put(&home.join(list), &rows.to_string());
+    release(&root, "T01", &e);
+    let took = run(&words(&["take", "T02", "9001"]), &root, &e);
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    assert!(took.stderr.contains("build folder: "), "{}", took.stderr);
+    let cache = e.cache.join("b1");
+    assert_eq!(std::fs::read_link(&cache).unwrap(), drive.join("b1"));
+    release(&root, "T02", &e);
+    e.reason = "the test is done".to_owned();
+    let gone = run(&words(&["drop", "b1"]), &root, &e);
+    assert_eq!(gone.code, 0, "{}", gone.stderr);
+    assert!(!cache.is_symlink() && !drive.join("b1").exists());
 }
