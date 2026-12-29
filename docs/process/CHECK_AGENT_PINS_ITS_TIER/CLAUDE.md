@@ -2,8 +2,8 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
 
 - `judgment_on_opus`: a check that judges runs on Opus. An agent that only reads, counts or runs given commands may run on Sonnet, and
   what is mechanical is a script on no model.
-- `downgrade_after_trial`: a check moves to a cheaper model or effort after a trial on recorded cases, three runs with each model
-  (`l7r-gate measure model-trial`), and stays there while it misses under 5% of serious faults and under 20% of edge cases, false alarms held to
+- `downgrade_after_trial`: a check moves to a cheaper model or effort after a trial on recorded cases (`l7r-gate measure model-trial`): ten
+  hard ones, ten more only where one is wrong, and no more than twenty (the sheet's "Span"). It stays there while it misses under 5% of serious faults and under 20% of edge cases, false alarms held to
   the same bars by what they stop, beside what the old tier itself misses on those cases. Past a bar, what it got wrong is read first, its
   instructions are mended once where they left that open, and the same cases run again; only then does it go back. While that is tried, one
   whose false alarm stops work runs on the old tier. A trial too small to tell says so, and the live runs decide.
