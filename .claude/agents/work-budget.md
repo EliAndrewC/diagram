@@ -2,7 +2,7 @@
 name: work-budget
 description: Judges whether a hamlet stage's work budget is reasonable from first principles and its arithmetic sound - MODE BUDGET, a derivation before its rebuild (SOUND / LOOSE / UNDERIVED), blind to today's code and counts; MODE AUDIT, the landed code against its counters and budget (WITHIN / LEEWAY / OVER / UNCOUNTED) - run at a budget's setting and at a phase's landing, from `make work-budget-bundle`.
 model: opus
-effort: high
+effort: low
 tools: Read, Grep
 omitClaudeMd: true
 ---
