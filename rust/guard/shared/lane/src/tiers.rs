@@ -76,7 +76,7 @@ pub const RESTART_WINDOW_S: &str = "restart-window-s";
 // Whether the process checks build, test and run the map code, `rust/building_maps` and `rust/phases`, which can be switched off while
 // only process work runs: [`crate::map_work`].
 //
-// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out
+// PROCESS: HELD_CODE_LEFT_UNCHECKED.held_code_left_out
 pub const MAP_WORK: &str = "map-work";
 
 // Whether the landing tier validates: forms batches, runs gate attempts, dispatches fix-ups, tier reviews and repairs

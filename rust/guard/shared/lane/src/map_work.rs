@@ -7,7 +7,7 @@
 // `l7r-gate` builds or runs. The map crates' text is still read: a delta of their comments alone still runs house-style and the
 // citation checks, which build nothing.
 //
-// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_text_still_checked
+// PROCESS: HELD_CODE_LEFT_UNCHECKED.text_still_checked
 
 use std::path::Path;
 
@@ -17,11 +17,12 @@ use l7r_lane_facts::knobs;
 // The crates the switch leaves out, as directories from the repository's top: no gate or guard crate builds on either.
 //
 // PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept
+// PROCESS: HELD_CODE_LEFT_UNCHECKED.shared_code_kept
 pub const MAP_CRATES: [&str; 2] = ["rust/building_maps", "rust/phases"];
 
 // Is the map work switched off for the tree holding `path`: its clone's record reads `map-work` `off`. No git directory, or a
 // record that does not read, is `on` - every check whole.
-// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.no_record_is_on
+// PROCESS: HELD_CODE_LEFT_UNCHECKED.no_record_is_on
 #[must_use]
 pub fn off_at(path: &Path) -> bool {
     knobs::common_of(path).is_some_and(|common| {
@@ -38,7 +39,7 @@ pub fn is_map_crate(dir: &str) -> bool {
 
 // The line a skip prints: `what` was skipped, the switch named and how to turn it back on.
 //
-// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.skip_named
+// PROCESS: HELD_CODE_LEFT_UNCHECKED.skip_named
 #[must_use]
 pub fn skipped(what: &str) -> String {
     format!(

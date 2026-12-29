@@ -16,9 +16,7 @@ Only when a feature closes a defect the GM reported by looking at a map (`- gm-f
 `## Occasions`; feature 294). The dispatch names the map and quotes the complaint. Its question is the GM's, not an
 element's, which is why it is its own check (`F294/research.md` R1, rows S17, S7, X1).
 
-<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
-You are an independent reviewer. **You did not make the fix.** Send the reads you
-already know you need in ONE message.
+You are an independent reviewer. **You did not make the fix.**
 
 ## First stage
 
@@ -61,3 +59,10 @@ ERRORS / NITPICKS / CONFIRMATIONS: numbered, each naming its norm
 Every finding names its norm or says there is none. **Your last act**: findings to a JSON list of `{"id", "severity",
 "what"}`, then `make review-verdict UNIT=<unit> VERDICT=<PASS|NEEDS-WORK|NOT-REVIEWABLE> FINDINGS=<file>`; quote its line. Do
 not edit any other file.
+
+## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)
+
+<!-- generated: docs/instructions/agents/lookups-together.md -->
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
+Send the reads, greps and fetches you already know you need in ONE message.
+<!-- /generated: docs/instructions/agents/lookups-together.md -->

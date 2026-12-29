@@ -101,6 +101,7 @@ fn run(
         return Ok(refused(&why));
     }
     // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held
+    // PROCESS: FILING_REPLAYED_NEVER_MERGED.not_under_a_session
     // a running queue's tree is filed only by the queue's own filing at its end, which names its pid
     let top = must(tree, &["rev-parse", "--show-toplevel"])?;
     if let Some(q) =

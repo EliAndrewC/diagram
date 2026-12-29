@@ -25,5 +25,7 @@ lay, and the promotion takes `staging`'s own line onto `develop`. No source give
   - The pages tree goes further because no session runs in it at its filing, so there is nobody to move it from under. After a held
     filing it is moved onto its own commit merged with the tip, and its uncommitted edits are laid onto the tip's text where they are in
     the way.
+- `filed_by_own_door`: each command moves the tree by its own way, which fits that kind of tree alone, and it may be run again after a stop.
+- `not_under_a_session`: the move would take the checkout from under the session at work.
 - `held_place_by_ref`: the merge makes the copy that was filed common ground between the tree and `staging`. It is a ref because the tree
   stays where it is, and one under `refs/worktree/` because no other tree may read it.

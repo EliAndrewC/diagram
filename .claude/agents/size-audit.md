@@ -22,9 +22,7 @@ table (`make size-table`) does the arithmetic and lists every tagged kind; the p
 hugging, gate widths and the relays are registry checks; the dead-space, vacancy and gap sweeps are `building-review`'s on a
 sheet drawn or revised.
 
-<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
-Send the reads, greps and fetches you already know you
-need in ONE message. You judge FEET, nothing else.
+You judge FEET, nothing else.
 
 ## Independence rule (the reason you exist)
 
@@ -103,3 +101,10 @@ ERRORS / QUESTIONABLE / CONFIRMATIONS: numbered, each naming its norm
 two forms is a KNOB. **Your last act**: findings to a JSON list of `{"id", "severity", "what"}`, then
 `make review-verdict UNIT=<unit> VERDICT=<PASS|NEEDS-WORK|NOT-REVIEWABLE> FINDINGS=<file>`; quote its line. Do not edit any
 other file.
+
+## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)
+
+<!-- generated: docs/instructions/agents/lookups-together.md -->
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
+Send the reads, greps and fetches you already know you need in ONE message.
+<!-- /generated: docs/instructions/agents/lookups-together.md -->

@@ -1,0 +1,2 @@
+- The lane's attempt logs that hold a skip's line, by the commands in a run's commands.txt.
+- The bound: a log counts once however many checks in it skipped, and a check that builds a crate left out is not looked for here.

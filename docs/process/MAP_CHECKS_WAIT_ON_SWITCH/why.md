@@ -15,6 +15,3 @@ turn back on.
     source says whether it was left on purpose.
   - A map drawn by hand is outside the switch because no gate runs those targets.
 - `shared_crates_kept`: the gate's own program builds on or runs these, so the process would stop without them.
-- `map_text_still_checked`: process work goes on editing comments there, to cite its decisions, and these checks build nothing.
-- `skip_named`: a green check would else be read as covering the maps.
-- `no_record_is_on`: every check then runs whole; no source says why.

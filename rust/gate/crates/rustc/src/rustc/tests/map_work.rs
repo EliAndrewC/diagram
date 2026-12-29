@@ -25,6 +25,7 @@ fn named(dirs: &[&str]) -> Vec<String> {
 }
 
 // Asserts MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out.
+// Asserts HELD_CODE_LEFT_UNCHECKED.held_code_left_out.
 #[test]
 fn a_map_only_change_runs_no_map_build_or_test_while_off() {
     let root = clone("off");

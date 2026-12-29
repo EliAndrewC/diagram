@@ -12,7 +12,7 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
 - `callers_at_promotion`: promotion tests as well each crate that names a public item the change altered or took away, in a crate it builds
   on: a red there takes the change that altered it back out. In doubt before the hand-in: `make rust-test CRATE=<dir> ONLY=<module>`.
 - `dependents_at_validation`: any other crate only built on a changed one is neither compiled nor tested before validation, which runs
-  every crate but those `MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out` leaves out.
+  every crate but those `HELD_CODE_LEFT_UNCHECKED.held_code_left_out` leaves out.
 - `make_lists_in_builder`: where the work changes a make file under `scripts/make/`, `make builder-checks` also refuses a target it adds with
   no row in `scripts/make/CLAUDE.md`, and a gate command a recipe newly runs that stands on neither list of those that ask for make and
   those that need not (`rust/gate/crates/core/make-forms.json`). It compiles nothing and reads only the added lines; promotion holds every

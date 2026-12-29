@@ -10,14 +10,6 @@
       "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
     },
     {
-      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
-      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door"
-    },
-    {
-      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
-      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door"
-    },
-    {
       "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",
       "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door"
     },
@@ -79,11 +71,11 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
     "rust/gate/crates/core/src/page_queue.rs",
     "rust/gate/crates/core/src/page_queue/tests.rs",
-    "rust/gate/crates/land_filing/src/file_staged.rs",
     "rust/gate/crates/land_filing/src/file_staged/pages.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
     "rust/gate/crates/pages/src/runner.rs",
@@ -151,6 +143,10 @@
       "name": "528 T90"
     },
     {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
+      "name": "532 T16"
+    },
+    {
       "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
       "name": "rust/gate/crates/core/src/page_queue/tests.rs"
     },
@@ -161,10 +157,6 @@
     {
       "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
       "name": "rust/gate/crates/land_filing/src/file_staged/tests"
-    },
-    {
-      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests.rs"
     },
     {
       "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
@@ -219,10 +211,6 @@
     {
       "file": "rust/gate/crates/core/src/page_queue/tests.rs",
       "rule": "PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command"
-    },
-    {
-      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
-      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.own_door"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",

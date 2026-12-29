@@ -103,3 +103,12 @@
 - **Taken**: `stopped_by_command`. The request names the run log, so one left behind stops no later queue.
 - **Measurements**: none; the one case is that of 2026-12-23. 10 run logs of that day hold a `STOPPED` line, written by hand.
 - **Reopens**: a stopped queue whose log has no `STOPPED` line, or a stop that its runner did not answer within the minute.
+
+## What holds for any tree goes to the filing's decision (2026-12-28, F532.T16)
+
+- **Weighed**: `own_door` and `running_queue_held` kept whole here, moved whole, or split.
+- **Rejected**: kept whole: a tree filed by its own command, and never under a session, is a rule of filing for any project.
+- **Rejected**: moved whole: the queue's mark, its run log and `make file-pages` are this project's.
+- **Taken**: the general half in `FILING_REPLAYED_NEVER_MERGED`, as `filed_by_own_door` and `not_under_a_session`; here, which command and
+  which mark. `synced_for_next_queue` stays, the general move being `moved_by_one_checkout` there.
+- **Reopens**: a second kind of queue that files its own tree.

@@ -67,3 +67,13 @@
   one laid again what was filed beside the held directory, and stopped where `staging` had changed it since.
 - **Taken**: the ref is dropped only by a filing that holds nothing back.
 - **Reopens**: a filing stopped on a file that an earlier held filing had put on `staging`.
+
+## By its own command, and not under a session (2026-12-28, F532.T16)
+
+- **Weighed**: where two rules go that stood in `PAGES_TREE_FILED_AT_QUEUE_END`, a decision about one project's queue, and hold for any tree:
+  this decision, `COORDINATOR_ONLY_ORCHESTRATES`, or an ident of its own.
+- **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it says who does which work, whatever tree is filed.
+- **Rejected**: an ident of its own: both rules exist because a filing moves its tree, so changing `moved_by_one_checkout` would weigh them again.
+- **Taken**: `filed_by_own_door` and `not_under_a_session`, here. 528 T90 turned this decision down for the queue's whole set, whose larger
+  part, when a queue files and what its log says, stays where it was.
+- **Reopens**: a filing that no longer moves its tree.

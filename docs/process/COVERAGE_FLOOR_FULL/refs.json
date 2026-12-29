@@ -166,6 +166,8 @@
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/HELD_CODE_LEFT_UNCHECKED/history.md",
+    "docs/process/HELD_CODE_LEFT_UNCHECKED/refs.json",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
@@ -178,6 +180,7 @@
     "docs/process/RUST_LINTED_BY_ONE_TOOL/history.md",
     "docs/process/RUST_LINTED_BY_ONE_TOOL/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/history/01.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TESTS_WRITTEN_WITH_CODE/CLAUDE.md",
@@ -959,14 +962,6 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/why.md",
       "name": "docs/process/PUSH_NEEDS_GREEN_GATE"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/why.md",
-      "name": "rust/building_maps"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/why.md",
-      "name": "rust/phases"
     }
   ],
   "rules": [

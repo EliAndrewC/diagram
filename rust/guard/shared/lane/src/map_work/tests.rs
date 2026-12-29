@@ -15,7 +15,7 @@ fn clone(state: Option<&str>) -> TempDir {
 }
 
 // Asserts MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out.
-// Asserts MAP_CHECKS_WAIT_ON_SWITCH.no_record_is_on.
+// Asserts HELD_CODE_LEFT_UNCHECKED.no_record_is_on.
 #[test]
 fn the_switch_is_off_only_where_the_record_says_off() {
     assert!(off_at(&clone(Some("off"))));
@@ -26,6 +26,7 @@ fn the_switch_is_off_only_where_the_record_says_off() {
 }
 
 // Asserts MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept.
+// Asserts HELD_CODE_LEFT_UNCHECKED.shared_code_kept.
 #[test]
 fn the_map_crates_are_building_maps_and_phases_alone() {
     assert_eq!(MAP_CRATES, ["rust/building_maps", "rust/phases"]);
@@ -42,7 +43,7 @@ fn the_map_crates_are_building_maps_and_phases_alone() {
     }
 }
 
-// Asserts MAP_CHECKS_WAIT_ON_SWITCH.skip_named.
+// Asserts HELD_CODE_LEFT_UNCHECKED.skip_named.
 #[test]
 fn a_skip_names_the_switch_and_its_restore() {
     let line = skipped("make quick's building-maps building-programs --check");

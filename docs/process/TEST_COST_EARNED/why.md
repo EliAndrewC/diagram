@@ -1,7 +1,5 @@
 Once the maps came out right as a rule, slow tests cost the project more than wrong maps did.
 
-- **`cheaper_form_sought` and `property_still_proved`: most of a slow test's time buys size**, and a second seed that fails for the
-  same reason tells nothing new.
 - **`gate_draws_for_coverage`: every drawing is paid at every gate.** The count had once gone from about 8 to 37 in a week with nobody
   deciding it. A drawing that reaches a guard and never the branch beneath it pays a map's price for a unit test's work.
 - **`drawings_shared`: whether two drawings can be one is not whether one's lines lie within the other's.** Each may reach lines of its

@@ -204,11 +204,11 @@ enum Door {
 fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
     let common = common_dir(tree)?;
     let is_pages = pages::is_pages_tree(tree, &common)?;
-    // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door
+    // PROCESS: FILING_REPLAYED_NEVER_MERGED.filed_by_own_door
     if door == Door::Pages && !is_pages {
         return Ok(Some(format!("{} is not the pages tree - its queue's end files that tree alone; file the clone by make file-staged", tree.display())));
     }
-    // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door
+    // PROCESS: FILING_REPLAYED_NEVER_MERGED.filed_by_own_door
     if door == Door::Clone && is_pages {
         return Ok(Some(format!("{} is the pages tree: its page-session queue's end files its commits onto staging (477 T88), never a hand filing that would move its checkout under a running session; once its queue has ended (ALL DONE in its run log), make file-pages runs that door again", tree.display())));
     }

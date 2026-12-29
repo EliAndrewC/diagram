@@ -32,3 +32,11 @@
 - **Taken**: `map_paths_skipped`: the launcher's case on a stand-in, always; the page's case only while the switch
   is on. Run by hand, outside `make`, the switch answers no one, and the page's case is left out with a line saying so.
 - **Reopens**: a build of a map program named in the lane's attempt logs after this landed, while the switch is off.
+
+## What holds for any work on hold goes to a decision of the tooling's (2026-12-28, F532.T16)
+
+- **Weighed**: the whole card kept here, or its general rules moved and the names of the maps' crates and steps kept.
+- **Rejected**: the whole kept: checks of the tooling cite it, and it stays with the maps when the tooling moves out.
+- **Taken**: `no_record_is_on`, `map_text_still_checked` and `skip_named` moved to `HELD_CODE_LEFT_UNCHECKED`, the second as its
+  `text_still_checked`; the switch, its state, and the crates and steps it is thrown for stay.
+- **Reopens**: a rule here that would hold for another project's work on hold.

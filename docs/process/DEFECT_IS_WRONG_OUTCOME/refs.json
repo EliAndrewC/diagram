@@ -10,6 +10,14 @@
       "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->"
     },
     {
+      "file": ".claude/agents/impl-drift.md",
+      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.wrong_outcome -->"
+    },
+    {
+      "file": "docs/instructions/agents/defect.md",
+      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.wrong_outcome -->"
+    },
+    {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->"
     },
@@ -36,6 +44,7 @@
   ],
   "named_by": [
     ".claude/agents/impl-drift.md",
+    "docs/instructions/agents/defect.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/CLAUDE.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
@@ -132,6 +141,14 @@
     {
       "file": ".claude/agents/impl-drift.md",
       "rule": "DEFECT_IS_WRONG_OUTCOME.effect_named"
+    },
+    {
+      "file": ".claude/agents/impl-drift.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.wrong_outcome"
+    },
+    {
+      "file": "docs/instructions/agents/defect.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.wrong_outcome"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/CLAUDE.md",

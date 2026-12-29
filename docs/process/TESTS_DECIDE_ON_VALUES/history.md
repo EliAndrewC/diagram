@@ -138,3 +138,13 @@
 - **Rejected**: the row of `lane_flow` cut to its fullest module's 21: it stands for every module of a crate whose tests are whole batches.
 - **Rejected**: a row too high told by each whole run: two in the 16 rows of a day's many mends do not pay for one more line in promotion.
 - **Reopens**: two or more rows found above their count at a look.
+
+## What any slow test is asked (2026-12-28, F532.T16)
+
+- **Weighed**: which decision owns two rules that stood in `TEST_COST_EARNED`, a decision about maps, and hold for any test: this one,
+  `TARGET_TIME_RATCHETED`, `COVERAGE_FLOOR_FULL`, or an ident of its own.
+- **Rejected**: `TARGET_TIME_RATCHETED`: it holds a make target to its time, whatever makes it slow.
+- **Rejected**: `COVERAGE_FLOOR_FULL`: it says which lines are owed a test, not what the test may cost.
+- **Rejected**: an ident of its own: a cheaper form is how a slow test is rewritten, so changing either would weigh the other again.
+- **Taken**: `cheaper_form_sought` and `property_still_proved`, weighed together with `slow_test_rewritten`; the summary widened to cover them.
+- **Reopens**: a test made smaller that no longer catches what it was written for.

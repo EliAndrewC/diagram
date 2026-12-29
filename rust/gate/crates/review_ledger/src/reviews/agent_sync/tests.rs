@@ -16,7 +16,7 @@ fn sources(pairs: &[(&'static str, &str)]) -> Vec<(&'static str, String)> {
 
 const STALE: &str = "an agent file's generated guidelines differ from their source - run `make agent-sync` and commit the agent file";
 
-// The real tree's three agent files.
+// The real tree's agent files.
 // Asserts AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file.
 #[test]
 fn every_agent_file_carries_its_sources_as_they_are() {

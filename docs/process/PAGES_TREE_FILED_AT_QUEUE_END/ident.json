@@ -35,7 +35,6 @@
     }
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/land_filing/src/file_staged/tests.rs", "why": "the coordinator's own filing: which trees may file, what it commits, its lost swap and its command line"},
     {"tests": "rust/gate/crates/land_filing/src/file_staged/tests/", "why": "what a filing commits, holds back, rolls over, replays and locks, each another decision's rule or plumbing, and not when a pages tree is filed or by whom"},
     {"tests": "rust/gate/crates/pages/src/runner/tests.rs", "why": "how a page session is planned, admitted and launched, before any queue ends"},
     {"tests": "rust/gate/crates/pages/src/runner/work/tests.rs", "why": "the queue's sessions, retries, environment and ledger rows, not what its end does with the tree"},

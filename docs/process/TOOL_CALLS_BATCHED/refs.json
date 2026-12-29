@@ -46,6 +46,10 @@
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
     {
+      "file": ".claude/agents/source-reader.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
       "file": ".claude/agents/spec-amend.md",
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
@@ -63,6 +67,14 @@
     },
     {
       "file": ".claude/agents/verdict-apply.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": "docs/instructions/agents/lookups-together.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": "docs/instructions/agents/single-lookup.md",
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
     {
@@ -156,6 +168,8 @@
     ".claude/agents/spec-fidelity.md",
     ".claude/agents/verdict-apply.md",
     ".tooling/logs/review-ledger/2026-12-99.md",
+    "docs/instructions/agents/lookups-together.md",
+    "docs/instructions/agents/single-lookup.md",
     "docs/instructions/builder/common.md",
     "docs/instructions/page-session-rules.md",
     "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md",
@@ -350,6 +364,14 @@
     },
     {
       "file": ".claude/agents/verdict-apply.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "docs/instructions/agents/lookups-together.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "docs/instructions/agents/single-lookup.md",
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {

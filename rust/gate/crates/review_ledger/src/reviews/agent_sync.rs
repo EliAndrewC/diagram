@@ -1,5 +1,5 @@
-// `l7r-gate reviews agent-sync [--check]`, behind `make agent-sync`: the one writer of the generated part of the three modal checks'
-// agent files.
+// `l7r-gate reviews agent-sync [--check]`, behind `make agent-sync`: the one writer of the generated part of the agent files in
+// [`SYNC`]: the three modal checks' guidelines, and what the map project's other checks repeat of the factory's rules for agents.
 //
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file
 //
@@ -8,7 +8,7 @@
 // which differs from unit to unit, so any text in it is written to the cache anew each time.
 //
 // A section is the source's text between `<!-- generated: <source> -->` and `<!-- /generated: <source> -->`. Everything else in the
-// agent file is the agent's own and is left as it is. Edit the source (`map-data/interactive/modals.md` and its parts), never the copy.
+// agent file is the agent's own and is left as it is. Edit the source (its path is in the marker), never the copy.
 // Line ends `\r\n` and `\r` are read as `\n`. Where a file cannot be read, is not UTF-8 or cannot be written, the command prints a
 // `Traceback` line and exits 1, and the agent files written before it stay written.
 
@@ -31,6 +31,10 @@ const COMMON: &str = "map-data/interactive/modals.md";
 const ABOUT: &str = "map-data/interactive/modals/about.md";
 const REFERENCES: &str = "map-data/interactive/modals/references.md";
 const DEPICTION: &str = "map-data/interactive/modals/depiction.md";
+// What agents of any project are told, kept on the factory's side; an agent of the map project's carries its copy.
+const LOOKUPS: &str = "docs/instructions/agents/lookups-together.md";
+const SINGLE: &str = "docs/instructions/agents/single-lookup.md";
+const DEFECT: &str = "docs/instructions/agents/defect.md";
 // Each agent file and the sources it carries, in order.
 pub type SyncTable<'a> = &'a [(&'a str, &'a [&'a str])];
 // The agent files this tool writes.
@@ -41,6 +45,13 @@ pub const SYNC: SyncTable<'static> = &[
         ".claude/agents/modal-research.md",
         &[COMMON, ABOUT, REFERENCES],
     ),
+    (".claude/agents/building-review.md", &[LOOKUPS]),
+    (".claude/agents/fix-check.md", &[LOOKUPS]),
+    (".claude/agents/glyph-check.md", &[LOOKUPS]),
+    (".claude/agents/impl-drift.md", &[LOOKUPS, DEFECT]),
+    (".claude/agents/settlement-review.md", &[LOOKUPS]),
+    (".claude/agents/size-audit.md", &[LOOKUPS]),
+    (".claude/agents/source-reader.md", &[LOOKUPS, SINGLE]),
 ];
 // This file, which holds the rule the copies are written by: the promotion runner leaves a snapshot that changes it to the test
 // (`lane_tier`'s `snapshot/copies.rs`).

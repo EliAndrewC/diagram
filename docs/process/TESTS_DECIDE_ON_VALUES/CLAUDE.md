@@ -1,4 +1,4 @@
-A unit test of the Rust tooling hands its code values and starts no process, so that it takes milliseconds
+A test costs no more than its proof needs: a unit test of the Rust tooling hands its code values and starts no process
 
 - `no_process_started`: a unit test starts no `git`, `make` or other program. The code reads the repository, the files and the clock in
   one place and decides on what was read, and the test hands those values in. Where the code asks git as it goes, the test's git is
@@ -13,6 +13,9 @@ A unit test of the Rust tooling hands its code values and starts no process, so 
   (`rust/gate/crates/rustc/src/rustc/git_starts_standing.txt`, its rows from `make test-times CRATE="<dir> ..." GIT=1`).
 - `slow_test_rewritten`: a unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a named list gives its reason. A
   slow test is not moved to a later stage instead, and one taken out is mapped to the test that now checks its decision.
+- `cheaper_form_sought`: of any slow test it is asked what takes its time, and whether a cheaper form gives nearly all its value: one case
+  and not a sweep, two directions and not four, one axis of a table and not the product.
+- `property_still_proved`: the smaller form drops size and repetition, never what the test asserts.
 - `heavy_test_one_off`: a test that needs gigabytes of memory is no unit test. An integration test that heavy is a one-off, run by hand on
   purpose, and never part of a builder's checks, promotion or validation. No bar in bytes is set: none is measured.
 - `shell_suite_real`: a guard's shell suite, unlike a unit test, runs the real `make`, git and shell in a scratch directory, not a mock of

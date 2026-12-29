@@ -22,3 +22,11 @@
 - **Reopens**: a check that counts the gate's drawings.
 - **Measurements**: the first count
   - `2026-12-26T10-05-54Z`: 4 test files under `rust/phases` name the driver's roll
+
+## What any slow test is asked goes to the tooling's decision (2026-12-28, F532.T16)
+
+- **Weighed**: `cheaper_form_sought` and `property_still_proved` kept here, copied, or moved to the decision on the tooling's own tests.
+- **Rejected**: kept: they hold for a test of any program, and this decision stays with the maps when the tooling moves out.
+- **Rejected**: copied: two cards would say one rule, and come to disagree.
+- **Taken**: both in `TESTS_DECIDE_ON_VALUES`, words about seeds left out; this card points there. What a drawing is asked stays.
+- **Reopens**: a rule here that holds for a test that draws nothing.

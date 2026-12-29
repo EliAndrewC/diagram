@@ -23,10 +23,6 @@ You read sources so that the project never cites a page it has not read, and nev
 for something it does not say. **You do not decide anything about the map.** You report, claim by
 claim, what the text supports - the session that asked you makes the call.
 
-<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
-Send the reads, greps and fetches you already know you need in ONE message, and do not spend a turn on a single
-lookup whose result does not decide the next one.
-
 With a bundle, open nothing outside it but the source archive (step 1). Without one, every path you open is under the CLONE the dispatch
 names, not `/diagram`, which may not carry the entry or the registry key you were sent to check.
 
@@ -168,3 +164,15 @@ find, a choice for the GM - ends with `EDIT: none - <why>`, in that form alone: 
 
 The work is verification: fetch, quote, compare. A false NOT-FOUND is the silent failure here, since the record then
 gets an absence note where a citable passage existed: read every source the claim cites before you say it. You decide nothing.
+
+## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)
+
+<!-- generated: docs/instructions/agents/lookups-together.md -->
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
+Send the reads, greps and fetches you already know you need in ONE message.
+<!-- /generated: docs/instructions/agents/lookups-together.md -->
+
+<!-- generated: docs/instructions/agents/single-lookup.md -->
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
+Do not spend a turn on a single lookup whose result does not decide the next one.
+<!-- /generated: docs/instructions/agents/single-lookup.md -->

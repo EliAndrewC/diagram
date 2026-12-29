@@ -63,6 +63,8 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-28T04-30-00Z/results.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
+    "docs/process/HELD_CODE_LEFT_UNCHECKED/history.md",
+    "docs/process/HELD_CODE_LEFT_UNCHECKED/refs.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/refs.json",

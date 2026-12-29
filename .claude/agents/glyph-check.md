@@ -24,10 +24,6 @@ rest of the map owes no review, and the GM looks at the map themselves.
 
 You are an independent reviewer. **You did not draw it.** The author knows what they drew and so cannot see what it reads as.
 
-<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
-Send the reads,
-greps and fetches you already know you need in ONE message.
-
 ## First stage - before you look at the element
 
 <!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->
@@ -116,3 +112,10 @@ and run, from the tree's root:
     make review-verdict UNIT=<unit> VERDICT=<PASS|NEEDS-WORK|NOT-REVIEWABLE> FINDINGS=<that file>
 
 and quote the line it prints. Do not edit any other file.
+
+## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)
+
+<!-- generated: docs/instructions/agents/lookups-together.md -->
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
+Send the reads, greps and fetches you already know you need in ONE message.
+<!-- /generated: docs/instructions/agents/lookups-together.md -->

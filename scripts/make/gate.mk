@@ -117,7 +117,7 @@ COMMIT_RUN_RECORD = :
 # PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 # THE PAGE'S TESTS, THEN ITS STAMP (S1389): the tests that read map-data/interactive/assets/ are all in rust/building_maps, whose kept green
 # an asset edit unkeys. The key is taken first, so an asset edited while they run is not stamped. While the map work is off the crate is left
-# out and the run says so, as in make done (MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out). The gate is called with no nested make: make runs
+# out and the run says so, as in make done (HELD_CODE_LEFT_UNCHECKED.held_code_left_out). The gate is called with no nested make: make runs
 # a line that names one even under -n, and a dry run would write the stamp.
 page-check:     ## [tests] what an asset edit owes at push: run the page's tests (rust/building_maps) and, only where they are green, write the `page` stamp
 	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; ran=$$("$$gate" stamp --key page) || exit 1; \
@@ -160,7 +160,7 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 # the derived files; `building-maps building-programs --check` last, as it builds `l7r-building-maps` from this tree's sources where stale (342 s
 # cold in pool tree b4, 2026-12-12; every other line 0.07-3.4 s), so a red on md-size or process-idents comes back in seconds.
 # PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
-# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped
+# PROCESS: HELD_CODE_LEFT_UNCHECKED.held_steps_skipped
 _quick:
 	@$(MAKE) --no-print-directory _doc-checks
 	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$g" switches map-skip "make quick's building-maps building-programs --check" || "$$g" building-maps building-programs --check

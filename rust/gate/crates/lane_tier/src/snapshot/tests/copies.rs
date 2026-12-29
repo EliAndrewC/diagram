@@ -66,7 +66,8 @@ fn a_page_s_change_is_taken_with_its_copies_written_again() {
     assert_eq!((develop_at(&w), stale_at(&w, DEVELOP)), (tip.clone(), 0));
     assert!(git(&w.root, &["log", "-1", "--format=%b", "staging"]).contains(PAGE));
     let row = &of(&w, "snapshot")[0];
-    let mut files: Vec<&str> = SYNC.iter().map(|(a, _)| *a).collect();
+    let carries = SYNC.iter().filter(|(_, sources)| sources.contains(&PAGE));
+    let mut files: Vec<&str> = carries.map(|(a, _)| *a).collect();
     files.sort_unstable();
     assert_eq!(row["synced"], serde_json::json!(files));
     assert_eq!(row["changes"], serde_json::json!([change, tip]));

@@ -20,6 +20,10 @@ and the filing of a held tree's commit. A builder's hand-in and the promotion's 
   plain checkout, and only where nothing was held back, its HEAD stands where the filing read it and no uncommitted work is in the
   way. Otherwise it stays, and the reply says why and what comes next. The pages tree is moved
   after a held filing and over uncommitted edits too.
+- `filed_by_own_door`: a kind of tree with a filing command of its own is filed by that command alone, and the command takes no other
+  tree; each refusal names the right one. Instead: run the one it names.
+- `not_under_a_session`: a tree whose filing moves it is not filed by hand while sessions started one after another by a runner work in it;
+  the runner files it when they have ended. Instead: wait for that end.
 - `held_place_by_ref`: where a feature directory was held back, the coordinator's tree stays, and its commit merged with the new tip is
   kept as the ref `refs/worktree/l7r-file-staged-kept`. The next filing files HEAD merged with it, or HEAD alone where the two conflict,
   and a filing that holds nothing back drops it. One whose every change is held back leaves it as it stands.

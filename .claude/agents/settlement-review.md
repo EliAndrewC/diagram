@@ -24,9 +24,7 @@ complaint is the `fix-check`'s; captions are the caption placer's (features 266,
 agreement with a building's own sheet is feature 257's check; caste and status geography are an obligation on the town and city
 generators (the migration plan). Do not judge any of them here.
 
-<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 You are an independent reviewer. **You did not draw it.**
-Send the reads, greps and fetches you already know you need in ONE message.
 
 ## First stage
 
@@ -96,3 +94,10 @@ tree's root:
     make review-verdict UNIT=<unit> VERDICT=<PASS|NEEDS-WORK|NOT-REVIEWABLE> FINDINGS=<that file>
 
 Quote the line it prints. Do not edit any other file.
+
+## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)
+
+<!-- generated: docs/instructions/agents/lookups-together.md -->
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
+Send the reads, greps and fetches you already know you need in ONE message.
+<!-- /generated: docs/instructions/agents/lookups-together.md -->

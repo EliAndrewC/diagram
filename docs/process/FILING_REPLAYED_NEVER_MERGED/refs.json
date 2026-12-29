@@ -11,6 +11,14 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.filed_by_own_door"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.filed_by_own_door"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
       "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.held_place_by_ref"
     },
     {
@@ -48,6 +56,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/own_merge.rs",
       "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.own_merge_taken"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",
+      "citation": "// PROCESS: FILING_REPLAYED_NEVER_MERGED.not_under_a_session"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/replay.rs",
@@ -102,6 +114,8 @@
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/CLAUDE.md",
     "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
     "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/refs.json",
@@ -122,6 +136,7 @@
     "rust/gate/crates/land_filing/src/file_staged/kept_ref.rs",
     "rust/gate/crates/land_filing/src/file_staged/moving.rs",
     "rust/gate/crates/land_filing/src/file_staged/own_merge.rs",
+    "rust/gate/crates/land_filing/src/file_staged/pages.rs",
     "rust/gate/crates/land_filing/src/file_staged/replay.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
@@ -182,6 +197,14 @@
     {
       "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
       "name": "528 T23"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
+      "name": "528 T90"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
+      "name": "532 T16"
     },
     {
       "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/ident.json",
@@ -322,6 +345,14 @@
   ],
   "rules": [
     {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/CLAUDE.md",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.filed_by_own_door"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/CLAUDE.md",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.not_under_a_session"
+    },
+    {
       "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
       "rule": "FILING_REPLAYED_NEVER_MERGED.own_merge_taken"
     },
@@ -344,6 +375,10 @@
     {
       "file": "rust/gate/crates/land_carry/src/carry/taken/filed/tests.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.held_commit_skipped"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.filed_by_own_door"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged.rs",
@@ -376,6 +411,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/own_merge.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.own_merge_taken"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/pages.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.not_under_a_session"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/replay.rs",
@@ -439,7 +478,15 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.filed_by_own_door"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.not_under_a_session"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",

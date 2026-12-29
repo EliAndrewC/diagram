@@ -7,6 +7,7 @@
       "kind": "event",
       "case": "the move of the tooling to a repository of its own is begun; or a decision is found whose mark says the wrong side"
     },
+    {"kind": "looks", "task": "F532.T16", "rule": "marked_stay_behind", "figures": {"works": {"by_hand": "the session: of the seven agent files and three decisions F532.T16 names, those whose own text, a generated copy and a pointer apart, a reading finds to state a rule that holds for any project; 10 before the change, 0 after, above 0 is a miss, minor", "no_command": "whether a rule holds for any project is settled by reading it"}, "unbroken": {"by_hand": "the session: the agent files that make agent-sync says it wrote, in a tree at develop's tip; 0 after the change, above 0 is a miss: an agent is told an older rule until it is written again", "no_command": "the target writes the files and stands on the list of those that measure nothing"}, "used": {"by_hand": "the session: git grep -c 'generated: docs/instructions/agents/' -- .claude/agents, its counts added and halved; 0 before, 9 after, below 9 is a miss", "no_command": "a make target for the one count would be longer than the change"}}},
     {
       "kind": "looks",
       "task": "F532.T01",

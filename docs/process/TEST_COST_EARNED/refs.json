@@ -3,10 +3,6 @@
   "citations": [
     {
       "file": "docs/process/map-work-checklist.md",
-      "citation": "<!-- PROCESS: TEST_COST_EARNED.cheaper_form_sought -->"
-    },
-    {
-      "file": "docs/process/map-work-checklist.md",
       "citation": "<!-- PROCESS: TEST_COST_EARNED.drawing_questioned -->"
     },
     {
@@ -20,6 +16,7 @@
     "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
+    "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/iteration-loop/part-1.md",
     "docs/process/map-work-checklist.md",
@@ -33,10 +30,6 @@
     {
       "file": "docs/process/TEST_COST_EARNED/CLAUDE.md",
       "name": "docs/process/TARGET_TIME_RATCHETED"
-    },
-    {
-      "file": "docs/process/TEST_COST_EARNED/CLAUDE.md",
-      "name": "docs/process/TESTS_DECIDE_ON_VALUES"
     },
     {
       "file": "docs/process/TEST_COST_EARNED/CLAUDE.md",
@@ -59,6 +52,10 @@
       "name": "503 T66"
     },
     {
+      "file": "docs/process/TEST_COST_EARNED/history.md",
+      "name": "532 T16"
+    },
+    {
       "file": "docs/process/TEST_COST_EARNED/ident.json",
       "name": "docs/process/map-work-checklist.md"
     },
@@ -76,10 +73,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/process/map-work-checklist.md",
-      "rule": "TEST_COST_EARNED.cheaper_form_sought"
-    },
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "TEST_COST_EARNED.drawing_questioned"

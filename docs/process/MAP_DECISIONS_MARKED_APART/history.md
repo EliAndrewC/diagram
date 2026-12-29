@@ -125,3 +125,15 @@
 - **Rejected**: the modules moved to crates of their own now: that waits for the list by which a project hands over its guards and commands.
 - **Measurements**: `measurements/2026-12-28/f532-other-crates/results.md`: 13,334 ties before, 11,819 after.
 - **Reopens**: a module on the maps' side found to serve the factory with no `held` mark, or one of the maps' found among the factory's.
+
+## Ten items on the maps' side split by what is general (2026-12-28, F532.T16)
+
+- **Weighed**: a first attempt at these ten; F532.T06 stops new ties and moves none. For the agents: a pointer to the general rule's page, a copy
+  written from it, or the sentence left. For the decisions: the general rules copied, or moved.
+- **Rejected**: a pointer: an agent starts without the project's guides, and two of the seven are told not to read the repository.
+- **Rejected**: a finder of agent files by their markers, in place of `make agent-sync`'s table: that table stands on the maps' side already, so a
+  row there for one of the maps' agents is no tie.
+- **Rejected**: the rules copied: two cards that say one rule come to disagree.
+- **Taken**: `marked_stay_behind`, unchanged: the agents carry copies of `docs/instructions/agents/`; the general rules went to
+  `TESTS_DECIDE_ON_VALUES`, `HELD_CODE_LEFT_UNCHECKED` and `FILING_REPLAYED_NEVER_MERGED`, whose histories say why each.
+- **Reopens**: a general rule found in one of the ten.

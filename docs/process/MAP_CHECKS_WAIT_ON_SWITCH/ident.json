@@ -15,7 +15,6 @@
     {"kind": "tool", "what": "the lane's attempt logs since the switch went off searched for the skip's line and for a build of a map program, recorded under measurements/results/"}
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/ci/src/ci/switches/tests.rs", "why": "the other switches, the idle timer's mark, the knobs and how the command line answers"},
-    {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "how every knob is read, set and shown, whichever it is"}
+    {"tests": "rust/gate/crates/ci/src/ci/switches/tests.rs", "why": "the other switches, the idle timer's mark, the knobs and how the command line answers"}
   ]
 }

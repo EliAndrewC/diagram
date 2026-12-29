@@ -95,7 +95,7 @@ RULES="<IDENT>.<rule>"` prints the rule with its reason. No tool asks these ques
     or `tests/soak/`. What is the smallest map that still proves it?
     <!-- PROCESS: TEST_COST_EARNED.drawing_questioned -->
     <!-- PROCESS: TEST_COST_EARNED.gate_draws_for_coverage -->
-    <!-- PROCESS: TEST_COST_EARNED.cheaper_form_sought -->
+    <!-- PROCESS: TESTS_DECIDE_ON_VALUES.cheaper_form_sought -->
 
 ## A new map
 

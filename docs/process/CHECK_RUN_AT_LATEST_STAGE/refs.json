@@ -123,6 +123,8 @@
     "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
+    "docs/process/HELD_CODE_LEFT_UNCHECKED/history.md",
+    "docs/process/HELD_CODE_LEFT_UNCHECKED/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",

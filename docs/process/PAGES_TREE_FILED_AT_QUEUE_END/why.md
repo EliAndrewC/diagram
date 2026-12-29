@@ -20,7 +20,7 @@ The pages tree had no way to hand in. It is a linked worktree, which `make file-
   does not hold its commits; it stays where it was. Why uncommitted edits are carried is unexplained, no source giving a reason. An edit
   of a file the tip changed too is laid onto the tip's text. Where one does not fit, the tree stays at its commit and the filing's words
   name the checkout to run once that work is committed.
-- `running_queue_held`: a filing by hand would move the checkout under a running session.
+- `running_queue_held`: how a running queue is known.
   - The runner marks the queue in the tree's own git directory, so a queue in one pages tree holds no other. The mark stands through the
     queue's own filing, which is let through by the runner's pid.
   - The mark holds only while its pid is a live process whose arguments name its run log, so neither a killed runner nor another process

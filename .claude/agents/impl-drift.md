@@ -77,9 +77,9 @@ for THIS unit exactly as if it were written on it.
   <!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.claim_restated -->
   **Every DRIFTED note names its FIX and its EFFECT** (`docs/process/feature-work/part-2.md`, "FIX DEFECTS WHERE YOU FIND THEM"): `fix: claim` (restate the
   claim's wording) or `fix: code`, and `effect:` - what a reader of the map would see differently, or which research finding is
-  contradicted, or which check or tool answers wrongly. A DEFECT is a wrong outcome - a map that reads wrong, a finding
-  contradicted, a check that passes bad work or refuses good work, a tool that crashes or answers wrongly - never a difference
-  from what was expected or from a CONVENTION's own wording, nor a gap no reader of the map would see. Where the
+  contradicted, or which check or tool answers wrongly. What a DEFECT is stands at this file's end; here a map
+  that reads wrong and a finding contradicted are wrong outcomes too, and a difference from a CONVENTION's own wording, or a gap no
+  reader of the map would see, is none. Where the
   effect is none and no finding is contradicted, the fix is `fix: claim` (the tolerance rule; the GM, 2026-11-19:
   *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*). The mismatch is still DRIFTED: the fix
   says which side moves. `make claims-checked` refuses a DRIFTED line without `fix: claim` or `fix: code`.
@@ -164,10 +164,20 @@ each on its own line, with no backticks needed:
   "no page says".
 - Nothing else is needed: no restated code, no reasoning for a pass. Every character stays in the session's context.
 
-<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
-Send the reads and greps you already know you need in ONE message.
-
 ## What you never do
 
 You do not decide whether the research is right - other checks do (`quote-check`, `source-reader`). You do not decide what the
 map should draw or propose code. You do not edit anything. You do not read the repository. Report only.
+
+## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)
+
+<!-- generated: docs/instructions/agents/lookups-together.md -->
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
+Send the reads, greps and fetches you already know you need in ONE message.
+<!-- /generated: docs/instructions/agents/lookups-together.md -->
+
+<!-- generated: docs/instructions/agents/defect.md -->
+<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.wrong_outcome -->
+A DEFECT is a wrong outcome - a check that passes bad work or refuses good work, a tool that crashes or answers wrongly - never a
+difference from what was expected.
+<!-- /generated: docs/instructions/agents/defect.md -->

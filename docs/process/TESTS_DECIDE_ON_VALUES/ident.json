@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "A unit test of the Rust tooling hands its code values and starts no process, so that it takes milliseconds",
+  "summary": "A test costs no more than its proof needs: a unit test of the Rust tooling hands its code values and starts no process",
   "values": [],
   "triggers": [
     {

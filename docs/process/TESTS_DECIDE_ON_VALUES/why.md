@@ -31,3 +31,5 @@ decisions they checked take microseconds once what `git` said is a value.
 - **`shell_suite_real`: a mock hides the fault that only the real program shows**, and its price is fair where it is paid only when called for.
 - **`heavy_test_one_off`: memory is shared by every tree**, so one heavy test can end another builder's work, which a slow one cannot. Nothing
   refuses such a test; `BUILDER_MEMORY_WARNED.warned_at_next_call` tells a builder of its own only as it runs.
+- **`cheaper_form_sought` and `property_still_proved`: most of a slow test's time buys size**, and a second case that fails for the same
+  reason tells nothing new. They hold for a test of any program, where the two bars of `slow_test_rewritten` are for unit tests alone.

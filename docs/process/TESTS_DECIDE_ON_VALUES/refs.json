@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.cheaper_form_sought -->"
+    },
+    {
       "file": "docs/process/process-decisions/part-10.md",
       "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->"
     },
@@ -131,6 +135,8 @@
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/CLAUDE.md",
     "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/history.md",
     "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/refs.json",
@@ -139,9 +145,11 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TEST_COST_EARNED/CLAUDE.md",
     "docs/process/TEST_COST_EARNED/history.md",
     "docs/process/TEST_COST_EARNED/refs.json",
+    "docs/process/map-work-checklist.md",
     "docs/process/process-decisions/part-10.md",
     "docs/process/question-lists/checks.md",
     "docs/process/rust-code.md",
@@ -310,6 +318,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "502 T02"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "532 T16"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/01.md",
@@ -3040,6 +3052,14 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2583-reviews-by-type/tables.txt",
       "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
+      "file": "docs/process/TEST_COST_EARNED/CLAUDE.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.cheaper_form_sought"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.cheaper_form_sought"
     },
     {
       "file": "docs/process/process-decisions/part-10.md",
