@@ -196,8 +196,6 @@
     "rust/gate/crates/task_base/src/insert.rs",
     "rust/gate/crates/task_brief/src/builder_brief/research.rs",
     "rust/gate/crates/task_brief/src/builder_brief/research/",
-    "rust/gate/crates/task_tick/src/phase_sources.rs",
-    "rust/gate/crates/task_tick/src/phase_sources/",
     "rust/gate/crates/trials/work-budget.json",
     "rust/gate/crates/uncited/",
     "rust/gate/guide/",

@@ -10,6 +10,10 @@
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": ".settings/project/tasks.toml",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": ".settings/split/CLAUDE.md",
       "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind -->"
     },
@@ -85,6 +89,7 @@
   "named_by": [
     ".settings/project/checks.toml",
     ".settings/project/reviews.toml",
+    ".settings/project/tasks.toml",
     ".settings/split/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/instructions/CLAUDE.md",
@@ -144,6 +149,7 @@
     "rust/gate/crates/split/src/ties/single/tests.rs",
     "rust/gate/crates/split/src/ties/tests.rs",
     "rust/guard/shared/project/src/lib.rs",
+    "rust/maps/tasks/Cargo.toml",
     "scripts/make/builder-checks.mk",
     "tests/hooks/test-makefile-layout.sh"
   ],
@@ -171,6 +177,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/project/reviews.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/project/tasks.toml"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -227,6 +237,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "rust/maps/reviews"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "rust/maps/tasks"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -302,6 +316,14 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T60"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T63"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T64"
     },
     {
@@ -315,6 +337,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T68"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T71"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
@@ -395,6 +421,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": ".settings/project/reviews.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": ".settings/project/tasks.toml"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -542,6 +572,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/guard"
     },
     {
@@ -551,6 +585,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/guard/shared/text"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/guard/shared/tree_walk"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -643,6 +681,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T30"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T60"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -947,6 +989,10 @@
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": ".settings/project/tasks.toml",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": ".settings/split/CLAUDE.md",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -1081,6 +1127,10 @@
     {
       "file": "rust/guard/shared/project/src/lib.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
+      "file": "rust/maps/tasks/Cargo.toml",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
       "file": "scripts/make/builder-checks.mk",

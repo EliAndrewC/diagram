@@ -416,12 +416,12 @@ fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_a
     assert!(!own.exists());
 }
 
-// The stop before the parked stages: under the cap, with no ruling, a feature whose open tasks are all a parked stage's is set down, naming
-// the GM's ruling; one other open task, or the stage resumed, and the cap holds it again.
+// The stop the project's `all-wait` names: under the cap, with no ruling, the feature is set down naming it; an answer of nothing and the
+// cap holds, and a program that failed is raised.
 // Asserts FEATURE_RUN_UNATTENDED.set_down_held.
 #[test]
-fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
-    let (_dir, root, cap) = capped("set-down-parked");
+fn where_the_project_has_every_task_wait_the_stop_is_taken_under_the_cap() {
+    let (_dir, root, cap) = capped("set-down-waits");
     let cap_s = cap.to_string_lossy().into_owned();
     let session = [
         ("CLAUDE_CODE_SESSION_ID", "s/1"),
@@ -429,42 +429,36 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     ];
     std::fs::write(cap.join("budget-s_1.json"), "{\"cap\": 80.0}").unwrap();
     std::fs::write(cap.join("latest-s_1.json"), "{\"seven_day\": 69}").unwrap();
-    put(&root, "rust/parked/src/homesteads.rs", "");
-    put(&root, "rust/parked/src/track.rs", "");
-    let tasks = "- [x] T29 phase: seat - done\n- [ ] T30 phase: homesteads - every household\n- [ ] T32 phase: track - the road\n- [ ] GM review (make gm-reviewed F=9001)\n";
-    task_files(&root.join("specs/open/features/9001-x"), tasks);
+    let d = root.join("specs/open/features/9001-x");
+    let tasks =
+        "- [x] T29 done\n- [ ] T30 wait: a\n- [ ] T32\n- [ ] GM review (make gm-reviewed F=9001)\n";
+    task_files(&d, tasks);
+    let script = "cat > .git/told; echo 'the ruling'; echo 'talk with him'";
+    crate::project::tests::listed(&root, "all-wait", script);
     let taken = down(&root, &session);
     assert_eq!(taken.code, 0, "{}", taken.stderr);
-    let ok1 = taken
-        .stdout
-        .contains("every open task is a parked hamlet stage");
-    assert!(ok1, "{}", taken.stdout);
-    let ok2 = taken
-        .stdout
-        .contains("2026-11-21, stop before the parked hamlet stages (T244)");
-    assert!(ok2, "{}", taken.stdout);
-    let rows = std::fs::read_to_string(root.join(".git/set-downs.jsonl")).unwrap();
-    assert!(rows.contains("\"ruling\""), "{rows}");
-    // another open task: the cap holds the set-down as before
-    task_files(
-        &root.join("specs/open/features/9001-x"),
-        &format!("{tasks}- [ ] T34 the port switch\n"),
+    assert!(
+        taken.stdout.ends_with("; talk with him\n"),
+        "{}",
+        taken.stdout
     );
-    let held = down(&root, &session);
-    assert_eq!(held.code, 2, "{}", held.stdout);
-    // a resumed stage is work again
-    task_files(&root.join("specs/open/features/9001-x"), tasks);
-    std::fs::write(
-        root.join(".git/parked-resumed.jsonl"),
-        "{\"stage\": \"track\"}\n",
-    )
-    .unwrap();
-    let resumed = down(&root, &session);
-    assert_eq!(resumed.code, 2, "{}", resumed.stdout);
+    let rows = std::fs::read_to_string(root.join(".git/set-downs.jsonl")).unwrap();
+    assert!(rows.contains("\"ruling\": \"the ruling\""), "{rows}");
+    let told = std::fs::read_to_string(root.join(".git/told")).unwrap();
+    let held = told.contains("wait: a") && !told.contains("GM review");
+    assert!(held, "{told}");
+    crate::project::tests::listed(&root, "all-wait", "cat > /dev/null");
+    assert_eq!(down(&root, &session).code, 2);
+    crate::project::tests::listed(&root, "all-wait", "echo broke >&2; exit 1");
+    let raised = down(&root, &session);
+    assert!(
+        raised.code == 1 && raised.stderr.contains("broke"),
+        "{}",
+        raised.stderr
+    );
     // no open box at all is not the stop
-    task_files(&root.join("specs/open/features/9001-x"), "- [x] T30 done\n");
-    let none = down(&root, &session);
-    assert_eq!(none.code, 2, "{}", none.stdout);
+    task_files(&d, "- [x] T30 done\n");
+    assert_eq!(down(&root, &session).code, 2);
 }
 
 // The common directory is the layout resolver's, read from the files. In the develop branch layout the coordinator's tree

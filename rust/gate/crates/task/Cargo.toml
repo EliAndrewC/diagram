@@ -15,11 +15,11 @@ l7r_gate_task_base = { path = "../task_base" }
 l7r_gate_task_brief = { path = "../task_brief" }
 l7r_gate_task_tick = { path = "../task_tick" }
 l7r_gate_task_tree = { path = "../task_tree" }
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_project = { path = "../../../guard/shared/project" }
 l7r_queue = { path = "../../../guard/shared/queue" }
 
 [dev-dependencies]
-l7r_os = { path = "../../../guard/shared/os" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }

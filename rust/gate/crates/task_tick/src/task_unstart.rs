@@ -90,19 +90,11 @@ fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String
         .open(&starts)
         .and_then(|mut f| f.write_all(rows.as_bytes()))
         .map_err(|e| format!("{}: {e}", starts.display()))?;
-    // a phase task's hold on its stage's old code goes with its start
-    let state = crate::phase_sources::state_path(&root)?;
-    let held: Value = std::fs::read_to_string(&state)
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or(Value::Null);
-    let lifted =
-        held["feature"].as_str() == Some(name.as_str()) && held["task"].as_str() == Some(task);
-    let said = if lifted {
-        let _ = std::fs::remove_file(&state);
-        "; its hold on its stage's old code is lifted"
-    } else {
-        ""
+    // what the project says of it, of the task named alone
+    let own = [(task.to_owned(), String::new())];
+    let said = match crate::project::ask(&root, "unstarted", &name, &own)? {
+        Ok(text) if text.is_empty() => text,
+        Ok(text) | Err(text) => format!("; {}", text.trim_end()),
     };
     Ok(Ok(format!("task-unstart: {name} {} is no longer started in {tree} - its mark removed ({}), an unstart row in {}{said}\n", members.join(", "), file.display(), starts.display())))
 }

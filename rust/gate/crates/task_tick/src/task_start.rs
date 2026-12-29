@@ -1,32 +1,31 @@
 // `l7r-gate task-start <feature> <task>` - `make task-start`. It writes the task's own mark in this tree
 // (`task-marks/<feature>/<task>/<tree key>.json`, beside `task-starts.jsonl`, in the git common directory), names its feature in
-// `.tooling/feature.json` and logs its start, unless its feature is held ([`plan_hold`]). A phase task's old code is held from reading
-// ([`phase_sources`]).
+// `.tooling/feature.json` and logs its start, unless its feature is held ([`plan_hold`]) or the project whose task it is refuses it
+// ([`project`]).
 //
 // [`plan_hold`]: crate::plan_hold
-// [`phase_sources`]: crate::phase_sources
+// [`project`]: crate::project
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::escape::enough;
 use l7r_os::log::Entry;
 use l7r_os::plan_text::task_sections;
 use l7r_queue::builder_queue::readings::policy_departure;
 use l7r_queue::sched_escape;
 use l7r_records::features::py_path;
 use l7r_text::py_text::strip;
-use serde_json::{json, Value};
+use serde_json::Value;
 
-use crate::re;
 use crate::tick::Raise;
-use crate::{common_text, now_secs, raised, read_strict, reply, utc_text, Reply};
+use crate::{common_text, raised, read_strict, reply, Reply};
+use crate::{project, re};
 
 // The usage text keeps the name of the script this command replaced; tests hold it word for word.
 const USAGE: &str = "usage: task_start.py <feature> <task>";
 
-// A start's escapes: `HOLD_OK`, the scheduling policy's escape (its name and value: `SCHED_OK` or `PERF_LATER_OK`) and `GM_RESUMED`.
-type Holds<'a> = (&'a str, (&'a str, &'a str), &'a str);
+// A start's escapes: `HOLD_OK` and the scheduling policy's escape (its name and value: `SCHED_OK` or `PERF_LATER_OK`).
+type Holds<'a> = (&'a str, (&'a str, &'a str));
 
 // The task's block in the open tasks' text: its line and what follows, up to the next box.
 fn task_block(tasks: &str, task: &str) -> String {
@@ -44,14 +43,9 @@ fn task_block(tasks: &str, task: &str) -> String {
 // One guard-log entry of the scheduling policy's refusal, written as the guards write theirs (`make guard-log GUARD=perf-first`, `make
 // audit`); never fails.
 fn record(event: &str, detail: &str, rule: &str) {
-    record_as("perf-first", event, detail, rule);
-}
-
-// One guard-log entry under `guard` (`perf-first` or `parked-stage`); never fails.
-fn record_as(guard: &str, event: &str, detail: &str, rule: &str) {
     let detail: String = detail.chars().take(400).collect();
     let _ = l7r_os::log::write(&Entry {
-        guard,
+        guard: "perf-first",
         event,
         detail: &detail,
         rule,
@@ -135,51 +129,6 @@ fn perf_first(
     ))
 }
 
-// The parked stages wait for the GM (`F449/request.md`, "2026-11-21, stop before the parked hamlet stages (T244)"). A task whose line
-// or block names a parked stage (`phase: homesteads`, [`l7r_tree_walk::parked`]) that no row has resumed is refused, naming the
-// ruling. This is asked before the scheduling policy's check, so that the session is told to stop and not to escape with `SCHED_OK`.
-//
-// The escape, `GM_RESUMED="<the GM's words resuming it>"` (the guard's `phase_source_hooks` holds the words to a message the GM wrote this
-// session), is recorded in the guard log and in `parked-resumed.jsonl`, after which the stage is held no longer.
-fn parked_stage(
-    root: &Path,
-    common: &Path,
-    name: &str,
-    task: &str,
-    block: &str,
-    gm_resumed: &str,
-) -> Raise<Option<String>> {
-    let Some(stage) = l7r_tree_walk::parked::held_task(root, common, block) else {
-        return Ok(None);
-    };
-    let what = format!("make task-start of {name} {task} ({stage})");
-    let words = strip(gm_resumed);
-    if words.is_empty() {
-        record_as("parked-stage", "blocked", &what, "no-gm-resumed");
-        return Ok(Some(l7r_tree_walk::parked::refusal(&what)));
-    }
-    if !enough(words) {
-        record_as(
-            "parked-stage",
-            "blocked",
-            &format!("{what}: {words}"),
-            "GM_RESUMED-no-words",
-        );
-        return Ok(Some("task-start: GM_RESUMED needs the GM's words resuming the stage, verbatim from his message - two words or more; a bare value resumes nothing\n".to_owned()));
-    }
-    record_as(
-        "parked-stage",
-        "escaped",
-        &format!("{what}: {words}"),
-        "gm-resumed",
-    );
-    let row = json!({"stage": stage, "feature": name, "task": task, "words": words, "utc": utc_text(now_secs())});
-    let resumed = common.join(l7r_tree_walk::parked::RESUMED);
-    l7r_tree_walk::parked::record(common, &row)
-        .map_err(|e| format!("{}: {e}", resumed.display()))?;
-    Ok(None)
-}
-
 // The task started, its stdout so far kept when a later step raises.
 fn start(
     cwd: &Path,
@@ -189,7 +138,7 @@ fn start(
     holds: Holds,
     out: &mut String,
 ) -> Raise<Option<String>> {
-    let (hold_ok, perf_later, gm_resumed) = holds;
+    let (hold_ok, perf_later) = holds;
     let root = crate::toplevel_or_dot(cwd)?;
     let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
         return Ok(Some(format!("task-start: no single feature {feature}\n")));
@@ -227,7 +176,9 @@ fn start(
         task_block(&text, task),
         l7r_records::features::task_view::own_text(&d, task)
     );
-    if let Some(why) = parked_stage(&root, &common, &name, task, &block, gm_resumed)? {
+    // asked before the scheduling policy, so that a stop of the project's is told first
+    let asked = [(task.to_owned(), block)];
+    if let Err(why) = project::ask(&root, "may-start", &name, &asked)? {
         return Ok(Some(why));
     }
     // the specs read where `resolve_feature` found this one, never the gate's own tree: a fixture clone holds its own
@@ -236,12 +187,12 @@ fn start(
     }
     let top = bundle::mark(&common, &d, &name, &[task])?;
     let _ = writeln!(out, "task-start: {name} {task} is the active task - its checks need its decisions ruled first (make decide)");
-    // a phase task's old code is held, since its stage is rebuilt from its derivation; any other task clears the hold
-    let line = crate::phase_sources::record(&top, &name, task, &block)?;
-    if !line.is_empty() {
-        let _ = writeln!(out, "{line}");
-    }
-    Ok(None)
+    Ok(told(project::ask(&top, "started", &name, &asked)?, out))
+}
+
+// What the project says of a start that is made: its text printed, a refusal the start's.
+fn told(said: Result<String, String>, out: &mut String) -> Option<String> {
+    said.map(|text| out.push_str(&text)).err()
 }
 
 // `l7r-gate task-start <feature> <task>` from `cwd`, the process's environment read. It records no run in the usage log.
@@ -269,13 +220,8 @@ pub fn cli_with(args: &[String], cwd: &Path, env: crate::tick::Env) -> Reply {
         || ("PERF_LATER_OK", env("PERF_LATER_OK").unwrap_or_default()),
         |v| ("SCHED_OK", v),
     );
-    let gm_resumed = env(l7r_tree_walk::parked::ESCAPE).unwrap_or_default();
     let mut out = String::new();
-    let holds = (
-        hold_ok.as_str(),
-        (var, perf_later.as_str()),
-        gm_resumed.as_str(),
-    );
+    let holds = (hold_ok.as_str(), (var, perf_later.as_str()));
     // a bundle, `T=a,b,c`, has a start of its own
     let tasks = bundle::members(&args[1]);
     let started = if tasks.len() > 1 {

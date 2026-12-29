@@ -133,3 +133,12 @@
 - **Taken**: `rust/maps/`, the list `tools` of `.settings/project/names.toml`, joins the folders that hold no research claim, draw nothing, and whose limits owe an audit entry, as the gate's own code does: the programs moved there were judged so before the move.
 - **Rejected**: all the project's checks at once: F532.T66 and F532.T67 take the rest, by this way of starting one.
 - **Reopens**: a check of the project's that was asked for and gave no answer, 1 at a look.
+
+## 2026-12-28: What the maps ask of a task's start is a program of the map project's (F532.T60)
+
+- **Weighed**: a further attempt after F532.T09, F532.T10, F532.T11, F532.T14, F532.T18, F532.T19, F532.T22, F532.T23, F532.T24 and F532.T68, which dealt with other packages; the task packages were still built on the stages' code. The cause: the tools were written for one project, so its code was called as a library.
+- **Taken**: `rust/maps/tasks`, started for the names that `.settings/project/tasks.toml` lists: a start, an unstart and a set-down ask it, and `make phase-read` hands on its answer.
+- **Taken**: an answer that is neither a text nor a refusal stops the start, since a parked stage started unasked is what the GM's stop of 2026-11-21 forbids.
+- **Rejected**: `l7r-gate plan engine-edit` asked by the list too: its guard asks from the folder `/` and reads every exit but 0 as no engine edit, so it would let engine edits through under a live review. It moves with that guard, in F532.T63.
+- **Rejected**: the whole of the task in one change: the tick, the filing and the brief are F532.T71's.
+- **Reopens**: a task's start stopped because the program was not built, 1 at a look.

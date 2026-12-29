@@ -90,29 +90,30 @@ fn dir_of(root: &Path, name: &str) -> PathBuf {
     l7r_gate_core::spec_dir::dir(root, name)
 }
 
-// Whether the feature's open boxes, the GM's review left out, are all tasks of a parked stage no row has resumed
-// ([`l7r_tree_walk::parked::held_task`]). That is a stop the GM asked for (`F449/request.md`, "2026-11-21, stop before the parked
-// hamlet stages (T244)"), so no arbiter ruling or usage cap holds it back. A feature with no open box, or one that cannot be read, is
-// not that stop.
-fn parked_stop(root: &Path, feature: &str) -> bool {
+// The ruling by which the project has every open box of the feature wait, the GM's review left out (its `all-wait`): the words the set-down's
+// record keeps, and what the session is told. That is a stop the GM asked for, so no arbiter ruling or usage cap holds it back. A feature
+// with no open box, or one that cannot be read, is not that stop.
+fn all_wait(root: &Path, feature: &str) -> Result<Option<(String, String)>, String> {
     let d = dir_of(root, feature);
     let Some(text) = l7r_records::features::spec_dir::has_tasks(&d)
         .then(|| l7r_records::features::tasks::open_text(&d).ok())
         .flatten()
     else {
-        return false;
+        return Ok(None);
     };
-    let common = git_dir(root).unwrap_or_default();
-    let open: Vec<&str> = text
+    let open: Vec<(String, String)> = text
         .lines()
         .filter_map(|l| l.strip_prefix("- [ ] "))
         .filter(|t| !t.starts_with("GM review"))
-        .map(|t| t.split_once(' ').map_or("", |(_, title)| title))
+        .map(|t| t.split_once(' ').unwrap_or((t, "")))
+        .map(|(id, title)| (id.to_owned(), title.to_owned()))
         .collect();
-    !open.is_empty()
-        && open
-            .iter()
-            .all(|t| l7r_tree_walk::parked::held_task(root, &common, t).is_some())
+    if open.is_empty() {
+        return Ok(None);
+    }
+    let said = crate::project::ask(root, "all-wait", feature, &open)?.unwrap_or_default();
+    let said = said.split_once('\n');
+    Ok(said.map(|(ruling, told)| (ruling.to_owned(), told.trim_end().to_owned())))
 }
 
 // Why the feature may not be set down yet - an open task owes a part B the round arbiter has not ruled on since - or none.
@@ -352,9 +353,12 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
         Err(why) => return reply(String::new(), format!("set-down: {why}\n"), 2),
     };
     let hit = &hit;
-    let parked = parked_stop(&root, hit);
+    let stop = match all_wait(&root, hit) {
+        Ok(stop) => stop,
+        Err(why) => return raised("set-down", String::new(), "", &why),
+    };
     // ESCAPE RECORDED ELSEWHERE: SET_DOWN_OK
-    if !parked && strip(&env("SET_DOWN_OK").unwrap_or_default()).is_empty() {
+    if stop.is_none() && strip(&env("SET_DOWN_OK").unwrap_or_default()).is_empty() {
         let why_not = match unruled(&root, hit) {
             Ok(None) => under_cap(&root, hit, env),
             other => other,
@@ -370,10 +374,8 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     ));
     // PROCESS: SESSION_SET_DOWN_CHECKED.open_work_told
     let mut row = json!({"feature": hit, "why": why, "utc": utc_text(now_secs())});
-    if parked {
-        row["ruling"] = json!(
-            "the GM, F449/request.md, \"2026-11-21, stop before the parked hamlet stages (T244)\""
-        );
+    if let Some((ruling, _)) = &stop {
+        row["ruling"] = json!(ruling);
     }
     let written = common
         .and_then(|c| {
@@ -397,14 +399,7 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     .map_or_else(String::new, |t| {
         format!("; its started-task mark ({t}) cleared")
     });
-    let stop = if parked {
-        format!(
-            "; every open task is a parked hamlet stage, the stop the GM asked for (feature 449 T244) - talk with him before any starts.\n{}",
-            l7r_tree_walk::parked::RULING
-        )
-    } else {
-        String::new()
-    };
+    let stop = stop.map_or_else(String::new, |(_, told)| format!("; {told}"));
     reply(format!("set-down: {hit} set down ({why}){cleared}; a turn may end with its tasks open until the next make task-start{stop}\n"), String::new(), 0)
 }
 

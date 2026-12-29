@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::{each, named};
+use super::{by_name, each, named};
 use crate::tempdir::TempDir;
 
 fn project(name: &str, checks: &str) -> TempDir {
@@ -88,4 +88,20 @@ fn one_asked_by_name_and_not_built_is_an_error() {
     script(dir.path(), "gone.sh", "echo none kept >&2; exit 75\n");
     let why = named(dir.path(), ("checks", "gone"), &[]).unwrap_err();
     assert!(why.contains("exit 75: none kept"), "{why}");
+}
+
+// Catches the wrong program of a list asked, its words or input dropped, or one not built taken as an answer.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn one_is_asked_by_its_name_with_words_and_input() {
+    let lines = "no = \"false\"\nyes = \"sh yes.sh\"\nunbuilt = \"sh unbuilt.sh\"\n";
+    let dir = project("listed-name", lines);
+    script(dir.path(), "yes.sh", "echo \"$1\"; cat; exit 2\n");
+    script(dir.path(), "unbuilt.sh", "exit 75\n");
+    let top = dir.path();
+    let ask = |name: &str| by_name((top, top), ("checks", name), &["word"], "in");
+    let said = ask("yes").unwrap().unwrap();
+    assert_eq!((said.code, said.out.as_str()), (2, "word\nin"));
+    assert!(ask("other").unwrap().is_none());
+    assert!(ask("unbuilt").unwrap_err().contains("exit 75"));
 }

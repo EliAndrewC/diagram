@@ -121,20 +121,25 @@ fn another_tree_s_mark_is_refused_and_a_phase_hold_is_lifted() {
     assert_eq!(legacy.code, 0, "{}", legacy.stderr);
     assert!(!common.join("active-task").exists());
     assert_eq!(marks::starts_text(&common), "");
-    // a phase task: its hold lifted with its start
-    put(
-        &root,
-        "map-data/frame.py",
-        "def stage_water_frame(x):\n    return x\n",
+    // what the project says of the task it no longer holds, an answer of nothing and a refusal
+    task_files(
+        &root.join("specs/open/features/9001-x"),
+        "- [ ] T01 the frame\n- [ ] T02 other\n",
     );
-    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n");
-    assert_eq!(start(&words(&["9001", "T01"]), &root, &env).code, 0);
-    assert!(common.join("phase-sources.json").exists());
-    let phase = cli(&words(&["9001", "T01"]), &root);
-    assert!(phase
-        .stdout
-        .ends_with("; its hold on its stage's old code is lifted\n"));
-    assert!(!common.join("phase-sources.json").exists());
+    for (script, end) in [
+        (
+            "grep -q T01 && echo 'its hold is lifted'",
+            "; its hold is lifted\n",
+        ),
+        ("cat > /dev/null", "task-starts.jsonl\n"),
+        ("echo 'still held' >&2; exit 2", "; still held\n"),
+    ] {
+        crate::project::tests::listed(&root, "unstarted", script);
+        assert_eq!(start(&words(&["9001", "T01"]), &root, &env).code, 0);
+        let said = cli(&words(&["9001", "T01"]), &root);
+        assert!(said.stdout.ends_with(end), "{}{}", said.stdout, said.stderr);
+    }
+    std::fs::remove_file(root.join(".settings/project/tasks.toml")).unwrap();
     // a mark whose file is not its task's own name, in a tree with no one-mark file: nothing to remove, a raise
     put(&root, ".git/task-marks/9001-x/odd.json", &format!("{{\"feature\": \"9001-x\", \"task\": \"T02\", \"tree\": \"{}\", \"utc\": \"2026-11-26T00:00:00Z\"}}\n", root.display()));
     assert_eq!(cli(&words(&["9001", "T02"]), &root).code, 1);

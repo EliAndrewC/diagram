@@ -3634,22 +3634,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/task_tick/src/phase_sources.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/task_tick/src/phase_sources/glob.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/task_tick/src/phase_sources/glob/tests.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/task_tick/src/phase_sources/tests.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
       "name": "rust/gate/crates/task_tick/src/plan_hold.rs"
     },
     {

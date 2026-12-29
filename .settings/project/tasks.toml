@@ -1,0 +1,9 @@
+# What this project asks of its own tasks, `<name> = "<program and its words>"` (F532.T60); what each does is `rust/maps/tasks/`.
+# `may-start`, `started`, `unstarted` and `all-wait` are asked by `make task-start`, `task-unstart` and `set-down`, told the feature and its
+# tasks as JSON on the input: exit 0, what is printed is told; 2, refused. `phase-read` is `make phase-read`.
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+may-start = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks may-start"
+started = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks started"
+unstarted = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks unstarted"
+all-wait = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks all-wait"
+phase-read = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks phase-read"

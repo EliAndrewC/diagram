@@ -6,8 +6,8 @@
 // is logged, the first task's last, so it is the task in force (`filed::in_force`) and every member counts as started for a landing beside
 // the mark.
 //
-// A phase task is never a bundle's member: its stage's old code is held for it alone ([`crate::phase_sources`]), and nothing in the record
-// says how one hold would serve several stages. It is refused, named, and started by itself.
+// A phase task is never a bundle's member: its stage's old code is held for it alone, which the project's program says of it (`crate::project`),
+// and nothing in the record says how one hold would serve several stages. It is refused, named, and started by itself.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -86,7 +86,7 @@ pub fn start(
     out: &mut String,
 ) -> Raise<Option<String>> {
     // a parked stage is named by its task's `phase:` line, so its task is a phase task, refused below with the rest
-    let (hold_ok, perf_later, _) = holds;
+    let (hold_ok, perf_later) = holds;
     let root = crate::toplevel_or_dot(cwd)?;
     let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
         return Ok(Some(format!("task-start: no single feature {feature}\n")));
@@ -113,6 +113,7 @@ pub fn start(
     let number = name.split('-').next().unwrap_or(&name).to_owned();
     let common = PathBuf::from(common_text(cwd)?);
     let mut why: Vec<String> = Vec::new();
+    let mut asked = Vec::new();
     for t in tasks {
         let open = re(&format!(r"(?m)^- \[ \] {}\b", fancy_regex::escape(t)));
         if !open.is_match(&text).unwrap_or(false) {
@@ -120,16 +121,17 @@ pub fn start(
             continue;
         }
         let block = format!("{}{}", task_block(&text, t), own_text(&d, t));
-        let (phase, _) = crate::phase_sources::phase_of(&block);
-        if !phase.is_empty() {
-            why.push(format!("{t} is a phase task (phase: {phase}): its stage's old code is held for it alone - start it by itself, make task-start F={number} T={t}"));
-            continue;
-        }
+        asked.push((t.clone(), block));
         let held =
             crate::plan_hold::refusal(tree, &d, t, sections.get(t).map(String::as_str), hold_ok)?;
         if !held.is_empty() && !why.contains(&held) {
             why.push(held);
         }
+    }
+    // what the project refuses of them, a line a task
+    if !asked.is_empty() {
+        let no = crate::project::ask(&root, "may-start", &name, &asked)?.err();
+        why.extend(no.unwrap_or_default().lines().map(str::to_owned));
     }
     let list = tasks.join(",");
     if !why.is_empty() {
@@ -147,9 +149,10 @@ pub fn start(
     let top = mark(&common, &d, &name, &refs)?;
     let shown = refs.join(", ");
     let _ = writeln!(out, "task-start: {name} {shown} is the active bundle (451 T141) - one plan section, `### {shown} (bundle)` and `### {shown} Approach (checklist part A)`, each item answered per task where they differ; decide it once (make decide F={number} T={list}), close it once (make closing-checks T={list} F={number}), land it once (make land F={number} T={list})");
-    // no member is a phase task: the hold any earlier task left is cleared, as any other task's start clears it
-    crate::phase_sources::record(&top, &name, &tasks[0], "")?;
-    Ok(None)
+    Ok(super::told(
+        crate::project::ask(&top, "started", &name, &asked)?,
+        out,
+    ))
 }
 
 #[cfg(test)]

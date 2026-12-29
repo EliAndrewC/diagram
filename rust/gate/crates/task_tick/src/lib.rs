@@ -3,8 +3,8 @@
 #[cfg(test)]
 use l7r_held_git as _;
 pub mod own_split;
-pub mod phase_sources;
 mod plan_hold;
+mod project;
 pub mod set_down;
 pub mod task_start;
 pub mod task_unstart;

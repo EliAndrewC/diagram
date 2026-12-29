@@ -80,3 +80,20 @@ The general part moves to a factory package or page and its callers follow; the 
 ### T21 Approach (checklist part A)
 
 The small change above; nothing is left.
+<!-- plan-archive: archived 2026-12-29 -->
+### D18 What comes before the move (T18 to T60; FR-015, FR-022 to FR-031)
+
+The GM put the move before the Python proof on 2026-12-28 and wants it that night, so a task stands before T40 only where the move fails without it:
+
+- `karo`'s repository would not build: T18 to T27 and T60.
+- Its code would name the maps, or look in the wrong project: T12, T42, T48 to T53, counted by T30.
+- The map project could not be worked from there: T33, and T53 for the green a hand-in is asked for.
+- The pause would hold steps not tried: T38, T39, T44.
+
+After it, in `karo`'s own repository: what programs write (T28), two projects at once (T31, T32), a fault filed from another project (T34), the guards'
+way through (T43, needed only for a project that is still a link), Python, the sample and the proof (T35 to T37, T54 to T59), and a map task (T41).
+
+A builder waits for another only where it needs that one's work: T38 starts now, on a copy of what stands, and is run again by T39; T30 counts beside T39. The longest
+row is five tasks, such as T20, T27, T52, T39, T40. What the order costs: a tie or a Rust habit that only the sample would show is mended in `karo`
+once it is public, and the maps then take the newer build.
+

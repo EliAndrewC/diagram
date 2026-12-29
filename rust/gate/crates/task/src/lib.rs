@@ -9,12 +9,14 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_add::{task_add, task_tag, task_withdraw};
-use l7r_gate_task_base::paperwork_tree;
+use l7r_gate_task_base::{paperwork_tree, reply, toplevel_or_dot};
 use l7r_gate_task_brief::{builder_brief, builder_done, builder_queue, feature_rank, pool_hold};
-use l7r_gate_task_tick::{own_split, phase_sources, set_down, task_start, task_unstart, tick};
+use l7r_gate_task_tick::{own_split, set_down, task_start, task_unstart, tick};
 use l7r_gate_task_tree::builder_tree;
+use l7r_os::listed::by_name;
+use l7r_project::listed::{file, TASKS};
 
-// `l7r-gate <verb> <args>` for a task verb, from `cwd`; a verb no other arm names is `phase-read`.
+// `l7r-gate <verb> <args>` for a task verb, from `cwd`; a verb no other arm names is the project's own.
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
     match verb {
@@ -52,7 +54,28 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "designate" => pool_hold::designate::cli(cwd),
         // a task put first on the run list, what it waits on pulled ahead of it
         "prioritize" => pool_hold::run::prioritize::cli(cwd),
-        _ => phase_sources::cli(args, cwd),
+        _ => the_projects(verb, args, cwd),
+    }
+}
+
+// `verb` answered by the program that the project lists under that name in `.settings/project/tasks.toml`, its answer handed on whole. One
+// that gave no answer, or that the project lists nowhere, is an error said.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+fn the_projects(verb: &str, args: &[String], cwd: &Path) -> Reply {
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let done = toplevel_or_dot(cwd)
+        .and_then(|root| by_name((&root, cwd), (TASKS, verb), &words, ""))
+        .and_then(|said| {
+            said.ok_or_else(|| {
+                format!(
+                    "{verb}: this project lists no such command in {}",
+                    file(TASKS)
+                )
+            })
+        });
+    match done {
+        Ok(said) => reply(said.out, said.err, said.code),
+        Err(why) => reply(String::new(), format!("{why}\n"), 2),
     }
 }
 

@@ -116,7 +116,7 @@
       "why": "the set-down's own plumbing: the started-task mark it clears, the directory it writes in"
     },
     {
-      "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs::only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling",
+      "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs::where_the_project_has_every_task_wait_the_stop_is_taken_under_the_cap",
       "why": "the set-down parked stages let through, FEATURE_RUN_UNATTENDED.set_down_held's"
     },
     {

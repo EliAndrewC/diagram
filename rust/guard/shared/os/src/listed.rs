@@ -52,6 +52,27 @@ fn unstarted(listed: &Listed, said: &Said) -> String {
     ))
 }
 
+// The program `name` of the list of `kind` that the project of the tree at `root` has, started in the folder `at` with the words `more`
+// and `input`; None where the project lists none of that name. Its answer is byte for byte what it printed.
+//
+// # Errors
+// The list cannot be read ([`listed::read`]), or the program gave no answer, one that is not built among them.
+pub fn by_name(
+    (root, at): (&Path, &Path),
+    (kind, name): (&str, &str),
+    more: &[&str],
+    input: &str,
+) -> Result<Option<Said>, String> {
+    let all = listed::read(root, kind)?;
+    let Some(one) = all.iter().find(|l| l.name == name) else {
+        return Ok(None);
+    };
+    match asked(at, one, more, input)? {
+        said if said.unbuilt() => Err(unstarted(one, &said)),
+        said => Ok(Some(said)),
+    }
+}
+
 // One program of a list, and what it answered or why it gave no answer.
 pub type Answered = (Listed, Result<Said, String>);
 
@@ -69,24 +90,13 @@ pub fn each(root: &Path, kind: &str, input: &str) -> Result<Vec<Answered>, Strin
     Ok(all.collect())
 }
 
-// The program `name` of the list of `kind`, started with the words `more`; None where the project lists none of that name.
+// [`by_name`] in the tree's top, with no input, for a caller that has its words as it was given them.
 //
 // # Errors
-// The list cannot be read ([`listed::read`]), or the program gave no answer, one that is not built among them.
-pub fn named(
-    root: &Path,
-    (kind, name): (&str, &str),
-    more: &[String],
-) -> Result<Option<Said>, String> {
-    let all = listed::read(root, kind)?;
-    let Some(one) = all.iter().find(|l| l.name == name) else {
-        return Ok(None);
-    };
+// As [`by_name`]'s.
+pub fn named(root: &Path, listed: (&str, &str), more: &[String]) -> Result<Option<Said>, String> {
     let more: Vec<&str> = more.iter().map(String::as_str).collect();
-    match asked(root, one, &more, "")? {
-        said if said.unbuilt() => Err(unstarted(one, &said)),
-        said => Ok(Some(said)),
-    }
+    by_name((root, root), listed, &more, "")
 }
 
 #[cfg(test)]

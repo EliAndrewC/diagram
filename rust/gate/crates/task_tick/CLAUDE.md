@@ -16,7 +16,7 @@ A file's head comment says how it works and why. Under `src/`:
 | `plan_hold.rs` | a held feature's tasks refused at their start |
 | `task_unstart.rs` | `make task-unstart` |
 | `set_down.rs` | `make set-down` |
-| `phase_sources.rs`, `phase_sources/glob.rs` | `make phase-read`, and the old code held from a task that rebuilds it |
+| `project.rs` | what a start, an unstart and a set-down ask of the project's own program (`.settings/project/tasks.toml`) |
 | `own_split.rs`, `own_split/claims.rs` | which uncommitted files are the task's own, for `make verify` |
 
 Whether a plan section and its review are in order is the `plan` crate's question; `tick/refusal.rs` asks it.

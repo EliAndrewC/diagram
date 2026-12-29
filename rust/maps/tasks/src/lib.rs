@@ -1,0 +1,57 @@
+// What the map project asks of its own tasks: a parked stage's start refused, and the old code of a stage being rebuilt held from its
+// builder. The program `l7r-maps-tasks` answers the verbs that `.settings/project/tasks.toml` lists; it is
+// asked as `l7r-gate` is, `tasks <verb>`, what it judges as JSON on its input.
+
+pub mod phase_sources;
+pub mod start;
+
+use std::io::Read;
+use std::path::Path;
+
+use l7r_gate_core::Reply;
+use l7r_gate_task_base::{
+    common_text, now_secs, raised, re, read_strict, reply, toplevel_or_dot, utc_text, write_file,
+};
+
+// The program's name, its `[[bin]]`.
+pub const NAME: &str = "l7r-maps-tasks";
+
+// The reading of an environment variable, a test's own in its tests.
+pub type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
+
+// The command line `tasks <verb> <word>...`; its usage for any other, by which the build that is kept is known to start.
+#[must_use]
+pub fn dispatch(args: &[String]) -> Option<Reply> {
+    let env = |k: &str| std::env::var(k).ok();
+    Some(answer(args, Path::new("."), &mut std::io::stdin(), &env))
+}
+
+// [`dispatch`] from `cwd`, with `stdin` and `env` the process's.
+fn answer(args: &[String], cwd: &Path, stdin: &mut dyn Read, env: Env) -> Reply {
+    let verb = match args {
+        [area, verb, ..] if area == "tasks" => verb.as_str(),
+        _ => "",
+    };
+    match verb {
+        "phase-read" => phase_sources::cli(&args[2..], cwd),
+        "may-start" => start::may_start(cwd, stdin, env),
+        "started" => start::started(cwd, stdin),
+        "unstarted" => start::unstarted(cwd, stdin),
+        "all-wait" => start::all_wait(cwd, stdin),
+        _ => reply(
+            String::new(),
+            format!("usage: {NAME} tasks phase-read|may-start|started|unstarted|all-wait ...\n"),
+            2,
+        ),
+    }
+}
+
+#[cfg(test)]
+use l7r_gate_task_base::testkit as tests;
+#[cfg(test)]
+mod dispatch_tests;
+#[cfg(test)]
+mod e2e;
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;

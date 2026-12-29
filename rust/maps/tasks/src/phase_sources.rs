@@ -25,7 +25,6 @@ use serde_json::{json, Value};
 use crate::re;
 use l7r_project::listed::MEASURES;
 
-use crate::tick::Raise;
 use crate::{common_text, now_secs, raised, read_strict, reply, utc_text, Reply};
 
 // In the git common directory, beside `active-task`.
@@ -78,7 +77,7 @@ fn derivation_of(root: &Path, block: &str) -> String {
 // # Errors
 //
 // Git could not say the common directory: what it said, never a path relative to the working directory.
-pub(crate) fn state_path(root: &Path) -> Raise<PathBuf> {
+pub(crate) fn state_path(root: &Path) -> Result<PathBuf, String> {
     Ok(PathBuf::from(common_text(root)?).join(STATE))
 }
 
@@ -108,7 +107,7 @@ pub(crate) fn phase_of(block: &str) -> (String, Vec<String>) {
 const STAGES: &str = "stage-sources";
 
 // The stage's old modules, relative to `root`, sorted.
-fn sources(root: &Path, phase: &str, extra: &[String]) -> Raise<Vec<String>> {
+fn sources(root: &Path, phase: &str, extra: &[String]) -> Result<Vec<String>, String> {
     // `stage_sources` leaves out the Rust source of the stage's own function, because that is the very code the task writes and it must
     // stay readable; a Rust module defining a function the stage's counters name is still listed. Its paths are relative to the root, as
     // the globs' are made below, so a file named by both is listed once.
@@ -139,7 +138,7 @@ fn sources(root: &Path, phase: &str, extra: &[String]) -> Raise<Vec<String>> {
 //
 // # Errors
 // The stage's sources could not be read, a glob was refused, or the state could not be written.
-pub fn record(root: &Path, feature: &str, task: &str, block: &str) -> Raise<String> {
+pub fn record(root: &Path, feature: &str, task: &str, block: &str) -> Result<String, String> {
     let path = state_path(root)?;
     let (phase, extra) = phase_of(block);
     if phase.is_empty() {
@@ -160,7 +159,7 @@ pub fn record(root: &Path, feature: &str, task: &str, block: &str) -> Raise<Stri
 }
 
 // Whether the state's `files` holds `rel`, asked as Python's `in` asks it: of a list's items, a string's substrings, an object's keys.
-fn holds(files: Option<&Value>, rel: &str) -> Raise<bool> {
+fn holds(files: Option<&Value>, rel: &str) -> Result<bool, String> {
     match files {
         Some(Value::Array(items)) => Ok(items.iter().any(|v| v.as_str() == Some(rel))),
         Some(Value::String(s)) => Ok(s.contains(rel)),
@@ -173,7 +172,13 @@ fn holds(files: Option<&Value>, rel: &str) -> Raise<bool> {
 }
 
 // `make phase-read`: one held file let through for ten minutes, the reason kept. The exit code, what it printed, and the raise if any.
-fn allow(root: &Path, cwd: &Path, file: &str, why: &str, now: u64) -> Raise<(i32, String, String)> {
+fn allow(
+    root: &Path,
+    cwd: &Path,
+    file: &str,
+    why: &str,
+    now: u64,
+) -> Result<(i32, String, String), String> {
     let path = state_path(root)?;
     if !path.is_file() {
         return Ok((

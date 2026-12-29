@@ -82,10 +82,16 @@ fn every_member_s_refusal_is_named_and_nothing_written() {
         &root.join("specs/open/features/9001-x"),
         "- [ ] T01 the frame\n      phase: water_frame\n- [ ] T02 other\n",
     );
+    crate::project::tests::listed(&root, "may-start", "echo 'T01 stands alone' >&2; exit 2");
     let phase = cli_with(&words(&["9001", "T02,T01"]), &root, &env);
     assert_eq!(phase.code, 2);
-    assert!(phase.stderr.contains("T01 is a phase task (phase: water_frame): its stage's old code is held for it alone - start it by itself, make task-start F=9001 T=T01"), "{}", phase.stderr);
+    assert!(
+        phase.stderr.ends_with(":\n  T01 stands alone\n"),
+        "{}",
+        phase.stderr
+    );
     assert!(!root.join(".git/active-task").exists());
+    std::fs::remove_file(root.join(".settings/project/tasks.toml")).unwrap();
     assert_eq!(
         cli_with(&words(&["99999", "T01,T02"]), &root, &env).stderr,
         "task-start: no single feature 99999\n"

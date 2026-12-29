@@ -20,10 +20,27 @@ fn the_binary_s_three_verbs_are_dispatched() {
     assert!(crate::cli("task-withdraw", &[], &root)
         .stderr
         .starts_with("usage: make task-withdraw"));
-    assert!(crate::cli("phase-read", &[], &root)
-        .stderr
-        .starts_with("usage: phase_sources.py"));
     assert!(crate::cli("builder-done", &[], &root)
         .stderr
         .starts_with("usage: make builder-done"));
+}
+
+// Catches a verb of the project's own answered by nothing, its words or folder lost, or one it does not list taken as done.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn a_verb_of_the_project_s_own_is_its_listed_program_s() {
+    let dir = held_repo("dispatch-listed");
+    let root = root_of(&dir);
+    let words = ["allow".to_owned(), "a.rs".to_owned()];
+    let none = crate::cli("phase-read", &words, &root);
+    assert_eq!(none.code, 2);
+    assert!(none
+        .stderr
+        .contains("lists no such command in .settings/project/tasks.toml"));
+    let list = format!("phase-read = \"sh {}/say.sh\"\n", root.display());
+    l7r_gate_core::ci::fixtures::put(&root, ".settings/project/tasks.toml", &list);
+    l7r_gate_core::ci::fixtures::put(&root, "say.sh", "echo \"$@\"; echo why >&2; exit 3\n");
+    let said = crate::cli("phase-read", &words, &root);
+    let got = (said.code, said.stdout.as_str(), said.stderr.as_str());
+    assert_eq!(got, (3, "allow a.rs\n", "why\n"));
 }

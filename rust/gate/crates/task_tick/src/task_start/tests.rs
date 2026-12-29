@@ -107,67 +107,49 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
     std::fs::remove_dir(root.join(".git/task-starts.jsonl")).unwrap();
 }
 
+// Catches a start that goes on past the project's refusal, one that its program raised taken as passed, the text of it unread, or a
+// standalone task's, whose home has no tasks.md.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
-fn a_phase_task_holds_its_old_code_and_another_task_clears_it() {
-    let dir = held_repo("start-phase");
+fn the_project_is_asked_of_a_start_before_it_and_told_of_it_after() {
+    let dir = held_repo("start-asked");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
-    put(
+    let d = root.join("specs/open/features/9001-x");
+    task_files(&d, "- [ ] T01 one\n      phase: x\n- [ ] T02 two\n");
+    crate::project::tests::listed(
         &root,
-        "map-data/frame.py",
-        "def stage_water_frame(x):\n    return x\n",
+        "may-start",
+        "i=$(cat); case $i in *phase*) echo \"no: $i\" >&2; exit 2;; esac",
     );
-    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n");
-    let said = cli_with(&words(&["9001", "T01"]), &root, &env);
+    let refused = cli_with(&words(&["9001", "T01"]), &root, &env);
+    assert_eq!(refused.code, 2, "{}", refused.stdout);
+    let told = refused.stderr.contains("\"feature\":\"9001-x\"")
+        && refused.stderr.contains("\"id\":\"T01\"");
+    assert!(told, "{}", refused.stderr);
+    assert!(!root.join(".git/task-marks").exists());
+    crate::project::tests::listed(&root, "started", "echo held; cat > .git/told");
+    let said = cli_with(&words(&["9001", "T02"]), &root, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(
-        said.stdout
-            .contains("phase-sources: T01 rebuilds `water_frame` from its derivation - "),
-        "{}",
-        said.stdout
-    );
-    let state = std::fs::read_to_string(root.join(".git/phase-sources.json")).unwrap();
-    assert!(state.contains("\"scripts/a.py\""), "{state}");
-    let other = cli_with(&words(&["9001", "T02"]), &root, &env);
-    assert_eq!(other.code, 0);
-    assert!(!root.join(".git/phase-sources.json").exists());
-    // the sources' raise after the mark: what was printed is kept
-    task_files(
-        &root.join("specs/open/features/9001-x"),
-        "- [ ] T01 x\n      phase: water_frame\n      old-code: /abs\n",
-    );
-    let raised = cli_with(&words(&["9001", "T01"]), &root, &env);
+    assert!(said.stdout.ends_with("\nheld\n"), "{}", said.stdout);
+    let text = "---\nid: S7\ntitle: the frame\n---\n\nold-code: a.py\n";
+    put(&root, "specs/open/standalone-tasks/S7.md", text);
+    let alone = cli_with(&words(&["standalone", "S7"]), &root, &env);
+    assert_eq!(alone.code, 0, "{}", alone.stderr);
+    let told = std::fs::read_to_string(root.join(".git/told")).unwrap();
+    assert!(told.contains("old-code: a.py"), "{told}");
+    // raised after the mark: what was printed is kept
+    crate::project::tests::listed(&root, "started", "echo broke >&2; exit 1");
+    let raised = cli_with(&words(&["9001", "T02"]), &root, &env);
     assert_eq!(raised.code, 1);
     assert!(raised.stdout.contains("is the active task"));
-    // no tasks: no block, no hold
-    std::fs::remove_dir_all(root.join("specs/open/features/9001-x/tasks")).unwrap();
+    assert!(raised.stderr.contains("broke"), "{}", raised.stderr);
+    // no tasks: no block
+    std::fs::remove_file(root.join(".settings/project/tasks.toml")).unwrap();
+    std::fs::remove_dir_all(d.join("tasks")).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 0);
-    std::fs::write(root.join("specs/open/features/9001-x/tasks.md"), [0xff]).unwrap();
+    std::fs::write(d.join("tasks.md"), [0xff]).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);
-}
-
-// Catches a standalone task, whose home has no tasks.md, started with its block unread: its old code held by nothing.
-#[test]
-fn a_standalone_phase_task_holds_its_old_code() {
-    let dir = held_repo("start-phase-standalone");
-    let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
-    put(
-        &root,
-        "map-data/frame.py",
-        "def stage_water_frame(x):\n    return x\n",
-    );
-    put(
-        &root,
-        "specs/open/standalone-tasks/S7.md",
-        "---\nid: S7\ntitle: the frame\n---\n\nphase: water_frame\nold-code: scripts/*.py\n",
-    );
-    let said = cli_with(&words(&["standalone", "S7"]), &root, &env);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    let held = "phase-sources: S7 rebuilds `water_frame`";
-    assert!(said.stdout.contains(held), "{}", said.stdout);
-    let state = std::fs::read_to_string(root.join(".git/phase-sources.json")).unwrap();
-    assert!(state.contains("\"scripts/a.py\""), "{state}");
 }
 
 #[test]
@@ -316,96 +298,6 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
         ),
     ]);
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &sched).code, 0);
-}
-
-#[test]
-fn a_parked_stage_s_task_is_refused_until_the_gm_s_words_resume_it() {
-    let dir = held_repo("start-parked");
-    let root = root_of(&dir);
-    let tree = root.to_string_lossy().into_owned();
-    let env = env_of(&[("L7R_GATE_TREE", &tree)]);
-    put(&root, "rust/parked/src/homesteads.rs", "");
-    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T30 phase: homesteads - every household seated\n- [ ] T31 [perf] the faster gate\n- [ ] T29 phase: seat - the seat\n");
-    // the stop comes first: no PERF_LATER_OK is asked of a parked stage's task
-    let refused = cli_with(&words(&["9001", "T30"]), &root, &env);
-    let err = refused.stderr.as_str();
-    assert_eq!(refused.code, 2, "{}", refused.stdout);
-    let ok1 = err.contains("make task-start of 9001-x T30 (homesteads)");
-    assert!(ok1, "{err}");
-    let ok2 = err.contains("2026-11-21, stop before the parked hamlet stages (T244)");
-    assert!(ok2, "{err}");
-    let ok3 = err.contains("GM_RESUMED=\"<the GM's words resuming it>\"");
-    assert!(ok3, "{err}");
-    assert!(!root.join(".git/task-marks").exists());
-    // a stage that is not parked is no part of it
-    let seat = cli_with(&words(&["9001", "T29"]), &root, &env);
-    assert!(!seat.stderr.contains("parked"), "{}", seat.stderr);
-    // one word resumes nothing
-    let short = env_of(&[("L7R_GATE_TREE", &tree), ("GM_RESUMED", "yes")]);
-    let said = cli_with(&words(&["9001", "T30"]), &root, &short);
-    assert_eq!(said.code, 2);
-    let err = said.stderr.as_str();
-    assert!(err.contains("GM_RESUMED needs the GM's words"), "{err}");
-    let gm = format!(
-        "go ahead with homesteads now (a start-parked test, {:?})",
-        std::time::SystemTime::now()
-    );
-    let resumed = env_of(&[
-        ("L7R_GATE_TREE", &tree),
-        ("GM_RESUMED", &gm),
-        (
-            "PERF_LATER_OK",
-            "9001 T30 past 9001 T31: the GM resumed the stage",
-        ),
-    ]);
-    let said = cli_with(&words(&["9001", "T30"]), &root, &resumed);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    let row = std::fs::read_to_string(root.join(".git/parked-resumed.jsonl")).unwrap();
-    assert!(row.contains("\"stage\": \"homesteads\""), "{row}");
-    assert_eq!(census_with(&gm), 1);
-    // resumed, its next task starts with no words
-    let again = cli_with(
-        &words(&["9001", "T30"]),
-        &root,
-        &env_of(&[
-            ("L7R_GATE_TREE", &tree),
-            (
-                "PERF_LATER_OK",
-                "9001 T30 past 9001 T31: the GM resumed the stage",
-            ),
-        ]),
-    );
-    assert_eq!(again.code, 0, "{}", again.stderr);
-}
-
-#[test]
-fn a_resume_the_record_cannot_keep_is_raised_naming_the_record() {
-    let dir = held_repo("start-parked-unkept");
-    let root = root_of(&dir);
-    let tree = root.to_string_lossy().into_owned();
-    put(&root, "rust/parked/src/homesteads.rs", "");
-    task_files(
-        &root.join("specs/open/features/9001-x"),
-        "- [ ] T30 phase: homesteads - every household seated\n",
-    );
-    // the record's path is a directory, so its append fails
-    std::fs::create_dir_all(root.join(".git/parked-resumed.jsonl")).unwrap();
-    let gm = format!(
-        "go ahead with homesteads now (an unkept-record test, {:?})",
-        std::time::SystemTime::now()
-    );
-    let env = env_of(&[
-        ("L7R_GATE_TREE", &tree),
-        ("GM_RESUMED", &gm),
-        (
-            "PERF_LATER_OK",
-            "9001 T30 past 9001 T31: the GM resumed the stage",
-        ),
-    ]);
-    let said = cli_with(&words(&["9001", "T30"]), &root, &env);
-    assert_ne!(said.code, 0, "{}", said.stdout);
-    let err = said.stderr.as_str();
-    assert!(err.contains("parked-resumed.jsonl"), "{err}");
 }
 
 // `make task-start` asks the scheduling policy's one reader (`l7r_queue::builder_queue::policy::ranked`): a start whose work ranks below

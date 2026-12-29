@@ -275,7 +275,8 @@
           "no_command": "whether a plan rests on a count is read in it"
         }
       }
-    }
+    },
+    {"kind": "looks", "task": "F532.T60", "rule": "marked_stay_behind", "figures": {"works": {"by_hand": "the look's reader: lines of make split-count TIES=dependencies that begin with rust/gate/crates/task or rust/guard/shared/tree_walk/ and end in phase_sources.rs or parked.rs; 16 on 2026-12-28 before the change and 1 after it, above 1 is a miss, minor", "no_command": "make split-count prints a kind of tie for the whole tree, not for a package"}, "unbroken": {"by_hand": "the look's reader: lines that say l7r-maps-tasks is not built, or that a program of .settings/project/tasks.toml failed or could not be started, in the logs under /diagram/.git/l7r-events/ and the reports in /diagram/.git/l7r-reports/, those that tell of tests left out; 0 on 2026-12-28, above 0 is a miss: a task could not be started", "no_command": "the message is printed and counted nowhere", "ongoing": true}, "used": {"by_hand": "the look's reader: lines of the form name = \"program\" in .settings/project/tasks.toml, counted; 5 on 2026-12-28, fewer is a miss, minor", "no_command": "a make target for the one count would be longer than the change"}}}
   ],
   "enforcement"
 : [
