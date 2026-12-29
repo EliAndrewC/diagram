@@ -322,8 +322,6 @@ fn a_token_weighs_its_list_price_against_a_fresh_one_of_opus() {
         each("claude-sonnet-5-6"),
         [0.0, 500.0, 625.0, 1000.0, 25.0, 2500.0]
     );
-    assert!(prices("claude-opus-5-6").1 && prices("claude-sonnet-5-6").1);
-    assert!(prices("claude-sonnet-5-5").1 && !prices("claude-new-9").1);
 }
 
 #[test]

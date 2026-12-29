@@ -145,9 +145,8 @@ pub(super) fn named(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<(f64, (String, St
     lines
 }
 
-// The weighted tokens of the hour's line `row`: the builders', and all others'.
-fn tokens(row: &Row) -> [String; 2] {
-    let mut week = Week::default();
+// The weighted tokens of the hour's line `row`: the builders', and all others'; added to `all`.
+fn tokens(all: &mut Week, row: &Row) -> [String; 2] {
     let (mut builders, mut others) = (0.0, 0.0);
     for name in SOURCES {
         let of = if name == BUILDERS {
@@ -155,7 +154,7 @@ fn tokens(row: &Row) -> [String; 2] {
         } else {
             &mut others
         };
-        *of += week.source(row, name);
+        *of += all.source(row, name);
     }
     [builders, others].map(millions)
 }
@@ -168,6 +167,7 @@ fn hours(out: &mut String, rows: &[Row], (lo, hi): (f64, f64), weeks: &[Course],
     );
     let columns = "hour,points risen,tasks finished,builders' tokens,all others' tokens";
     head(out, &columns.split(',').collect::<Vec<_>>());
+    let mut all = Week::default();
     let mut hour = hour_of(lo);
     while hour < hi {
         // a moment on the hour closes the hour before it, as the stretch's own end does
@@ -177,10 +177,12 @@ fn hours(out: &mut String, rows: &[Row], (lo, hi): (f64, f64), weeks: &[Course],
         let done = tasks.iter().filter(|at| within(**at)).count();
         let at = utc_of(hour);
         let row = rows.iter().rfind(|r| text(r, "hour") == at);
-        let [builders, others] = row.map_or_else(|| ["-", "-"].map(str::to_owned), tokens);
+        let none = || ["-", "-"].map(str::to_owned);
+        let [builders, others] = row.map_or_else(none, |r| tokens(&mut all, r));
         line(out, &[at, points, done.to_string(), builders, others]);
         hour += HOUR;
     }
+    all.name_unpriced(out);
     out.push('\n');
 }
 

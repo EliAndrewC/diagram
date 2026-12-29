@@ -2,3 +2,4 @@
 - Each escaped entry, by `make guard-log GUARD=shell-check EVENT=escaped`, read for whether the rule had held correct work.
 - The replay of 238 real commands in the guard's suite: refusals by `parse` of a command that had worked (none expected).
 - `2026-12-24/word-origin/` - what a search of the whole history costs against one of the files that hold the word.
+- `2026-12-29/permission-prompts/` - which commands make Claude Code ask permission in a bypass session, and what runs in their place.

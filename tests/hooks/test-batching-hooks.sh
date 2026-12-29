@@ -252,13 +252,17 @@ teardown
 # "how much of my RECENT work was one-call recon", and work you did five turns ago is not recent.
 
 case_12() {  # 2 s measured alone 2026-10-12
-echo "7. sessions are independent"
+echo "7. sessions, and the agents of one session, are independent"
 # Asserts TOOL_CALLS_BATCHED.window_per_session.
 setup
 serial_turn; serial_turn; serial_turn
 tick 750
 "$HOOK" pretool <<<'{"session_id":"other","tool_name":"Read"}' 2>/dev/null
 check "a different session is unaffected" ok $?
+"$HOOK" pretool <<<'{"session_id":"t1","agent_id":"a1","tool_name":"Read"}' 2>/dev/null
+check "an agent of the same session is unaffected" ok $?
+"$HOOK" pretool <<<"$(ev Read)" 2>/dev/null
+check "the session itself is refused still" blocked $?
 teardown
 }
 

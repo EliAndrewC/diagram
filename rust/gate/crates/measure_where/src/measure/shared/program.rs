@@ -9,26 +9,15 @@ use fancy_regex::Regex;
 use l7r_base::make::{invoked, DEFAULT_GOAL};
 use std::sync::LazyLock;
 
-// A wait loop, or a `tail --pid` on a process: it does no work; the time it holds is booked, as blocking, to what it waited on.
+// A wait loop: it does no work; the time it holds is booked, as blocking, to what it waited on.
 pub const WAIT: &str = "wait loops (held open, no work)";
 // The main session's wait on a detached page-session queue.
 pub const PAGE_WAIT: &str = "wait loops on page sessions (held open, no work)";
-// A script of the caller's own, run by a shell or `timeout`: a trial, not reading, whatever programs it runs.
-pub const OWN_SCRIPT: &str = "own scripts (a builder's, run by bash or timeout)";
 // Every command that names no program of its own class.
 const SHELL: &str = "shell reads and file edits";
 
 static WAIT_LOOP: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?:\b(?:until|while)\b[\s\S]*\bsleep\b|(?:^|[;&|(]\s*|\s)sleep\s+\d)"));
-static TAIL_PID: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?:^|[;&|(]\s*|\s)tail\s+(?:[^\s;&|]+\s+)*?--pid[=\s]"));
-// A file of a scratch place: the only places a script of one's own is written to.
-const OWN_PLACES: [&str; 3] = ["/tmp/", "/ext/builds/scratch/", "l7r-handoffs/"];
-static OWN_RUN: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r#"(?:^|[;&|(]\s*|\s)(?:(?:ba)?sh(?:\s+-[abefuvx]+|\s+-o\s+\w+)*|timeout(?:\s+(?:-\S+|\d[\w.]*|[A-Z]+))+)\s+["']?(?:/tmp/|/ext/builds/scratch/|(?:[^\s;&|"']*/)?l7r-handoffs/)"#,
-    )
-});
 static SCRATCH: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?:l7r-handoffs/\S*-scratch|/tmp/t\d+[a-z]?)/\S*run\.sh"));
 static WORD: LazyLock<Regex> = LazyLock::new(|| {
@@ -49,16 +38,8 @@ pub fn class(command: &str) -> (&'static str, String) {
             (WAIT, "a wait loop (until/while/sleep)".to_owned())
         };
     }
-    if command.contains("--pid") && matches!(TAIL_PID.is_match(command), Ok(true)) {
-        return (WAIT, "a wait loop (until/while/sleep)".to_owned());
-    }
     if command.contains("run.sh") && matches!(SCRATCH.is_match(command), Ok(true)) {
         return (super::cats::MAPS, "a scratch run.sh sweep".to_owned());
-    }
-    if OWN_PLACES.iter().any(|p| command.contains(p))
-        && matches!(OWN_RUN.is_match(command), Ok(true))
-    {
-        return (OWN_SCRIPT, "a script of its own".to_owned());
     }
     let Ok(Some(c)) = WORD.captures(command) else {
         return (SHELL, "shell (grep, sed, cat, ls, ...)".to_owned());
@@ -96,7 +77,6 @@ pub fn kept(command: &str) -> String {
         (WAIT, _) => "sleep 1".to_owned(),
         (PAGE_WAIT, _) => "sleep 1 # page-sessions/run-".to_owned(),
         (super::cats::MAPS, _) => "/tmp/t1/run.sh".to_owned(),
-        (OWN_SCRIPT, _) => "bash /tmp/x.sh".to_owned(),
         (SHELL, _) => String::new(),
         (_, program) => program,
     }
@@ -129,8 +109,6 @@ mod tests {
             ),
             ("scripts/gates/l7r-gate.sh measure x", "l7r-gate.sh"),
             ("git -C /c log -3", "git"),
-            ("timeout 170 tail --pid=12 -f /dev/null", "sleep 1"),
-            ("timeout 590 bash /tmp/532-t38-test.sh", "bash /tmp/x.sh"),
             ("grep -n x y | head", ""),
         ] {
             let whole = format!("{said}{does}");
@@ -145,14 +123,6 @@ mod tests {
             ("POLL_OK='x'; until grep -q '^ALL DONE' /d/.git/page-sessions/run-1.log; do sleep 30; done", PAGE_WAIT, "a wait loop on a page session"),
             ("until [ -s /tmp/t432/cutfoot.tsv ]; do sleep 5; done; echo done", WAIT, "a wait loop (until/while/sleep)"),
             ("sleep 400", WAIT, "a wait loop (until/while/sleep)"),
-            ("cd /c && timeout 170 tail --pid=12 -f /dev/null; git log", WAIT, "a wait loop (until/while/sleep)"),
-            ("tail -s 5 --pid 12 -f out.log", WAIT, "a wait loop (until/while/sleep)"),
-            ("timeout 590 bash /tmp/532-t38-test.sh > /tmp/o 2>&1", OWN_SCRIPT, "a script of its own"),
-            ("cd /c && bash -e /ext/builds/scratch/s1/census.sh", OWN_SCRIPT, "a script of its own"),
-            ("timeout -k 5 60 /w/.git/l7r-handoffs/s1/try.sh", OWN_SCRIPT, "a script of its own"),
-            // the project's own suite is no script of the caller's, and reading one is reading
-            ("bash tests/hooks/test-review-gate.sh", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
-            ("cat /tmp/x.sh; grep 'tail --pid' /tmp/x.log", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
             ("cd /c && .git/l7r-handoffs/T432-scratch/run.sh cutpad > /tmp/x.log", super::super::cats::MAPS, "a scratch run.sh sweep"),
             ("cd /c && cargo test -p x", "cargo, called directly", "cargo"),
             ("target/release/l7r-building-maps hamlet 3", "the hamlet binary (l7r-building-maps)", "l7r-building-maps"),

@@ -17,8 +17,11 @@
 // DECISION: the secrets file lies under the runner's `HOME`, outside every repository, so it can never be committed, and it is the
 // keys' one place: they are never copied, and no second place is looked in.
 
+use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+use l7r_gate_measure_usage::measure::usage_log::list_prices::{aside, Unlisted};
 
 pub mod spend;
 
@@ -259,13 +262,17 @@ fn keyed(account: String, key: Key) -> Chosen {
 //
 // # Errors
 //
-// [`choose`]'s.
+// [`choose`]'s, and after its words each model that a key's dollars priced as another.
 pub fn at_dispatch(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<Chosen, String> {
     let projects = spend::projects(env);
     let month = l7r_gate_core::record::repo::utc_now()[..7].to_owned();
-    choose(common, env, &|a| {
-        spend::spent(common, projects.as_deref(), a, &month)
-    })
+    let unlisted = RefCell::new(Unlisted::new());
+    let chosen = choose(common, env, &|a| {
+        let spent = spend::spent(common, projects.as_deref(), a, &month);
+        unlisted.borrow_mut().extend(spent.unlisted);
+        spent.usd
+    });
+    chosen.map_err(|why| why + &aside(&unlisted.into_inner()))
 }
 
 #[cfg(test)]
