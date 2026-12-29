@@ -164,7 +164,6 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
         "scripts/gates/review-gate.sh",
         "map-data/interactive/assets/choices.json",
         "pool/legacy/hamlets/h/h.json",
-        "map-data/interactive/assets/choices.json",
         "specs/open/features/462-efficiency-backlog/tasks.md",
     ] {
         assert!(!super::drawn_from(p), "{p}");
@@ -174,46 +173,33 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
         "rust/phases/src/lib.rs",
         "rust/gate/crates/pool/src/cache.rs",
         "rust/guard/shared/lane/src/tiers.rs",
+        "rust/maps/record/src/lib.rs",
         "rust/Cargo.lock",
         "pool/hamlets/sawada/sawada.spec.json",
-        "map-data/buildings/types.json",
         "map-data/buildings/types.json",
     ] {
         assert!(super::drawn_from(p), "{p}");
     }
 }
 
-// The list holds what each engine is built from: every source the launcher's `building-maps` and `hamlet` arms walk for staleness, and every path
-// crate `rust/building_maps` names. An engine that comes to build on another crate fails here until the list names it. The launcher's walk of the
-// whole of `rust/guard` is left out, since an engine links its `shared` crates alone.
+// The list holds what each engine is built from: every crate its manifests reach and every file those compile in from outside, asked of the
+// walk the launcher itself asks (`tools_closure` and `tools_outside`). A crate that moves, or a new one an engine comes to build on, fails here
+// until the list names it, where the review gate would redraw no map for an edit of it.
 #[test]
-fn the_list_holds_every_source_the_launcher_builds_an_engine_from() {
+fn the_list_holds_every_source_an_engine_is_built_from() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let launcher = std::fs::read_to_string(tree.join("scripts/gates/l7r-gate.sh")).unwrap();
-    let mut seen = 0;
-    for arm in [
-        "l7r_building_maps --bin l7r-building-maps",
-        "l7r_phases --bin hamlet",
-    ] {
-        let at = launcher.find(arm).unwrap();
-        let line = launcher[at..]
-            .lines()
-            .find(|l| l.contains("SOURCES=("))
-            .unwrap();
-        for src in line
-            .split('"')
-            .map(|w| w.trim().trim_end_matches(')'))
-            .filter(|w| w.starts_with("/rust/"))
-        {
-            seen += 1;
-            assert!(super::drawn_from(&format!("{}/x.rs", &src[1..])), "{src}");
+    let tree = tree.canonicalize().unwrap();
+    for (engine, at_least) in [("rust/building_maps", 6), ("rust/phases", 1)] {
+        let walk = r#". "$1/scripts/hooks/lib/tool-command.sh"; tools_closure "$1" "$2"; tools_outside "$1"
+            printf '%s/\n' "${TOOLS_PATHS[@]}"; printf '%s\n' "${TOOLS_OUTSIDE[@]}""#;
+        let mut cmd = std::process::Command::new("bash");
+        cmd.args(["-c", walk, "walk"]).arg(&tree).arg(engine);
+        let said = String::from_utf8(l7r_os::spawn::output(&mut cmd).unwrap().stdout).unwrap();
+        let sources: Vec<&str> = said.lines().filter(|l| !l.is_empty()).collect();
+        assert!(sources.len() >= at_least, "{engine}: {said}");
+        for source in sources {
+            let path = source.strip_prefix(&format!("{}/", tree.display()));
+            assert!(super::drawn_from(path.unwrap()), "{engine}: {source}");
         }
-    }
-    assert!(seen >= 6, "{seen}");
-    let manifest = std::fs::read_to_string(tree.join("rust/building_maps/Cargo.toml")).unwrap();
-    for dep in manifest.split("path = \"../").skip(1) {
-        let dir = &dep[..dep.find('"').unwrap()];
-        let drawn = super::drawn_from(&format!("rust/{dir}/src/lib.rs"));
-        assert!(drawn, "{dir}");
     }
 }

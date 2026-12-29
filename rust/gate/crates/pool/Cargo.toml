@@ -10,9 +10,11 @@ edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): the real-tree test walks both pool trees and the building types
-# declaration, whose tiers tell a hand sheet. A change there runs it again.
+# declaration, whose tiers tell a hand sheet; the engines' test walks the manifests they build on, by the launcher's own walk (S2822). A change
+# there runs them again.
 [package.metadata.l7r]
-reads = ["pool/", "map-data/buildings/types.json", "scripts/gates/l7r-gate.sh", "rust/building_maps/Cargo.toml"]
+reads = ["pool/", "map-data/buildings/types.json", "scripts/hooks/lib/tool-command.sh", "rust/building_maps/Cargo.toml",
+  "rust/phases/Cargo.toml", "rust/gate/crates/registry/Cargo.toml", "rust/gate/crates/research/Cargo.toml", "rust/maps/record/Cargo.toml"]
 
 [lib]
 name = "l7r_gate_pool"

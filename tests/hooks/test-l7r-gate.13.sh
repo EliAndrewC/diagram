@@ -293,10 +293,12 @@ looked() { # <binary> <launcher> <word>...: the keyed files under none of the pa
   (. "$ROOT/scripts/hooks/lib/tool-store.sh"; tool_store_list "$ROOT" "$b"; [ -s "$T/log" ] || echo "$b: the launcher named nothing"
    awk -F'\t' -v b="$b" -v root="$ROOT/" 'NR == FNR { p = $3; if (index(p, root) == 1) p = substr(p, length(root) + 1); at[p]; next }
      { p = $0; while (!(p in at) && sub(/\/[^\/]*$/, "", p)); if (!(p in at)) print b ": " $0 }' "$T/log" - <<< "$STORE_LIST")
+  # a path named that is gone, a package moved: the launcher records no look then, and a source put back by mv runs the old build (S2822)
+  awk -F'\t' '$2 == "c-tree" { print $3 }' "$T/log" | while IFS= read -r p; do [ -e "$p" ] || echo "$b: names $p, which is not there"; done
 }
 miss=$(G=scripts/gates/l7r-gate.sh
   looked l7r-gate $G --version; looked l7r-guard scripts/hooks/l7r-guard.sh x; looked l7r-rust $G rust x; looked l7r-building-maps $G building-maps x
   looked hamlet $G hamlet x; looked l7r-browser $G browser x; looked l7r-embed $G embed x
   for v in checks:check measure:measure reviews:reviews lane:lane land:land task:task-add rest:stamp; do looked "l7r-gate-${v%%:*}" $G "${v##*:}"; done)
-is "every keyed file is among its launcher's sources" "" "$miss"
+is "every keyed file is among its launcher's sources, and each source it names is there" "" "$miss"
 exit "$FAILED"

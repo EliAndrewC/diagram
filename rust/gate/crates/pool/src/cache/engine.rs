@@ -199,23 +199,24 @@ pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
 // What a live map's drawing is drawn from, as path prefixes from the tree's root. The review gate redraws maps only for a change that holds
 // one of these, so that a change to a tooling crate draws none.
 //
-// They are each engine's build sources (the launcher's `SOURCES` for `building-maps` and `hamlet` in `scripts/gates/l7r-gate.sh`, the path crates
-// that `rust/building_maps/Cargo.toml` names, and the workspace's manifest, lock and linker config), and what the engines read that changes a
+// They are each engine's build sources (every crate the manifests of `rust/building_maps` and `rust/phases` reach, the file one of those compiles
+// in from outside them, and the workspace's manifest, lock and linker config), and what the engines read that changes a
 // drawing: the pool (its specs, hand sheets and notes) and the building types' declaration. Every file of a crate counts, not its `.rs`
 // files alone, because a data file compiled in (the `research` crate's `.tsv` tables) moves the binary's build id as code does.
 //
 // Two things are left out. What only the page reads (modal texts, `map-data/interactive/assets/choices.json`, the research fragments) does not change which
 // elements a map draws, and that is all the review gate asks; the cache still draws the sheet again for it. And of `rust/guard` only
-// `shared` is listed, the one part of it an engine links (the building-map engine; the hamlet driver links none); the launcher's staleness
-// check for `building-maps` counts all of `rust/guard`, which errs toward a rebuild.
+// `shared` is listed, the one part of it an engine links (the building-map engine; the hamlet driver links none).
 pub const DRAWN_FROM: &[&str] = &[
     "rust/building_maps/",
     "rust/phases/",
     "rust/gate/crates/core/",
     "rust/gate/crates/pool/",
+    "rust/gate/crates/record/src/record/html5_entities.tsv",
     "rust/gate/crates/registry/",
     "rust/gate/crates/research/",
     "rust/guard/shared/",
+    "rust/maps/record/",
     "rust/Cargo.toml",
     "rust/Cargo.lock",
     ".cargo/config.toml",
