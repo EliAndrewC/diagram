@@ -52,7 +52,7 @@ mkrepo() {
   [ "${2:-}" = withmap ] && { echo '{}' > "$POOL/m.spec.json"; echo '{"v":1,"ink_classes":{"farmhouse":1}}' > "$POOL/m.json"; echo "notes" > "$POOL/m.notes.md"; }
   # GUARD_EDIT_OK: feature 444 FR-023 - the cases below are the integrated port's; case_4 throws the switch to rust-only
   mkdir -p .settings .tooling/logs; mkdir -p .settings && printf '[port]\nstate = "integrated"\n' > .settings/switches.toml
-  treed "$1"; mkdir -p "$POOL" specs/open/features/900-x  # (git carries no empty directory into the tree)
+  treed "$1"; mkdir -p "$POOL" specs/open/features/900-x .tooling/logs  # (git carries no empty directory into the tree)
   # GUARD_EDIT_OK: feature 449 T230 - the map drawn as the base holds it, so a case that owes nothing reads a current drawing
   [ "${2:-}" = withmap ] && drawn '{"v":1,"ink_classes":{"farmhouse":1}}'
   git update-ref refs/remotes/origin/main main
@@ -622,7 +622,8 @@ git add -A; git commit -qm "rust-only, a row open"; git update-ref refs/remotes/
 git mv pool/hamlets/m pool/hamlets/m2; for f in spec.json json notes.md; do git mv "pool/hamlets/m2/m.$f" "pool/hamlets/m2/m2.$f"; done
 git commit -qm "the hamlet renamed" -m "Occasion: none: a rename"
 check "a hamlet renamed at rust-only: ships" s2 ok
-has "...its row carried to the new name, committed" s2 'grep -q "\"unit\":\"settlement-review--m2\"" .tooling/logs/deferred-reviews.jsonl && git diff --quiet HEAD -- .tooling/logs/deferred-reviews.jsonl'
+# the carried row, not the one `--moved` would write anew for m2: only the carried one names its old name and keeps its time
+has "...its row carried to the new name, committed" s2 'grep "\"unit\":\"settlement-review--m2\"" .tooling/logs/deferred-reviews.jsonl | grep "\"from\":\"m\"" | grep -q "2026-11-19T00:00:00Z" && git diff --quiet HEAD -- .tooling/logs/deferred-reviews.jsonl'
 ( cd "$(tree s2)" && landed work && thrown )
 check "...landed, then thrown back: owed under the new name" s2 blocked
 has "...named" s2 'grep -q "settlement-review--m2 is owed and has no verdict record" <<<"$(said s2)"'
