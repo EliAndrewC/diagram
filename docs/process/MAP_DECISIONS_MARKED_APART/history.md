@@ -96,3 +96,14 @@
 - **Taken**: `marked_stay_behind` for `rustc`: the list `held-crates` of `.settings/project/names.toml` puts each crate behind the knob that holds it, and `held_crates.rs` reads it.
 - **Rejected**: a program of the project's asked for the crates, as plan D8 has it for checks: started by every run of the Rust checks to learn two names.
 - **Reopens**: a held crate built by a run of the Rust checks, or a crate to be held for more than a knob at `off`.
+
+## Findings, old values, coordination files and tasks taken out of the research crates (2026-12-28, F532.T18)
+
+- **Weighed**: a further attempt after F532.T04, F532.T09, F532.T11, F532.T14 and F532.T19, not enough because the first placed the crates `record` and `pages` whole, F532.T11 marked their general modules and moved none,
+  and the others split one crate each. The cause: a crate was placed whole though it held what any project needs.
+- **Taken**: `marked_stay_behind` for code: `rust/gate/crates/spec_files` has the first three, `l7r_lane::tasks_taken` the last, since the lane's runner and the page sessions read it. The four targets stand in `scripts/make/files.mk`.
+- **Taken**: `l7r-gate record found`, `stale-terms` and `stale-dirs` keep their words: a guard built before the change asks them so. The gate's program hands them to the new crate.
+- **Taken**: the record of the tasks taken keeps its file, `research-taken.txt`, named by the page sessions' crate, so the claims standing at the change are read after it.
+- **Taken**: `research claimed` under `not` in `.settings/split/words.json`: it is a rule of the factory's own. The files that keep a tested value are the project's to list, `kept-as-tested` in `.settings/project/names.toml`.
+- **Rejected**: all four in one crate: the lane would build on the review ledger for a list of tasks.
+- **Reopens**: a part of `record` or `pages` that a factory crate uses for something not about research; F532.T27 has what the lane still asks of `pages`.

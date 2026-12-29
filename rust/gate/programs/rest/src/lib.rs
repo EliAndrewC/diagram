@@ -19,6 +19,7 @@ pub use l7r_gate_record::record;
 pub use l7r_gate_registry as registry;
 pub use l7r_gate_reviews::reviews;
 pub use l7r_gate_rustc::rustc;
+pub use l7r_gate_spec_files as spec_files;
 pub use l7r_gate_tree::{delta, lock, stamp, state, top};
 
 pub mod find;
@@ -137,7 +138,14 @@ fn arm_records(verb: &str) -> Option<Arm> {
     Some(match verb {
         "plan" => |a| linted_plan(a, &top(), &procedure::cli, &checks::cli),
         "rust" => |a| rustc::cli(a),
-        "record" => |a| record::cli(a),
+        // a feature's own files are read by a crate of their own
+        "record" => |a| {
+            if spec_files::asked(a) {
+                spec_files::cli(a)
+            } else {
+                record::cli(a)
+            }
+        },
         "registry" => |a| registry::cli::cli(a),
         "arbiter" => |a| {
             // its bundle is one of the record's heavy commands (511 T93)
@@ -176,7 +184,7 @@ fn arm_tools(verb: &str) -> Option<Arm> {
         // the page sessions' tools: the runner starts this binary again for its detached queue
         "page-session" => |a| pages::cli("page-session", a),
         "brief-load" => |a| pages::cli("brief-load", a),
-        "coord" => |a| pages::cli("coord", a),
+        "coord" => |a| spec_files::coord_cli(a),
         "research-claims" => |a| pages::cli("research-claims", a),
         // the shared differential runner
         "diff-run" => |a| diff_run(a),

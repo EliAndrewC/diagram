@@ -4,7 +4,7 @@
 // reply on an issue, then the rest: one start a sweep, so the next look sees the last one's tree.
 //
 // - The start is `make page-session` in the coordinator's tree, on the general brief ([`super::BRIEF`]) with a last line that names the
-//   work, `YOUR WORK: ...`, its `Blocks:` line naming the open task that waits on that work ([`waited`]). The start claims the task it names (`l7r_gate_pages::taken`), as a start by hand does, so that no other session
+//   work, `YOUR WORK: ...`, its `Blocks:` line naming the open task that waits on that work ([`waited`]). The start claims the task it names (`l7r_lane::tasks_taken`), as a start by hand does, so that no other session
 //   takes it too.
 // - It runs on the logged-in account alone: an API key in the runner's environment is taken off (the GM, 2026-12-22: "we should never run
 //   research tasks on API keys").

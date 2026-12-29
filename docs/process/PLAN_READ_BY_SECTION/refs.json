@@ -861,10 +861,6 @@
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/record/src/record/stale_terms.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
       "name": "rust/gate/crates/registry/src/open_questions.rs"
     },
     {

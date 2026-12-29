@@ -19,7 +19,6 @@ const LIGHT: &[(&str, &str)] = &[
     ("downloads", "11"),
     ("edit-route", "not measured: one edit"),
     ("footnote-census", "25"),
-    ("found", "8"),
     ("fragment-move", "20"),
     ("glossary", "69"),
     ("merge-answers", "8, of two trees with no answers apart"),
@@ -41,8 +40,6 @@ const LIGHT: &[(&str, &str)] = &[
     ("source-pages", "43, given a PDF of 40 MB"),
     ("source-tags-contract", "10"),
     ("sources", "67"),
-    ("stale-dirs", "29"),
-    ("stale-terms", "not measured: git's own search"),
     ("style-prepass", "under 70"),
     ("uncited", "75"),
 ];

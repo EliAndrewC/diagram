@@ -126,7 +126,7 @@
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
     },
     {
-      "file": "scripts/make/record.mk",
+      "file": "scripts/make/files.mk",
       "citation": "# PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
     }
   ],
@@ -162,7 +162,7 @@
     "rust/guard/shared/text/src/shape.rs",
     "rust/guard/src/guards/case_tables.rs",
     "rust/guard/src/guards/case_tables/shell_check.rs",
-    "scripts/make/record.mk"
+    "scripts/make/files.mk"
   ],
   "names": [
     {
@@ -592,7 +592,7 @@
       "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
     },
     {
-      "file": "scripts/make/record.mk",
+      "file": "scripts/make/files.mk",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
     }
   ]

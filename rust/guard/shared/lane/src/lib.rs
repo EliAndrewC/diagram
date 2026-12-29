@@ -19,6 +19,7 @@ pub mod quiet_job;
 pub mod repair_type;
 pub mod respawn;
 pub mod task_refs;
+pub mod tasks_taken;
 pub mod tiers;
 pub mod validation;
 pub mod wait_for;

@@ -6,55 +6,55 @@
       "citation": "<!-- PROCESS: STALE_TERMS_SEARCHED.searched_by_hand -->"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.criterion_left_behind"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.old_value_beside_subject"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.old_value_beside_subject"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.records_not_searched"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.records_not_searched"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.records_not_searched"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.rewritten_line_spared"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.rewritten_line_spared"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_by_hand"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.subject_in_its_sense"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.touched_words_alone"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "citation": "// PROCESS: `STALE_TERMS_SEARCHED`"
     },
     {
@@ -82,7 +82,7 @@
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent"
     },
     {
-      "file": "scripts/make/record.mk",
+      "file": "scripts/make/files.mk",
       "citation": "# PROCESS: STALE_TERMS_SEARCHED.searched_by_hand"
     }
   ],
@@ -111,14 +111,14 @@
     "docs/process/audits/citation-trials/526-T48.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "rust/gate/crates/record/src/record/stale_terms.rs",
-    "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+    "rust/gate/crates/spec_files/src/stale_terms.rs",
+    "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",
     "rust/guard/session/src/guards/review_round_hooks/stale.rs",
     "rust/guard/session/src/guards/review_round_hooks/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
     "rust/guard/session/src/guards/review_round_hooks/unsearched_tests.rs",
-    "scripts/make/record.mk",
+    "scripts/make/files.mk",
     "tests/hooks/test-review-round-hooks.sh"
   ],
   "names": [
@@ -200,11 +200,11 @@
     },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
-      "name": "rust/gate/crates/record/src/record/stale_terms.rs"
+      "name": "rust/gate/crates/spec_files/src/stale_terms.rs"
     },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
-      "name": "rust/gate/crates/record/src/record/stale_terms/tests.rs"
+      "name": "rust/gate/crates/spec_files/src/stale_terms/tests.rs"
     },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
@@ -309,67 +309,67 @@
       "rule": "STALE_TERMS_SEARCHED.touched_words_alone"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "rule": "STALE_TERMS_SEARCHED.criterion_left_behind"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "rule": "STALE_TERMS_SEARCHED.old_value_beside_subject"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "rule": "STALE_TERMS_SEARCHED.records_not_searched"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "rule": "STALE_TERMS_SEARCHED.rewritten_line_spared"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "rule": "STALE_TERMS_SEARCHED.subject_in_its_sense"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
       "rule": "STALE_TERMS_SEARCHED.touched_words_alone"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
       "rule": "STALE_TERMS_SEARCHED.criterion_left_behind"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
       "rule": "STALE_TERMS_SEARCHED.old_value_beside_subject"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
       "rule": "STALE_TERMS_SEARCHED.records_not_searched"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
       "rule": "STALE_TERMS_SEARCHED.rewritten_line_spared"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
       "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
       "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
       "rule": "STALE_TERMS_SEARCHED.subject_in_its_sense"
     },
     {
-      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "file": "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
       "rule": "STALE_TERMS_SEARCHED.touched_words_alone"
     },
     {
@@ -405,7 +405,7 @@
       "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
     },
     {
-      "file": "scripts/make/record.mk",
+      "file": "scripts/make/files.mk",
       "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
     },
     {

@@ -18,7 +18,7 @@
 {"file": "rust/gate/crates/measure/src/preflight.rs", "reads": "the preflight's list of files a run reads"}
 {"file": "rust/gate/crates/measure_session/src/measure/review_yield.rs", "reads": "the review yield: rows counted for what passes found"}
 {"file": "rust/gate/crates/measure_session/src/measure/tool_yield/records.rs", "reads": "the tool yield: rows counted"}
-{"file": "rust/gate/crates/pages/src/coord.rs", "reads": "a row linted before it is appended"}
+{"file": "rust/gate/crates/spec_files/src/coord.rs", "reads": "a row linted before it is appended"}
 {"file": "rust/gate/crates/pages/src/runner/work.rs", "reads": "a page session's passes, each given its row"}
 {"file": "rust/gate/crates/review_ledger/src/reviews/calibration.rs", "reads": "each reviewer's calibration: its runs' rows counted by class and acted-on line - runs, not tasks (479 T13)"}
 {"file": "rust/gate/crates/review_ledger/src/reviews/census.rs", "reads": "the review census: rows counted by class"}

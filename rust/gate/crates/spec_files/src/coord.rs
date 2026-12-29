@@ -18,15 +18,15 @@
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::{py_name, py_parent, splitlines};
+use l7r_gate_core::record::reply;
+use l7r_gate_core::Reply;
+use l7r_records::features::{py_name, py_parent, py_path, splitlines};
 use l7r_text::py_text::strip;
 
 mod handoff;
 
-use crate::{py_path, raised, reply};
-use l7r_gate_core::Reply;
-
 // Lines shown at most: a KEY that matches more is too wide, and the count says so.
+// PROCESS: GUESS
 pub const MAX: usize = 80;
 // The review ledger's measured table, under whose heading a row is linted.
 const MEASURED_HEADING: &str = "## Review checks, measured (feature 294 on)";
@@ -209,6 +209,15 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     }
 }
 
+// An error that ends the command: its message after a `Traceback` line, exit 1.
+fn raised(why: &str) -> Reply {
+    reply(
+        String::new(),
+        format!("Traceback (most recent call last):\n  l7r-gate coord\n{why}\n"),
+        1,
+    )
+}
+
 fn lines_cli(file: &str, key: &str, env: &Env) -> Reply {
     let path = resolve(file, &env.cwd);
     if !path.is_file() {
@@ -220,7 +229,7 @@ fn lines_cli(file: &str, key: &str, env: &Env) -> Reply {
     }
     match lines(&path, key) {
         Ok(out) => reply(format!("{}\n", out.join("\n")), String::new(), 0),
-        Err(Ok(why)) => raised("coord", String::new(), &why),
+        Err(Ok(why)) => raised(&why),
         Err(Err(why)) => reply(
             String::new(),
             format!("make lines: KEY is not a regular expression - {why}\n"),
@@ -266,7 +275,8 @@ fn append_cli(file: &str, env: &Env) -> Reply {
     // the review ledger's row goes to the last file of its month (`l7r_records::ledger::folder`)
     let written = if let Some(root) = ledger_root(&path) {
         let dir = root.join(l7r_records::ledger::folder::DIR);
-        l7r_records::ledger::folder::append(&dir, &line, &l7r_records::attempts::today())
+        let today = l7r_os::tool::ask(Path::new("/"), "date", &["+%Y-%m-%d"], "").out;
+        l7r_records::ledger::folder::append(&dir, &line, &today)
             .map_err(|e| format!("{}: {e}", dir.display()))
             .map(|to| (to, String::new()))
     } else {
@@ -286,7 +296,7 @@ fn append_cli(file: &str, env: &Env) -> Reply {
             String::new(),
             0,
         ),
-        Err(why) => raised("coord", String::new(), &why),
+        Err(why) => raised(&why),
     }
 }
 
