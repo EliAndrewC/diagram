@@ -15,9 +15,9 @@ pub mod measure {
     pub use subagent_cache::{at, commas};
 }
 
-// The agent census, beside the record's tools of the owed crate.
+// The agent census, beside the text helpers of the core that it reads with.
 pub mod record {
-    pub use l7r_gate_owed::record::*;
+    pub use l7r_gate_core::record::*;
     pub mod agent_census;
 }
 

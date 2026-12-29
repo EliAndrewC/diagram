@@ -19,7 +19,7 @@ pub mod record {
 }
 
 // Each report the project's list names.
-pub const REPORTS: [&str; 8] = [
+pub const REPORTS: [&str; 9] = [
     "work-budget",
     "work-budget-review",
     "maps-moved",
@@ -28,6 +28,7 @@ pub const REPORTS: [&str; 8] = [
     "depiction-replay",
     "spec",
     "stage-sources",
+    "map-folder",
 ];
 
 // The forms of `budget-change`, each of which writes or judges the budgets, and the make target that runs it.
@@ -73,6 +74,21 @@ fn stage_sources(args: &[String], root: &Path) -> Reply {
     }
 }
 
+// `map-folder <checkout> <name>`: the folder of the first live map or sheet of that name in the checkout, from its top; nothing where it has
+// none. A model trial asks it, to rebuild the renders that a recorded review read.
+fn map_folder(args: &[String]) -> Reply {
+    let [tree, name] = args else {
+        let why = "map-folder: give a checkout and a map's name\n";
+        return measure::reply(String::new(), why.to_owned(), 2);
+    };
+    let pool = l7r_gate_pool::walk(Path::new(tree));
+    let map = pool
+        .in_tree(l7r_gate_pool::LIVE)
+        .find(|m| m.name == *name && m.kind.is_live());
+    let said = map.map_or_else(String::new, |m| format!("{}\n", m.rel()));
+    measure::reply(said, String::new(), 0)
+}
+
 // The command line `args`, answered for the tree at `root`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, cwd: &Path) -> Reply {
@@ -86,6 +102,7 @@ pub fn cli(args: &[String], root: &Path, cwd: &Path) -> Reply {
         Some("depiction-replay") => measure::depiction_replay::cli(rest, root),
         Some("spec") => measure::spec::cli(rest, root, cwd),
         Some("stage-sources") => stage_sources(rest, root),
+        Some("map-folder") => map_folder(rest),
         Some("work-budget-bundle") => measure::work_budget_bundle::cli(rest, root),
         Some("budget-change") => measure::budget_change::cli(rest, root),
         _ => measure::reply(

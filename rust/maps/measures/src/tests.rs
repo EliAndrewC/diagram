@@ -111,3 +111,23 @@ fn each_recipe_of_the_budgets_names_a_verb_whole() {
     want.extend(verbs.map(|v| vec!["", "budget-change", v]));
     assert_eq!(asked, want);
 }
+
+// Catches a frozen exhibit of the same name taken for the live map, and a map that is not there answered as a failure.
+#[test]
+fn a_maps_folder_is_its_live_one_or_nothing() {
+    let dir = no_repo("maps-measures-folder");
+    for folder in ["hamlets/x", "legacy/y"] {
+        let name = &folder[folder.len() - 1..];
+        let file = format!("pool/{folder}/{name}.spec.json");
+        l7r_gate_core::ci::fixtures::put(&dir, &file, "{}\n");
+    }
+    let at = dir.display().to_string();
+    let ask = |name: &str| {
+        let said = cli(&words(&["map-folder", &at, name]), &dir, &dir);
+        (said.code, said.stdout)
+    };
+    assert_eq!(ask("x"), (0, "pool/hamlets/x\n".to_owned()));
+    assert_eq!(ask("y"), (0, String::new()));
+    assert_eq!(ask("z"), (0, String::new()));
+    assert_eq!(cli(&words(&["map-folder", &at]), &dir, &dir).code, 2);
+}

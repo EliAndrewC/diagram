@@ -20,7 +20,6 @@ l7r_gate_measure_usage = { path = "../measure_usage" }
 l7r_gate_measure_where = { path = "../measure_where" }
 # what counts as a code line, for `bug_origins` (529 T14)
 l7r_gate_plan = { path = "../plan" }
-l7r_gate_pool = { path = "../pool" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_review_ledger = { path = "../review_ledger" }
 l7r_gate_tree = { path = "../tree" }
@@ -41,9 +40,6 @@ serde_json = { workspace = true }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }
-# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
-l7r_gate_registry = { path = "../registry", features = ["testkit"] }
-l7r_gate_research = { path = "../research", features = ["testkit"] }
 l7r_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]

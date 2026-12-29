@@ -6,6 +6,8 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
+use l7r_os::listed::by_name;
+use l7r_project::listed::MEASURES;
 use l7r_text::layout::{Layout, Shape, CLONES, WORKTREES};
 use serde_json::{json, Value};
 
@@ -496,18 +498,34 @@ impl Trial {
     }
 }
 
-// Draws map or sheet `name` in a checkout, since renders are not tracked: its folder, or none. The map is the first of that name in the
-// checkout's live pool.
-fn render(tree: &Path, name: &str) -> Option<PathBuf> {
-    let pool = l7r_gate_pool::walk(tree);
-    let map = pool
-        .in_tree(l7r_gate_pool::LIVE)
-        .find(|m| m.name == name && m.kind.is_live())?;
+// The folder of map or sheet `name` in the checkout `tree`, from its top, as the project that `clone` is a tree of answers it; none where the
+// checkout has no such map, or the project no maps.
+//
+// # Errors
+// The project's program failed or gave no answer.
+pub fn folder_of(clone: &Path, tree: &Path, name: &str) -> Result<Option<String>, String> {
+    let asked = [&*text_path(tree), name];
+    let said = by_name((clone, clone), (MEASURES, "map-folder"), &asked, "")?.unwrap_or_default();
+    if said.code != 0 {
+        return Err(format!("map-folder {name} failed: {}", said.err.trim_end()));
+    }
+    let folder = said.out.trim_end();
+    Ok((!folder.is_empty()).then(|| folder.to_owned()))
+}
+
+// Draws map or sheet `name` in the checkout `tree`, since renders are not tracked: its folder, or none.
+//
+// # Errors
+// As [`folder_of`]'s.
+fn render(clone: &Path, tree: &Path, name: &str) -> Result<Option<PathBuf>, String> {
+    let Some(folder) = folder_of(clone, tree, name)? else {
+        return Ok(None);
+    };
     let _ = Command::new("make")
-        .args(["--no-print-directory", "map", &format!("MAP={}", map.rel())])
+        .args(["--no-print-directory", "map", &format!("MAP={folder}")])
         .current_dir(tree)
         .output();
-    Some(map.dir.clone())
+    Ok(Some(tree.join(folder)))
 }
 
 // A file's text as the recorded agent read it whole (its Read result, line numbers stripped), or "".
@@ -570,9 +588,15 @@ pub fn read_dispatch(transcript: &Path, unit: &str) -> String {
 }
 
 impl Trial {
-    fn rebuild_side(tree: &Path, name: &str, side: &str, dest: &Path) -> bool {
-        let Some(folder) = render(tree, name) else {
-            return false;
+    fn rebuild_side(
+        &self,
+        tree: &Path,
+        name: &str,
+        side: &str,
+        dest: &Path,
+    ) -> Result<bool, String> {
+        let Some(folder) = render(&self.clone, tree, name)? else {
+            return Ok(false);
         };
         let to = dest.join(side);
         let _ = std::fs::create_dir_all(&to);
@@ -591,7 +615,7 @@ impl Trial {
                 let _ = std::fs::copy(&path, to.join(&file));
             }
         }
-        true
+        Ok(true)
     }
 
     // Rebuild each review snapshot the recorded run read: the map drawn at the case's commit (`clone/`) and at main's commit of the time (`main/`),
@@ -624,7 +648,7 @@ impl Trial {
             let name = unit.rsplit("--").next().unwrap_or(unit);
             let dest = tree.join(".git/review-snapshot").join(unit);
             for (side, checkout) in [("clone", &tree), ("main", &main_tree)] {
-                if !Self::rebuild_side(checkout, name, side, &dest) {
+                if !self.rebuild_side(checkout, name, side, &dest)? {
                     let _ = writeln!(shown, "{unit}: no {name} in the {side} checkout");
                     code = 1;
                 }

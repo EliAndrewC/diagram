@@ -7,6 +7,13 @@
 - **Rejected**: `page_queue.rs` in the same change: the filing of the pages' tree reads it. S2824 takes both.
 - **Reopens**: a watchdog's finding that the program gave no answer, 1 at a look.
 
+## 2026-12-29: The model trials ask the project for a map's folder, and the measurements build on none of the maps' crates (F532.T98)
+
+- **Weighed**: a further attempt after F532.T23, F532.T27, F532.T82, F532.T95 and those they name, not enough because each moved other code, and F532.T82 left the test-only lines that `trials` still made needed. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `map-folder`, a new line of `.settings/project/measures.toml`. `trials` and `measure` name `owed` and `pool` no more, and eight manifests lose their test-only lines on `registry` and `research`.
+- **Rejected**: the agent census moved to the `record` crate, as the task's title had it: it counts any project's agents, and `record` stays with the maps. It reads its three text helpers from `core`.
+- **Reopens**: a model trial's snapshot stopped by `map-folder`, 1 at a look.
+
 ## 2026-12-29: The parked stages, the research switch and the boxes' answers leave the guards' shared libraries (F532.T81)
 
 - **Weighed**: a further attempt after F532.T71, not enough because code of three open tasks still called the three modules, and after F532.T90 and those it names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.

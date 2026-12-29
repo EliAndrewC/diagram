@@ -8,6 +8,7 @@ use super::case::{clone_head_at, read_dispatch, set_field, set_line};
 use super::{cli, fold_usage, outside_paths, read, replayable, signature, text_of, Trial};
 
 mod fair;
+mod folder;
 
 fn git(dir: &Path, args: &[&str]) -> String {
     let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
@@ -51,6 +52,17 @@ fn world(tag: &str) -> (l7r_os::tempdir::TempDir, Trial) {
     std::fs::write(main.join("pool/hamlets/x/x.spec.json"), "{}\n").unwrap();
     std::fs::write(main.join("pool/hamlets/x/x.json"), "{}\n").unwrap();
     std::fs::write(main.join("pool/hamlets/x/other.txt"), "no\n").unwrap();
+    std::fs::create_dir_all(main.join(".settings/project")).unwrap();
+    std::fs::write(
+        main.join(".settings/project/measures.toml"),
+        "map-folder = \"sh folder.sh\"\n",
+    )
+    .unwrap();
+    std::fs::write(
+        main.join("folder.sh"),
+        "cd \"$1\" || exit 1\nfor d in */*/\"$2\"; do test ! -d \"$d\" || echo \"$d\"; done\n",
+    )
+    .unwrap();
     git(&main, &["add", "."]);
     git(&main, &["commit", "-qm", "a"]);
     let coordinator = role_tree(&main, "coordinator");
