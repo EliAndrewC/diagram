@@ -833,3 +833,47 @@ fn variables_that_double_are_put_in_within_bounds() {
     let read = super::inert::text_read(&format!("a0=ab\n{chain}cat $a59 $a1 <<'E'\nx\nE\n"));
     assert!(read.len() < 1 << 20);
 }
+
+// Would catch: a command a Python program runs not held while the tree's gate runs, the program judged by its literals alone
+// (S2810).
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
+#[test]
+fn a_command_a_python_program_runs_is_held_as_the_shell_s_is() {
+    let w = world("program-command");
+    w.make(61, "/usr/bin/make", "done", &w.top);
+    std::fs::write(w.top.join("l7r/x/a.py"), "a\n").unwrap();
+    let py = |body: &str| {
+        w.bash(&format!(
+            "python3 - <<'PY'\nimport os, subprocess\n{body}\nPY"
+        ))
+    };
+    for (body, words) in [
+        (
+            "os.system('sed -i s/a/b/ l7r/x/a.py')",
+            "a shell write of l7r/x/a.py",
+        ),
+        (
+            "subprocess.run(['rm', '-r', 'l7r'])",
+            "a shell write of l7r",
+        ),
+        (
+            "os.chdir('l7r')\nfor f in ['x']:\n    subprocess.run(['rm', '-r', f])",
+            "a shell write of l7r/x",
+        ),
+        (
+            "subprocess.run(['git', 'commit', '-am', 'x'])",
+            "a git commit or add",
+        ),
+        ("subprocess.run(['make', 'tick', 'T=1'])", "make tick"),
+    ] {
+        let got = py(body);
+        assert!(refused(&got, words), "{body}: {got:?}");
+    }
+    for body in [
+        "os.system('cat l7r/x/a.py')",
+        "subprocess.run(['cp', 'l7r/x/a.py', '/tmp/x'])",
+        "os.system('git log')",
+    ] {
+        assert_eq!(py(body), Vec::new(), "{body}");
+    }
+}

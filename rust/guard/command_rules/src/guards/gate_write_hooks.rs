@@ -150,9 +150,8 @@ const MAKE_WRITE_ON_FLAG: [(&str, &str); 1] = [("feature-report", "WRITE")];
 
 // Whether a segment running `target` gives its flag a value not empty, on make's command line or as a `VAR=` word
 // before it. It is read by segment, so that a flag in another one (`| grep WRITE=1`) does not count.
-fn flagged(event: &Event, cmd: &str, c: &Gate, target: &str, flag: &str) -> bool {
-    let (here, home) = standing(event, c);
-    l7r_tree_walk::tree::walk_judged(cmd, Some(&here), "", &home)
+fn flagged(here: &str, cmd: &str, target: &str, flag: &str) -> bool {
+    l7r_tree_walk::tree::walk_judged(cmd, Some(here), "", &home())
         .targets
         .iter()
         .filter(|t| l7r_base::make::targets(&t.head).contains(target))
@@ -181,6 +180,8 @@ struct Gate<'a> {
     top: PathBuf,
     here: &'a Path,
     own: bool,
+    // the tree check's answer on the tree as it stands, asked once for all the commands a call judges
+    quiet: std::cell::OnceCell<bool>,
 }
 
 // Whether `done` stands in `line` as a word of its own, neither within a longer one nor joined by a hyphen (`builder-done`). Searched for
@@ -346,6 +347,26 @@ fn gate_refusal(event: &Event, c: &Gate) -> Option<String> {
         return None;
     }
     let cmd = input_field(event, "command");
+    command_refusal(&standing(event, c), cmd, c, 0)
+}
+
+// How many programs deep a command a program runs is followed: a program that runs a program's command line, past any seen.
+// PROCESS: GUESS
+const PROGRAMS_DEEP: usize = 3;
+
+// What a running gate refuses of a shell command started in `here`, or of a command a Python program in it runs, each judged as the
+// shell's own, started where the program stands.
+// PROCESS: GATE_PREFLIGHT_FIRST.write_held_while_gated
+fn command_refusal(here: &str, cmd: &str, c: &Gate, depth: usize) -> Option<String> {
+    shell_refusal(here, cmd, c).or_else(|| {
+        let run = (depth < PROGRAMS_DEEP).then(|| interp::run_by_programs(cmd, here, "/"))?;
+        run.iter()
+            .find_map(|(line, at)| command_refusal(at, line, c, depth + 1))
+    })
+}
+
+// What a running gate refuses of the command itself.
+fn shell_refusal(here: &str, cmd: &str, c: &Gate) -> Option<String> {
     // A commit the tree check calls unseen falls through to the command's own writes. The check reads the tree as it
     // stands before the command runs, so `cat >> <file> <<'EOF' ... EOF` followed by `git add <file> && git commit`
     // looks like a commit of nothing, while the append itself is a change the gate sees.
@@ -355,10 +376,9 @@ fn gate_refusal(event: &Event, c: &Gate) -> Option<String> {
     // pattern misses, where git is spelled another way (`"git" commit`): `shell_write` leaves every commit to this
     // check.
     let commit = |head: &str, sub: &str| head == "git" && matches!(sub, "commit" | "add");
-    if (GIT_WRITE.is_match(&inert::text_read(cmd)).unwrap_or(false)
-        || placed(event, cmd, c, &commit))
-        && stands_here(event, cmd, c, &commit)
-        && !unseen(c, &["--quiet"])
+    if (GIT_WRITE.is_match(&inert::text_read(cmd)).unwrap_or(false) || placed(here, cmd, &commit))
+        && stands_here(here, cmd, c, &commit)
+        && !*c.quiet.get_or_init(|| unseen(c, &["--quiet"]))
     {
         return Some("a git commit or add of a change the gate sees (it moves HEAD, or what the gate compares against it)".to_owned());
     }
@@ -369,13 +389,13 @@ fn gate_refusal(event: &Event, c: &Gate) -> Option<String> {
                 || MAKE_WRITE_ON_FLAG
                     .iter()
                     .find(|(m, _)| m == t)
-                    .is_some_and(|(_, flag)| flagged(event, cmd, c, t, flag))
+                    .is_some_and(|(_, flag)| flagged(here, cmd, t, flag))
         })
-        .filter(|_| stands_here(event, cmd, c, &|head, _| head == "make"))
+        .filter(|_| stands_here(here, cmd, c, &|head, _| head == "make"))
     {
         return Some(format!("make {found} (it writes a tracked record)"));
     }
-    shell_write(event, cmd, c)
+    shell_write(here, cmd, c)
 }
 
 // The command and, for git, its subcommand, of a walk target's segment, past `VAR=value` words and the wrappers the
@@ -406,9 +426,8 @@ fn head_of(head: &str) -> (&str, &str) {
 }
 
 // Whether the walk places a command of this kind anywhere in the command.
-fn placed(event: &Event, cmd: &str, c: &Gate, kind: &dyn Fn(&str, &str) -> bool) -> bool {
-    let (here, home) = standing(event, c);
-    l7r_tree_walk::tree::walk_judged(cmd, Some(&here), "", &home)
+fn placed(here: &str, cmd: &str, kind: &dyn Fn(&str, &str) -> bool) -> bool {
+    l7r_tree_walk::tree::walk_judged(cmd, Some(here), "", &home())
         .targets
         .iter()
         .any(|t| {
@@ -417,15 +436,18 @@ fn placed(event: &Event, cmd: &str, c: &Gate, kind: &dyn Fn(&str, &str) -> bool)
         })
 }
 
-// Where the command's shell stands as it starts (the event's `cwd`, else the tree the hook's process stands in) and the home.
-fn standing(event: &Event, c: &Gate) -> (String, String) {
+// Where the command's shell stands as it starts: the event's `cwd`, else the tree the hook's process stands in.
+fn standing(event: &Event, c: &Gate) -> String {
     let given = field(&event.input, "cwd");
-    let here = if given.is_empty() {
+    if given.is_empty() {
         c.here.to_string_lossy().into_owned()
     } else {
         given.to_owned()
-    };
-    (here, std::env::var("HOME").unwrap_or_default())
+    }
+}
+
+fn home() -> String {
+    std::env::var("HOME").unwrap_or_default()
 }
 
 // Whether a command of this kind (its name and, for git, its subcommand) runs in the gated tree: a commit in another
@@ -433,10 +455,9 @@ fn standing(event: &Event, c: &Gate) -> (String, String) {
 // `cd`s, git's `-C` and make's own. Where the walk cannot say where one stands, or finds none though the pattern
 // matched, the command is held in the tree the hook's process stands in alone; held in every gated tree, a quoted `git
 // commit` would be refused wherever any session's gate ran.
-fn stands_here(event: &Event, cmd: &str, c: &Gate, kind: &dyn Fn(&str, &str) -> bool) -> bool {
-    let (here, home) = standing(event, c);
+fn stands_here(here: &str, cmd: &str, c: &Gate, kind: &dyn Fn(&str, &str) -> bool) -> bool {
     let top = realpath(&c.top);
-    let walk = l7r_tree_walk::tree::walk_judged(cmd, Some(&here), "", &home);
+    let walk = l7r_tree_walk::tree::walk_judged(cmd, Some(here), "", &home());
     let mut placed = walk
         .targets
         .iter()
@@ -466,8 +487,7 @@ fn stands_here(event: &Event, cmd: &str, c: &Gate, kind: &dyn Fn(&str, &str) -> 
 // stands counts. An f-string's placeholder, a glob, a URL, a literal joined onto a base the program computes and a
 // literal handed to a function of the program's own (`own_args`) are paths not resolved, and fail open, or programs
 // that write outside the tree would be refused for a word that is not where they write.
-fn shell_write(event: &Event, cmd: &str, c: &Gate) -> Option<String> {
-    let (here, home) = standing(event, c);
+fn shell_write(here: &str, cmd: &str, c: &Gate) -> Option<String> {
     let top = realpath(&c.top).to_string_lossy().into_owned();
     // the path's place in the tree when the gate would see a write of it: "" the tree itself
     let seen = |path: &str| -> Option<String> {
@@ -489,7 +509,7 @@ fn shell_write(event: &Event, cmd: &str, c: &Gate) -> Option<String> {
         (!unseen_here).then(|| rel.to_owned())
     };
     // A program run from a script file is read too, as one on stdin is.
-    let walk = l7r_tree_walk::tree::walk_scripts(cmd, Some(&here), "", &home);
+    let walk = l7r_tree_walk::tree::walk_scripts(cmd, Some(here), "", &home());
     walk.targets.iter().find_map(|t| {
         let (head, sub) = head_of(&t.head);
         // Git's `commit` and `add` were judged before this, by the tree check's own word.
@@ -573,6 +593,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
                 top,
                 here: &c.top,
                 own,
+                quiet: std::cell::OnceCell::new(),
             },
         )
     }) else {

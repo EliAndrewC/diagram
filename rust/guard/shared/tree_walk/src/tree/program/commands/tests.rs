@@ -45,13 +45,13 @@ fn a_program_s_command_lines_are_read() {
         // names
         ("S = 'rm'\nc = [S, 'a']\nrun(c)", &["rm a"]),
         ("c = ['cp', 'a']\nc.append(d)\nrun(c)", &["cp a $UNREAD/_"]),
-        ("c = 'rm a'\nc = 'rm b'\nos.system(c)", &["$UNREAD/_"]),
+        ("c = 'rm a'\nc = 'rm b'\nos.system(c)", &["rm b"]),
         ("c = c\nos.system(c)", &["$UNREAD/_"]),
         ("run(['rm', str(Path('a')), str()])", &["rm a $UNREAD/_"]),
         ("run(['rm', shlex.split()])", &["rm $UNREAD/_"]),
         // strings
         ("os.system('rm ' 'a' + ' b')", &["rm a b"]),
-        ("os.system('rm %s' % 'a')", &["rm %s"]),
+        ("os.system('rm %s' % 'a')", &["rm a"]),
         ("os.system('''rm a\nrm b''')", &["rm a\nrm b"]),
         ("os.system('a\\n\\t\\\\\\'\\\n\\d')", &["a\n\t\\'\\d"]),
         ("os.system(r'a\\n')", &["a\\n"]),
@@ -122,13 +122,146 @@ fn a_program_s_command_lines_are_read() {
             "d = mkdtemp()\nd = mkdtemp()\nos.system(f'rm {d}/b')",
             &["rm /tmp/made-by-the-program/b"],
         ),
-        (
-            "d = mkdtemp()\nd = 'a'\nos.system(f'rm {d}')",
-            &["rm $UNREAD/_"],
-        ),
+        ("d = mkdtemp()\nd = 'a'\nos.system(f'rm {d}')", &["rm a"]),
         (
             "os.system('rm ' + os.path.join('a', [b]))",
             &["rm a/$UNREAD/_"],
+        ),
+    ] {
+        assert_eq!(commands(body), want, "{body}");
+    }
+}
+
+// Would catch: a loop's words, an `exec`, a line the program builds or a name bound twice not read, the forms S2801 left (S2810).
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn the_forms_a_program_spells_a_command_in_are_read() {
+    for (body, want) in [
+        // loops
+        (
+            "for f in ['a', 'b']:\n    run(['rm', f])",
+            &["rm a", "rm b"][..],
+        ),
+        (
+            "for f in ['a']: run(['rm', f])\nrun(['ls', f])",
+            &["rm a", "ls $UNREAD/_"],
+        ),
+        (
+            "l = ['a']\nfor f in l:\n    os.system('rm ' + f)",
+            &["rm a"],
+        ),
+        (
+            "for f in 'a b'.split():\n    os.system(f'rm {f}')",
+            &["rm a", "rm b"],
+        ),
+        (
+            "[run(['rm', f]) for f in ['a', 'b'] if f]",
+            &["rm a", "rm b"],
+        ),
+        (
+            "list(run(['rm', f, g]) for f in ['a'] for g in ['b'])",
+            &["rm a b"],
+        ),
+        (
+            "for a, b in [('x', 'y'), ('z', 'w')]:\n    run(['mv', a, b])",
+            &["mv x y", "mv z w"],
+        ),
+        (
+            "p = [('x',)]\nfor (a, b) in p:\n    run(['mv', a, b])",
+            &["mv x $UNREAD/_"],
+        ),
+        (
+            "for a, b in glob(x):\n    run(['rm', a])",
+            &["rm $UNREAD/_"],
+        ),
+        ("for f in glob(x):\n    run(['rm', f])", &["rm $UNREAD/_"]),
+        (
+            "for i, f in enumerate(['a', 'b']):\n    run(['rm', i, f])",
+            &["rm $UNREAD/_ a", "rm $UNREAD/_ b"],
+        ),
+        (
+            "for a, b in zip(['x', 'z'], ['y', 'w']):\n    run(['mv', a, b])",
+            &["mv x y", "mv z w"],
+        ),
+        (
+            "for a, b, c in zip(['x'], g()):\n    run(['mv', a, b, c])",
+            &["mv x $UNREAD/_ $UNREAD/_"],
+        ),
+        ("for f in []:\n    run(['rm', f])", &["rm $UNREAD/_"]),
+        (
+            "def d(fs):\n    for f in fs:\n        run(['rm', f])\nd(['a', 'b'])",
+            &["rm $UNREAD/_", "rm a", "rm b"],
+        ),
+        (
+            "for f in ['a']:\n    pass\nf = 'b'\nrun(['rm', f])",
+            &["rm b"],
+        ),
+        ("for f in ['a']\nrun(['rm', 'x'])", &["rm x"]),
+        ("[x for x]\nrun(['rm', 'x'])", &["rm x"]),
+        // exec and spawn
+        ("os.execv('/bin/rm', ['x', '-r', 'a'])", &["/bin/rm -r a"]),
+        ("os.execvp('rm', ['rm', '-r', 'a'])", &["rm -r a"]),
+        ("os.execvpe('rm', [], env)", &["rm"]),
+        ("os.execve('rm', argv, env)", &["rm $UNREAD/_"]),
+        ("os.execlp('rm', 'rm', '-r', 'a')", &["rm -r a"]),
+        ("os.execle('/bin/rm', 'rm', 'a', env)", &["/bin/rm a"]),
+        ("os.execl(['x'], 'rm', *a)", &["$UNREAD/_ $UNREAD/_"]),
+        ("os.spawnvp(os.P_WAIT, 'rm', ['rm', 'a'])", &["rm a"]),
+        ("os.spawnl(os.P_WAIT, '/bin/rm', 'rm', 'a')", &["/bin/rm a"]),
+        (
+            "os.posix_spawn('/bin/rm', ['rm', 'a'], env)",
+            &["/bin/rm a"],
+        ),
+        ("os.execv()", &[]),
+        (
+            "asyncio.create_subprocess_exec('rm', 'a', cwd='/b')",
+            &["cd /b\nrm a"],
+        ),
+        ("asyncio.create_subprocess_exec()", &[]),
+        ("asyncio.create_subprocess_shell('rm a')", &["rm a"]),
+        ("pty.spawn(['rm', 'a'])", &["rm a"]),
+        // built lines
+        ("os.system('rm {}'.format('a'))", &["rm a"]),
+        (
+            "os.system('rm {1} {0:s} {n} {{}} {m} {}'.format('a', 'b', n='c'))",
+            &["rm b a c {} $UNREAD/_ a"],
+        ),
+        (
+            "os.system('rm %s %-3s %% %(n)s %s' % ('a', 'b'))",
+            &["rm a b % $UNREAD/_ $UNREAD/_"],
+        ),
+        ("os.system('rm %s' % p)", &["rm $UNREAD/_"]),
+        ("os.system(' '.join(['rm', '-r', 'a']))", &["rm -r a"]),
+        ("os.system('; '.join(['rm a'] + ['ls']))", &["rm a; ls"]),
+        ("os.system(' '.join(x))", &["$UNREAD/_"]),
+        ("os.system(shlex.join(['rm', 'a b']))", &["rm 'a b'"]),
+        ("os.system('rm ' + shlex.quote('a b'))", &["rm 'a b'"]),
+        ("os.system('rm {}'.format('a b').strip())", &["rm {}"]),
+        ("run('rm {}'.format('a').split())", &["rm a"]),
+        // an f-string's expression
+        (
+            "d = mkdtemp()\nos.system(f'rm {d / \"x\"}')",
+            &["rm /tmp/made-by-the-program/x"],
+        ),
+        (
+            "d = 'e'\nos.system(f'rm {os.path.join(d, \"x\")!r:>3}')",
+            &["rm e/x"],
+        ),
+        ("os.system(f'rm {[1]}')", &["rm $UNREAD/_"]),
+        // a name bound more than once
+        ("c = 'rm a'\nos.system(c)\nc = 'rm b'", &["rm a"]),
+        (
+            "if x:\n    c = 'rm a'\nelse:\n    c = 'rm b'\nos.system(c)",
+            &["rm b", "rm a"],
+        ),
+        (
+            "c = 'ls'\nif x:\n    c = 'rm b'\nos.system(c)",
+            &["rm b", "ls"],
+        ),
+        ("c = 'ls'\nc = c + ' a'\nos.system(c)", &["ls a"]),
+        (
+            "def f():\n    os.system(c)\nc = 'ls'\nc = 'rm a'",
+            &["ls", "rm a"],
         ),
     ] {
         assert_eq!(commands(body), want, "{body}");

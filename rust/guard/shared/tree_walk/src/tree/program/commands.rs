@@ -3,13 +3,18 @@
 // that command in a shell, so a file named inside a string, a directory removed or a copy's `-t` is seen, where `argv` asks only
 // whether an argv's program writes one literal.
 //
-// A word is read through a name bound once, an unpacked list, a `+`, an f-string's field, `.split()`, and the parameter of a function
-// of the program's own at each of its calls (`def sh(c): run(c, shell=True)`). One it cannot read is `UNREAD`, a variable the shell
-// walk cannot place either.
+// A word is read through a name (each binding that can reach the use, each word of a `for` that binds it), an unpacked list, a `+`,
+// an f-string's field, `.format`, `%`, `join`, `.split()`, and the parameter of a function of the program's own at each of its calls
+// (`def sh(c): run(c, shell=True)`). One it cannot read is `UNREAD`, a variable the shell walk cannot place either.
 // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
+
+mod built;
+mod names;
 
 use super::parse::{closing, name, split, trimmed, word, Def, Program};
 use l7r_text::spelled::{command_at, name_of};
+use names::{loops, Loop, Picks};
+use std::cell::RefCell;
 
 // What stands for a word that the reading cannot tell: below an unset variable, since the walk drops a word that is one alone, and a
 // `cp Makefile $UNREAD` would then write the Makefile.
@@ -25,16 +30,77 @@ const MAKERS: [&str; 6] = [
     "gettempdir",
 ];
 // The functions that take an argv, or a command line under `shell=True`, and those that always take a line: CONVENTION, Python's names.
-const RUNS: [&str; 5] = ["run", "call", "check_call", "check_output", "Popen"];
-const LINES: [&str; 4] = ["system", "popen", "getoutput", "getstatusoutput"];
+const RUNS: [&str; 6] = [
+    "run",
+    "call",
+    "check_call",
+    "check_output",
+    "Popen",
+    "pty.spawn",
+];
+const LINES: [&str; 5] = [
+    "system",
+    "popen",
+    "getoutput",
+    "getstatusoutput",
+    "create_subprocess_shell",
+];
+// The calls that take the program's words one an argument, or as a list: CONVENTION, Python's names. Each with how many arguments
+// stand before the program's path, and whether the words after it are a list (`execv`) or arguments (`execl`).
+// PROCESS: NONE
+const EXECS: [(&str, usize, bool); 19] = [
+    ("execv", 0, true),
+    ("execve", 0, true),
+    ("execvp", 0, true),
+    ("execvpe", 0, true),
+    ("posix_spawn", 0, true),
+    ("posix_spawnp", 0, true),
+    ("spawnv", 1, true),
+    ("spawnve", 1, true),
+    ("spawnvp", 1, true),
+    ("spawnvpe", 1, true),
+    ("execl", 0, false),
+    ("execle", 0, false),
+    ("execlp", 0, false),
+    ("execlpe", 0, false),
+    ("spawnl", 1, false),
+    ("spawnle", 1, false),
+    ("spawnlp", 1, false),
+    ("spawnlpe", 1, false),
+    // the program is its first word
+    ("create_subprocess_exec", 0, false),
+];
 const SHELLS: [&str; 5] = ["bash", "sh", "dash", "zsh", "ksh"];
 // PROCESS: GUESS
 // How many names, calls and brackets deep a word is followed: a guess, past any program seen; it also ends a name bound to itself.
 const DEPTH: usize = 8;
+// PROCESS: GUESS
+// How many lines one call is read into, one for each choice of the names that can hold more than one word.
+const CHOICES: usize = 64;
 
 type Span = (usize, usize);
 // The parameters of the function read, each with the argument one call gives it.
 type Env<'a> = [(&'a str, Span)];
+
+// How a call takes its command.
+#[derive(Clone, Copy)]
+enum Takes {
+    // an argv, or a line under `shell=True`
+    Argv,
+    Line,
+    // as `EXECS` says
+    Words(&'static str, usize, bool),
+}
+
+// What one reading of a call goes by: the program whose names are looked up, a function's parameters, and the choice taken for each
+// name that can hold more than one word.
+#[derive(Clone, Copy)]
+struct Reader<'r, 'a> {
+    p: &'r Program<'a>,
+    env: &'r Env<'r>,
+    loops: &'r [Loop<'a>],
+    picks: &'r RefCell<Picks>,
+}
 
 // What an expression gives a command: one text, or a list of words.
 enum Said {
@@ -48,6 +114,7 @@ pub fn commands(body: &str) -> Vec<String> {
     if !RUNS
         .iter()
         .chain(&LINES)
+        .chain(EXECS.iter().map(|(f, ..)| f))
         .any(|f| body.contains(&format!("{f}(")))
     {
         return Vec::new();
@@ -115,16 +182,20 @@ fn calls(p: &Program, (from, to): Span, callee: &str) -> Vec<usize> {
         .collect()
 }
 
-// Each call in a span that runs a command: where it opens, and whether it always takes a line.
-fn runners(p: &Program, span: Span) -> Vec<(usize, bool)> {
-    let of = |names: &[&str], line: bool| -> Vec<(usize, bool)> {
+// Each call in a span that runs a command: where it opens, and how it takes it.
+fn runners(p: &Program, span: Span) -> Vec<(usize, Takes)> {
+    let of = |names: &[&str], takes: Takes| -> Vec<(usize, Takes)> {
         names
             .iter()
             .flat_map(|f| calls(p, span, f))
-            .map(|open| (open, line))
+            .map(|open| (open, takes))
             .collect()
     };
-    [of(&RUNS, false), of(&LINES, true)].concat()
+    let mut out = [of(&RUNS, Takes::Argv), of(&LINES, Takes::Line)].concat();
+    for (f, before, list) in EXECS {
+        out.extend(of(&[f], Takes::Words(f, before, list)));
+    }
+    out
 }
 
 // The arguments of the call that opens at `open`, none empty; none where it never closes.
@@ -150,7 +221,30 @@ fn keyword<'a>(p: &Program<'a>, arg: Span) -> (Option<&'a str>, Span) {
 fn lines(p: &Program, span: Span, env: &Env) -> Vec<String> {
     // each directory the program has gone to before the call, in the order it is written
     let moves = calls(p, (0, p.text.len()), "chdir");
-    let line = |(open, always): (usize, bool)| {
+    let held = loops(p);
+    let mut out = Vec::new();
+    for (open, takes) in runners(p, span) {
+        let picks = RefCell::new(Picks::default());
+        let reader = Reader {
+            p,
+            env,
+            loops: &held,
+            picks: &picks,
+        };
+        for _ in 0..CHOICES {
+            out.extend(reader.line(&moves, open, takes));
+            if !picks.borrow_mut().advance() {
+                break;
+            }
+        }
+    }
+    out
+}
+
+impl Reader<'_, '_> {
+    // The line the call that opens at `open` runs.
+    fn line(&self, moves: &[usize], open: usize, takes: Takes) -> Option<String> {
+        let p = self.p;
         let args = arguments(p, open);
         let given = |key: &str| {
             args.iter()
@@ -158,25 +252,67 @@ fn lines(p: &Program, span: Span, env: &Env) -> Vec<String> {
                 .find(|(k, _)| *k == Some(key))
                 .map(|(_, value)| value)
         };
-        let shell = always || given("shell").is_some_and(|(s, e)| &p.text[s..e] == "True");
-        let first = given("args").or_else(|| args.first().copied())?;
-        let run = match said(p, first, env, DEPTH) {
-            Said::Text(text) => Some(text).filter(|_| shell)?,
-            // a shell given a list runs its first word
-            Said::Words(words) if shell => words.into_iter().next()?,
-            Said::Words(words) => spelled(&words),
+        let run = match takes {
+            Takes::Words(f, before, list) => self.spread(&args, f, before, list)?,
+            Takes::Argv | Takes::Line => {
+                let shell = matches!(takes, Takes::Line)
+                    || given("shell").is_some_and(|(s, e)| &p.text[s..e] == "True");
+                let first = given("args").or_else(|| args.first().copied())?;
+                match self.at(first) {
+                    Said::Text(text) => Some(text).filter(|_| shell)?,
+                    // a shell given a list runs its first word
+                    Said::Words(words) if shell => words.into_iter().next()?,
+                    Said::Words(words) => spelled(&words),
+                }
+            }
         };
         let gone = moves.iter().filter(|&&at| at < open);
         let to = gone.filter_map(|&at| arguments(p, at).first().copied());
-        let cds = to
-            .chain(given("cwd"))
-            .map(|at| match said(p, at, env, DEPTH) {
-                Said::Text(dir) => format!("cd {}\n", quoted(&dir)),
-                Said::Words(_) => format!("cd {UNREAD}\n"),
-            });
+        let cds = to.chain(given("cwd")).map(|at| match self.at(at) {
+            Said::Text(dir) => format!("cd {}\n", quoted(&dir)),
+            Said::Words(_) => format!("cd {UNREAD}\n"),
+        });
         Some(cds.collect::<String>() + &run)
-    };
-    runners(p, span).into_iter().filter_map(line).collect()
+    }
+
+    // The argv of an `exec` or `spawn` call as a shell's line: the program it names, then its words past the first, which is the
+    // name the program is told.
+    fn spread(&self, args: &[Span], f: &str, before: usize, list: bool) -> Option<String> {
+        let args: Vec<Span> = args
+            .iter()
+            .copied()
+            .filter(|&a| keyword(self.p, a).0.is_none())
+            .skip(before)
+            .collect();
+        if f == "create_subprocess_exec" {
+            return (!args.is_empty()).then(|| spelled(&self.listed(self.p, &args, 0, DEPTH)));
+        }
+        let (&path, rest) = args.split_first()?;
+        let mut words = if list {
+            match rest.first().map(|&a| self.at(a)) {
+                Some(Said::Words(words)) => words,
+                _ => vec![UNREAD.to_owned(); 2],
+            }
+        } else {
+            // the last argument of an `..e` call is its environment
+            let own = rest.len().saturating_sub(usize::from(f.ends_with('e')));
+            self.listed(self.p, &rest[..own], 0, DEPTH)
+        };
+        let path = match self.at(path) {
+            Said::Text(text) => text,
+            Said::Words(_) => UNREAD.to_owned(),
+        };
+        match words.first_mut() {
+            Some(first) => *first = path,
+            None => words.push(path),
+        }
+        Some(spelled(&words))
+    }
+
+    // What the expression at `span` of the program itself gives.
+    fn at(&self, span: Span) -> Said {
+        self.said(self.p, span, span.0, DEPTH)
+    }
 }
 
 // An argv as a shell's line: the script a shell is handed by `-c`, else the words, each quoted.
@@ -215,79 +351,87 @@ fn quoted(w: &str) -> String {
     }
 }
 
-// What the expression at `span` gives.
-fn said(p: &Program, span: Span, env: &Env, depth: usize) -> Said {
-    let unread = || Said::Text(UNREAD.to_owned());
-    let (s, e) = trimmed(&p.mask, span);
-    if depth == 0 || s == e {
-        return unread();
-    }
-    let read = |at: Span| said(p, at, env, depth - 1);
-    let sum = parts(p, (s, e), b"+");
-    if sum.len() > 1 {
-        return summed(sum.into_iter().map(read).collect());
-    }
-    let steps = parts(p, (s, e), b"/");
-    if steps.len() > 1 {
-        return joined(steps.into_iter().map(read).collect());
-    }
-    let (text, mask) = (&p.text[s..e], &p.mask[s..e]);
-    if mask.starts_with(['[', '(']) && closing(&p.mask, s) == Some(e - 1) {
-        let inner = (s + 1, e - 1);
-        if mask.starts_with('(') && split(&p.mask, inner, b",").len() == 1 {
-            return read(inner);
-        }
-        return Said::Words(listed(p, inner, &read));
-    }
-    if name(text) {
-        if let Some((_, given)) = env.iter().find(|(n, _)| *n == text) {
-            // an argument is the caller's: its names are none of this function's parameters
-            return said(p, *given, &[], depth - 1);
-        }
-        let given = bound(p, text);
-        if given.len() > 1 {
-            // bound more than once: read only where each binding is a directory the program makes
-            let made = |at: &Span| matches!(read(*at), Said::Text(t) if t.starts_with(MADE));
-            return Said::Text(if given.iter().all(made) { MADE } else { UNREAD }.to_owned());
-        }
-        let Some(&value) = given.first() else {
+impl Reader<'_, '_> {
+    // What the expression at `span` of `src` gives, `src` the program or an f-string's field of it; a name in it is looked up as
+    // it stands at `at` of the program.
+    fn said(&self, src: &Program, span: Span, at: usize, depth: usize) -> Said {
+        let unread = || Said::Text(UNREAD.to_owned());
+        let (s, e) = trimmed(&src.mask, span);
+        if depth == 0 || s == e {
             return unread();
-        };
-        return match read(value) {
-            Said::Words(mut words) if grown(p, text) => {
-                words.push(UNREAD.to_owned());
-                Said::Words(words)
+        }
+        let read = |of: Span| self.said(src, of, at, depth - 1);
+        let sum = parts(src, (s, e), b"+");
+        if sum.len() > 1 {
+            return summed(sum.into_iter().map(read).collect());
+        }
+        let steps = parts(src, (s, e), b"/");
+        if steps.len() > 1 {
+            return joined(steps.into_iter().map(read).collect());
+        }
+        if let Some(said) = self.built(src, (s, e), at, depth) {
+            return said;
+        }
+        let (text, mask) = (&src.text[s..e], &src.mask[s..e]);
+        if mask.starts_with(['[', '(']) && closing(&src.mask, s) == Some(e - 1) {
+            let inner = (s + 1, e - 1);
+            if mask.starts_with('(') && split(&src.mask, inner, b",").len() == 1 {
+                return read(inner);
             }
-            other => other,
+            return Said::Words(self.listed(src, &parts(src, inner, b","), at, depth));
+        }
+        if name(text) {
+            return self.named(text, at, depth);
+        }
+        let joins = ["os.path.join", "join", "Path", "pathlib.Path"];
+        if let Some(args) = src.call((s, e), &joins).filter(|a| a.len() > 1) {
+            return joined(args.into_iter().map(read).collect());
+        }
+        if let Some(args) = src.call((s, e), &["str", "Path", "pathlib.Path", "os.fspath"]) {
+            return args.first().map_or_else(unread, |&a| read(a));
+        }
+        // a `dir=` puts it where the program says, which is not read
+        if let Some(args) = src.call((s, e), &MAKERS) {
+            let placed = args.iter().any(|&a| keyword(src, a).0 == Some("dir")) || args.len() > 2;
+            return Said::Text(if placed { UNREAD } else { MADE }.to_owned());
+        }
+        // the path of a `TemporaryDirectory`
+        if let Some(of) = mask.strip_suffix(".name") {
+            return read((s, s + of.len()));
+        }
+        if let Some(args) = src.call((s, e), &["shlex.split"]) {
+            return args.first().map_or_else(unread, |&a| cut(read(a)));
+        }
+        if let Some(cut_at) = mask.strip_suffix(".split()") {
+            return cut(read((s, s + cut_at.len())));
+        }
+        // a field is an expression of its own, its names the program's
+        let field = |(from, to): Span| {
+            let inner = Program::new(&src.text[from..to]);
+            let value = split(&inner.mask, (0, to - from), b":!")[0];
+            match self.said(&inner, value, at, depth - 1) {
+                Said::Text(t) => t,
+                Said::Words(_) => UNREAD.to_owned(),
+            }
         };
+        literals(src, (s, e), &field).map_or_else(unread, Said::Text)
     }
-    let joins = ["os.path.join", "join", "Path", "pathlib.Path"];
-    if let Some(args) = p.call((s, e), &joins).filter(|a| a.len() > 1) {
-        return joined(args.into_iter().map(read).collect());
+
+    // The words of the elements of a list or tuple, or of a call's arguments. An unpacked one it cannot read is a word too, but not
+    // at the head, where it is a wrapper before the tool: `[*pre, 'sed', '-i', ..]`.
+    fn listed(&self, src: &Program, items: &[Span], at: usize, depth: usize) -> Vec<String> {
+        let mut out = Vec::new();
+        for &(s, e) in items {
+            let star = src.mask[s..e].starts_with('*');
+            match self.said(src, (s + usize::from(star), e), at, depth - 1) {
+                Said::Words(words) if star => out.extend(words),
+                Said::Text(_) if star && out.is_empty() => {}
+                Said::Text(text) if !star => out.push(text),
+                _ => out.push(UNREAD.to_owned()),
+            }
+        }
+        out
     }
-    if let Some(args) = p.call((s, e), &["str", "Path", "pathlib.Path", "os.fspath"]) {
-        return args.first().map_or_else(unread, |&a| read(a));
-    }
-    // a `dir=` puts it where the program says, which is not read
-    if let Some(args) = p.call((s, e), &MAKERS) {
-        let placed = args.iter().any(|&a| keyword(p, a).0 == Some("dir")) || args.len() > 2;
-        return Said::Text(if placed { UNREAD } else { MADE }.to_owned());
-    }
-    // the path of a `TemporaryDirectory`
-    if let Some(of) = mask.strip_suffix(".name") {
-        return read((s, s + of.len()));
-    }
-    if let Some(args) = p.call((s, e), &["shlex.split"]) {
-        return args.first().map_or_else(unread, |&a| cut(read(a)));
-    }
-    if let Some(cut_at) = mask.strip_suffix(".split()") {
-        return cut(read((s, s + cut_at.len())));
-    }
-    literals(p, (s, e), &|n| match read(n) {
-        Said::Text(t) => t,
-        Said::Words(_) => UNREAD.to_owned(),
-    })
-    .map_or_else(unread, Said::Text)
 }
 
 // The words a text is split into.
@@ -332,67 +476,7 @@ fn joined(items: Vec<Said>) -> Said {
     Said::Text(path)
 }
 
-// The words of a list or tuple. An unpacked one it cannot read is a word too, but not at the head, where it is a wrapper before the
-// tool: `[*pre, 'sed', '-i', ..]`.
-fn listed(p: &Program, inner: Span, read: &dyn Fn(Span) -> Said) -> Vec<String> {
-    let mut out = Vec::new();
-    for (s, e) in parts(p, inner, b",") {
-        let star = p.mask[s..e].starts_with('*');
-        match read((s + usize::from(star), e)) {
-            Said::Words(words) if star => out.extend(words),
-            Said::Text(_) if star && out.is_empty() => {}
-            Said::Text(text) if !star => out.push(text),
-            _ => out.push(UNREAD.to_owned()),
-        }
-    }
-    out
-}
-
-// What each statement that binds `n` gives it, a `with`'s call among them (`with TemporaryDirectory() as d`); none where it is bound
-// another way too.
-fn bound(p: &Program, n: &str) -> Vec<Span> {
-    let whole = (0, p.text.len());
-    let assigned = p
-        .statements(whole)
-        .into_iter()
-        .filter_map(|s| p.assigned(s));
-    let mut out: Vec<Span> = assigned
-        .filter(|(to, _)| *to == n)
-        .map(|(_, v)| v)
-        .collect();
-    out.extend(opened(p, n));
-    out.retain(|(s, e)| s < e);
-    if out.len() != p.binds(whole, n) {
-        out.clear();
-    }
-    out
-}
-
-// Each call that a `with` opens as `n`, alone in its statement.
-fn opened(p: &Program, n: &str) -> Vec<Span> {
-    let mut at = 0;
-    let lines = p.mask.split_inclusive('\n').filter_map(|line| {
-        at += line.len();
-        let with = line.trim_start().strip_prefix("with ")?;
-        let (call, rest) = with.split_once(" as ")?;
-        let from = at - with.len();
-        (rest.split(':').next().map(str::trim) == Some(n)).then_some((from, from + call.len()))
-    });
-    lines.collect()
-}
-
-// Whether the list bound to `n` is given more words after.
-fn grown(p: &Program, n: &str) -> bool {
-    ["append", "extend", "insert"].iter().any(|f| {
-        let call = format!("{n}.{f}(");
-        p.mask
-            .match_indices(&call)
-            .any(|(i, _)| !p.mask[..i].ends_with(word))
-    })
-}
-
-// The text of the string literals a span holds side by side, an f-string's field read by `field` where it is a name; what stands after
-// them (`% x`, `.format(x)`) is left out. None where the span opens with no string.
+// The text of the string literals a span holds side by side, an f-string's field read by `field`; what stands after them is left out. None where the span opens with no string.
 fn literals(p: &Program, (s, e): Span, field: &dyn Fn(Span) -> String) -> Option<String> {
     let (mut at, mut out) = (s, None);
     loop {
@@ -454,11 +538,7 @@ fn content(
             }
             ('{', _) if fields => {
                 let close = p.text[at..end].find('}').map_or(end, |i| at + i);
-                if name(&p.text[at..close]) {
-                    out.push_str(&field((at, close)));
-                } else {
-                    out.push_str(UNREAD);
-                }
+                out.push_str(&field((at, close)));
                 at = (close + 1).min(end);
             }
             _ => out.push(c),

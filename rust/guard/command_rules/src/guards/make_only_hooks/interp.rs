@@ -404,20 +404,34 @@ pub(crate) fn any_run(
     if depth >= DEPTH || !(holds(&"python") || OTHERS.iter().any(holds)) {
         return false;
     }
-    let home = std::env::var("HOME").unwrap_or_default();
-    let ran = walk_scripts(cmd, Some(here), "", &home).targets;
     let inner = |run: &str, at: &str| any_run(run, at, lost, depth + 1, judge);
-    ran.iter().any(|t| {
-        t.program.as_deref().is_some_and(|b| {
-            let at = t.path.as_deref().unwrap_or(lost);
-            commands(&received(b)).iter().any(|run| inner(run, at))
-        })
-    }) || runs::run_by(cmd, here, &home)
+    run_by_programs(cmd, here, lost)
         .iter()
-        .any(|(at, run)| inner(run, at.as_deref().unwrap_or(lost)))
+        .any(|(run, at)| inner(run, at))
         || bodies(cmd)
             .iter()
             .any(|body| matches!(body, Body::Shell(text) if inner(text, here)))
+}
+
+// Each command line that a Python, Perl, Ruby or Node program in the command runs, with the directory the program stands in, `lost`
+// where unknown.
+pub(crate) fn run_by_programs(cmd: &str, here: &str, lost: &str) -> Vec<(String, String)> {
+    let home = std::env::var("HOME").unwrap_or_default();
+    let mut out: Vec<(String, String)> = Vec::new();
+    if cmd.contains("python") {
+        let ran = walk_scripts(cmd, Some(here), "", &home).targets;
+        let of = ran
+            .iter()
+            .filter_map(|t| Some((t.program.as_deref()?, t.path.as_deref().unwrap_or(lost))));
+        out.extend(of.flat_map(|(body, at)| {
+            commands(&received(body))
+                .into_iter()
+                .map(|run| (run, at.to_owned()))
+        }));
+    }
+    let others = runs::run_by(cmd, here, &home).into_iter();
+    out.extend(others.map(|(at, run)| (run, at.unwrap_or_else(|| lost.to_owned()))));
+    out
 }
 
 // A block's `do` or `done` at a command position, so that `echo done` closes none.

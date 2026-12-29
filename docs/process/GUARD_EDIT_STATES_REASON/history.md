@@ -1,3 +1,16 @@
+## 2026-12-29: the forms a program spells a command in that were not read (S2810)
+
+- **Weighed**: a further attempt after 449 T227, S1399, S1760, S1918, S2056, S2091, S2099, S2109, S2113, S2114, S2173, S2797 and S2801, not
+  enough because of a plain bug: S2801 read a name bound once and the `subprocess` and `os.system` calls, the earlier ones asked literals or
+  looked only after the write. Reading more forms, or refusing what a program's command does not spell.
+- **Taken**: the first, `shell_route`: a `for`'s words (`enumerate` and `zip` too), `os.exec*`, `os.spawn*`, `posix_spawn`, `asyncio` and `pty`
+  runners, `.format`, `%`, `join`, `shlex.join`, a name's every reaching binding and an f-string's expression. `gate-write-hooks` asks the same
+  commands what it asks a shell's (`GATE_PREFLIGHT_FIRST.write_held_while_gated`).
+- **Rejected**: refusing the unread: a command built from data a program reads would be refused in correct work.
+- **Reopens**: a guard file written, or a gated tree changed, by a command a Python program spells that this reading let through; or a refusal
+  of one that does neither.
+- **Measurements**: `docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2810-forms/results.md`.
+
 ## 2026-12-28: a sweep whose files a search lists is judged by what it changed (S1918)
 
 - **Weighed**: a further attempt after 449 T227, S1399, S1760 and S2173, not enough because the first and the third read a file's name in
