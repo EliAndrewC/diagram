@@ -3,6 +3,7 @@
   "summary": "A mark tells the decisions about maps or their research from the tooling's, which takes on no new tie to the maps",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "F532.T82", "rule": "marked_stay_behind", "figures": {"works": {"by_hand": "the look's reader: dev-dependency lines on l7r_gate_registry or l7r_gate_research, in any factory manifest, that no source of the crate names and no other dependency brings in (cargo metadata); 15 in nine manifests on 2026-12-29 before the change, 0 after it, above 0 is a miss, minor", "no_command": "make split-count prints no kind for a spare dependency"}, "unbroken": {"by_hand": "the look's reader: repairs of a batch gate red from a test build that lacked one of the two crates or had two feature sets of one, naming one of the nine manifests; 0 on 2026-12-29, above 0 is a miss, minor", "no_command": "the red is a compiler message, counted nowhere"}, "used": {"by_hand": "the look's reader: of the nine crates, those whose tests a batch gate has run since the change; 0 at a look is a miss, minor", "no_command": "a make target for the one count would be longer than the change"}}},
     {
       "kind": "event",
       "case": "the move of the tooling to a repository of its own is begun; or a decision is found whose mark says the wrong side"

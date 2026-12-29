@@ -50,6 +50,10 @@
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": "rust/gate/crates/checks/Cargo.toml",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "rust/gate/crates/core/src/record.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -169,6 +173,7 @@
     "docs/process/work-habits.md",
     "rust/gate/crates/arbiter/src/arbiter/project.rs",
     "rust/gate/crates/checkpoint/Cargo.toml",
+    "rust/gate/crates/checks/Cargo.toml",
     "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/core/src/record.rs",
     "rust/gate/crates/pace/src/pace/new_ties.rs",
@@ -321,6 +326,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T16"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T18"
     },
     {
@@ -350,6 +359,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T27"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T30"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -398,6 +411,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T81"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T82"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
@@ -952,6 +969,10 @@
       "name": "532 T79"
     },
     {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T82"
+    },
+    {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-made-up-names/results.md",
       "name": "map-data/interactive/assets/choices.json"
     },
@@ -1395,6 +1416,10 @@
     },
     {
       "file": "rust/gate/crates/checkpoint/Cargo.toml",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/checks/Cargo.toml",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

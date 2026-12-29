@@ -1,3 +1,10 @@
+## 2026-12-29: The spare dev-dependencies on the research record's crates deleted (F532.T82)
+
+- **Weighed**: a further attempt after F532.T09, F532.T11, F532.T14, F532.T16, F532.T18, F532.T19, F532.T22, F532.T25, F532.T26, F532.T64, F532.T66, F532.T68, F532.T75 and F532.T79, not enough because each moved other code and some left the line that had matched it. The cause is the one F532.T24 names: the tools were written for one project.
+- **Taken**: `marked_stay_behind` for code: nine factory manifests no longer name `registry` or `research` where no source of the crate names them and no dependency brings them in.
+- **Rejected**: a refusal of a spare line: it costs a build and no wrong outcome, and F532.T30 counts the ties.
+- **Reopens**: such a line found in a factory manifest at a look, 1 or more.
+
 ## The crates held out of the Rust checks named by the project (2026-12-28, F532.T22)
 
 - **Weighed**: a further attempt after F532.T09, F532.T11, F532.T14 and F532.T19, not enough because they placed the module that names the map folders and left `rustc` built on it: no setting could name them yet.
