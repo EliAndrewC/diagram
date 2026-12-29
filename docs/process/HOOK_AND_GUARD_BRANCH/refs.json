@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs",
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.failed_build_opens_repair"
     },
@@ -132,6 +136,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "Makefile",
     "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
@@ -170,6 +175,7 @@
     "tests/hooks/test-l7r-gate.19.sh",
     "tests/hooks/test-l7r-guard.sh",
     "tests/hooks/test-l7r-hook.sh",
+    "tests/hooks/test-makefile-layout.sh",
     "tests/hooks/test-one-build.sh"
   ],
   "names": [
@@ -211,6 +217,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "scripts/make/project.mk"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "tests/hooks/test-one-build.sh"
     },
     {
@@ -232,6 +242,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S2249"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S2834"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -279,6 +293,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "docs/generated/make-targets.html"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs"
     },
     {
@@ -312,6 +330,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S1974"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S2834"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -359,6 +381,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "Makefile",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "rule": "HOOK_AND_GUARD_BRANCH.crash_falls_back"
@@ -513,6 +539,10 @@
     },
     {
       "file": "tests/hooks/test-l7r-hook.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

@@ -3,7 +3,7 @@
 # PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
 # THE TRIAL A SET OPENS (529 T11), run by every recipe that sets a setting, after the value is written and before its commit: it finds what was
 # set from the record, shows the trials it falls into and starts the figures of the hours before. Its exit is never asked: the value stands.
-TRIAL_BEGAN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure trials began --first "$$FIRST" --why "$$REASON" || :
+TRIAL_BEGAN = "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" measure trials began --first "$$FIRST" --why "$$REASON" || :
 
 switches:       ## [project] the iteration switches: claims, port and research, with reason, who and when (feature 132; research 451 T244), then the tiers' knobs as make tiers shows them (461 T130)
 # PROCESS: BUILDER_STEP_WEIGHED.should_stated
@@ -37,7 +37,7 @@ research-open:  ## [project] RESEARCH OPEN - the shipped rules: a search pass ru
 tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): check-tier-checks, check-tier-wait-s, land-tier-wait-s, review-tier, builders (the builder count, 461 T161; make builders-set), builder-reuse (fresh, warm: a builder kept warm across tasks, 462 T588), step-up-builders (the most builders one step up of the sampler adds, 0 for all the way, 501 T67), each with its value, reason, who and when, what it takes, what it sets and its place - a sheet of its own, the general sheet (.settings/sheets/) or never moved and why (529 T09) -, read from the coordinator's tree's .settings/switches.toml, which holds only those set to other than their default, by every tree of the repository; with SET= one knob is set in the coordinator's tree (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed and filed onto staging (527 T31) - an unknown knob or value refused with the list; a set opens a trial of the value, whose figures are taken by themselves (make trials)   [SET=<knob>=<value> REASON="<why>" [FIRST="<compiled|documentation|research>": the kinds of task put first for now, by which the trial is judged; none where left out]]
 ##  SET=<knob>=<value>  the knob to set - make tiers lists each with what it takes
 ##  REASON=<text>       why - recorded with who and when
-	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
+	@gate="$(TOOLS_AT)/scripts/gates/l7r-gate.sh"; \
 	  if [ -z "$$SET" ]; then $(UNBUILT) "$$gate" lane tiers; exit $$?; fi; \
 	  "$$gate" lane tiers set "$$SET" --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; $(TRIAL_BEGAN); \
 	  MSG="chore: tiers $$SET - $$REASON" "$$gate" lane setting-filed || exit 1; \
@@ -51,7 +51,7 @@ agent-model:    ## [project] the model and effort each agent of .claude/agents r
 ##  WHY=<text>       why it moves - the old row's reason is refused
 ##  TRIED=<how>      trial (recorded cases run) or live (its real runs read); left out, a new model or effort is listed as not measured
 ##  WHERE=<record>   the record of the trial or the reading; with no TRIED=, the task that will read it
-	@top="$$(git rev-parse --show-toplevel)"; gate="$$top/scripts/gates/l7r-gate.sh"; \
+	@top="$$(git rev-parse --show-toplevel)"; gate="$(TOOLS_AT)/scripts/gates/l7r-gate.sh"; \
 	  if [ -z "$$MODEL$$EFFORT$$WHY$$TRIED$$WHERE" ]; then $(UNBUILT) "$$gate" check agent-models show "$$A"; exit $$?; fi; \
 	  $(UNBUILT) "$$gate" check agent-models set "$$A" "$$MODEL" "$$EFFORT" "$$WHY" "$$TRIED" "$$WHERE" || exit $$?; \
 	  if [ "$$($(UNBUILT) "$$gate" layout coordinator)" != "$$top" ]; then echo "not committed: this is not the coordinator's tree, so both files go in with this tree's own hand-in"; exit 0; fi; \
@@ -69,14 +69,14 @@ _switch:
 	@[ -n "$$REASON" ] || { printf '\n\033[1mREFUSED: a reason is required\033[0m - a reason someone will READ is a decision you have to defend.\n  make <target> REASON="..."\n\n'; exit 1; }
 	@$(SWITCH) set $(AXIS) $(STATE) --why "$$REASON"
 	@$(TRIAL_BEGAN)
-	@MSG="chore: $$MSG - $$REASON" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane setting-filed
+	@MSG="chore: $$MSG - $$REASON" "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" lane setting-filed
 
 # the switch's file, in $f; in $i the settings' index,
 # whose line of the step-back says how a value of it is judged and changes at its first set (529 T11)
 STEP_BACK_FILE = f=.settings/step-back.toml; i=.settings/CLAUDE.md; [ -f "$$i" ] || i=$$f
 # PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 step-back-off:  ## [project] suspend the hourly step-back, not remove it: the hour comes due for nothing until step-back-on; the tripwire rulings stay (feature 405 T43)   REASON="..."
-	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch off --why "$$REASON" && { $(TRIAL_BEGAN); } && $(STEP_BACK_FILE) && git add "$$f" "$$i" && git commit -q -m "chore: the hourly step-back suspended - $$REASON" -- "$$f" "$$i" && echo "committed $$f"
+	@cd "$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" reviews checkpoint switch off --why "$$REASON" && { $(TRIAL_BEGAN); } && $(STEP_BACK_FILE) && git add "$$f" "$$i" && git commit -q -m "chore: the hourly step-back suspended - $$REASON" -- "$$f" "$$i" && echo "committed $$f"
 # PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 step-back-on:   ## [project] resume the hourly step-back (feature 405 T43)   REASON="..."
-	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch on --why "$$REASON" && { $(TRIAL_BEGAN); } && $(STEP_BACK_FILE) && git add "$$f" "$$i" && git commit -q -m "chore: the hourly step-back resumed - $$REASON" -- "$$f" "$$i" && echo "committed $$f"
+	@cd "$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" reviews checkpoint switch on --why "$$REASON" && { $(TRIAL_BEGAN); } && $(STEP_BACK_FILE) && git add "$$f" "$$i" && git commit -q -m "chore: the hourly step-back resumed - $$REASON" -- "$$f" "$$i" && echo "committed $$f"

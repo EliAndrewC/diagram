@@ -142,3 +142,15 @@
 - **Taken**: `running_build_named`, unchanged: a kept build holds all of `scripts/gates/`, and the one that is named also its commit's source.
 - **Rejected**: the source beside every kept build: it is about 100 MB, and only the named one is read by another project.
 - **Reopens**: a command of another project that finds a file missing in the running build.
+
+## The recipes find the tools by one variable (2026-12-29, S2834)
+
+- **Weighed**: a further attempt after F532.T33 and F532.T39, not enough because they put the scripts into the running build and left the recipes calling
+  the tree's own: in the copy of the map project each of 423 recipe lines named a `scripts/` that was not there.
+- **Taken**: `running_build_named`, unchanged: `TOOLS_AT` is this tree, or what a project's own Makefile names before it includes the tools' one.
+- **Taken**: a project's own targets stand in the files its `scripts/make/project.mk` names, and their `.PHONY` names with them: left in the
+  tools' Makefile, `make pool-index` in a project without that target ended 0, having run nothing.
+- **Rejected**: the four files included with a dash, so that a missing one is passed over: a target gone in silence is the fault the reader of the
+  Makefile was built against.
+- **Rejected**: the hand-in always by `TOOLS_AT`: in this repository that is the builder's own tree, whose launcher its work may have changed.
+- **Reopens**: a recipe that starts a script of the tree's own which a project without tools lacks.

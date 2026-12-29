@@ -22,8 +22,12 @@ A script that says "the clone" means the coordinating session's tree, `/diagram/
 | `container/` | the container's setup, installs and version pins; the instructions given to sessions and builders are in `docs/instructions/` |
 
 A project whose repository holds no `scripts/` starts the running build (`make running-build`) by its fixed place. Its hook settings call
-`~/.cache/l7r-tools/running/scripts/hooks/l7r-hook <event>`. Its Makefile has `export L7R_PROJECT_TREE := $(CURDIR)` and calls
-`~/.cache/l7r-tools/running/scripts/gates/l7r-gate.sh <command>`.
+`~/.cache/l7r-tools/running/scripts/hooks/l7r-hook <event>`. Its Makefile is three lines, and its own targets
+stand in the files its `scripts/make/project.mk` names; every other target is the tools', which find their scripts by `TOOLS_AT`:
+
+    TOOLS_AT := $(HOME)/.cache/l7r-tools/running
+    export L7R_PROJECT_TREE := $(CURDIR)
+    include $(TOOLS_AT)/Makefile
 
 Each guard's suite is `tests/hooks/test-<guard>.sh`, run by `make hooks-test`, which fails a guard that has none; the commands the
 suites replay are in `tests/hooks/fixtures/`.

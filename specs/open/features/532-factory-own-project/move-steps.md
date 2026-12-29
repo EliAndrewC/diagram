@@ -19,7 +19,7 @@ The scripts named here are kept in `/diagram/.git/l7r-tmp-kept/builders/532-t39-
 | 1. Two clones of the repository, no remote | `git clone --no-hardlinks`, then `git remote remove origin` | 19 s and 10 s | delete them |
 | 2. The other side's files leave each, one commit | `make split-count LIST=<side>`, `git rm --pathspec-from-file` | 118 s for both | `git revert` that commit |
 | 3. The settings parted, a file or its rows to a side | `settings.py`; `karo`'s own `CLAUDE.md`, `.gitignore`, `.gitattributes`, `projects.toml` by hand | seconds | the same |
-| 4. The recipes find the tools by `TOOLS_AT`; the map project's small Makefile | `makefiles.py`: 423 recipe lines | seconds | the same |
+| 4. The recipes find the tools by `TOOLS_AT` (done, S2834: no script is run); the map project's small Makefile, its three lines in `scripts/CLAUDE.md`; `karo`'s `scripts/make/project.mk` left with its comment alone, the map project's as it stands | by hand; the trial used `makefiles.py`, 423 recipe lines | seconds | the same |
 | 5. The map project's workspace | `mapscargo.py` | seconds | the same |
 | 6. `karo` built | `make rust-compiles` | 63 s warm, minutes more waiting for compiler places | none needed |
 | 7. `karo`'s tools built from its own `develop` and named | the refresh, then `make running-build TO=newest` | 182 s, 2 s | `make running-build TO=back` |
@@ -54,7 +54,7 @@ The minutes are GUESSES, from what the trial's own mends took.
 | the lists of `.settings/project/` name a launcher that is not there | a line starts the running build's launcher | 20 | S2833 |
 | 5 tests of the map project (`bundles`, `commands`, `landing`, `lane`, `measures`) hold each line of the lists as it stands, and the trial had put the running build's launcher into the lines | the lines stay as they are, once the row above is done | - | S2833 |
 | 1 test of the map project's `pool` crate reads an engine's sources by the tree's own `scripts/hooks/lib/tool-command.sh`, and got none | it asks the running build's | 20 | S2836 |
-| 423 recipe lines call the tree's own launcher, and `builder-done` the coordinator's tree's; the Makefile includes four files of the maps' | `makefiles.py`, and `coord` too | 30 | S2834 |
+| 423 recipe lines call the tree's own launcher, and `builder-done` the coordinator's tree's; the Makefile includes four files of the maps' | `TOOLS_AT`; a project's own targets are named by its `scripts/make/project.mk` | - | done, S2834 |
 | a hand-in with no green passes | the running build's own script is asked | 30 | T53's part |
 | 149 tests of `task_add` and 7 of `plan` read `docs/process/question-lists/maps.md` or `research.md` | a list whose page is not there is no list | 30 | T53's part |
 | about 90 other tests read the maps' names, paths, agents, knobs or targets | each made with its own made-up project | 120 | T53's part |
