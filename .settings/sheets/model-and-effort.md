@@ -56,7 +56,12 @@ Look after: 24 hours (GUESS), taken by itself for the two builders' settings; it
 
 What settles a builder's move is two arms side by side: 15% of price takes some 234 to 342 finished tasks an arm, 30% some 42 (S2548, S2596).
 <!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->
-For a check, three runs a case on each tier (`model-trial` starts the first alone, and so does a script of your own), or the live runs its row's task names.
+**A check's or a helper's trial starts with TEN cases** (the GM, 2026-12-29: "If we did 10 samples and all of them were good then that's good enough IMO"). Take the hard
+ones, whose right answer is known: past faults the old tier found, not cases where nothing was wrong. All ten right: the move stands, and its live runs are
+read by the look after. One or more wrong: ten others, twenty in all, better words first where they would have told it (question 3), and the bars are read on
+the twenty. No more than twenty before a move: 0 of 10 still leaves room for a true miss of 1 in 4, and 0 of 20 for 1 in 7, so it is the live runs that
+settle a rare fault, at no cost of their own. S2644 read 60 at two efforts and cost 4.45 M of price, for one miss at each.
+A check whose verdicts differ from run to run is read by three runs a case on each tier (`model-trial` starts the first alone, and so does a script of your own), or the live runs its row's task names.
 
 ## Other settings that do affect a trial of it
 
