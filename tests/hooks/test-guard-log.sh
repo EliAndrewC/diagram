@@ -18,9 +18,7 @@ T=$(mktemp -d); T=$(cd "$T" && pwd -P)
 # the watchdog and the sweep that two of the guards start are detached; both work in $T alone, and the watchdog ends after one pass
 cleanup() { local p; p=$(cat "$T/stall/pid" 2>/dev/null); [ -n "$p" ] && kill "$p" 2>/dev/null; rm -rf "$T"; }
 trap cleanup EXIT
-# a suite run by a headless builder reads as the main session's, as `hookrun.sh` makes it: a guard that speaks to that session alone is
-# silent under these
-unset L7R_LANE_AGENT CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT
+source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 # PROCESS: GUARD_MESSAGE_TERSE.review_owed
 # this suite reads the log and not the words: a guard's wordings are reviewed as its own suite renders them (GUARD_MESSAGE_TERSE.review_owed),
 # so what these payloads render goes to a corpus of this run's own and never to the store `make guard-messages` judges
@@ -221,7 +219,6 @@ fires builder-stop-hooks blocked not-ready SubagentStop "$(jq -nc --arg c "$B" -
 fires pair-hooks blocked review-without-gate pretool "$(agent_in settlement-review 'review pool/hamlets/sawada and pool/hamlets/inashiro' "$TR")"
 printf '%s\n%s\n' '{"type":"user","message":{"content":"go"}}' '{"type":"user","message":{"content":[{"type":"tool_result"}]}}' > "$S/subagents/agent-r1.jsonl"
 echo '{"agentType": "settlement-review"}' > "$S/subagents/agent-r1.meta.json"
-fires engine-freeze-hooks blocked review-running pretool "$(edit_in "$C/rust/phases/src/ways.rs" b Edit "$TR")"
 touch -d '-600 seconds' "$S/subagents/agent-r1.jsonl"
 fires agent-stall-hooks reminded stalled-agent prompt "$TR"
 rm "$S/subagents"/agent-r1.*

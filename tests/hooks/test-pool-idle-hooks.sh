@@ -5,6 +5,7 @@
 # entry is retired (477 T633): that Stop, a bare SCHED_OK and a bare POOL_IDLE_OK pass. Red when the guard's block is removed:
 # every expect_block then finds no decision.
 set -u
+source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HOOK="$(cd "$(dirname "$0")" && pwd)/pool-idle-hooks.sh"
 pass=0 fail=0

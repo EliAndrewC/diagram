@@ -7,6 +7,7 @@
 # It builds throwaway git repos, fake session-json files, and real/killed processes for liveness,
 # drives the hooks through the CLONE_MAIN / CLONE_SESSIONS_DIR test seams, and asserts exit codes.
 set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 source "$HERE/fresh-gate.sh"; name_fresh_gate "the guard log's session name"  # this tree's own gate, never an old one (S1933)

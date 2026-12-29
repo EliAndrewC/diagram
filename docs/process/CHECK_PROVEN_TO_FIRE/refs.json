@@ -99,6 +99,7 @@
     "rust/maps/landing/src/cohort/tests.rs",
     "rust/maps/measures/src/measure/maps_moved/tests.rs",
     "tests/hooks/hookrun.sh",
+    "tests/hooks/main-session.sh",
     "tests/hooks/test-parts.2.sh"
   ],
   "names": [
@@ -119,6 +120,10 @@
       "name": "tests/hooks/hookrun.sh"
     },
     {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/CLAUDE.md",
+      "name": "tests/hooks/main-session.sh"
+    },
+    {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
       "name": "rust/gate/crates/checks/src/checks"
     },
@@ -129,6 +134,10 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
       "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "tests/hooks/main-session.sh"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
@@ -153,6 +162,10 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
       "name": "S2369"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "S2850"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
@@ -228,6 +241,14 @@
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "tests/hooks/main-session.sh"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "tests/hooks/test-parts.2.sh"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "S1260"
     },
     {
@@ -241,6 +262,10 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "S2186"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "S2850"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
@@ -402,6 +427,10 @@
     },
     {
       "file": "tests/hooks/hookrun.sh",
+      "rule": "CHECK_PROVEN_TO_FIRE.escape_spares_its_test"
+    },
+    {
+      "file": "tests/hooks/main-session.sh",
       "rule": "CHECK_PROVEN_TO_FIRE.escape_spares_its_test"
     },
     {

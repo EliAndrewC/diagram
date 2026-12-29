@@ -2,6 +2,7 @@
 # test-wake-calls-hooks.sh - prove wake-calls-hooks still bites (feature 470 T60): the GM's mid-turn message is told
 # once; a long wake is told nothing of its count, and a clone with no pool passes; a Stop writes the wake's Phase line; the ninth command of its own in a row is refused (S1780). Red when the guard is deleted: no notice, no line.
 set -u
+source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 HOOK="$(cd "$(dirname "$0")" && pwd)/wake-calls-hooks.sh"
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT

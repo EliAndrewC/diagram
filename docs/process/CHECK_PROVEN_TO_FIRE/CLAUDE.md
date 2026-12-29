@@ -16,7 +16,8 @@ A check is shown to fire on a fault, and to pass what is right, before it is bel
 - `bad_sheets_kept`: the frozen bad sheets in `tests/fixtures/` stay: each shows one fault that a sheet's checks must catch.
 - `escape_spares_its_test`: a variable that silences a guard never silences the guard's own test. `tests/hooks/hookrun.sh` clears those a
   session exports, its escapes and its feature among them, for every suite `make` starts, so a suite is run by `make hooks-test
-  SUITE=<guard>`, never as a file. Any other test clears them for itself.
+  SUITE=<guard>`. A suite whose guard reads one of them sources `tests/hooks/main-session.sh`, which clears the same for a run as a
+  file. Any other test clears them for itself.
 
 **Asked, not refused**, so there is no escape:
 

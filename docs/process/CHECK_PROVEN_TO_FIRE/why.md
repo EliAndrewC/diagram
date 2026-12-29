@@ -23,6 +23,8 @@ A check that never ran looks just like one that passed, and so does one that ref
 - **`bad_sheets_kept`: a sheet drawn by hand has no generator to test**, so what its checks catch is shown on bad sheets.
 - **`escape_spares_its_test`: else whoever takes the escape as advised makes the gate red**, in the one test that shows the guard works.
   The runner clears them because a suite left to do it is found only once it is red.
+  Suites are started as files all the same, 14 times in three days of the eight that went red so, and each such red is looked into as a
+  fault of the guard.
 - **`new_check_questioned`: the question stands where a check for the maps is planned**, in the checklist its author answers in the
   task's plan section. Why it is asked and not refused, and why it stops at new checks and at map work, is unexplained: no source gives a
   reason.

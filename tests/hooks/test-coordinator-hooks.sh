@@ -8,6 +8,7 @@
 # Red when the guard's refusals are removed: every `blocked` case then exits 0.
 # Run: tests/hooks/test-coordinator-hooks.sh   (exit 0 = all green)
 set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session above exported, cleared (S2850)
 HOOK="$(cd "$(dirname "$0")" && pwd)/coordinator-hooks.sh"
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 W=$(cd "$W" && pwd -P)

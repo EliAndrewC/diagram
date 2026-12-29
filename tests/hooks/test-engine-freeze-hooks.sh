@@ -153,7 +153,11 @@ says "the refusal names the roll" "Rust gate rolling"
 lacks "...and not the review reading its own tree" "a6 glyph-check"
 kill "$ROLL" 2>/dev/null; wait "$ROLL" 2>/dev/null
 touch "$SESSION/stall-ack/a6"
-[ -n "$(ls "$GUARD_LOG_DIR" 2>/dev/null)" ] && { echo "ok    firings are recorded"; PASS=$((PASS+1)); } || { echo "FAIL  no guard-log entry"; FAIL=$((FAIL+1)); }
+# Asserts GUARD_FIRINGS_LOGGED.act_logged.
+# Asserts GUARD_FIRINGS_LOGGED.rule_named.
+# (here and not in the factory's test-guard-log.sh, whose fixture is no tree of this project's: S2850)
+OUT=$(cat "$GUARD_LOG_DIR"/*.json 2>/dev/null | jq -rs 'map("\(.guard) \(.event) \(.rule)") | unique | join(", ")')
+check "firings are recorded, each under its guard, event and rule" "engine-freeze blocked review-running" "$OUT"
 
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

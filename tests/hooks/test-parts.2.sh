@@ -139,6 +139,18 @@ printf '#!/bin/sh\nenv | grep -E "^(SPECIFY_FEATURE|SPECIFY_FEATURE_DIRECTORY|L7
 rm -f "$H/ft.out"; env -u HOOKS_SHIM SPECIFY_FEATURE=140-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/140-x L7R_FEATURE_DIRECTORY=specs/open/features/140-x L7R_EVENTS_DIR="$H/ev" S2160_KEPT=1 TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" ft ft.sh sha
 check "a suite reads no feature the session exported, and any other variable of it" '[ "$(cat "$H/ft.out" 2>/dev/null)" = S2160_KEPT=1 ]'
 
+# Asserts CHECK_PROVEN_TO_FIRE.escape_spares_its_test.
+# S2850: A SUITE STARTED BY ITS PATH READS NO MORE OF THE SESSION THAN ONE UNDER hookrun.sh: every name either file unsets, set above a
+# suite, reaches it neither way. Catches a name added to one list alone, which leaves the suites red from a headless builder's shell.
+HR="$(dirname "$P")/hookrun.sh" MS="$(dirname "$P")/main-session.sh"
+names=$(sed -n 's/^unset //p' "$HR" "$MS" | tr ' ' '\n' | sort -u)
+sets=(S2850_KEPT=1 S2850_OK=x); for n in $names; do sets+=("$n=x"); done
+printf '#!/usr/bin/env bash\n[ -z "${S2850_BARE:-}" ] || . "%s"\nenv | grep -E "^(S2850_KEPT|S2850_OK|%s)=" > "%s"\n' "$MS" "$(paste -sd'|' <<< "$names")" "$H/ms.out" > "$H/ms.sh"; chmod +x "$H/ms.sh"
+rm -f "$H/ms.out"; env "${sets[@]}" S2850_BARE=1 bash "$H/ms.sh"
+check "a suite started by its path is cleared of all that hookrun.sh clears" 'grep -qx CLAUDE_CODE_CHILD_SESSION <<< "$names" && [ "$(cat "$H/ms.out")" = S2850_KEPT=1 ]'
+rm -f "$H/ms.out"; env -u HOOKS_SHIM "${sets[@]}" TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" ms ms.sh sha
+check "...and one under hookrun.sh of all that main-session.sh clears" '[ "$(cat "$H/ms.out" 2>/dev/null)" = S2850_KEPT=1 ]'
+
 # feature 473 T08: A SUITE'S TMPDIR IS A TMPFS, as the Rust test runners' is (462 T565, rust/gate/crates/rustc/src/rustc/tmpfs.rs): the
 # runner mounts one over the suite's own directory in a namespace of its own and runs the suite as the caller in a nested one, so a
 # read-only file still refuses a write; the leak pin reads the tmpfs's listing, written from inside; L7R_TESTS_TMPFS=0 keeps the disk.

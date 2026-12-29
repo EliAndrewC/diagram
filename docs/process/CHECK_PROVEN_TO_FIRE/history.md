@@ -1,3 +1,14 @@
+## A suite started as a file from a builder's shell (2026-12-29, S2850)
+
+- **Weighed**: a further attempt after S2160, not enough because nothing enforced the rule: it said a suite is never run as a file, and
+  builders ran them so, 14 times in three days of the eight suites below. The coordinator's guards say nothing in a builder's session, so
+  the suites went red: `test-coordinator-hooks.sh` on 76 checks, `test-escalation-hooks.sh` on 87. A refusal of a run as a file, or
+  a run as a file that reads the same.
+- **Taken**: `escape_spares_its_test`, reworded: `tests/hooks/main-session.sh` clears what the runner clears, sourced by the eight suites
+  seen red and by `test-guard-log.sh`. `test-parts.2.sh` fails where one list holds a name the other lacks.
+- **Rejected**: the runner sourcing the same file, since its fixtures copy it alone. A refusal: a run as a file is the quick look at one suite.
+- **Reopens**: a suite red as a file and green by `make` on the same code.
+
 ## Thirteen more commands that read a missing root as clean (2026-12-28, S2035)
 
 - **Weighed**: a further attempt after S1260, not enough because nothing enforced the rule outside the commands it mended. Its `Reopens`
