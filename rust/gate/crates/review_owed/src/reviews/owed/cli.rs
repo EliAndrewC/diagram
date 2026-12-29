@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 
 use l7r_text::env::Rooted;
 
-use super::super::prereq::shipping;
+use super::super::prereq::{self, shipping};
 use super::super::readings::Readings;
 use super::super::{git, glyph, py_path, reply};
 use super::{
@@ -20,6 +20,7 @@ const MODES: &[&str] = &[
     "--why",
     "--units",
     "--verdicts",
+    "--answered",
     "--undrawn",
     "--check-declared",
     "--check-drawn",
@@ -46,6 +47,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         Spec::flag("--why"),
         Spec::flag("--units"),
         Spec::flag("--verdicts"),
+        Spec::flag("--answered"),
         Spec::flag("--undrawn"),
         Spec::flag("--check-declared"),
         Spec::flag("--check-drawn"),
@@ -62,7 +64,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     };
     if p.on("--help") {
         return reply(
-            "usage: l7r-gate reviews owed [--root DIR] [--why | --units | --verdicts | --undrawn | --check-declared | --check-drawn | --glyph-gate SLUG | --glyph-dispatched SLUG | --landing-mark {on,off}] [--landing] [--escaped]\n".to_owned(),
+            "usage: l7r-gate reviews owed [--root DIR] [--why | --units | --verdicts | --answered | --undrawn | --check-declared | --check-drawn | --glyph-gate SLUG | --glyph-dispatched SLUG | --landing-mark {on,off}] [--landing] [--escaped]\n".to_owned(),
             String::new(),
             0,
         );
@@ -192,6 +194,18 @@ fn run(root: &Rooted, p: &crate::record::args::Parsed, mark: &str) -> Reply {
                 u.on,
                 u.occasion
             );
+        }
+    } else if p.on("--answered") {
+        // what the hourly checkpoint asks, by `reviews-owed` of `.settings/project.toml`
+        let by = Readings::of(root);
+        let key = if units.is_empty() {
+            String::new()
+        } else {
+            (by.key)()
+        };
+        for u in &units {
+            let stands = prereq::answered(root, &u.slug(), &key, &by);
+            let _ = writeln!(out, "{}\t{}", u.slug(), if stands { "yes" } else { "no" });
         }
     } else if p.on("--verdicts") {
         out += &shipping::rows(root, &units);

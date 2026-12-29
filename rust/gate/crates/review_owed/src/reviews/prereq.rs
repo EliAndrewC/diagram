@@ -47,6 +47,18 @@ static UNIT_SNAPSHOT: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
+// The engine key of the clone's working tree (`make -s engine-key REF=worktree`), "" where it cannot be had.
+pub(super) fn current_key(root: &Path) -> String {
+    std::process::Command::new("make")
+        .args(["-s", "engine-key", "REF=worktree"])
+        .current_dir(root)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+        .unwrap_or_default()
+}
+
 // The file's JSON, or None where it is unreadable or not JSON.
 fn read_json(path: &Path) -> Option<Value> {
     serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
@@ -525,7 +537,7 @@ fn recorded(clone: &Path, names: &[String], key: &str, by: &Readings) -> bool {
 
 // Does the verdict record `v`, written at another engine key, still answer for its sheet - a PASS or NEEDS-WORK whose recorded
 // `content_key` is the sheet's drawing and notes as they hash `now`? The engine key covers every pool sheet's spec, so without this an
-// edit of one sheet's spec would owe every other sheet's review again, on drawings that had not changed. The checkpoint, `recorded`,
+// edit of one sheet's spec would owe every other sheet's review again, on drawings that had not changed. The hourly checkpoint's question, `recorded`,
 // `answered`, the review tree's busy check and the push's review gate (`scripts/gates/review-gate.sh`) all go by it. What it does not
 // see: a building-review also reads `map-data/buildings/programs/magistracies.md` and `map-data/buildings/drawing.md`, so a change to those
 // alone carries the verdict. `now` is asked only of a record that holds a key to compare.
@@ -543,7 +555,7 @@ pub fn carried(v: &Value, now: impl FnOnce() -> String) -> bool {
 
 // Is `unit` answered at `key`: its last verdict a PASS or NEEDS-WORK at that engine key, or [`carried`] to its sheet as it reads now?
 // PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict
-fn answered(clone: &Path, unit: &str, key: &str, by: &Readings) -> bool {
+pub(super) fn answered(clone: &Path, unit: &str, key: &str, by: &Readings) -> bool {
     latest_verdict(clone, unit).is_some_and(|v| {
         let judged = matches!(text_of(&v, "verdict", "").as_str(), "PASS" | "NEEDS-WORK");
         (judged && !key.is_empty() && text_of(&v, "engine_key", "") == key)

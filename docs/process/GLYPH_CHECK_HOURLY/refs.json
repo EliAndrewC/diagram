@@ -55,18 +55,6 @@
     },
     {
       "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
       "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
     },
     {
@@ -231,11 +219,11 @@
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/glyph.rs"
+      "name": "rust/gate/crates/checkpoint/src/feature_clock.rs"
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/glyph.rs"
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",

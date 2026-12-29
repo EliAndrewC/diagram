@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area -->"
     },
     {
+      "file": "rust/gate/crates/checkpoint/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/guard_deps/held_git.rs",
       "citation": "// PROCESS: CRATE_SPLIT_BY_ITS_USERS.answers_named_by_tests"
     },
@@ -120,6 +124,7 @@
     "docs/process/audits/shared-crate-cuts.md",
     "docs/process/question-lists/moves.md",
     "rust/gate/CLAUDE.md",
+    "rust/gate/crates/checkpoint/Cargo.toml",
     "rust/gate/crates/checks/src/checks/guard_deps/held_git.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/held_git/tests.rs",
     "rust/gate/crates/comments/Cargo.toml",
@@ -6064,6 +6069,14 @@
     {
       "file": "rust/gate/CLAUDE.md",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.program_per_area"
+    },
+    {
+      "file": "rust/gate/crates/checkpoint/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/gate/crates/checkpoint/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/guard_deps/held_git.rs",

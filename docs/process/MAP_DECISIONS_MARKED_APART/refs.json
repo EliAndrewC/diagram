@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked -->"
     },
     {
+      "file": "rust/gate/crates/checkpoint/Cargo.toml",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/new_ties.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
@@ -66,6 +70,7 @@
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/process-idents.md",
     "docs/process/process-idents/part-1.md",
+    "rust/gate/crates/checkpoint/Cargo.toml",
     "rust/gate/crates/pace/src/pace/new_ties.rs",
     "rust/gate/crates/pace/src/pace/tests/ties_tests.rs",
     "rust/gate/crates/split/src/added.rs",
@@ -83,6 +88,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/CLAUDE.md",
       "name": ".settings/split"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/project.toml"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -138,6 +147,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T04"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T06"
     },
     {
@@ -147,6 +160,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T08"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T09"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -166,11 +183,23 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/checkpoint"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/core"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/pace/src/pace/new_ties.rs"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/review_ledger/src/reviews"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/review_owed/src"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -225,6 +254,14 @@
       "name": "532 T08"
     },
     {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T09"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T11"
+    },
+    {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-made-up-names/results.md",
       "name": "map-data/interactive/assets/choices.json"
     },
@@ -247,6 +284,30 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-made-up-names/results.md",
       "name": "532 T08"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/rename.pl",
+      "name": "pool/hamlets"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/rename.pl",
+      "name": "pool/legacy"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/rename.pl",
+      "name": "rust/phases/src"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/results.md",
+      "name": "rust/gate/crates/review_owed"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/results.md",
+      "name": "532 T09"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/results.md",
+      "name": "532 T11"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
@@ -321,6 +382,10 @@
     {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
+    },
+    {
+      "file": "rust/gate/crates/checkpoint/Cargo.toml",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
       "file": "rust/gate/crates/pace/src/pace/new_ties.rs",

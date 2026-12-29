@@ -120,6 +120,7 @@ const ENTRIES: &[(&str, Rule)] = &[
     // state, the clone's only - moved in
     ("arbiter-fix-landing.json", Rule::MoveIn),
     ("claims-in-flight", Rule::MoveIn),
+    ("feature-clock.json", Rule::MoveIn),
     ("gate-green-browser", Rule::MoveIn),
     ("gate-green-diagram", Rule::MoveIn),
     ("gate-green-page", Rule::MoveIn),

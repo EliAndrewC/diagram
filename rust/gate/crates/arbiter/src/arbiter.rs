@@ -553,7 +553,7 @@ fn ruling_at(
         gm_question(&d, &for_gm, trigger, &when)?;
     }
     if hour {
-        l7r_gate_review_owed::reviews::checkpoint::close_checkpoint(root, trigger);
+        l7r_gate_checkpoint::checkpoint::close_checkpoint(root, trigger);
     }
     if text(&value, "ruling") == "accept" && text(&value, "kind") == "round" {
         accept_answers(

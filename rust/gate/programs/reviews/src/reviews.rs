@@ -1,11 +1,14 @@
 // The command line `l7r-gate reviews <verb>`: each verb's arm. It is here and not in the `reviews` crate because it calls the
-// `wait_reply`, `review_owed` and `review_ledger` crates, which are built on that one; and a verb added here rebuilds no crate of the lane.
+// `wait_reply`, `checkpoint`, `review_owed` and `review_ledger` crates, which are built on that one; and a verb added here rebuilds no crate of the lane.
 
 use std::path::PathBuf;
 
+use l7r_gate_checkpoint::checkpoint;
 use l7r_gate_core::Reply;
-use l7r_gate_review_ledger::reviews::{agent_sync, calibration, census, ledger, ledger_passes};
-use l7r_gate_review_owed::reviews::{checkpoint, coverage, note_marks, owed, prereq, snapshot};
+use l7r_gate_review_ledger::reviews::{
+    agent_sync, calibration, census, coverage, ledger, ledger_passes, note_marks,
+};
+use l7r_gate_review_owed::reviews::{owed, prereq, snapshot};
 use l7r_gate_reviews::reviews::reply;
 use l7r_gate_wait_reply::wait_reply;
 

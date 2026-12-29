@@ -35,7 +35,7 @@ tools_crate_of() {
   case $2 in
     plan) TOOLS_ALSO="rust/gate/crates/checks rust/gate/crates/plan_procedure" ;;
     gm-review|close-check) TOOLS_ALSO=rust/gate/crates/claims ;;
-    reviews) TOOLS_ALSO="rust/gate/crates/review_owed rust/gate/crates/review_ledger rust/gate/crates/wait_reply" ;;
+    reviews) TOOLS_ALSO="rust/gate/crates/checkpoint rust/gate/crates/review_owed rust/gate/crates/review_ledger rust/gate/crates/wait_reply" ;;
     lane|lane-step) TOOLS_ALSO=rust/gate/crates/task ;;
     arbiter|push-checks) TOOLS_ALSO=rust/gate/crates/record ;;
     measure) TOOLS_ALSO=rust/gate/crates/pace ;;

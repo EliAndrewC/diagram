@@ -4,7 +4,7 @@ title: the adversarial note-mark check of the process reviewer's notes - the not
 for: a note marked as addressed is read again, beside the evidence its mark names, by an agent that did not set the mark, so an answer claimed but not given is found and what is left of a note is said
 measured: unmeasured
 first-audit: the first wave over notes really marked full or unmeasured (none stood before 530 T09's store) - per bundle the agent's tokens and minutes, its rulings by kind, and for each PARTIAL or MISSED whether the session acted on it (another mark set, a decision amended) or dismissed it
-measurement: none yet; the mechanism is tested on fixtures alone (`make rust-test CRATE=rust/gate/crates/review_owed ONLY=reviews::coverage`), a bundle, a stand-in reply and the record's lines
+measurement: none yet; the mechanism is tested on fixtures alone (`make rust-test CRATE=rust/gate/crates/review_ledger ONLY=reviews::coverage`), a bundle, a stand-in reply and the record's lines
 command: make coverage-bundle; the agent's replies recorded by make coverage-checked FILE=<reply>; the rulings on the marks as they stand counted by make note-marks, every ruling a line of kind ruling in l7r-note-marks/marks.jsonl of the git common directory
 falsifier: over its first 30 rulings, fewer than 1 in 10 a PARTIAL or MISSED the session acts on (the check finds nothing the author missed), or more than half of its PARTIAL and MISSED rulings dismissed on reading (it cries wolf); or a reply refused for its form on more than one bundle in five (the form costs more than it holds)
 threshold: 1 in 10 acted on, half dismissed, 1 in 5 refused - all GUESSES; BUNDLE_ITEMS 8 a bundle a GUESS (no other size tried); opus at high effort a GUESS tier, no lower tried

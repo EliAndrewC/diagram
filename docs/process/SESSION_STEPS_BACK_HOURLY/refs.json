@@ -14,40 +14,60 @@
       "citation": "<!-- PROCESS: SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour -->"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.tick_held"
+    },
+    {
+      "file": "rust/gate/crates/checkpoint/src/feature_clock.rs",
+      "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work"
+    },
+    {
+      "file": "rust/gate/crates/checkpoint/src/feature_clock.rs",
+      "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work"
+    },
+    {
+      "file": "rust/gate/crates/checkpoint/src/feature_clock.rs",
+      "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work"
+    },
+    {
+      "file": "rust/gate/crates/checkpoint/src/feature_clock.rs",
+      "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work"
+    },
+    {
+      "file": "rust/gate/crates/checkpoint/src/feature_clock.rs",
+      "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
       "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
@@ -88,8 +108,10 @@
     "docs/process/claims-blocks.json",
     "docs/process/reviews/part-1.md",
     "docs/process/reviews/round-arbiter-hour.md",
-    "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
-    "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
+    "rust/gate/crates/checkpoint/src/checkpoint.rs",
+    "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
+    "rust/gate/crates/checkpoint/src/feature_clock.rs",
+    "rust/gate/crates/checkpoint/src/feature_clock/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks.rs",
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "scripts/make/switches.mk",
@@ -104,6 +126,10 @@
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/CLAUDE.md",
       "name": "docs/process/reviews/round-arbiter-hour.md"
+    },
+    {
+      "file": "docs/process/SESSION_STEPS_BACK_HOURLY/history.md",
+      "name": ".settings/project.toml"
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/history.md",
@@ -122,16 +148,20 @@
       "name": "522 T69"
     },
     {
-      "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs"
+      "file": "docs/process/SESSION_STEPS_BACK_HOURLY/history.md",
+      "name": "532 T09"
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs"
+      "name": "rust/gate/crates/checkpoint/src/checkpoint.rs"
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/glyph.rs"
+      "name": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs"
+    },
+    {
+      "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
+      "name": "rust/gate/crates/checkpoint/src/feature_clock.rs"
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
@@ -172,44 +202,52 @@
       "rule": "SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.switch_suspends"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.tick_held"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.switch_suspends"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
+      "file": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.tick_held"
+    },
+    {
+      "file": "rust/gate/crates/checkpoint/src/feature_clock.rs",
+      "rule": "SESSION_STEPS_BACK_HOURLY.hour_of_work"
+    },
+    {
+      "file": "rust/gate/crates/checkpoint/src/feature_clock/tests.rs",
+      "rule": "SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
       "file": "rust/guard/run_state/src/guards/pair_hooks.rs",

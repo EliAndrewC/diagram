@@ -55,3 +55,11 @@
 - **Weighed**: `switch_suspends`'s own floor of two words, against `GUARD_ESCAPE_STATES_REASON.reason_floor`.
 - **Taken**: `reason_floor`: the switch lifts every rule here for every session, and no source gives a basis for asking less.
 - **Reopens**: a true reason to throw the switch refused for want of eight characters, once.
+
+## The owed reviews asked of the project by its own command (2026-12-28, F532.T09)
+
+- **Weighed**: a first attempt at this rule's tie to the maps: `tick_held` read the owed reviews by a call into the code that knows maps and sheets, so the checkpoint could not leave with the tooling.
+- **Taken**: `tick_held` as it stands, asked by the command that `reviews-owed` in `.settings/project.toml` names. A command that fails is said, with the switch that lifts the hold, and an hour is not
+  opened on it. The hour (`HOUR_S`) and the state, now in `feature-clock.json`, move with the checkpoint, no figure changed.
+- **Rejected**: the reviews handed in by each caller: the tick, the arbiter and the step-back's bundle are the tooling's too, so each would hold the tie instead.
+- **Reopens**: the step-back turned on and the command found too slow for `make tick`.

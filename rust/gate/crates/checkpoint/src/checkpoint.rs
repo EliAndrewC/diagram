@@ -1,19 +1,21 @@
 // The feature's hourly checkpoint: the step-back and every owed review, together. After an hour of the feature's time since its start or
 // its last checkpoint, a step-back review of the hour (the round arbiter on an `hour:<feature>@<n>` trigger) and every review unit then
 // owed come due at once. `make tick` is held until the step-back is ruled on and each unit is dispatched, answered or no longer owed.
-// `.settings/step-back.toml` set `off` suspends it. Its state is in the glyph clock's file, under the feature: `checkpoint_at`,
+// `.settings/step-back.toml` set `off` suspends it. Its state is in the feature clock's file, under the feature: `checkpoint_at`,
 // `checkpoints`, `checkpoint_open_at`, `checkpoint_trigger`, `checkpoint_units`, `units_since`.
 //
 // `l7r-gate reviews checkpoint open|hold|status|due|switch [on|off] [--why W] [--root DIR] [--tool T] [--agent A]`.
 
 use l7r_text::env::Rooted;
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use l7r_text::pyjson::truthy;
 use l7r_text::settings_file::{alone, entries, STEP_BACK};
 use serde_json::{json, Map, Value};
 
-use super::glyph::{active_feature, entry, feature_start, is_event, CLOCK, GLYPH_HOUR_S, PAIRING};
+use super::feature_clock::{
+    active_feature, entry, feature_start, is_event, CLOCK, HOUR_S, PAIRING,
+};
 use super::readings::Readings;
 use super::{
     as_float, gitdir, int_of, iso_seconds, local_time, now, py_path, read_object, reply, write_json,
@@ -29,6 +31,9 @@ const IDLE_S: f64 = 20.0 * 60.0;
 // PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour
 const SAME_MESSAGE_S: f64 = 5.0;
 const ADMITTED: &str = "checkpoint-admitted";
+// What to do where the project cannot say which reviews it owes.
+const MEND: &str =
+    " - mend the command, or `make step-back-off REASON=\"<why>\"` suspends the step-back";
 
 #[cfg(test)]
 thread_local! {
@@ -99,7 +104,7 @@ fn throw(
 }
 
 // The feature's event log, each event with its time. An unreadable line is skipped, and so is one that marks no event of the session
-// (`glyph::ASIDE`).
+// (`feature_clock::ASIDE`).
 fn events(root: &Path, feature: &str) -> Vec<(f64, Value)> {
     #[cfg(test)]
     READS.with(|c| c.set(c.get() + 1));
@@ -177,11 +182,11 @@ pub fn state_in(root: &Rooted, at: Option<f64>) -> Map<String, Value> {
 // PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work
 fn state_by(root: &Rooted, at: Option<f64>, by: &Readings) -> Map<String, Value> {
     let at = at.unwrap_or_else(now);
-    let feature = active_feature(root, by);
+    let feature = active_feature(root, &by.state);
     let start = if feature.is_empty() {
         None
     } else {
-        feature_start(root, &feature, by)
+        feature_start(root, &feature, &by.reopened)
     };
     let mut out = Map::new();
     out.insert("feature".to_owned(), json!(feature));
@@ -198,7 +203,7 @@ fn state_by(root: &Rooted, at: Option<f64>, by: &Readings) -> Map<String, Value>
     // the log can be tens of megabytes, so it is read once for the waits and the idle gaps, and not at all while off
     let due = !off && {
         let log = events(root, &feature);
-        at - since - gm_waits(&log, since, at) - idle(&log, since, at) >= GLYPH_HOUR_S
+        at - since - gm_waits(&log, since, at) - idle(&log, since, at) >= HOUR_S
     };
     let hour = mine
         .get("checkpoints")
@@ -208,7 +213,7 @@ fn state_by(root: &Rooted, at: Option<f64>, by: &Readings) -> Map<String, Value>
         String::new()
     } else {
         mine.get("checkpoint_trigger")
-            .filter(|v| crate::cohort::truthy(v))
+            .filter(|v| truthy(v))
             .map(crate::record::bundle::py_str)
             .unwrap_or_default()
     };
@@ -220,7 +225,7 @@ fn state_by(root: &Rooted, at: Option<f64>, by: &Readings) -> Map<String, Value>
     out.insert(
         "units".to_owned(),
         mine.get("checkpoint_units")
-            .filter(|v| crate::cohort::truthy(v))
+            .filter(|v| truthy(v))
             .cloned()
             .unwrap_or_else(|| json!([])),
     );
@@ -300,8 +305,8 @@ fn open_checkpoint(
             |since| {
                 format!(
                     "{}, in {} s",
-                    local_time(since + GLYPH_HOUR_S, "%H:%M:%S"),
-                    int_of(since + GLYPH_HOUR_S - at)
+                    local_time(since + HOUR_S, "%H:%M:%S"),
+                    int_of(since + HOUR_S - at)
                 )
             },
         );
@@ -313,7 +318,8 @@ fn open_checkpoint(
     let hour = st.get("hour").and_then(Value::as_i64).unwrap_or(1);
     let trigger = format!("hour:{feature}@{hour}");
     let (path, mut clock) = clock(root);
-    let units: Vec<String> = (by.owed)().iter().map(super::owed::Unit::slug).collect();
+    let owed = (by.reviews)().map_err(|why| format!("{why}, so the hour is not opened{MEND}"))?;
+    let units: Vec<String> = owed.into_iter().map(|r| r.unit).collect();
     let mine = entry(&mut clock, &feature);
     let stamp = int_of(at);
     mine.insert("checkpoint_open_at".to_owned(), json!(stamp));
@@ -355,65 +361,30 @@ pub fn close_checkpoint(root: &Path, trigger: &str) {
     save(path.as_deref(), clock);
 }
 
-// The engine key of the clone's working tree (`make -s engine-key REF=worktree`), "" where it cannot be had.
-pub(super) fn current_key(root: &Path) -> String {
-    std::process::Command::new("make")
-        .args(["-s", "engine-key", "REF=worktree"])
-        .current_dir(root)
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
-        .unwrap_or_default()
-}
-
 fn nowhere(root: &Path) -> PathBuf {
     gitdir(root).unwrap_or(PathBuf::from("/nonexistent"))
 }
 
-// Does the unit's verdict record answer it at `key`: PASS or NEEDS-WORK at the engine key the tree has now, or at another key while its
-// sheet `on` still hashes as the review read it (`prereq::carried`)?
-fn answered(root: &Path, slug: &str, on: &str, key: &str) -> bool {
-    let rec = read_object(Some(
-        &nowhere(root)
-            .join("review-verdicts")
-            .join(format!("{slug}.json")),
-    ));
-    let verdict = rec.get("verdict").and_then(Value::as_str).unwrap_or("");
-    let at = rec
-        .get("engine_key")
-        .filter(|v| crate::cohort::truthy(v))
-        .map(crate::record::bundle::py_str)
-        .unwrap_or_default();
-    (!key.is_empty() && matches!(verdict, "PASS" | "NEEDS-WORK") && at == key)
-        || super::prereq::carried(&Value::Object(rec), || {
-            super::prereq::content_key_on(root, slug, || on.to_owned())
-        })
-}
-
-// The checkpoint's units still owed, not dispatched since it opened and not answered at the tree's engine key.
-fn undispatched(root: &Path, units: &[String], since: f64, by: &Readings) -> Vec<String> {
+// The checkpoint's units still owed, not dispatched since it opened and not answered by a verdict.
+fn undispatched(
+    root: &Path,
+    units: &[String],
+    since: f64,
+    by: &Readings,
+) -> Result<Vec<String>, String> {
     if units.is_empty() {
-        return Vec::new();
+        return Ok(Vec::new());
     }
-    // each owed unit and the sheet it is judged on, by which a verdict at another key may still stand
-    let owed_now: BTreeMap<String, String> =
-        (by.owed)().into_iter().map(|u| (u.slug(), u.on)).collect();
     let pairing = read_object(Some(&nowhere(root).join(PAIRING)));
     let disp = pairing.get("dispatched").cloned().unwrap_or(Value::Null);
     let at = |s: &str| as_float(disp.get(s).and_then(|d| d.get("at")));
-    let left: Vec<String> = units
-        .iter()
-        .filter(|s| owed_now.contains_key(s.as_str()) && at(s) < since)
-        .cloned()
-        .collect();
+    let left: Vec<&String> = units.iter().filter(|s| at(s) < since).collect();
     if left.is_empty() {
-        return Vec::new();
+        return Ok(Vec::new());
     }
-    let key = (by.key)();
-    left.into_iter()
-        .filter(|s| !answered(root, s, &owed_now[s.as_str()], &key))
-        .collect()
+    let owed = (by.reviews)()?;
+    let open = |s: &&String| owed.iter().any(|r| r.unit == **s && !r.answered);
+    Ok(left.into_iter().filter(open).cloned().collect())
 }
 
 // The refusal `make tick` prints while the checkpoint holds it, or "".
@@ -464,7 +435,10 @@ fn hold_by(root: &Rooted, at: Option<f64>, by: &Readings) -> String {
         .and_then(Value::as_array)
         .map(|u| u.iter().map(crate::record::bundle::py_str).collect())
         .unwrap_or_default();
-    let left = undispatched(root, &units, as_float(st.get("units_since")), by);
+    let left = match undispatched(root, &units, as_float(st.get("units_since")), by) {
+        Ok(left) => left,
+        Err(why) => return format!("{why}, so what the last checkpoint owed is not known{MEND}"),
+    };
     if left.is_empty() {
         return String::new();
     }

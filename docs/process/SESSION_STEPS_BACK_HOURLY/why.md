@@ -1,7 +1,7 @@
 A session deep in one feature does not see its own loops, its packing against a number nobody researched, or a guard that wastes its
 time. A look at its hour from outside had found such faults by hand, so the look was made automatic.
 
-- `hour_of_work`: the hour is the glyph check's constant, `GLYPH_HOUR_S`, 3,600 s: the GM asked for the step-back once a session has
+- `hour_of_work`: the hour is the same as the glyph check's, `HOUR_S`, 3,600 s: the GM asked for the step-back once a session has
   spent longer than an hour on one feature, on that check's logic. It was not sized from a measurement.
   - The start is the feature's first event or its latest reopening, whichever is later, as `GLYPH_CHECK_HOURLY.hour_from_reopening`
     has it. A glyph dispatch does not restart this hour, and a ruling here does not restart the glyph check's.

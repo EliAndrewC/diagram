@@ -1,0 +1,29 @@
+# The feature's hourly checkpoint and the clock of its hour (F532.T09, out of `l7r_gate_review_owed`, which stays with the project worked on): the tick,
+# the arbiter and the step-back's bundle ask it. It builds on no code of the project it works on, and asks that project which reviews it
+# owes by the command that `.settings/project.toml` names.
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
+[package]
+name = "l7r_gate_checkpoint"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+l7r_gate_core = { path = "../core" }
+l7r_gate_reviews = { path = "../reviews" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_records = { path = "../../../guard/shared/records" }
+l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
+l7r_hooks = { path = "../../../guard/shared/hooks" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+l7r_gate_review_worlds = { path = "../review_worlds" }
+l7r_held_git = { path = "../../../guard/shared/held_git" }
+
+[lints]
+workspace = true

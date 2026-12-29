@@ -659,6 +659,19 @@ fn the_command_line_reads_as_argparse_did() {
     let rows = out(&["--landing", "--verdicts"]).stdout;
     let named: Vec<&str> = rows.lines().filter_map(|l| l.split('\t').next()).collect();
     assert_eq!(named, ["settlement-review--m", "glyph-check--well--m"]);
+    // what the hourly checkpoint reads: a unit is answered by a verdict at the tree's engine key
+    let answered = || out(&["--landing", "--answered"]).stdout;
+    let none = "settlement-review--m\tno\nglyph-check--well--m\tno\n";
+    assert_eq!(answered(), none);
+    put(&r, ".git/key", "K");
+    put(&r, "Makefile", "engine-key:\n\t@cat .git/key\n");
+    let verdict = r#"{"verdict": "PASS", "engine_key": "K"}"#;
+    put(
+        &r,
+        ".git/review-verdicts/settlement-review--m.json",
+        verdict,
+    );
+    assert_eq!(answered(), none.replacen("no", "yes", 1));
     assert!(!out(&["--why", "--landing"]).stdout.contains("not yet due"));
 }
 

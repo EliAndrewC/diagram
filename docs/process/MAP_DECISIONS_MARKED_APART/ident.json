@@ -131,6 +131,25 @@
           "no_command": "a name that is passed is printed nowhere"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T09",
+      "rule": "marked_stay_behind",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: lines of make split-count TIES=dependencies, TIES=paths and TIES=words that name rust/gate/crates/checkpoint/, or coverage or note_marks under rust/gate/crates/review_ledger/src/reviews/, as the file that holds the tie; 0 on 2026-12-28, above 0 is a miss; and modules under rust/gate/crates/review_owed/src/ that serve no decision marked as the maps', 0 on 2026-12-28, above 0 is a miss",
+          "no_command": "make split-count prints a kind of tie for the whole tree, not for a folder"
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: refusals of make tick or make step-back that say the command of reviews-owed failed, in the logs under /diagram/.git/l7r-events/ and the reports in /diagram/.git/l7r-reports/; 0 on 2026-12-28, above 0 is a miss",
+          "no_command": "the refusal is printed and counted nowhere"
+        },
+        "used": {
+          "by_hand": "the look's reader: whether F532.T11, or the amendment of specs/*/features/532-factory-own-project that plans stage 3, names F532.T09 or its results; 1 on 2026-12-28 (T11), 0 is a miss",
+          "no_command": "whether a plan rests on a result is read in it"
+        }
+      }
     }
   ],
   "enforcement": [

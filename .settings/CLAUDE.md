@@ -36,6 +36,9 @@ never taking the setting as unset.
 - `split/` - which files are the factory's, the map project's and the project settings, for `make split-count`; its `CLAUDE.md` says how to
   place a file.
   Its place - never moved: a list of where files belong, corrected where a file is on the wrong side, and no figure judges it.
+- `project.toml` - what the tools ask of the project they work on, each by a command of its own (`reviews-owed`: the reviews it owes, for the
+  hourly checkpoint). Edited by hand.
+  Its place - never moved: the name of a command, and no figure judges it.
 - `builder-policy.toml` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
   Its place - never moved: the GM's words alone set it, and nobody moves it to see how it goes.
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->

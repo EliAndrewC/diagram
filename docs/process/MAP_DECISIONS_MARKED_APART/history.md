@@ -104,3 +104,14 @@
 - **Rejected**: tests left out of the check: a test that names the maps ties the factory as code does.
 - **Measurements**: `measurements/2026-12-28/f532-made-up-names/results.md`: 16 of 16 gone, 9 real ties told that were hidden.
 - **Reopens**: a report that a made-up name was refused, over 2 at a look.
+
+## One crate's ties taken out, as a trial (2026-12-28, F532.T09)
+
+- **Weighed**: a further attempt after F532.T04, not enough because a question was missing: whether the decisions a module cites are marked as the maps'. T04 placed the crate
+  `review_owed` as the factory's whole, but for `glyph.rs`, and the 50 files it drew held none of it. The cause: a crate was placed by its name.
+- **Taken**: `marked_stay_behind` for code: `owed`, `prereq`, `snapshot`, `glyph` and `readings` are on the map project's side, all five decisions they cite for it being marked. The hourly checkpoint, left with
+  the factory, is a crate of its own and asks the project what it owes by a command named in `.settings/project.toml`.
+- **Rejected**: the names in the tests changed by a program: 98 of 191 tests failed, since the names are what the code compares with.
+- **Rejected**: the names of the reviews moved to settings and all the code kept as the factory's: it reads hamlets, compounds and the engines' drawing code, which no setting can name for another project.
+- **Measurements**: `measurements/2026-12-28/f532-one-crate-trial/results.md`: 14,488 ties before, 13,335 after.
+- **Reopens**: factory code found on the map project's side, or a refusal that the command of `reviews-owed` failed.

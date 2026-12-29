@@ -1,0 +1,5 @@
+# Of the files whose paths and words ties stand in tests and comments alone, how many hold nothing but made-up place names, and how the rest spread by crate.
+use strict; my %w; my %n; my $set=qr/^(kuwabata|inashiro|ochiba|hoshigaoka|kashikawa|mizuguchi|sawada|ubame|hayakawa|shrine|village|magistracy|magistrate|magistracies|county|samurai|peasant|provincial|daimyo|koku|edo|japan|japanese|china|chinese|rokugan|rokugani|heian|tokugawa)$/;
+while(<>){ my ($p,$l,$name)=/^(.*?):(\d+): (.*)$/ or next; my $r=$name=~s/ \((test|comment)\)$//; my $rec=$name=~s/ \(record\)$//; $w{$p}||=0; $w{$p}=1 if !$r&&!$rec; $n{$p}{$name}++ }
+my ($all,$made,$t,$tm,%c)=(0,0,0,0); for my $p (keys %w){ next if $w{$p}; $all++; my $x=0; my $s=0; for(keys %{$n{$p}}){ $s+=$n{$p}{$_}; if($_=~$set){$tm+=$n{$p}{$_}}else{$x=1} } $t+=$s; $made++ unless $x; my ($d)=$p=~m{^((?:rust/(?:gate/(?:crates|programs)|guard)/[^/]+|[^/]+(?:/[^/]+)?))}; $c{$d}++ }
+print "files in tests and comments alone: $all, ties $t; of place and setting names: $tm ties; files with those alone: $made\n"; for (sort{$c{$b}<=>$c{$a}}keys %c){print "$c{$_} $_\n"}

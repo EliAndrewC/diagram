@@ -6,6 +6,12 @@ base 98f1541387; a figure got another way says so. The count changes with each l
 **In short: about 50 to 120 tasks.** The spread has one main cause: whether the made-up examples in the tests can be changed by a program, many files at a
 time, or need reading file by file. One trial task on a single package would settle that, and should come first.
 
+**After the trial (F532.T09, the same day): about 80 to 120 tasks, before T11.** A program cannot do it: on `rust/gate/crates/review_owed` it changed 699 of the 852 ties in
+tests, and 98 of 191 tests then failed, since most names are what the code compares with. So the 3 tasks below are out and the 36 stand. But the trial also found
+most of that crate to be map work sorted as the factory's: put on the maps' side, 1,153 of 14,488 ties went in one task, with 47 of them read by hand. The task took a builder 15 minutes. If other crates are
+like it, the number falls; F532.T11 reads them. The figures are in `docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/results.md`; what follows is the
+estimate as it was given.
+
 ## The sort
 
 | | factory | map project | project settings | unplaced | all |

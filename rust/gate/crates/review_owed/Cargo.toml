@@ -10,6 +10,7 @@ publish = false
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
+l7r_gate_checkpoint = { path = "../checkpoint" }
 l7r_gate_pool = { path = "../pool" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_text = { path = "../../../guard/shared/text" }

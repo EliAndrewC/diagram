@@ -5,8 +5,8 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::super::readings::tests::{stub, HAMLET};
-use super::super::tests::{bare, events, feature, linked_files, map, put};
+use super::super::readings::tests::{stub, OWED};
+use super::super::tests::{bare, events, feature, linked_files, put};
 use super::*;
 
 // Worked from `secs` ago to a minute ago, an event every ten minutes: no idle gap.
@@ -160,7 +160,7 @@ fn the_state_counts_the_hour_less_the_waits_and_the_idle_gaps() {
     // the clock's own fields
     put(
         &r,
-        ".git/glyph-clock.json",
+        ".git/feature-clock.json",
         r#"{"900-x": {"checkpoint_at": 5, "checkpoints": 2, "checkpoint_trigger": "hour:900-x@3", "checkpoint_units": ["u"], "units_since": 7}}"#,
     );
     let st = state(&r, None);
@@ -183,7 +183,7 @@ fn the_state_counts_the_hour_less_the_waits_and_the_idle_gaps() {
         (st["suspended"].clone(), st["open"].clone()),
         (json!(true), json!(""))
     );
-    put(&r, ".git/glyph-clock.json", r#"{"900-x": 4}"#);
+    put(&r, ".git/feature-clock.json", r#"{"900-x": 4}"#);
     assert_eq!(state(&r, None)["hour"], json!(1));
 }
 
@@ -248,8 +248,7 @@ fn events_log(root: &Path, feature: &str) -> Vec<(f64, Value)> {
 fn the_hold_names_what_the_checkpoint_owes() {
     let r = bare("hold");
     assert_eq!(hold(&r, None), "");
-    map(&r, "pool", "m", &["well"]);
-    put(&r, ".git/owed", HAMLET);
+    put(&r, ".git/owed", OWED);
     feature(&r, "900-x", "- [ ] T1\n");
     worked(&r, 7200);
     assert!(hold(&r, None).starts_with("the feature has run an hour since its last checkpoint"));
@@ -258,7 +257,7 @@ fn the_hold_names_what_the_checkpoint_owes() {
     std::fs::remove_file(r.join(STEP_BACK)).unwrap();
     put(
         &r,
-        ".git/glyph-clock.json",
+        ".git/feature-clock.json",
         r#"{"900-x": {"checkpoint_trigger": "hour:900-x@2"}}"#,
     );
     assert!(hold(&r, None).contains("(/tmp/l7r-check/step-back-900-x-2/MANIFEST.md)"));
@@ -269,69 +268,32 @@ fn the_hold_names_what_the_checkpoint_owes() {
 #[test]
 fn the_hold_names_the_units_the_last_checkpoint_owed_until_each_is_answered_or_dispatched() {
     let r = bare("hold-units");
-    map(&r, "pool", "m", &["well"]);
-    put(&r, ".git/owed", HAMLET);
+    put(&r, ".git/owed", OWED);
     feature(&r, "900-x", "- [ ] T1\n");
     worked(&r, 7200);
     let t = int_of(now());
-    put(&r, ".git/glyph-clock.json", &json!({"900-x": {"checkpoint_at": t, "checkpoint_units": ["settlement-review--m", "gone"], "units_since": t - 60}}).to_string());
-    assert_eq!(hold(&r, None), "the last checkpoint owed 1 review unit(s) not yet dispatched: settlement-review--m - `make verify` writes one prompt per unit; on a green gate dispatch one agent per unit, all in one message, as the line it prints says (feature 383)");
-    put(&r, ".git/key", "K");
-    put(
-        &r,
-        ".git/review-verdicts/settlement-review--m.json",
-        r#"{"verdict": "PASS", "engine_key": "K"}"#,
-    );
-    assert_eq!(hold(&r, None), "", "answered at the tree's engine key");
-    std::fs::remove_file(r.join(".git/review-verdicts/settlement-review--m.json")).unwrap();
+    put(&r, ".git/feature-clock.json", &json!({"900-x": {"checkpoint_at": t, "checkpoint_units": ["oven-check--m", "gone"], "units_since": t - 60}}).to_string());
+    assert_eq!(hold(&r, None), "the last checkpoint owed 1 review unit(s) not yet dispatched: oven-check--m - `make verify` writes one prompt per unit; on a green gate dispatch one agent per unit, all in one message, as the line it prints says (feature 383)");
+    put(&r, ".git/owed", "oven-check--m\tyes\n");
+    assert_eq!(hold(&r, None), "", "answered by a verdict");
+    put(&r, ".git/owed", "none\n");
+    assert!(hold(&r, None)
+        .starts_with("a broken answer, so what the last checkpoint owed is not known - "));
+    put(&r, ".git/owed", OWED);
     put(
         &r,
         ".git/pairing-state.json",
-        &json!({"dispatched": {"settlement-review--m": {"at": t}}}).to_string(),
+        &json!({"dispatched": {"oven-check--m": {"at": t}}}).to_string(),
     );
     assert_eq!(hold(&r, None), "", "dispatched since it opened");
     put(
         &r,
-        ".git/glyph-clock.json",
+        ".git/feature-clock.json",
         &json!({"900-x": {"checkpoint_at": t, "checkpoint_units": [], "units_since": t}})
             .to_string(),
     );
     assert_eq!(hold(&r, None), "");
     assert_eq!(cp(&r, &["hold"]).code, 0);
-}
-
-// A verdict is written at the engine key, which covers every pool sheet, so any one sheet's edit moves it. A PASS or NEEDS-WORK at an
-// older key still answers while its own sheet's drawing and notes hash as the review read them (`content_key`); with a moved sheet, or
-// no hash recorded, it does not.
-// Asserts SESSION_STEPS_BACK_HOURLY.tick_held.
-#[test]
-fn a_verdict_at_an_older_key_answers_while_its_sheet_hashes_as_reviewed() {
-    let r = bare("hold-carried");
-    map(&r, "pool", "m", &["well"]);
-    put(&r, ".git/owed", HAMLET);
-    feature(&r, "900-x", "- [ ] T1\n");
-    worked(&r, 7200);
-    let t = int_of(now());
-    put(&r, ".git/glyph-clock.json", &json!({"900-x": {"checkpoint_at": t, "checkpoint_units": ["settlement-review--m"], "units_since": t - 60}}).to_string());
-    put(&r, ".git/key", "K1");
-    let at = |verdict: &str, content: &str| {
-        put(
-            &r,
-            ".git/review-verdicts/settlement-review--m.json",
-            &json!({"verdict": verdict, "engine_key": "K0", "content_key": content}).to_string(),
-        );
-        hold(&r, None)
-    };
-    let reviewed = super::super::prereq::content_key(&r, "m");
-    assert_eq!(reviewed.len(), 16);
-    // the sheet hashes as the review read it
-    assert_eq!(at("PASS", &reviewed), "");
-    assert_eq!(at("NEEDS-WORK", &reviewed), "");
-    let held = "the last checkpoint owed 1 review unit(s) not yet dispatched: settlement-review--m";
-    assert!(at("NOT-REVIEWABLE", &reviewed).starts_with(held));
-    // the sheet moved, and no content key recorded
-    assert!(at("PASS", "0123456789abcdef").starts_with(held));
-    assert!(at("PASS", "").starts_with(held));
 }
 
 // Asserts SESSION_STEPS_BACK_HOURLY.opened_past_hour.
@@ -353,7 +315,7 @@ fn past_the_hour_a_gate_or_a_dispatch_is_refused_until_the_step_back() {
     assert_eq!(refused.code, 1);
     put(
         &r,
-        ".git/glyph-clock.json",
+        ".git/feature-clock.json",
         r#"{"900-x": {"checkpoint_trigger": "hour:900-x@1"}}"#,
     );
     assert_eq!(due(&r, "Bash", "", t), "", "the step-back is open");
@@ -408,8 +370,7 @@ fn an_off_switch_holds_nothing_without_reading_the_start() {
 #[test]
 fn the_hour_opens_once_and_its_ruling_closes_it() {
     let r = bare("open");
-    map(&r, "pool", "m", &["well"]);
-    put(&r, ".git/owed", HAMLET);
+    put(&r, ".git/owed", OWED);
     let opened = |exported: &str| open_checkpoint(&r, now(), exported);
     assert_eq!(opened("").unwrap_err(), "the checkpoint is not due - the feature's next hour is up at never (no feature or event log)");
     feature(&r, "900-x", "- [ ] T1\n");
@@ -431,6 +392,12 @@ fn the_hour_opens_once_and_its_ruling_closes_it() {
     assert_eq!(opened("").unwrap_err(), "the hourly step-back is suspended (None, u: w w) - make step-back-on REASON=\"<why>\" resumes it (feature 405 T43)");
     std::fs::remove_file(r.join(STEP_BACK)).unwrap();
     worked(&r, 7200);
+    // a project that cannot say what it owes: the hour is left unopened, and opens once it can
+    put(&r, ".git/owed", "none\n");
+    let broken = opened("").unwrap_err();
+    assert!(broken.starts_with("a broken answer, so the hour is not opened - mend the command, "));
+    assert!(!r.join(".git").join(CLOCK).is_file());
+    put(&r, ".git/owed", OWED);
     assert_eq!(opened("").unwrap(), "hour:900-x@1");
     let mine = clock_of(&r)["900-x"].clone();
     assert_eq!(
@@ -438,10 +405,7 @@ fn the_hour_opens_once_and_its_ruling_closes_it() {
             mine["checkpoint_trigger"].clone(),
             mine["checkpoint_units"].clone()
         ),
-        (
-            json!("hour:900-x@1"),
-            json!(["settlement-review--m", "glyph-check--well--m"])
-        )
+        (json!("hour:900-x@1"), json!(["oven-check--m", "taste--m"]))
     );
     let owed: Value =
         serde_json::from_str(&std::fs::read_to_string(r.join(".git/arbiter-owed.json")).unwrap())
@@ -463,7 +427,7 @@ fn the_hour_opens_once_and_its_ruling_closes_it() {
     // a second close of a trigger nothing holds changes nothing; with no open time it closes at now
     put(
         &r,
-        ".git/glyph-clock.json",
+        ".git/feature-clock.json",
         r#"{"900-x": {"checkpoint_trigger": "hour:900-x@2", "checkpoints": 1}, "other": 3, "y": {"checkpoint_trigger": "z"}}"#,
     );
     close_checkpoint(&r, "hour:900-x@2");
@@ -498,18 +462,12 @@ fn a_linked_worktree_reads_the_clones_checkpoint_state() {
     worked(&r, 7200);
     put(
         &r,
-        ".git/glyph-clock.json",
+        ".git/feature-clock.json",
         r#"{"900-x": {"checkpoint_at": 5}}"#,
-    );
-    put(
-        &r,
-        ".git/review-verdicts/settlement-review--m.json",
-        r#"{"verdict": "PASS", "engine_key": "K"}"#,
     );
     let wt = linked_files(&r);
     assert!(!events_log(&wt, "900-x").is_empty());
     assert_eq!(clock(&wt).1["900-x"]["checkpoint_at"], json!(5));
-    assert!(answered(&wt, "settlement-review--m", "m", "K"));
 }
 
 // A switch missing from a tree of this project is said, not read as on in silence: "the feature's hour is up" alone would hide that the

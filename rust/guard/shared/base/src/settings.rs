@@ -10,7 +10,7 @@
 // scratch world holds none, and a record missing there still reads as unset.
 //
 // Before the step-back refuses because its switch is missing, it asks the judged tree's own build where one is already built
-// (`own_build_suspends` in the gate's `reviews/checkpoint.rs`); it never builds one in a dispatch hook. The runner is one process
+// (`own_build_suspends` in the gate's `checkpoint` crate); it never builds one in a dispatch hook. The runner is one process
 // for every tree, and says the cause alone.
 
 use std::path::Path;

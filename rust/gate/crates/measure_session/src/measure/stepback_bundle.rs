@@ -13,8 +13,8 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_gate_checkpoint::checkpoint;
 use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_gate_review_owed::reviews::checkpoint;
 use l7r_gate_reviews::reviews::{git as review_git, gitdir, py_path};
 use l7r_os::log::civil;
 use l7r_records::features::splitlines;

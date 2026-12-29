@@ -2,7 +2,7 @@
   "label": "RULED",
   "summary": "Every note for the process reviewer keeps an id, and a mark says where it stands until something answers it",
   "values": [
-    {"name": "BUNDLE_ITEMS", "value": 8, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/review_owed/src/reviews/coverage.rs:BUNDLE_ITEMS"}
+    {"name": "BUNDLE_ITEMS", "value": 8, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/review_ledger/src/reviews/coverage.rs:BUNDLE_ITEMS"}
   ],
   "triggers": [
     {"kind": "looks", "task": "F530.T09", "rule": "marks_in_shared_store", "figures": {"works": {"by_hand": "the session: the notes with no mark, which make note-marks prints beside its count of those not begun; 0 of 264 on 2026-12-27, above 0 is a miss"}, "unbroken": {"by_hand": "the session: commits since the task landed that change docs/process/coverage.jsonl only to say where a note stands; above 0 is a miss"}, "used": {"by_hand": "the session: marks in l7r-note-marks/marks.jsonl whose utc is after the task landed and whose by is not of F530; 0 is a miss"}}},
@@ -27,6 +27,6 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "how the push runs its table of checks; the notes' own check is tested in the process_checks crate"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs", "why": "the check's plumbing: a tree with neither file, its usage line, and a line of prose that only opens like a pointer"},
-    {"tests": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs", "why": "how the bundle finds an item's words and reads the ledger's lines, the readers' own corners"}
+    {"tests": "rust/gate/crates/review_ledger/src/reviews/coverage/tests.rs", "why": "how the bundle finds an item's words and reads the ledger's lines, the readers' own corners"}
   ]
 }

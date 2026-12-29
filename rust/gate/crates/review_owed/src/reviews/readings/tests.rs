@@ -27,7 +27,7 @@ pub(in crate::reviews) fn unit(check: &str, subject: &str, on: &str) -> Unit {
 
 // The readings of a world by its files: each `check subject on` line of `.git/owed` a unit owed, the gate by `.git/green`,
 // `.git/probe-dead` and `.git/live`, the engine key `.git/key`, a sheet's versions `.git/history.json`, a feature open while a box of
-// its tasks is; never reopened, no user.
+// its tasks is; never reopened.
 pub(in crate::reviews) fn stub(root: &Path) -> Readings<'_> {
     let read = move |f: &str| std::fs::read_to_string(root.join(".git").join(f));
     Readings {
@@ -62,7 +62,6 @@ pub(in crate::reviews) fn stub(root: &Path) -> Readings<'_> {
                 .map(|t| serde_json::from_str(&t).unwrap())
                 .unwrap_or_default()
         }),
-        user: Box::new(String::new),
     }
 }
 
@@ -98,7 +97,6 @@ mod e2e {
         assert_eq!((by.figure)().unwrap().as_str(), FIGURE.as_str());
         put(&r, ".git/key", "K");
         assert_eq!((by.key)(), "K");
-        assert_eq!((by.user)(), "T Tester");
         let paths = ["s.svg".to_owned(), "s.md".to_owned()];
         put(&r, "s.svg", "one");
         commit(&r, "one");

@@ -72,6 +72,7 @@
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
     "docs/process/map-work-checklist.md",
     "docs/process/question-lists/checks.md",
+    "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
     "rust/gate/crates/checks/src/checks/documents/citation_inventory.rs",
     "rust/gate/crates/checks/src/checks/documents/claude_md_quotes.rs",
@@ -95,7 +96,6 @@
     "rust/gate/crates/measure_time/src/measure/task_time/tests.rs",
     "rust/gate/crates/measure_where/src/measure/feature_report/tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
-    "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
     "tests/hooks/hookrun.sh",
     "tests/hooks/test-parts.2.sh"
   ],
@@ -295,6 +295,10 @@
       "rule": "CHECK_PROVEN_TO_FIRE.new_check_questioned"
     },
     {
+      "file": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
@@ -388,10 +392,6 @@
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
-      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {

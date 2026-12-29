@@ -12,7 +12,7 @@
 //   line of `kind: ruling`. A reply out of form is refused whole (`record.rs`).
 //
 // No gate asks for the check: it is run when someone asks. The check has an agent and records of its own because its verdicts and what
-// it reads differ from the tier review's and from `impl-drift`'s.
+// it reads differ from those of the tier review and of every other check.
 
 mod record;
 mod words;

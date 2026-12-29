@@ -2,7 +2,7 @@
 // sheet new to the pool, an element new to a map or sheet, an element whose drawing code changed, or an occasion a feature's
 // `## Occasions` section (or a tweak's `Occasion:` commit line) declares. A manifest that merely moved owes nothing.
 //
-// `l7r-gate reviews owed [--root DIR] [--why | --units | --undrawn | --check-declared | --check-drawn | --glyph-gate SLUG | --glyph-dispatched SLUG |
+// `l7r-gate reviews owed [--root DIR] [--why | --units | --verdicts | --answered | --undrawn | --check-declared | --check-drawn | --glyph-gate SLUG | --glyph-dispatched SLUG |
 // --landing-mark on|off] [--landing] [--escaped]`.
 
 use l7r_text::env::Rooted;
