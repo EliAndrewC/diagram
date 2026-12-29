@@ -70,7 +70,6 @@ BIN="$TARGET/tool/l7r-gate"
 PKG=(-p l7r_gate --bin l7r-gate)
 # GUARD_EDIT_OK: S1845 - the files a program compiles in from outside its crates, listed; no refusal changed
 # (`tools_outside`, ../hooks/lib/tool-command.sh: written out here and in the arms below, which source that file for nothing else)
-# (what the gate's crates build on outside these two folders is added where no area's program is run, below: S2822)
 SOURCES=("$TREE"/rust/gate "$TREE"/scripts/container/sccache.pin)
 # the guard crates, which every binary but the hamlet driver builds on (its arm empties this, 462 T591); walked beside SOURCES
 GUARD_SRC=("$TREE"/rust/guard)
@@ -155,10 +154,9 @@ fi
 # `l7r-guard` depends on it, so their builds never compile the geometry and rendering crates the engine will pull.
 if [ "${1:-}" = building-maps ]; then
   shift; BIN="$TARGET/tool/l7r-building-maps"; PKG=(-p l7r_building_maps --bin l7r-building-maps)
-  # GUARD_EDIT_OK: S2822 - what it builds on is read from the manifests, as for a project's program: a list by hand missed a crate that moved
-  SOURCES=("$TREE"/rust/building_maps); . "$HERE/../hooks/lib/tool-source.sh"
-  tools_closure "$TREE" "${SOURCES[0]#"$TREE"/}"; tools_outside "$TREE"; SOURCES=("${TOOLS_PATHS[@]}" "${TOOLS_OUTSIDE[@]}")
-  GUARD_SRC=()  # the guard crates it builds on are among them
+  # GUARD_EDIT_OK: feature 449 T220 - the pool walk's crate, which the engine's pool sweep and audit build on
+  SOURCES=("$TREE"/rust/building_maps "$TREE"/rust/gate/crates/registry "$TREE"/rust/gate/crates/research "$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/pool
+    "$TREE"/rust/gate/crates/record/src/record/html5_entities.tsv)
 fi
 # THE HAMLET DRIVER AS AN ENGINE (feature 449 T221): `hamlet <spec>` runs `rust/phases`' `hamlet` binary built in the tool profile, so
 # the generation cache (`make map`) asks for it as it asks for `l7r-building-maps` - `L7R_GATE_PRINT_FRESH=1` builds it where stale and prints
@@ -249,13 +247,6 @@ if [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
     */l7r-gate) [ -n "${L7R_GATE_FRESH_ALL:-}" ] && [ -x "$L7R_GATE_FRESH" ] && whole=1 ;;
   esac
   [ -n "$whole" ] || gate_area "${1:-}"
-fi
-# GUARD_EDIT_OK: S2822 - the packages outside rust/gate and rust/guard that the gate's crates build on, among its sources; no refusal changed
-# (read from the manifests, some 10 ms: unnamed, an edit of one ran the binary there was)
-if [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
-  declare -F tools_closure > /dev/null || . "$HERE/../hooks/lib/tool-source.sh"
-  tools_closure "$TREE" rust/gate
-  for p in "${TOOLS_PATHS[@]}"; do case $p/ in "$TREE"/rust/gate/*|"$TREE"/rust/guard/*) ;; *) SOURCES+=("$p") ;; esac; done
 fi
 # the run's fresh binary (`L7R_GATE_FRESH`) in a builder's tree is its cheap one, below
 [ "${L7R_GATE_FRESH:-}" != "$TARGET/cheap/${BIN##*/}" ] || BIN=$L7R_GATE_FRESH
