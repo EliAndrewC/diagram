@@ -113,6 +113,10 @@
       "name": "S2865"
     },
     {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/looks.jsonl",
+      "name": "S2866"
+    },
+    {
       "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/results/2026-12-29T16-13-21Z/commands.txt",
       "name": "specs/open/features"
     },
