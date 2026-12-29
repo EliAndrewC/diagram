@@ -273,7 +273,7 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/core/src/record.rs::tests::a_digest_keeps_its_form_and_its_parts_apart",
+      "tests": "rust/gate/crates/core/src/record.rs::a_digest_keeps_its_form_and_its_parts_apart",
       "why": "what the digest is, wherever its code stands"
     },
     {
