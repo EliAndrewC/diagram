@@ -1,6 +1,6 @@
 // A hand-in confirms the builder's green and tests nothing itself: with none it is refused at once, `staging` where it stood and the
-// tree still held; with one of exactly what the tree holds its work goes on to `staging`. A hand-in that tested would build again, for
-// many minutes, what its builder has tested already. The ledger row it writes after that green names a decision, whose list holds it.
+// tree still held; with one of what the tree holds, a task filed since aside, its work goes on to `staging`. A hand-in that tested
+// would build again, for many minutes, what its builder has tested already. The ledger row it writes after that green names a decision, whose list holds it.
 
 use std::path::Path;
 use std::process::Command;
@@ -46,10 +46,14 @@ fn a_hand_in_with_no_green_of_its_work_is_refused_and_one_with_it_goes_to_stagin
         String::from_utf8(out.stdout).unwrap().trim().to_owned()
     };
     green(&["record", &green(&["tree"])]);
+    // a task it files after that green asks no second run
+    let filed = "specs/open/standalone-tasks/S7.md";
+    put(&w.tree, filed, "---\nid: S7\ntitle: a find\n---\n\nleft\n");
     let said = w.hand_in();
     assert_eq!(said.code, 0, "{}", said.stderr);
     let tip = w.tip(STAGING);
     assert_eq!(git(&w.root, &["rev-parse", &format!("{tip}^")]), was);
+    assert!(git(&w.root, &["show", &format!("{tip}:{filed}")]).contains("left"));
     // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
     let rows = w.ledger_at(&tip);
     assert!(rows.contains("FLOW_RULE"), "{rows}");

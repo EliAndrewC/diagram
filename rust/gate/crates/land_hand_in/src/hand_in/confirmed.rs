@@ -6,7 +6,7 @@
 // crates they compiled and tested. Two things are asked of the tree as it stands ([`refused`]):
 //
 // - a green of the checks that compile nothing, of exactly this tree or of one that differs in nothing they read, as the script that
-//   writes the greens says ([`stands`]): the text of a standalone task's own file may have moved since;
+//   writes the greens says ([`stands`]): an open task's own file may have moved since, or a task been filed;
 // - for each crate whose code the work changes, a green naming it over the same code. Documents (but for `.settings/`), `specs/`
 //   and comments may have moved since, so a page written after the tests asks for the quick checks again and never for a build.
 //

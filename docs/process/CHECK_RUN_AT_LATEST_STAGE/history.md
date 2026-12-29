@@ -107,3 +107,15 @@
   (`SETTING_CHANGED_WITHOUT_TASK.set_without_a_task`).
 - **Reopens**: suites red at promotion for its own surroundings and not for a change, again: mend those suites, and end any hold with
   the command that lifts it named in the task it waits for.
+
+## No open task's file asks for a second green (2026-12-29, S2484)
+
+- **Weighed**: a further attempt after S2230 and S2473, not enough because the rule was too loose for one file alone: S2230 freed the text of a
+  standalone task's file, and not its fields, a task filed or a feature's task, and S2473 told the builder to run the checks again. Of 19
+  hand-ins refused for documents since 2026-12-28T20:42Z, 8 had open tasks' files alone moved.
+- **Taken**: all of those freed, in `green_confirmed_at_hand_in`. `process-idents` refuses nothing for an open task, and tells what its fields will
+  owe, as `make decide` does. S2230 asked the whole tree where a feature's file was in the work, for the spec lint, which S2274 took out.
+  A run is still asked for a file over the size bar, a ticked box, a task's file gone, and a task filed whose path a decision's files name.
+- **Rejected**: the hand-in running the checks itself: the GM ruled that out in 516 T01. Histories freed too: `process-idents` reads them.
+- **Reopens**: a promotion red on an open task's file in work whose green stood so.
+- **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/s2484-task-files/results.md`.

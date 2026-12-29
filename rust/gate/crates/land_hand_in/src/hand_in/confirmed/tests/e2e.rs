@@ -156,11 +156,12 @@ fn an_edit_in_the_tick_the_index_was_written_in_is_read() {
     assert_eq!(run(&t01, &["tree"]), (true, kept));
 }
 
-// Would catch a builder sent to run the checks again for the text of its own task's file, which none of them reads, and a green kept over
-// what one does read: the file's fields, its size, a ticked box, another file, a new one, or any where a feature's files moved too.
+// Would catch a builder sent to run the checks again for the text of an open task's file, standalone or a feature's, or a task it filed, which
+// none of them reads, and a green kept over what one does read: a task's size, a ticked box, a task gone, a path a decision
+// names, or another file.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
 #[test]
-fn a_green_stands_where_only_the_text_of_a_standalone_task_moved() {
+fn a_green_stands_where_only_open_tasks_own_files_moved() {
     on_git();
     let (_dir, _root, t01, _t02) = world("confirmed-own-text");
     write_executable(
@@ -177,16 +178,31 @@ fn a_green_stands_where_only_the_text_of_a_standalone_task_moved() {
     put(&t01, own, &text.replace("section", "section, answered"));
     assert_eq!(owed(), None);
     let long = format!("{text}{}\n", "a".repeat(20_000));
-    for read in [
-        text.replace("title: one", "title: two"),
-        long,
-        format!("{text}- [x] S1 done\n"),
-    ] {
+    for read in [long, format!("{text}- [x] S1 done\n")] {
         put(&t01, own, &read);
         assert!(owed().is_some());
     }
     put(&t01, own, &text.replace("section", "answers"));
-    for other in ["docs/a.md", "specs/open/standalone-tasks/S2.md"] {
+    // a task filed since is read by none of them, but where a decision's files name its path
+    let (filed, card) = (
+        "specs/open/standalone-tasks/S2.md",
+        "docs/process/A_B/why.md",
+    );
+    put(&t01, filed, "---\nid: S2\n---\na\n");
+    assert_eq!(owed(), None);
+    put(&t01, filed, "- [x] S2 done\n");
+    assert!(owed().is_some());
+    std::fs::remove_file(t01.join(filed)).unwrap();
+    put(&t01, card, &format!("{filed}\n"));
+    recorded(&t01, &[]);
+    put(&t01, filed, "a\n");
+    assert!(owed().unwrap().contains(filed));
+    std::fs::remove_file(t01.join(filed)).unwrap();
+    assert_eq!(owed(), None);
+    std::fs::remove_file(t01.join(own)).unwrap();
+    assert!(owed().is_some());
+    put(&t01, own, text);
+    for other in ["docs/a.md", "specs/open/standalone-tasks/notes.md"] {
         put(&t01, other, "a\n");
         assert!(owed().unwrap().contains(other));
         std::fs::remove_file(t01.join(other)).unwrap();
@@ -199,11 +215,22 @@ fn a_green_stands_where_only_the_text_of_a_standalone_task_moved() {
     assert!(owed().is_some());
     std::fs::write(&greens, format!("{}\n", "0123456789".repeat(4))).unwrap();
     assert!(owed().is_some());
-    // a feature's file in the work: its lint reads every file
     std::fs::write(&greens, kept).unwrap();
+    // a feature's task is read as a standalone one's, whatever of the feature the work holds, and the feature's other files are not
+    let task = "specs/open/features/9002-y/tasks/F9002.T01.md";
     put(&t01, "specs/open/features/9002-y/notes.md", "a note\n");
+    put(&t01, task, text);
     recorded(&t01, &[]);
+    put(&t01, task, &text.replace("section", "section, answered"));
+    put(&t01, own, &text.replace("section", "part"));
     assert_eq!(owed(), None);
-    put(&t01, own, text);
-    assert!(owed().is_some());
+    // its fields too, which these checks tell of and never refuse
+    put(&t01, task, &text.replace("title: one", "title: two"));
+    assert_eq!(owed(), None);
+    for other in ["plan.md", "tasks/closed/F9002.T02.md"] {
+        let other = format!("specs/open/features/9002-y/{other}");
+        put(&t01, &other, "b\n");
+        assert!(owed().unwrap().contains(&other));
+        std::fs::remove_file(t01.join(other)).unwrap();
+    }
 }

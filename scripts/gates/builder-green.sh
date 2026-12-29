@@ -13,10 +13,10 @@
 # rust/Cargo.lock may differ: the checks' own builds write it. No crate is the checks that compile nothing;
 # `--tests` is `make crate-checks`, whose green is of the crates alone and not of those checks.
 # `stands` says `stands` where the checks that compile nothing need no other run for <tree>, by default the working tree: one of their
-# greens is of this very tree, or all that moved since the last is the text of standalone tasks' own files (S2230). None of them reads
-# that text but md-size, for its size, and process-idents, for a ticked box; the lines between a file's first two `---` are read, so a
-# change of those counts. Where the work changes a feature's files under specs/, spec-lint seeks their withdrawn text in every file, so
-# there the whole tree is asked. With `--keep` the working tree is read once for all of it: where the green stands it is kept for this
+# greens is of this very tree, or all that moved since the last is open tasks' own files (S2230), a standalone one's or a feature's: the
+# text or the fields of one, or one filed since (S2484). None of them can go red over one but md-size, for its size, and process-idents,
+# for a ticked box: of an open task's fields it only tells what the hand-in will ask, as `make decide` does. A decision whose files name the path of a task just filed has its refs.json moved by it, so there the checks are owed. The spec
+# lint, for which a feature's file once asked the whole tree, is validation's (S2274). With `--keep` the working tree is read once for all of it: where the green stands it is kept for this
 # very tree too, and where it does not the tree is printed for the caller, exit 1, whose checks begin on it. A check added to make builder-checks that reads a task's text is told of here.
 # The reader is rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs. A builder's scratch, .scratch/ and a root *.out, is no part of
 # the tree, as the hand-in leaves it out too (hand_in/scratch.rs).
@@ -45,18 +45,18 @@ keep() {
   mv "$dir/builder-green.new.$$" "$dir/builder-green"
 }
 
-fields() { awk 'NR > 1 && $0 == "---" { exit } { print }'; }
-
 # whether what moved from the tree $1 to the tree $2 can change no answer of the checks that compile nothing
 same() {
-  local moved how path was now
+  local moved how path now own='^specs/open/(standalone-tasks/S[0-9]+[a-z]?|features/(.+/)?tasks/F[0-9]+\.T[0-9]+[a-z]?)\.md$'
   moved=$(git -C "$top" diff --name-status --no-renames "$1" "$2" -- 2>/dev/null) || return 1
-  was=$(git -C "$top" diff --name-only --no-renames HEAD "$2" -- specs ':(exclude,glob)specs/*/standalone-tasks/**') || return 1
-  [ -z "$was" ] || return 1
   while IFS=$'\t' read -r how path; do
-    [[ $how = M && $path =~ ^specs/open/standalone-tasks/S[0-9]+[a-z]?\.md$ ]] || return 1
-    was=$(git -C "$top" show "$1:$path") && now=$(git -C "$top" show "$2:$path") || return 1
-    [ "$(fields <<< "$was")" = "$(fields <<< "$now")" ] || return 1
+    [[ $path =~ $own ]] || return 1
+    case $how in
+      M) ;;
+      A) ! git -C "$top" grep -qF -e "$path" "$2" -- docs/process || return 1 ;;
+      *) return 1 ;;
+    esac
+    now=$(git -C "$top" show "$2:$path") || return 1
     [ "$(git -C "$top" cat-file -s "$2:$path")" -le "$CAP" ] || return 1
     ! grep -qE '^- \[[xX]\] ' <<< "$now" || return 1
   done <<< "$moved"
@@ -75,7 +75,7 @@ same() {
 # PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named
 form() {
   cat <<'FORM'
-builder-green: the report's form. Two Bash calls in ONE message, its text in the first alone: `cat > <scratch> <<'E'`; then `timeout 170 make builder-done ... && cp <scratch> <the REPORT path>`. A refusal leaves the text standing: answer it and send the second call again, never the text; a line that changed is a `sed` of it. A document written or a task filed since this green (a history.md, an `ident.json`, a task's fields) owes the checks once more: open that second call with `timeout 170 make builder-checks && `, and none is refused for it. After the hand-in the file is done: no commit id is added and it is not read again, the final message alone gives the commit.
+builder-green: the report's form. Two Bash calls in ONE message, its text in the first alone: `cat > <scratch> <<'E'`; then `timeout 170 make builder-done ... && cp <scratch> <the REPORT path>`. A refusal leaves the text standing: answer it and send the second call again, never the text; a line that changed is a `sed` of it. A document written since this green (a history.md, an `ident.json`; not an open task's own file, nor a task filed) owes the checks once more: open that second call with `timeout 170 make builder-checks && `, and none is refused for it. After the hand-in the file is done: no commit id is added and it is not read again, the final message alone gives the commit.
 UNDER 10 CODE LINES, these three fields and nothing else: STATE, NOT BUILT, FOR THE SESSION. Else every field, in this order, `none` where empty, and no other section:
  STATE: <task, what it now does>; `STOP POINT met` | `NOT met: <open>` | `stopped before building: <why>`; the tree; `handed in: task/<feature>-<task>` | `refused: <each reason verbatim>` | `conflict: <paths>` | "nothing staged or committed"
  BUILT: at most 8 bullets of 400 characters - cause as proved, rule as built, each deviation and why, each defect fixed in passing

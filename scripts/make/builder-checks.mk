@@ -83,7 +83,7 @@
 # One in documents alone, whose resolution owes none, is told in a line (S2034).
 # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused
 # A GREEN THAT STILL STANDS IS SAID, AND NOTHING RUNS (S2230): with no CRATE=, where nothing moved since the checks that compile nothing
-# were green, or only the text of a standalone task's own file. The hand-in confirms by the same script, so no run is owed before it.
+# were green, or only open tasks' own files, or a task was filed (S2484). The hand-in confirms by the same script, so no run is owed before it.
 # The green is kept anew for the tree as it is, since a hand-in run by a build older than this asks for that very tree. The tree
 # is read once for all of it, logged as `green-tree` though no check runs, and where the checks do run they begin on that reading: it
 # was read three times (S2286).

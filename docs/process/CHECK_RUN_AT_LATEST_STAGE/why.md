@@ -27,8 +27,9 @@ runs it once for a batch. The price, accepted, is that some faults live on `deve
   since the skip is for what is surely safe. A `#` line that is data, in a shell heredoc or a string of several lines, is read as a comment.
 - **`green_confirmed_at_hand_in`: the builder has run the checks already.** A hand-in that ran them again made each builder pay twice and
   wait for the others. Two greens are asked because the checks that compile nothing read every document, while a crate's
-  tests depend on its code alone: a page written after the tests needs the quick checks again and no build. The text of a standalone task's
-  own file is read by none of them but for its size and a ticked box, so an edit of it leaves their green true. What the work and
+  tests depend on its code alone: a page written after the tests needs the quick checks again and no build. An open task's
+  own file, a standalone one's or a feature's, can turn none of them red but by its size and a ticked box, so an edit of it, or a task
+  filed, leaves their green true. What the work and
   `staging`'s newer work become together is promotion's to test. A repair is asked for less because its own first pass, or the later
   stages, ask the rest. A tree whose base is older than `scripts/gates/builder-green.sh`, told by that file missing from it, has nothing
   to keep a green with, so a refusal there could not be answered; promotion tests its work.

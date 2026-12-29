@@ -24,7 +24,7 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
   (`LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back`). A setting under `.settings/`, and anything that cannot be read, counts as code. A change
   misread as comments: `make rust-test CRATE=<dir>` runs the tests.
 - `green_confirmed_at_hand_in`: a hand-in runs no test, compile or lint. It is refused, nothing done, unless `make builder-checks` stands
-  green for exactly this tree, the text of a standalone task's own file aside, and for the code of each crate the work changes. A batch's or a lane's repair is asked for its crates' green
+  green for exactly this tree, an open task's own file and a task filed since aside, and for the code of each crate the work changes. A batch's or a lane's repair is asked for its crates' green
   alone, a tree too old to keep greens for none. One that goes on after a stop is asked for the code edited since, and refused while the
   tree's last check is red over exactly what it holds. Instead: run the command the refusal names, hand in again. No escape.
 - `documents_moved_keep_green`: where only documents under `specs/` or `docs/` changed while `make builder-checks` ran, the crates keep

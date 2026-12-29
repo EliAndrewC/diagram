@@ -393,7 +393,7 @@ ok "...the two checks alone reading the tree" '[ "$(wc -l < "$T/read")" = 2 ]'
 again() { rm -f "$T/steps"; run "$Q" builder-checks "$@"; }
 none_ran() { [ "$RC" = 0 ] && [ ! -e "$T/steps" ] && case $OUT in *"still stands"*) true ;; *) false ;; esac; }
 OWN="$Q/specs/open/standalone-tasks/S1.md"; mkdir -p "${OWN%/*}"; printf -- '---\nid: S1\n---\na\n' > "$OWN"
-again; ok "a task's file that is new: the checks run" '[ "$RC" = 0 ] && [ -e "$T/steps" ]'
+again; ok "a task filed since: none runs" 'none_ran'
 again; ok "nothing moved since: none runs" 'none_ran'
 echo b >> "$OWN"; again; ok "the text of a standalone task's own file moved: none runs, and the green is of what stands" \
    'none_ran && [ "$(tail -1 "$GREEN")" = "$(cd "$Q" && scripts/gates/builder-green.sh tree) " ]'
