@@ -54,6 +54,10 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
@@ -216,6 +220,7 @@
     "rust/gate/crates/checks/src/checks/documents/constant_tiers.rs",
     "rust/gate/crates/checks/src/checks/documents/constant_tiers/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/trials.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
@@ -897,6 +902,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {

@@ -1,6 +1,6 @@
 # `model-and-effort`: what an agent or a builder runs on
 
-Load this file when: you move `builder-model`, `builder-effort` or an agent's row (`make agent-model`), or read how such a move went.
+Load this file when: you move `builder-model`, `test-mends-model`, `builder-effort` or an agent's row (`make agent-model`), or read how such a move went.
 
 <!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.judged_by_sheet -->
 One sheet for them all, asked for by the GM on 2026-12-28. Answer the seven questions, a line each, in the reason of the move or the
@@ -44,7 +44,7 @@ move alone: lower beside something plainly worse is a trade, written with both f
    once and run the same cases again. Then the dearer tier for that place, size or type alone; for everything last.
 4. **Was one thing changed?** Model or effort, never both at once. Name what else moved in those hours (`make trials`).
 5. **Moved ahead of its trial?** Allowed. Its reason says so, and names the task that reads it and at what count of tasks or runs.
-6. **Is it a repair, or work that others wait on?** Weigh it apart: a slip there costs everyone. A builder that mends a red keeps the session's tier.
+6. **Is it a repair, or work that others wait on?** Weigh it apart: a slip there costs everyone. A builder that mends a red keeps the session's tier, but the first one of a red in tests alone (S2860).
 7. **Was it tried before, and under what conditions?** The list below, and `make agent-model`, which shows each agent's last.
 
 `trouble.py` is in `docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/`; its head says what a side is. The page
@@ -66,6 +66,7 @@ A check whose verdicts differ from run to run is read by three runs a case on ea
 ## Other settings that do affect a trial of it
 
 - `builder-model`: a Sonnet token counts at half, so the price of a task moves with it.
+- `test-mends-model`, `test-mends-effort`: which builders of a red are on Sonnet, and at what effort.
 - `builder-effort`: it moves what a builder writes, and so the price and the minutes.
 - `small-change-lines`: it says which tasks carry a plan review, whose price is in theirs.
 
@@ -83,6 +84,7 @@ Looked at and left off: `builders` and `compiler-places`, which move the minutes
 | 2026-12-28 on, S2596 | small tooling changes on Sonnet | by turns; Sonnet at medium, the other arm mostly at low since the cut-over | open: S2606 |
 | 2026-12-29, S2644 | `measure-reader`, low against medium | 60 kept figures read again at both, those that differ worked by hand | 23% less in price; one serious case of 36 missed at each: low stands |
 | 2026-12-29 on, S2778 | `session-desk`, low against medium | ahead of its reading: it cannot be replayed; 94 runs at medium to compare | open: S2782 |
+| 2026-12-29 on, S2860 | builders that mend failing tests on Sonnet, low against medium | ahead of its trial; past repairs mended by reading and editing alone | low as good as medium on 5 reds, both failed a sixth: low. The live runs: S2876 |
 | 2026-12-29 on, S2864 | builders of tasks marked `mechanical: yes` on Sonnet | ahead of its trial, at the GM's word; Sonnet at medium | open: S2868, ten built again and the live runs |
 | 2026-12-28 on, S2609 | plan review on Sonnet | ahead of its trial; one in ten read on Opus too | open: S2645 |
 

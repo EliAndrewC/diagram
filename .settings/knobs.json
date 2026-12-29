@@ -185,6 +185,29 @@
     "why": "Plain measurements moved ahead of their trial at the GM's word (S2591, `docs/process/audits/builder-model.md`), and so were the tasks marked mechanical (S2864; S2868 reads them); small changes are on trial from S2596 (`docs/process/audits/small-changes-on-sonnet.md`), Sonnet costing half as much a token. To end the trial at once: `measurements-on-sonnet`; all of it: `session`.",
     "place": "sheet: model-and-effort"
   },
+  "test-mends-model": {
+    "takes": [
+      "session",
+      "sonnet"
+    ],
+    "default": "sonnet",
+    "sets": "the model the lane's runner starts the first builder on whose whole work is to mend failing tests: Sonnet (sonnet), or the session's (session). Such work is a repair whose red is in named tests alone, no change it ejected touching code of their crates, and a task filed by promotion for a test that fails now and then or whose title opens on the tests that fail. It runs at the effort test-mends-effort names; a red that shows broken behavior is given back, and a second builder is on the session's",
+    "why": "Moved ahead of its trial at the GM's word (S2860, `docs/process/audits/test-mends-on-sonnet.md`); S2876 reads it after ten builders. To end it at once: `session`.",
+    "place": "sheet: model-and-effort"
+  },
+  "test-mends-effort": {
+    "takes": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "default": "low",
+    "sets": "the effort the lane's runner starts a Sonnet builder at that mends failing tests (test-mends-model), whatever sonnet-builder-effort and builder-effort say",
+    "why": "The GM's thought, 2026-12-29, borne out on past repairs: low answered as medium did wherever both were tried (S2860, `docs/process/audits/test-mends-on-sonnet.md`); S2876 reads the live runs.",
+    "place": "sheet: model-and-effort"
+  },
   "sonnet-builder-effort": {
     "takes": [
       "low",

@@ -417,9 +417,11 @@ fn started(
     let mut argv = command(program);
     argv.extend(super::builder::flags(env("HOME").as_deref(), &tree));
     let on = model::of(common, &tree, &log::read(common), name);
-    let effort = on
-        .model
-        .map_or_else(|| effort::of(common, name), |_| Some(model::effort(common)));
+    let effort = match on.model {
+        Some(_) if on.mends => Some(model::mends::effort(common)),
+        Some(_) => Some(model::effort(common)),
+        None => effort::of(common, name),
+    };
     argv.extend(
         effort
             .iter()
@@ -430,7 +432,12 @@ fn started(
             .iter()
             .flat_map(|m| ["--model".to_owned(), (*m).to_owned()]),
     );
-    let fed = format!("{}{then}", prompt(&block, name));
+    let told = if on.mends {
+        model::mends::GIVE_BACK
+    } else {
+        ""
+    };
+    let fed = format!("{}{told}{then}", prompt(&block, name));
     // launched under the pool's turn, refused where a live builder the runner launched works the tree
     let go = || super::alone::start(common, &tree, &mark, &argv, (&fed, &account));
     // tried once more where the first started nothing

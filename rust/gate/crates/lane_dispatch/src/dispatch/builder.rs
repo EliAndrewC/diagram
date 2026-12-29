@@ -301,12 +301,12 @@ pub fn send(
     brief_cmd: &str,
     mend: &[String],
 ) -> Result<Built, Option<(PathBuf, Unstarted)>> {
-    send_as(common, env, batch, brief_cmd, |block| {
+    send_as(common, env, batch, brief_cmd, None, |block| {
         prompt(block, (batch, repair), mend)
     })
 }
 
-// [`send`] with the agent's environment marker `marker` and its prompt made from the brief's block by `prompt`, for the
+// [`send`] with the agent's environment marker `marker`, `on` the model and effort it runs at where they are not the settings' own, and its prompt made from the brief's block by `prompt`, for the
 // correctness tier's repair ([`tier`]) as for the lane's fix-up.
 //
 // # Errors
@@ -317,6 +317,7 @@ pub fn send_as(
     env: &dyn Fn(&str) -> Option<String>,
     marker: &str,
     brief_cmd: &str,
+    on: Option<(&str, &'static str)>,
     prompt: impl FnOnce(&str) -> String,
 ) -> Result<Built, Option<(PathBuf, Unstarted)>> {
     if !l7r_lane::tiers::runner_dispatches(common) {
@@ -328,11 +329,18 @@ pub fn send_as(
     let (block, tree) = brief(common, env, brief_cmd, marker).ok_or(None)?;
     let mut cmd = command(&program);
     cmd.extend(flags(env("HOME").as_deref(), &tree));
-    let effort = super::effort::of(common, super::effort::NO_TASK);
+    let effort = on.map_or_else(
+        || super::effort::of(common, super::effort::NO_TASK),
+        |(_, e)| Some(e),
+    );
     cmd.extend(
         effort
             .iter()
             .flat_map(|e| ["--effort".to_owned(), (*e).to_owned()]),
+    );
+    cmd.extend(
+        on.iter()
+            .flat_map(|(m, _)| ["--model".to_owned(), (*m).to_owned()]),
     );
     // launched under the pool's turn, refused where a live builder the runner launched works the tree
     match super::alone::start(common, &tree, marker, &cmd, (&prompt(&block), &account)) {

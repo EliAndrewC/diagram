@@ -62,7 +62,7 @@ use serde_json::{json, Value};
 use super::{send_as, Built, CLAIMED, FIELD};
 use crate::dispatch::reap::{answered, ran_out, Sweep, RAN_OUT, REAP};
 use crate::dispatch::run::{self, one_path};
-use crate::dispatch::{DISPATCH, WOKE};
+use crate::dispatch::{effort, model, DISPATCH, WOKE};
 use crate::log;
 use crate::moves;
 use crate::tier::TIER;
@@ -256,13 +256,18 @@ fn owe_in(
         log::append(common, &now, "owed", &v)?;
         return Ok(None);
     }
+    // a red of tests alone is started on Sonnet, its first builder only
+    let mends = model::mends::repair(common, &log::read(common), &repair);
+    let at = model::mends::effort(common);
+    let on = mends.then_some((model::SONNET, at));
+    let told = if mends { model::mends::GIVE_BACK } else { "" };
     let sent = cmd.as_deref().map_or(Err(None), |c| {
         // while its brief is under way, the tree it makes ready stays outside the builder count until this line is written
         if let Some(t) = turn {
             t.briefs();
         }
-        send_as(common, env, &marker(&id, &repair), c, |block| {
-            prompt(block, (&id, &repair), &line)
+        send_as(common, env, &marker(&id, &repair), c, on, |block| {
+            format!("{}{told}", prompt(block, (&id, &repair), &line))
         })
     });
     match (&sent, v.as_object_mut()) {
@@ -285,7 +290,11 @@ fn owe_in(
     let now = l7r_gate_core::record::repo::utc_now();
     log::append(common, &now, "owed", &v)?;
     if let Some(b) = &built {
-        let mv = json!({"move": DISPATCH, "batch": id, "repair": repair, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
+        let mut mv = json!({"move": DISPATCH, "batch": id, "repair": repair, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
+        if mends {
+            mv[model::FIELD] = json!(model::SONNET);
+            mv[effort::FIELD] = json!(at);
+        }
         log::append(common, &now, moves::MOVE, &mv)?;
     }
     Ok(built)

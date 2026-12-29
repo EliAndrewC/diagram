@@ -215,6 +215,7 @@ fn a_task_marked_mechanical_is_on_sonnet_until_a_builder_stops_on_it() {
     let marked = super::Start {
         model: Some("sonnet"),
         arm: None,
+        mends: false,
     };
     let none = super::Start::default();
     let rule = "title: a\nrule: changes A.b";
@@ -261,20 +262,38 @@ fn a_start_passes_the_model_and_its_dispatch_line_keeps_it() {
     let knobs = json!({
         KNOB: {"takes": ["session", "small-by-turns"], "default": "small-by-turns", "sets": "x"},
         effort::KNOB: {"takes": ["session", "low"], "default": "low", "sets": "x"},
+        super::mends::KNOB: {"takes": ["sonnet"], "default": "sonnet", "sets": "x"},
+        super::mends::EFFORT_KNOB: {"takes": ["high"], "default": "high", "sets": "x"},
     });
     std::fs::create_dir_all(t.path().join(".settings")).unwrap();
     std::fs::write(t.path().join(".settings/knobs.json"), knobs.to_string()).unwrap();
     let stub = t.path().join("stub");
-    stand::script(&stub, "#!/bin/sh\necho \"given $*\"\n");
+    stand::script(&stub, "#!/bin/sh\necho \"given $* $(cat)\"\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
-    let list = ["standalone S1", "standalone S10", "standalone S20"].map(|n| (n.to_owned(), None));
+    let list = [
+        "standalone S1",
+        "standalone S10",
+        "standalone S20",
+        "standalone S30",
+    ]
+    .map(|n| (n.to_owned(), None));
     let set_at = ("the GM's run", "2026-12-28T17:00:00Z");
     l7r_lane::pool_hold::run::set(&common, &list, set_at, (false, 2, 10)).unwrap();
     let start = |id: &str| {
         let tree = t.path().join(id);
         if id == "S1" {
             file(&tree, id, PLAIN);
+        } else if id == "S30" {
+            small(
+                &tree,
+                id,
+                (
+                    "Check",
+                    "local/tooling",
+                    "title: a test of a is red\nrule: unsettled",
+                ),
+            );
         } else {
             small(&tree, id, SMALL);
         }
@@ -291,13 +310,16 @@ fn a_start_passes_the_model_and_its_dispatch_line_keeps_it() {
         ("S1", Some("sonnet"), None, "medium"),
         ("S10", Some("sonnet"), Some("sonnet"), "medium"),
         ("S20", None, Some("session"), "low"),
+        ("S30", Some("sonnet"), None, "high"),
     ] {
         let (line, said) = start(id);
+        let told = said.contains("THIS RED IS READ AS ONE OF TESTS");
         assert_eq!(line.get(FIELD).and_then(Value::as_str), model, "{id}");
         assert_eq!(line.get(ARM).and_then(Value::as_str), arm, "{id}");
         assert_eq!(line[effort::FIELD], at, "{id}");
         assert!(said.contains(&format!(" --effort {at}")), "{said}");
         assert_eq!(said.contains(" --model sonnet"), model.is_some(), "{said}");
+        assert_eq!(told, id == "S30", "{id}");
     }
 }
 

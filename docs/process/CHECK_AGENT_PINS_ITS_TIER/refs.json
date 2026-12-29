@@ -58,6 +58,10 @@
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/second.rs",
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
@@ -105,6 +109,7 @@
     "docs/process/audits/declined-escalation-sonnet.md",
     "docs/process/audits/small-changes-on-sonnet.md",
     "docs/process/audits/sonnet-5-6-agents.md",
+    "docs/process/audits/test-mends-on-sonnet.md",
     "docs/process/feature-work/part-2.md",
     "docs/process/for-other-projects.md",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
@@ -112,9 +117,12 @@
     "rust/gate/crates/checks/src/checks/documents/agent_models/set/tests.rs",
     "rust/gate/crates/lane/src/lane/tests/e2e.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/effort.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/effort/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/model/mends/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs",
     "rust/gate/crates/plan/src/plan/second.rs",
     "rust/gate/crates/plan/src/plan/second/tests.rs",
@@ -251,6 +259,10 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2860"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2864"
     },
     {
@@ -260,6 +272,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2875"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2876"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -364,6 +380,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2778"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2860"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
@@ -1250,6 +1270,42 @@
       "name": "S2782"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2860-test-mends/cases.py",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2860-test-mends/cases.py",
+      "name": "docs/instructions"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2860-test-mends/results.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2860-test-mends/results.md",
+      "name": "S2591"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2860-test-mends/results.md",
+      "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2860-test-mends/results.md",
+      "name": "S2860"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2860-test-mends/results.md",
+      "name": "S2864"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2860-test-mends/results.md",
+      "name": "S2876"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-29/s2860-test-mends/results.md",
+      "name": "S2881"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": ".claude/agents"
     },
@@ -1564,6 +1620,10 @@
       "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/effort.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
@@ -1573,6 +1633,14 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/mends.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/mends/tests.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {

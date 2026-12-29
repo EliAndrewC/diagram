@@ -33,4 +33,5 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
   decision quiz's writer and grader. The lane's runner starts `builder` on Sonnet for a plain measurement alone (one figure or a quick count, no
   code landed), until two such builders have stopped on it; for a task whose file is marked `mechanical: yes` (`[mechanical]` before its title at
   filing), until one has; and, on trial by turns, for half the small changes to tooling, until one has. The
-  setting `builder-model` says which. The setting `builder-effort` starts any other at low or medium effort, by turns while its trial runs.
+  setting `builder-model` says which. The first builder of a red in tests alone, or of a task filed to mend tests, is on Sonnet by the
+  setting `test-mends-model`, and told to give back a red that shows broken behavior. The setting `builder-effort` starts any other at low or medium effort, by turns while its trial runs.

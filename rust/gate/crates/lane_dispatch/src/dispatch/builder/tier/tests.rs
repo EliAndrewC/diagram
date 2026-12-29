@@ -825,3 +825,32 @@ fn a_repair_left_to_the_thread_beside_with_no_room_says_it_waits_for_memory() {
     let short = "lane: check-7 red - no builder started: the container has no room";
     assert!(line.starts_with(short), "{line}");
 }
+
+// Catches a repair of tests alone whose builder promotion starts on the session's model, untold of when to give it back, or whose
+// dispatch line does not keep what it ran on.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
+#[test]
+fn a_repair_of_tests_alone_is_started_on_sonnet_and_its_dispatch_line_keeps_it() {
+    use crate::dispatch::model::mends::tests::{filed, set as list, TESTS_RED};
+    let (t, common) = stand::repo("s2860-tier");
+    let id = filed(t.path(), &common, TESTS_RED);
+    list(t.path(), "sonnet");
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let sh = shell(t.path(), &t.path().join("asked"), &tree);
+    let stub = t.path().join("claude");
+    stand::script(&stub, "#!/bin/sh\necho \"given $*: $(cat)\"\n");
+    let env = env_of(stub.to_string_lossy().into_owned(), sh);
+    let fields =
+        json!({"id": "check-7", "snapshot": "s", "why": "red", "repair": id, "line": "lane: red"});
+    let built = owe(&common, &env, &fields).unwrap().unwrap();
+    let said = std::fs::read_to_string(&built.sent.log).unwrap();
+    assert!(said.contains(" --effort high --model sonnet"), "{said}");
+    assert!(said.contains("THIS RED IS READ AS ONE OF TESTS"), "{said}");
+    let mv = log::read(&common).to_vec().pop().unwrap();
+    assert_eq!(
+        (&mv["model"], &mv["effort"]),
+        (&json!("sonnet"), &json!("high"))
+    );
+}

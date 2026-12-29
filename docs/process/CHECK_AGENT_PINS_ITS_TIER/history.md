@@ -200,3 +200,15 @@
   no call leaves a list half set.
 - **Rejected**: an agent already on the tier passed over in silence: a set that changes nothing is refused for one, and so for each.
 - **Reopens**: agents set one by one again for one reason.
+
+## Builders that mend failing tests, on Sonnet ahead of their trial (2026-12-29, S2860, the GM)
+
+- **Weighed**: every builder of a red on the session's model, as S2591, S2596 and S2864 left it, against Sonnet where the red is in tests alone. The GM
+  asked for it at low effort.
+- **Taken**: `session_tier_named` with a fourth exception, by a setting of its own, `test-mends-model`, for the first builder alone. The builder is told to
+  give back a red that shows broken behavior, since no output tells one for certain.
+- **Taken**: low effort, `test-mends-effort`. It answered as medium did on the five past reds that both settled, three of broken behavior among them; both failed the largest.
+- **Rejected**: S2864's reasons against a setting of its own and against telling a task by its title. This work must end without ending `builder-model`'s trial, and a
+  title that says tests fail names the whole of the work, where "move" does not.
+- **Reopens**: S2876's figures: a test that asks less than before, broken behavior mended as a test, or a price no lower.
+- **Measurements**: `measurements/2026-12-29/s2860-test-mends/results.md`; the week's spend on such builders is 0.5% of all.
