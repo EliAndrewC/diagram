@@ -3,7 +3,7 @@ name: building-review
 description: Reviews a building or compound plan for what needs judgment - circulation, the service rear, dead space, interiors and plausibility on a sheet drawn or revised, program fit on a new program, coherence on a new sheet - run only on those occasions.
 tools: Read, Bash, WebSearch, WebFetch
 model: opus
-effort: high
+effort: low
 omitClaudeMd: true
 ---
 

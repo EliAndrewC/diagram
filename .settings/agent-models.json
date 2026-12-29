@@ -1,7 +1,7 @@
 {
   "builder": {"model":"session","effort":"session","why":"a builder follows the model the GM sets for the session; the settings builder-model and builder-effort say which start on another","tried":"no","when":"","where":""},
   "builder-step-check": {"model":"sonnet","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
-  "building-review": {"model":"opus","effort":"high","why":"Sonnet missed known findings","tried":"trial","when":"2026-10-17","where":"F383/research.md"},
+  "building-review": {"model":"opus","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
   "claims-triage": {"model":"opus","effort":"medium","why":"impl-drift's question pre-sorted, a judgment; no lower tier tried","tried":"no","when":"","where":""},
   "close-out-runner": {"model":"sonnet","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
   "complaint-count": {"model":"opus","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
