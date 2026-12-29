@@ -21,6 +21,10 @@ case "$HERE" in */..*|[!/]*) HERE="$(cd "$HERE" && pwd)" ;; esac  # a hook reach
 # runs in turn builds as it would
 HOOK=${L7R_GATE_HOOK:-}; unset L7R_GATE_HOOK
 TREE=${HERE%/scripts/gates}
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+# ANOTHER PROJECT'S ENGINE (S2843): the kept copy, asked for one, starts itself again as the launcher of that project's tree, which has none of ours
+# (`engine_there`, below). From here on that tree is the one built and run, as a tree of ours builds its own; only the shell is this copy's (`HERE`)
+ENGINE=; [ -z "${L7R_GATE_ENGINE_TREE:-}" ] || { TREE=$L7R_GATE_ENGINE_TREE ENGINE=${1:-}; unset L7R_GATE_ENGINE_TREE; }
 # the account's own home, read in this shell (a fixture may set HOME): `getent passwd "$(id -u)" | cut` cost three processes,
 # about 4.4 ms of every call (feature 449, observed 2026-11-12); getent stays the fallback for an account /etc/passwd does not hold
 real=
@@ -123,17 +127,18 @@ case ${1:-} in record|measure|page-session|arbiter|push-checks) export L7R_RECOR
 # PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 # THE COPY KEPT WITH DEVELOP'S TOOLS BUILD (`tools_shell`, ../hooks/lib/tool-refresh.sh), which the hooks' guards ask: it runs the
 # programs beside its `scripts/` and builds nothing. The tree it answers for is the one the build came from (`clone`), else the main
-# checkout it serves, or the tree another project's Makefile names in L7R_PROJECT_TREE (F532.T33); an engine, of which no build is kept, is that tree's own launcher's.
+# checkout it serves, or the tree another project's Makefile names in L7R_PROJECT_TREE (F532.T33); an engine, of which no build is kept, is that tree's own launcher's; another project's is built in its tree by this copy.
 if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/l7r-gate" ]; then
   at=; [ -r "$TREE/clone" ] && read -r at < "$TREE/clone"
   [ -n "$at" ] && [ -e "$at/.git" ] || read -r at < "$TREE/main-checkout"
   [ ! -e "${L7R_PROJECT_TREE:-/}/.git" ] || at=$L7R_PROJECT_TREE
   # another project has no launcher of ours to hand the search and browser programs and a project's own on to: the kept program itself, the running build's
-  # first where the project's own develop holds none (`tools_project_use`). Its engines are its own, built by its own Makefile
+  # first where the project's own develop holds none (`tools_project_use`)
   side= engine=exec mine=
   if [ "$at" = "${L7R_PROJECT_TREE:-}" ]; then
-    not_here() { echo "l7r-gate: refused - '$2' is an engine of the project's own, and this build holds none: its own Makefile builds and runs it" >&2; exit 1; }
-    engine=not_here
+    # GUARD_EDIT_OK: S2843 - a project's drawing engine is built and run where it was refused; no other refusal changed
+    engine_there() { shift; [ -z "$HOOK" ] || export L7R_GATE_HOOK=$HOOK; L7R_GATE_ENGINE_TREE=$at exec "$HERE/l7r-gate.sh" "$@"; }
+    engine=engine_there
     case ${BIN##*/} in l7r-browser|l7r-embed|"${FOLDER:+${BIN##*/}}")
       . "$HERE/../hooks/lib/tool-source.sh"; TOOLS=${TREE%/*}
       # a builder's tree that changed the program builds and runs its own, as one of the tools' own project does (S2842), by the way below
@@ -194,6 +199,7 @@ if [ "${1:-}" = hamlet ] && [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
   SOURCES=("$TREE"/rust/phases)
   GUARD_SRC=()
 fi
+if [ -n "$ENGINE" ] && [ ! -e "${SOURCES[0]}/Cargo.toml" ]; then echo "l7r-gate: refused - $TREE has no ${SOURCES[0]#"$TREE"/}, so there is no engine '$ENGINE' to build" >&2; exit 1; fi
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area
 # ONE PROGRAM PER AREA (499 T38, step 2 of the split 499 T31 measured; the GM 2026-12-20 approving 499#0): each area's verbs are a
 # program of their own, `l7r-gate-<area>` built from `rust/gate/programs/<area>` and that area's crates alone, so an edit of one area's
@@ -325,7 +331,7 @@ own_detached() {
     if flock -n 8; then
       # the build inherits fd 8 and so the lock, held to its end; its own launcher call, print-fresh, builds this tree's binary
       env -u L7R_GATE_STALE_OK -u L7R_GATE_NO_BUILD -u L7R_GATE_TOOLS -u L7R_GATE_FRESH L7R_GATE_PRINT_FRESH=1 \
-        setsid bash "$HERE/${BASH_SOURCE[0]##*/}" ${FOLDER:+project "$FOLDER"} ${GATE_AREA:+"$GATE_VERB"} < /dev/null > /dev/null 2>> "$log" &
+        setsid bash "$HERE/${BASH_SOURCE[0]##*/}" ${FOLDER:+project "$FOLDER"} ${ENGINE:+"$ENGINE"} ${GATE_AREA:+"$GATE_VERB"} < /dev/null > /dev/null 2>> "$log" &
       SAID="a build of it started detached (pid $!, log $log)"
     fi
     exec 8>&-

@@ -29,5 +29,7 @@ stand in the files its `scripts/make/project.mk` names; every other target is th
     export L7R_PROJECT_TREE := $(CURDIR)
     include $(TOOLS_AT)/Makefile
 
+The launcher there builds the project's drawing engines in the tree that asks, from that tree's code.
+
 Each guard's suite is `tests/hooks/test-<guard>.sh`, run by `make hooks-test`, which fails a guard that has none; the commands the
 suites replay are in `tests/hooks/fixtures/`.

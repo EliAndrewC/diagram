@@ -211,7 +211,7 @@ pub fn ask_gate_of(dir: &Path, tree: &Path, args: &[&str], stdin: &str) -> Said 
 // until its timeout killed it.
 #[must_use]
 pub fn ask_gate_built(dir: &Path, script: &Path, args: &[&str]) -> Said {
-    let mut bash = gate_command();
+    let bash = gate_command();
     let s = script.to_string_lossy();
     let all: Vec<&str> = std::iter::once(s.as_ref())
         .chain(args.iter().copied())

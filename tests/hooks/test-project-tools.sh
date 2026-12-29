@@ -4,8 +4,10 @@
 # launcher, is served programs built from its own develop on that build's source, and no other's; a builder's tree there that changed one is
 # served its own (S2842). A fake cargo logs each build and names in
 # each program the crate of the tools it was built on.
+# Its two drawing engines are built and run in its own trees, as ours are (S2843).
 # Asserts HOOK_AND_GUARD_BRANCH.running_build_named: red where a project's program is built by nobody, on another build than the one that runs, or
-# taken from another project; or where a builder's edit of one is answered by develop's code
+# taken from another project; where a builder's edit of one is answered by develop's code; or where an engine is refused it, drawn by another
+# tree's code, or left as it was once its sources moved
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TMP=$(cd "$(mktemp -d)" && pwd -P); trap ': > "$TMP/go"; rm -rf "$TMP"' EXIT
@@ -35,6 +37,14 @@ serde = { workspace = true }
 crate "$P/rust/shop/till" a l7r_shop_till 'l7r_shop_shared = { path = "../shared" }
 '
 crate "$P/rust/engine" a engine
+# the two engines the launcher has an arm for, by its own lines: each one's word, its crate's folder and its program. The first is built on the tools' crates
+L="$ROOT/scripts/gates/l7r-gate.sh"
+mapfile -t E < <(grep -oP 'l7r-gate:\K[a-z-]+(?=[|)])' "$L")
+arm() { sed -n "/^if.* = $1 \]/,/^fi/p" "$L" | grep -oP -m 1 "$2"; }
+for i in 0 1; do DIR[i]=$(arm "${E[i]}" 'SOURCES=\("\$TREE"/\K[a-z_/]+'); N[i]=$(arm "${E[i]}" '\-\-bin \K[a-z0-9-]+'); done
+crate "$P/${DIR[0]}" a l7r_engine_one 'l7r_base.workspace = true
+'
+crate "$P/${DIR[1]}" a l7r_engine_two
 printf '[workspace]\nmembers = ["shop/till"]\n[workspace.dependencies]\nl7r_base = { path = "%s/running/source/rust/guard/base" }\nserde = "1"\n[profile.tool]\n' "$TOOLS" > "$P/rust/Cargo.toml"
 printf '[[package]]\nname = "l7r_shop_till"\nversion = "0.1.0"\n' > "$P/rust/Cargo.lock"
 mkdir -p "$P/.settings/project"; echo 'owed = "scripts/gates/l7r-gate.sh project rust/shop/till reviews owed"' > "$P/.settings/project/reviews.toml"
@@ -126,5 +136,38 @@ crate "$B/rust/shop/stall" a l7r_shop_stall 'l7r_base.workspace = true
 '
 is "a program that develop does not hold yet is built there" "stall1 on tools1 for b1: x" "$(CRATE=stall till "$B" x)"
 mv "$TOOLS/running" "$TOOLS/away"; CRATE=stall till "$B" x > /dev/null; is "with no build named as running: refused" 1 "$?"; has "...saying what names one" "make running-build TO=newest" "$(cat "$TMP/err")"; mv "$TOOLS/away" "$TOOLS/running"
+
+echo "5. its drawing engines are built by the kept launcher in the tree that asks, on that tree's own code"
+cat > "$TMP/engine-cargo" <<'EOS'
+#!/usr/bin/env bash
+tree="$*"; tree=${tree#*--manifest-path }; tree=${tree%%/rust/Cargo.toml*}; bin=${*: -1}; echo "$bin" >> "$CALLS"
+main=$tree/$TWO/src/main.rs; [ "$bin" = "$TWO_BIN" ] || main=$tree/$ONE/src/main.rs
+base=$L7R_TOOLS_DIR/running/source/rust/guard/base/src/main.rs; mkdir -p "$CARGO_TARGET_DIR/tool"; cd "$CARGO_TARGET_DIR/tool" || exit 1
+printf '#!/usr/bin/env bash\necho "%s%s on tools%s, built in %s for ${L7R_GATE_TREE##*/}: $* $L7R_GATE_BUILD"\n' "$bin" "$(grep -c fn "$main")" "$(grep -c fn "$base")" "${tree##*/}" > "$bin"
+chmod +x "$bin"; echo "$PWD/$bin: $main $base" > "$bin.d"
+EOS
+chmod +x "$TMP/engine-cargo"; export ONE="${DIR[0]}" TWO="${DIR[1]}" TWO_BIN="${N[1]}"
+draw() { local t=$1; shift; L7R_PROJECT_TREE="$t" L7R_GATE_CARGO="$TMP/engine-cargo" L7R_GATE_TARGET="$TMP/target.${t##*/}" "$TOOLS/running/scripts/gates/l7r-gate.sh" "$@" 2> "$TMP/err" < /dev/null; }
+is "the launcher's two engines are read" "2 2 2" "${#E[@]} $(printf '%s\n' "${DIR[@]}" | grep -c ^rust/) $(printf '%s\n' "${N[@]}" | grep -c .)"
+B="$P/.worktrees/b2"; git -C "$P" worktree add -q --detach "$B" develop; head=$(git -C "$P" rev-parse develop); running "$S1"; : > "$CALLS"
+id="{\"commit\": \"$head\", \"dirty\": {}}"
+is "the one" "${N[0]}1 on tools1, built in shop for shop: x y $id" "$(draw "$P" "${E[0]}" x y)"
+is "the other" "${N[1]}1 on tools1, built in shop for shop: x $id" "$(draw "$P" "${E[1]}" x)"
+is "each compiled once" 2 "$(built)"
+is "asked for its path, as the program that keeps their drawings asks" "$TMP/target.shop/tool/${N[1]}" "$(L7R_GATE_PRINT_FRESH=1 draw "$P" "${E[1]}")"
+is "...it stands: nothing compiled" "0" "$(draw "$P" "${E[0]}" x > /dev/null; built)"
+is "a work tree of the same code is served that build" "${N[0]}1 on tools1, built in shop for b2: x $id 0" "$(draw "$B" "${E[0]}" x) $(built)"
+echo 'fn mine() {}' >> "$B/${DIR[0]}/src/main.rs"
+has "a tree's own edit is drawn by" "${N[0]}2 on tools1, built in b2 for b2: x" "$(draw "$B" "${E[0]}" x)"
+has "...and its build's id names the edited file" "\"${DIR[0]}/src/main.rs\": " "$(draw "$B" "${E[0]}" x)"
+has "...and by no other tree" "${N[0]}1 on tools1, built in shop for shop: x" "$(draw "$P" "${E[0]}" x)"
+built > /dev/null; running newest; : > "$CALLS"
+has "the running build moved: the engine built on its crates is built anew" "${N[0]}1 on tools2" "$(draw "$P" "${E[0]}" x)"
+has "...and the one built on none of them is not" "${N[1]}1 on tools1" "$(draw "$P" "${E[1]}" x)"; is "...one build" 1 "$(built)"
+echo 'fn more() {}' >> "$B/${DIR[1]}/src/main.rs"; L7R_GATE_NO_BUILD=1 L7R_GATE_STALE_OK=1 L7R_GATE_PRINT_FRESH=1 draw "$B" "${E[1]}" > "$TMP/out"
+is "a check that may not build is named none, and builds none" "1  0" "$? $(cat "$TMP/out") $(built)"
+L7R_GATE_HOOK=1 draw "$B" "${E[1]}" x; is "a hook's query is skipped" 75 "$?"
+for _ in $(seq 200); do [ -s "$TMP/target.b2/tool/${N[1]}.build.json" ] && break; sleep 0.05; done
+is "...and starts that engine's build" "${N[1]}" "$(sort -u "$CALLS")"
 [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
 exit "$FAILED"

@@ -181,3 +181,12 @@
   Makefile was built against.
 - **Rejected**: the hand-in always by `TOOLS_AT`: in this repository that is the builder's own tree, whose launcher its work may have changed.
 - **Reopens**: a recipe that starts a script of the tree's own which a project without tools lacks.
+
+## Another project's drawing engines are built in its own tree by the running build (2026-12-29, S2843)
+
+- **Weighed**: a further attempt after S2833, S2834, S2841 and S2842, not enough because S2833 left the two engines to the project's Makefile while its recipes, and the program that
+  draws the maps, asked the running build for them: each was sent to the other, and no map was drawn.
+- **Taken**: `running_build_named`, unchanged: asked for an engine, the running build's launcher is that of the project's tree, and builds it there as a tree of ours does.
+- **Rejected**: the engines kept in the project's place under the shared tools, as its other programs are: a tree that edits an engine is to draw by its own code.
+- **Rejected**: a recipe of its own in that project's Makefile: the generation cache asks the launcher, not `make`, and would need a second answer.
+- **Reopens**: a map of the map project drawn by an engine of other code than its tree's, or not drawn for want of an engine.

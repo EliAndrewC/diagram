@@ -261,7 +261,7 @@ is "its record search: the kept program, with no launcher in the project" "rust 
 is "...and a listed program, the same" "rust x" "$(own project rust/shop/stock x)"
 has "...one that is not kept, refused in words" "no l7r-shop-till is kept" "$(own project rust/shop/till x)"
 has "a program that is not kept is refused in words" "no l7r-browser is kept" "$(own browser x)"
-has "an engine is its own Makefile's" "is an engine of the project's own" "$(own "$engine" x)"
+has "an engine that the project does not hold is refused in words" "so there is no engine '$engine' to build" "$(own "$engine" x)"
 rm -f "$TOOLS/running" "$TOOLS/running.before"
 
 echo "7. the setup: provisioned once for each copy of it, whichever copy a session runs"
