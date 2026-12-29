@@ -1,7 +1,8 @@
 // The listing between two revisions says which of its units are answered.
 
 use super::run;
-use crate::record::testkit::{commit, edit_everything, git, held};
+use crate::record::testkit::{edit_everything, held};
+use l7r_gate_core::ci::fixtures::{commit_all, git};
 
 // `make record-owed BETWEEN=` lists every unit the delta owes, answered or not, so it marks the answered ones, or its count would be
 // read as answers still to get; `--unanswered` drops them.
@@ -22,7 +23,7 @@ fn the_listing_between_two_revisions_marks_its_answered_units() {
     ];
     assert_eq!(run(&root, &answer).code, 0);
     let base = git(&root, &["rev-parse", "HEAD"]);
-    commit(&root, "edits");
+    commit_all(&root, "edits");
     let between = run(&root, &["--between", &base, "HEAD"]).stdout;
     assert!(
         between.contains("still unanswered")

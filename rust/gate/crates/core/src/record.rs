@@ -1,6 +1,6 @@
-// What the research record's tools share: a reply, a flag's value, Python's `splitlines` and `read_text`, and the modules every
-// record tool reads through - the git seam (`repo`), argparse's reading (`args`), a delta's units (`units`), the bundles'
-// helpers and runner (`bundle`).
+// What the research record's tools and others share: a reply, a flag's value, Python's `splitlines` and `read_text`, a pattern
+// compiled, the digest of any text, and the modules every record tool reads through - the git seam (`repo`), argparse's reading
+// (`args`), a delta's units (`units`), the bundles' helpers and runner (`bundle`).
 
 use std::io::ErrorKind;
 use std::path::Path;
@@ -15,6 +15,27 @@ pub mod repo;
 #[cfg(any(test, feature = "testkit"))]
 pub mod testkit;
 pub mod units;
+
+// The words that open a listing's line for what was answered at `develop`'s content alone. The lane's runner looks for them in a
+// gate's refusal, to end a snapshot batch frozen before that content; writer and reader share the one string.
+pub const AT_DEVELOP: &str = "answered only at develop's content, not this";
+
+// Compiles a pattern the source spells out, which therefore always compiles.
+#[must_use]
+pub fn re(pattern: &str) -> fancy_regex::Regex {
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+}
+
+// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+// The fingerprint of `parts`: 16 hex digits, a separator between the parts so that no two lists of them join into one text. The
+// answers already recorded hold it, so a change of its form would make every check owed again.
+#[must_use]
+pub fn digest(parts: &[&str]) -> String {
+    l7r_base::sha256::hex(parts.join("\x1f").as_bytes())
+        .chars()
+        .take(16)
+        .collect()
+}
 
 #[must_use]
 pub fn reply(stdout: String, stderr: String, code: i32) -> Reply {
@@ -84,7 +105,16 @@ pub fn read_text(path: &Path) -> std::io::Result<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{first_chars, flag, py_lines, read_text, reply};
+    use super::{digest, first_chars, flag, py_lines, read_text, reply};
+
+    // Catches a digest of another form, which would make every answer already recorded owed again, and two lists of parts that join
+    // into one text taken for the same.
+    #[test]
+    fn a_digest_keeps_its_form_and_its_parts_apart() {
+        assert_eq!(digest(&["abc"]), "ba7816bf8f01cfea");
+        assert_eq!(digest(&[]), "e3b0c44298fc1c14");
+        assert_ne!(digest(&["ab", "c"]), digest(&["a", "bc"]));
+    }
 
     #[test]
     fn the_shared_readers_read_as_python_reads() {

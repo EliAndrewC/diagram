@@ -17,8 +17,8 @@ use std::path::Path;
 use l7r_gate_research::record::items::{blocks, items, Item};
 
 use super::super::delta::Delta;
+use super::super::digest;
 use super::super::repo::read_universal;
-use super::super::units::digest;
 use super::{followed, refs, Modal};
 
 // The labels a new or relabeled item owes on: those `modal-form` judges. A GUESS or UNRESEARCHED item is a bullet on the Guesses tab and a

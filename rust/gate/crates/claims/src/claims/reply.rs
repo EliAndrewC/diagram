@@ -11,7 +11,7 @@ use serde_json::{json, Map, Value};
 pub use l7r_gate_process_claims::reply::{bare, parse_reply, VERDICT};
 
 use super::index::{field, is, Index};
-use crate::record::units::re;
+use crate::record::re;
 
 pub const FINDINGS: [&str; 5] = [
     "DRIFTED",

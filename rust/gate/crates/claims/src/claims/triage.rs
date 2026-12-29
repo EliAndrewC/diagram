@@ -20,7 +20,7 @@ use super::index::{code_kept, page_blocks, Cur, Index, PageMemo, Store, INDEX, Q
 use super::reply::bare;
 use crate::record::bundle::py_str;
 use crate::record::repo::{fail, git, Fail};
-use crate::record::units::{digest, re};
+use crate::record::{digest, re};
 
 // The page texts a snapshot was taken of, kept as git blobs in the clone: `{findings digest: blob sha}`.
 pub const BLOBS: &str = "claims-page-blobs.json";

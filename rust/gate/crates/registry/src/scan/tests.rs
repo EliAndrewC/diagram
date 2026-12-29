@@ -1,7 +1,7 @@
 // The two scans over a scratch tree holding every kind's modal file.
 
 use l7r_gate_core::checks::scratch;
-use l7r_gate_core::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 use super::{files, labels};
 use crate::testkit::modals;

@@ -12,7 +12,7 @@ use super::{
 use crate::claims::grammar::parse_claim;
 use crate::claims::tests::fixture;
 use crate::claims::units::Unit;
-use crate::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 fn unit(path: &str, qual: &str, kind: &str, lines: (usize, usize), blocks: &[&str]) -> Unit {
     Unit {

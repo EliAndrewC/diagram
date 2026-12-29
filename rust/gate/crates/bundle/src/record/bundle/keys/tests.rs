@@ -6,8 +6,9 @@ use serde_json::json;
 
 use super::*;
 use crate::record::bundle::tests::{args, held as scratch, state};
-use crate::record::testkit::{edit_everything, put};
+use crate::record::testkit::edit_everything;
 use crate::Reply;
+use l7r_gate_core::ci::fixtures::put;
 
 fn bundle(root: &Path, extra: &[&str]) -> Reply {
     let r = root.to_string_lossy().into_owned();
@@ -25,8 +26,8 @@ fn key_record(tag: &str) -> l7r_os::tempdir::TempDir {
         "<p>Write-up A (https://e.org/a).</p>\n",
     );
     put(&root, "research/questions/citations/0001-key.notes.html", "<li data-note=\"key-a-2\">\u{300c}a quoted passage of twenty letters\u{300d} - and \u{300c}short\u{300d} (translated; original: \u{300c}an original long enough to keep\u{300d}) \u{300c}https://example.org/a/long/link\u{300d} <!-- \u{300c}a session note of some length\u{300d} --></li><li data-note=\"key-ab\">x</li>");
-    let base = crate::record::testkit::commit(&root, "a pointer");
-    crate::record::testkit::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
+    let base = l7r_gate_core::ci::fixtures::commit_all(&root, "a pointer");
+    l7r_gate_core::ci::fixtures::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
     root
 }
 

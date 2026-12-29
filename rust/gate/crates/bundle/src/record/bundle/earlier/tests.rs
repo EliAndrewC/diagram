@@ -10,7 +10,7 @@ fn section(root: &Path, out: &Path, manifest: &str) -> Result<String, Fail> {
     section_in(&Rooted::with(root, &[]), out, manifest)
 }
 use crate::record::bundle::tests::{held as scratch, state};
-use crate::record::testkit::{commit, put};
+use l7r_gate_core::ci::fixtures::{commit_all, put};
 
 #[test]
 fn the_rounds_rulings_and_replies_of_a_unit() {
@@ -20,7 +20,7 @@ fn the_rounds_rulings_and_replies_of_a_unit() {
     assert_eq!(section(&root, &out, manifest).unwrap(), "");
     assert_eq!(super::section(&root, &out, manifest).unwrap(), "");
     put(&root, "specs/open/features/500-f/spec.md", "spec");
-    commit(&root, "the feature");
+    commit_all(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",
@@ -112,7 +112,7 @@ fn a_later_round_whose_last_bundle_was_not_kept_gets_no_change_section_and_reads
     let root = scratch("bundle-earlier-change");
     let out = root.join("out");
     put(&root, "specs/open/features/500-f/spec.md", "spec");
-    commit(&root, "the feature");
+    commit_all(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",
@@ -146,7 +146,7 @@ fn a_later_round_is_handed_every_change_since_what_the_last_round_was_bundled_a_
     let root = scratch("bundle-earlier-seen");
     let out = root.join("out");
     put(&root, "specs/open/features/500-f/spec.md", "spec");
-    commit(&root, "the feature");
+    commit_all(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",
@@ -212,7 +212,7 @@ fn a_later_round_pairs_a_change_on_a_split_s_target_page() {
     let root = scratch("bundle-earlier-split");
     let out = root.join("out");
     put(&root, "specs/open/features/500-f/spec.md", "spec");
-    commit(&root, "the feature");
+    commit_all(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",
@@ -259,7 +259,7 @@ fn a_later_round_with_no_kept_snapshot_says_at_its_head_that_it_judges_the_whole
     let root = scratch("bundle-earlier-scope");
     let out = root.join("out");
     put(&root, "specs/open/features/500-f/spec.md", "spec");
-    commit(&root, "the feature");
+    commit_all(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",
@@ -332,7 +332,7 @@ fn a_later_round_with_no_kept_snapshot_says_at_its_head_that_it_judges_the_whole
 fn a_ruling_in_the_unit_s_home_feature_is_shown_under_another() {
     let root = scratch("bundle-earlier-home");
     put(&root, "specs/open/features/500-f/spec.md", "spec");
-    commit(&root, "the feature");
+    commit_all(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",

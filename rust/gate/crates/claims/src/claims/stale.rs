@@ -24,8 +24,8 @@ use l7r_text::py_text::{collapse, strip};
 use l7r_text::pyjson::py_float;
 
 use super::units::{items, walked};
+use crate::record::re;
 use crate::record::repo::{git_out, read_text, Fail};
-use crate::record::units::re;
 
 const QUESTIONS: &str = "research/questions";
 static CITED: LazyLock<Regex> = LazyLock::new(|| re(r"research/questions/(\d{4})-"));

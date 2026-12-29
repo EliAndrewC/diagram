@@ -4,9 +4,8 @@ use super::{
     agent_units, choice_modal, cli, depiction_owed_by, earlier_units, find, fingerprints,
     modals_at, modals_now, owed, parse_tags, Modal, RevReader,
 };
-use crate::record::testkit::{
-    before_the_move, commit, git, held, move_map_data, put, record, DRAWING, PAGE, WELL,
-};
+use crate::record::testkit::{before_the_move, held, move_map_data, record, DRAWING, PAGE, WELL};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn strings(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
@@ -175,7 +174,7 @@ fn a_modal_file_that_is_not_utf8_is_refused_now_and_read_at_a_revision() {
     std::fs::write(root.join(WELL), b"About: \xff\n").unwrap();
     assert!(modals_now(&root, true).is_err());
     assert!(owed(&root, &base, "").is_err());
-    commit(&root, "an unreadable modal");
+    commit_all(&root, "an unreadable modal");
     let head = git(&root, &["rev-parse", "HEAD"]);
     assert_eq!(modals_at(&root, &head, true).unwrap().iter().count(), 4);
 }

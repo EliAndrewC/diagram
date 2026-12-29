@@ -133,7 +133,7 @@ pub(super) fn key(row: &Value) -> String {
         fields.shift_remove("judged");
         fields.shift_remove("task");
     }
-    l7r_gate_core::record::units::digest(&[&asked.to_string()])
+    l7r_gate_core::record::digest(&[&asked.to_string()])
 }
 
 // What a page tells past its row: the commands the row lacks, and the bytes it states where the page has outgrown them.

@@ -22,7 +22,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::units::{items, rel, rglob, walked, Unit};
-use crate::record::units::re;
+use crate::record::re;
 
 // The most of a unit's own file's functions a first bundle carries (a guess).
 pub const CALLEES_MAX: usize = 6;

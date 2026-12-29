@@ -28,8 +28,7 @@ const BUDGET: &str = "rust/gate/crates/trials/work-budget.json";
 // The label the backlog lists.
 const LABEL: &str = "UNRESEARCHED";
 // A stage's function, which marks the crate holding the stages.
-static STAGE_FN: LazyLock<Regex> =
-    LazyLock::new(|| crate::record::units::re(r"\bfn stage_[a-z_]+\b"));
+static STAGE_FN: LazyLock<Regex> = LazyLock::new(|| crate::record::re(r"\bfn stage_[a-z_]+\b"));
 
 // What `STAGE=` narrows the backlog to: a stage's own module and the stage crate's shared files (its driver), or a path glob over
 // the code files and pages.
@@ -89,7 +88,7 @@ fn glob(g: &str) -> Regex {
         }
     }
     out.push('$');
-    crate::record::units::re(&out)
+    crate::record::re(&out)
 }
 
 // An entry as a task holds it: its key, the file its task is filed for, and the guess drawn meanwhile.

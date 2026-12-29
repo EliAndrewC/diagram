@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use super::cli;
 use l7r_gate_core::checks::scratch;
-use l7r_gate_core::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()

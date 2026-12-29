@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::{change_size, finding, full_reasons, get, priced, py_eq, triage_price, Batch, Index};

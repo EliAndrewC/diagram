@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::{backfill_sections, path_text};
 use crate::claims::tests::{claims, commit_as_origin, fixture, fixture_with, record_all};
-use crate::record::testkit::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put};
 
 fn index(root: &Path) -> Value {
     serde_json::from_str(

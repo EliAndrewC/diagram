@@ -7,7 +7,7 @@ use crate::claims::carry::touches_engine;
 use crate::claims::report::delta_form_problems;
 use crate::claims::tests::{claims, commit_as_origin, fixture, record_all, split_buildings};
 use crate::claims::units::Unit;
-use crate::record::testkit::{commit, git, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 const LIB: &str = "rust/phases/src/lib.rs";
 const METHOD: &str = "rust/phases/src/lib.rs::Thing.m#method guess";
@@ -26,7 +26,7 @@ fn staged_below(tag: &str) -> (l7r_os::tempdir::TempDir, String) {
     record_all(&root);
     commit_as_origin(&root, "recorded");
     edit(&root, "a[1] + 42", "a[1] + 43");
-    commit(&root, "another task's staged batch");
+    commit_all(&root, "another task's staged batch");
     let base = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
     edit(&root, "x + GAP + y", "x + GAP + y * 1.0");
     (root, base)
@@ -101,7 +101,7 @@ fn a_section_the_work_edits_is_the_builder_s_and_one_edited_below_it_the_landing
         put(&root, doc, &edited);
         let (owed, out) = refused(&root, &[&format!("--delta-base={base}")]);
         assert!(owed.contains(&height), "{doc}: {out}");
-        commit(&root, "the same edit, staged by another task");
+        commit_all(&root, "the same edit, staged by another task");
         let below = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
         let (owed, out) = refused(&root, &[&format!("--delta-base={below}")]);
         assert!(owed.is_empty() && out.contains(&height), "{doc}: {out}");
@@ -115,7 +115,7 @@ fn at_a_hand_in_the_engine_and_the_form_problems_are_the_work_s() {
     let root = fixture("claims-hand-in-delta");
     edit(&root, "a[1] + 42", "a[1] + 43");
     put(&root, "a.rs", "x\n");
-    commit(&root, "another task's staged batch");
+    commit_all(&root, "another task's staged batch");
     let base = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
     put(&root, "b.rs", "x\n");
     let at = |f: &dyn Fn() -> bool| l7r_gate_core::delta_base::with(&base, f);

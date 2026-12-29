@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use crate::claims::tests::{claims, commit_as_origin, fixture, fixture_with, write_recorded};
 use crate::claims::units::all_rust_units;
-use crate::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 const INDEX: &str = "docs/generated/claims-index.json";
 const LIB: &str = "rust/phases/src/lib.rs";

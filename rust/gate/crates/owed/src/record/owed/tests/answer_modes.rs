@@ -8,8 +8,9 @@ use super::super::answers::{
     store, write_answer,
 };
 use super::run;
-use crate::record::testkit::{edit_everything, held, put, NOTES};
+use crate::record::testkit::{edit_everything, held, NOTES};
 use crate::record::units::Unit;
+use l7r_gate_core::ci::fixtures::put;
 
 // A record-format answer is refused without its result, a bundle or a reason and recorded with them, and an answer matching no owed
 // unit records nothing.

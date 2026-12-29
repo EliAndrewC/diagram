@@ -8,7 +8,7 @@ fn cli_(args: &[String], root: &std::path::Path) -> l7r_gate_core::Reply {
     cli(args, root).0
 }
 use l7r_gate_core::checks::scratch;
-use l7r_gate_core::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 const Q: &str = "research/questions";
 

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use super::{cli, Search, LOCK};
 use crate::checks::{scratch, TempDir};
-use crate::record::testkit::{commit, git, put};
+use crate::ci::fixtures::{commit_all, git, put};
 
 // A repository where `alpha` came in with the first commit, moved to another file and was said again; `beta` came in and went.
 fn world(tag: &str) -> TempDir {
@@ -14,15 +14,15 @@ fn world(tag: &str) -> TempDir {
     git(&dir, &["config", "user.email", "t@example.com"]);
     git(&dir, &["config", "user.name", "t"]);
     put(&dir, "old.txt", "alpha\n");
-    commit(&dir, "alpha comes in");
+    commit_all(&dir, "alpha comes in");
     put(&dir, "gone.txt", "beta\n");
-    commit(&dir, "beta comes in");
+    commit_all(&dir, "beta comes in");
     std::fs::remove_file(dir.join("old.txt")).unwrap();
     std::fs::remove_file(dir.join("gone.txt")).unwrap();
     put(&dir, "a [1].txt", "alpha\ngamma \"q\"\n");
-    commit(&dir, "alpha moved, beta gone, gamma in");
+    commit_all(&dir, "alpha moved, beta gone, gamma in");
     put(&dir, "b.txt", "alpha\n");
-    commit(&dir, "alpha said again");
+    commit_all(&dir, "alpha said again");
     dir
 }
 

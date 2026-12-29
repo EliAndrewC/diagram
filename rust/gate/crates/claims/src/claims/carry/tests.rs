@@ -10,7 +10,7 @@ use super::{
     spec_glob, target, tasks, touches_engine, TASK_NAMED,
 };
 use crate::claims::tests::{claims, commit_as_origin, fixture};
-use crate::record::testkit::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put};
 
 fn feature(root: &Path) {
     task_files(&root.join("specs/open/features/405-claims"), "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n\n- [ ] GM review (make gm-reviewed F=405) [lands-open]\n");

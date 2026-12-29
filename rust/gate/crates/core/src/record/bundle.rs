@@ -215,7 +215,7 @@ pub fn pyre(pattern: &str) -> fancy_regex::Regex {
             (c, _) => out.push(c),
         }
     }
-    crate::record::units::re(&out)
+    crate::record::re(&out)
 }
 
 // Every match of `pattern`, none overlapping, by its group `g` (0 for the whole match); a group that took no part is empty.

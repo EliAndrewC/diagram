@@ -9,8 +9,8 @@ use super::super::saved::save_live;
 use super::super::triage::{keep_sections, section_texts, SECTION_TEXTS};
 use super::super::units::sha;
 use super::Out;
+use crate::record::digest;
 use crate::record::repo::Fail;
-use crate::record::units::digest;
 
 // Every procedure-section claim re-keyed to its own line's fingerprint without owing it; how many.
 pub(super) fn backfill_sections(cur: &Cur, index: &mut Index, store: &mut Store) -> usize {

@@ -4,7 +4,8 @@ use std::collections::HashSet;
 
 use super::*;
 use crate::record::bundle::tests::held as scratch;
-use crate::record::testkit::{edit_everything, put};
+use crate::record::testkit::edit_everything;
+use l7r_gate_core::ci::fixtures::put;
 
 fn unit(slug: &str, occasion: &str) -> Unit {
     Unit {

@@ -4,7 +4,7 @@ use serde_json::json;
 
 use super::*;
 use crate::record::bundle::tests::held as scratch;
-use crate::record::testkit::{commit, git, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 // A fixture transcript's modified time, set. The spec rounds sort on it, and the kernel stamps writes made one after another from one
 // coarse clock tick, so a time left to the clock would tie or not by the machine's load.
@@ -208,7 +208,7 @@ fn a_review_units_verdict_record() {
     );
     put(&root, "specs/open/features/500-f/measurements.json", &json!({"m": {"subject": "building-review--inashiro", "verifies": ["F1"], "method": "probe"}, "n": 1}).to_string());
     put(&root, "pool/hamlets/inashiro/a.txt", "a");
-    commit(&root, "the sheet");
+    commit_all(&root, "the sheet");
     let full = review_verdicts(&root, &out, "building-review--inashiro").unwrap();
     assert!(
         full[1].contains("| x | building-review | inashiro |")

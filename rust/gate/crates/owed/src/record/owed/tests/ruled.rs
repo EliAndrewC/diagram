@@ -4,7 +4,8 @@
 
 use super::super::answers::{read_answer, store};
 use super::run;
-use crate::record::testkit::{commit, edit_everything, held, put, PAGE};
+use crate::record::testkit::{edit_everything, held, PAGE};
+use l7r_gate_core::ci::fixtures::{commit_all, put};
 
 const FEATURE: &str = "487-money";
 // A ruling's time past every fixture commit: the last commit at or before it is HEAD.
@@ -66,7 +67,7 @@ fn owed(root: &std::path::Path) -> Vec<String> {
 fn a_queue_s_accepts_answer_the_units_their_rounds_read_and_no_other() {
     let root = held("owed-ruled");
     edit_everything(&root);
-    commit(&root, "the queue's fixes");
+    commit_all(&root, "the queue's fixes");
     let before = owed(&root);
     let (format, quote, unread) = (
         "record-format:0094",
@@ -144,7 +145,7 @@ fn a_queue_s_accepts_answer_the_units_their_rounds_read_and_no_other() {
 fn a_unit_edited_since_its_ruling_stays_owed() {
     let root = held("owed-ruled-edited");
     edit_everything(&root);
-    commit(&root, "the fixes the round read");
+    commit_all(&root, "the fixes the round read");
     dispatched(
         &root,
         &[("record-format", "0094", &["record-format:0094"], 1500.0)],
@@ -203,7 +204,7 @@ fn no_ruling_of_the_queue_answers_nothing() {
 fn a_ruling_s_commit_is_worked_out_once_and_its_texts_are_not_kept() {
     let root = held("owed-ruled-once");
     edit_everything(&root);
-    commit(&root, "the queue's fixes");
+    commit_all(&root, "the queue's fixes");
     // a page edited since is read from its commit, which the count shows
     put(&root, PAGE, "edited since");
     let mut delta = crate::record::delta::Delta::new(&root);

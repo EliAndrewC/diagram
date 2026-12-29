@@ -6,11 +6,12 @@ use std::hash::{Hash, Hasher};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_base::sha256;
 use l7r_check_rounds::checks::pages::{read_page, words, Page};
 use l7r_os::html_text::unescape;
 use l7r_text::py_text::strip;
 use serde_json::{json, Value};
+
+use super::{digest, re};
 
 // The record's directory, its questions, and every directory of registry write-ups a check can be owed on.
 pub const QUESTIONS: &str = "research/questions";
@@ -18,19 +19,9 @@ pub const SOURCE_DIRS: [&str; 2] = [
     "research/sources/010-works-cited",
     "research/sources/040-uncited-works",
 ];
-// The words that open the line `record-owed --unanswered` prints for units answered only at `develop`'s content. The lane's runner
-// looks for them in a record gate's refusal, to end a snapshot batch frozen before that content; writer and reader share the one
-// string.
-pub const AT_DEVELOP: &str = "answered only at develop's content, not this";
 // An absence note's own words: it cites no page, so no source-reader round is owed on it.
 // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.absence_note_unread
 const ABSENCE: &str = "no publicly readable source";
-
-// Compiles a pattern the source spells out, which therefore always compiles.
-#[must_use]
-pub fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
-}
 
 static TAG: LazyLock<Regex> = LazyLock::new(|| re(r"<[^>]+>"));
 pub static NOTE: LazyLock<Regex> =
@@ -148,16 +139,6 @@ pub fn notes_in(text: &str) -> Vec<(String, String)> {
 #[must_use]
 pub fn originals_in(text: &str) -> Vec<(String, String)> {
     list_items(r#"<li data-orig=""#, text)
-}
-
-// The fingerprint of `parts`: 16 hex digits, a separator between the parts so that no two lists of them join into one text. The
-// answers already recorded hold it, so a change of its form would make every check owed again.
-#[must_use]
-pub fn digest(parts: &[&str]) -> String {
-    sha256::hex(parts.join("\x1f").as_bytes())
-        .chars()
-        .take(16)
-        .collect()
 }
 
 fn digest_of<S: AsRef<str>>(parts: &[S]) -> String {

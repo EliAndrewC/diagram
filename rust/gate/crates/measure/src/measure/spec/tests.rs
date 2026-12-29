@@ -26,7 +26,7 @@ fn an_unknown_measurement_is_refused_with_the_list() {
 #[test]
 fn a_raise_is_exit_one_with_what_it_printed_kept() {
     let dir = l7r_gate_core::ci::fixtures::no_repo("spec-raise");
-    l7r_gate_core::record::testkit::put(
+    l7r_gate_core::ci::fixtures::put(
         &dir,
         "pool/hamlets/a/a.json",
         r#"{"kosatsuba": [{"x": 0, "y": 0}], "wells": [{"x": 3, "y": 4}], "meta": {}}"#,

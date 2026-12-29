@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::record::units::AT_DEVELOP;
+use l7r_gate_core::record::AT_DEVELOP;
 
 use super::{git, held, put, run, store, units, write_answer};
 use crate::record::testkit::NOTES;
@@ -27,10 +27,10 @@ fn frozen_before(tag: &str) -> (crate::checks::TempDir, String) {
     let root = held(tag);
     let base = git(&root, &["rev-parse", "HEAD"]);
     put(&root, NOTES, &note("https://e.org/b"));
-    super::commit(&root, "the batch's content");
+    super::commit_all(&root, "the batch's content");
     git(&root, &["checkout", "-q", "-b", "develop"]);
     put(&root, NOTES, &note("https://e.org/c"));
-    super::commit(&root, "develop's fix");
+    super::commit_all(&root, "develop's fix");
     git(&root, &["checkout", "-q", "-"]);
     (root, base)
 }

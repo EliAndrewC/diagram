@@ -12,7 +12,7 @@ use serde_json::json;
 
 use super::*;
 use crate::record::bundle::tests::{args, held as scratch, state};
-use crate::record::testkit::{commit, git, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn feature(root: &Path) {
     put(
@@ -572,7 +572,7 @@ fn a_staged_edit_and_an_unstaged_one_are_both_in_the_edits_between_rounds() {
     put(&root, "plan.md", "the plan\n");
     put(&root, "notes.md", "the notes\n");
     git(&root, &["add", "-A"]);
-    commit(&root, "the plan");
+    commit_all(&root, "the plan");
     put(&root, "plan.md", "the plan, a decision reversed\n");
     git(&root, &["add", "-A"]);
     put(&root, "notes.md", "the notes, longer\n");

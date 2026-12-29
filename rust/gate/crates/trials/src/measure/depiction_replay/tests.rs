@@ -3,7 +3,8 @@
 use serde_json::{json, Value};
 
 use super::cli;
-use crate::record::testkit::{put, WELL};
+use crate::record::testkit::WELL;
+use l7r_gate_core::ci::fixtures::put;
 use l7r_os::tempdir::TempDir;
 
 fn git(root: &std::path::Path, args: &[&str]) {
@@ -134,7 +135,7 @@ fn an_edit_is_counted_on_both_sides_of_the_map_data_s_move() {
         &old,
         &text.replace("Depiction: ", "Depiction: Once. "),
     );
-    crate::record::testkit::commit(&root, "before");
+    l7r_gate_core::ci::fixtures::commit_all(&root, "before");
     crate::record::testkit::move_map_data(&root);
     assert_eq!(since(&root), json!(1));
     put(
@@ -142,6 +143,6 @@ fn an_edit_is_counted_on_both_sides_of_the_map_data_s_move() {
         WELL,
         &text.replace("Depiction: ", "Depiction: Twice. "),
     );
-    crate::record::testkit::commit(&root, "after");
+    l7r_gate_core::ci::fixtures::commit_all(&root, "after");
     assert_eq!(since(&root), json!(2));
 }

@@ -2,7 +2,7 @@
 
 use super::{citations, cli, draws, run, visible};
 use l7r_gate_core::checks::scratch;
-use l7r_gate_core::record::testkit::{commit, git, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 const Q: &str = "research/questions";
 
@@ -93,7 +93,7 @@ fn record() -> l7r_os::tempdir::TempDir {
     put(&root, ".tooling/logs/review-ledger/2026-12.md", "GUESS\n");
     put(&root, "ABOUT", "GUESS at the root\n");
     std::fs::write(root.join("blob.bin"), [0xff, 0x00]).unwrap();
-    commit(&root, "the record");
+    commit_all(&root, "the record");
     root
 }
 

@@ -6,7 +6,7 @@ use crate::claims::bundle::read_pages;
 use crate::claims::index::{current, load_map, owed, INDEX, QUESTIONS, STORE};
 use crate::claims::tests::{fixture, fixture_with, record_all};
 use crate::claims::units::{SOURCE_READS, TOKENIZED};
-use crate::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 use super::{in_flight_keys, owed_in, unit_file, unit_of, Owed};
 

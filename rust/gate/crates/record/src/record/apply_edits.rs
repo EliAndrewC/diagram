@@ -44,7 +44,7 @@ static EDIT: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static GLOSSARY: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_gate_core::record::units::re(
+    l7r_gate_core::record::re(
         r"(?m)^[ \t]*GLOSSARY[ \t]+(?P<term>[^|\n]+?)[ \t]*\|[ \t]*(?P<variants>[^|\n]*?)[ \t]*\|[ \t]*(?P<def>[^\n]+?)[ \t]*$",
     )
 });

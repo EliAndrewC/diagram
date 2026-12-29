@@ -6,7 +6,8 @@ use std::path::Path;
 use super::{apply, owed_links, with_links};
 use crate::record::modals::{depiction_fingerprint, modals_now, owed, Modal, DEPICTION_CHECK};
 use crate::record::owed::answers;
-use crate::record::testkit::{commit, git, held, put};
+use crate::record::testkit::held;
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 const PADDY: &str = "map-data/interactive/assets/modals/hamlet/paddy.md";
 const STRIP: &str = "map-data/interactive/assets/modals/choice/plot_size--strip.md";
@@ -35,7 +36,7 @@ fn scene(tag: &str) -> crate::checks::TempDir {
     put(&root, TARGET, TARGET_TEXT);
     put(&root, PADDY, &paddy(SOURCE));
     put(&root, STRIP, &strip());
-    commit(&root, "the split");
+    commit_all(&root, "the split");
     let head = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", &head]);
     root

@@ -12,9 +12,10 @@ use serde_json::{json, Map, Value};
 
 use super::args::{given_root, parse, Spec};
 use super::delta::Delta;
+use super::digest;
 use super::leaves::fragments_for;
 use super::repo::{read_universal, Fail};
-use super::units::{digest, notes_in, restored, stem_of, stored_table, Record};
+use super::units::{notes_in, restored, stem_of, stored_table, Record};
 use crate::Reply;
 
 mod answered;

@@ -10,7 +10,7 @@ use fancy_regex::Regex;
 
 use super::grammar::Claim;
 use super::index::Cur;
-use crate::record::units::re;
+use crate::record::re;
 
 // An account saying the code departs from a page.
 static DEPARTS: LazyLock<Regex> = LazyLock::new(|| {

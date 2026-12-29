@@ -15,8 +15,8 @@ use serde_json::{json, Map, Value};
 use super::args::{given_root, parse, Parsed, Spec};
 use super::modals::{self, Modal, DEPICTION_CHECK, FORM_CHECK, RESEARCH_AGENT, RESEARCH_CHECKS};
 use super::owed::{self, answered as is_answered, merge_base, read_answer, write_answer};
+use super::re;
 use super::repo::{fail, git, read_text, read_universal, Fail};
-use super::units::re;
 use crate::Reply;
 use change::Change;
 
@@ -402,7 +402,7 @@ fn unit_changes(
         if why.is_none() && !u.held.contains(path) {
             continue;
         }
-        let digest = super::units::digest(&[&format!(
+        let digest = super::digest(&[&format!(
             "{:?}",
             (
                 &c.pairs,

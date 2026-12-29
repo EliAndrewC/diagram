@@ -1,9 +1,8 @@
 // The one walk over several files, on a scratch repository.
 
 use super::touching;
-use crate::record::testkit::{
-    before_the_move, commit, git, held, move_map_data, put, record, WELL,
-};
+use crate::record::testkit::{before_the_move, held, move_map_data, record, WELL};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn names(of: &[&str]) -> Vec<String> {
     of.iter().map(|n| (*n).to_owned()).collect()
@@ -16,17 +15,17 @@ fn a_file_is_found_at_the_merge_that_resolved_it() {
     let main = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
     put(&root, "a.md", "base\n");
     put(&root, "b.md", "b\n");
-    let base = commit(&root, "base");
+    let base = commit_all(&root, "base");
     git(&root, &["checkout", "-q", "-b", "side"]);
     put(&root, "a.md", "theirs\n");
-    let theirs = commit(&root, "theirs");
+    let theirs = commit_all(&root, "theirs");
     git(&root, &["checkout", "-q", &main]);
     put(&root, "a.md", "ours\n");
-    let ours = commit(&root, "ours");
+    let ours = commit_all(&root, "ours");
     // the merge stops at the conflict, an exit `git` would panic on
     crate::record::repo::git(&root, &["merge", "-q", "--no-edit", "side"]);
     put(&root, "a.md", "resolved\n");
-    let merge = commit(&root, "merged");
+    let merge = commit_all(&root, "merged");
     let walked = touching(&root, &names(&["a.md", "b.md"]));
     let holds = |rev: &String| {
         let at = walked.iter().find(|t| t.rev == *rev).unwrap();

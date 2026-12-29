@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::{all_rust_units, doc_units, from_json, items, rglob, rust_units, section_blocks};
 use crate::claims::tests::{fixture, BUILDINGS, LIB};
-use crate::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 #[test]
 fn a_procedure_document_is_read_by_its_headings() {

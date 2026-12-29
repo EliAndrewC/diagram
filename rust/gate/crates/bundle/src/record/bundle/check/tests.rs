@@ -7,7 +7,8 @@ use serde_json::json;
 
 use super::*;
 use crate::record::bundle::tests::{args, held as scratch, state};
-use crate::record::testkit::{edit_everything, put};
+use crate::record::testkit::edit_everything;
+use l7r_gate_core::ci::fixtures::put;
 
 // The stand-in for the helpers: a fixed answer for each, or the one a test writes to `stub-answer.json`.
 pub(crate) fn stub_run(name: &str, args: &[String], root: &Path) -> Result<(i32, String), String> {
@@ -429,8 +430,8 @@ fn a_large_question_is_batched() {
         "research/questions/0094-trade.html",
         "<h2 id=\"t\">Trade</h2>\n<p>A claim.<sup data-note=\"n4\"></sup></p>\n<p>bare</p>\n",
     );
-    let base = crate::record::testkit::commit(&root, "big notes");
-    crate::record::testkit::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
+    let base = l7r_gate_core::ci::fixtures::commit_all(&root, "big notes");
+    l7r_gate_core::ci::fixtures::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
     put(&root, "research/questions/0094-trade.html", "<h2 id=\"t\">Trade</h2>\n<p>A claim.<sup data-note=\"n4\"></sup></p>\n<p>bare, changed</p>\n");
     let o = root.join("out").to_string_lossy().into_owned();
     put(&root, "out/MANIFEST.md", "stale");
@@ -495,7 +496,7 @@ fn the_rare_paths_of_a_question_bundle() {
             .contains("(none - every block and note predates this change")
     );
     let bare = crate::checks::scratch("bundle-check-nocommit");
-    crate::record::testkit::git_held(&bare);
+    l7r_gate_core::ci::fixtures::held(&bare, &["-b", "main"]);
     assert!(changed_section(&bare, &["x.notes.html".to_owned()])
         .unwrap()
         .contains("(none - "));
@@ -540,8 +541,8 @@ fn owed_notes_over_the_budget_are_batched() {
     };
     let notes = "research/questions/0094-trade.notes.html";
     put(&root, notes, &page("w"));
-    let base = crate::record::testkit::commit(&root, "big notes");
-    crate::record::testkit::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
+    let base = l7r_gate_core::ci::fixtures::commit_all(&root, "big notes");
+    l7r_gate_core::ci::fixtures::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
     put(&root, notes, &page("v"));
     let o = root.join("out").to_string_lossy().into_owned();
     let r = bundle(&root, &["0094", "--for", "quote-check", "--out", &o]);
@@ -651,7 +652,8 @@ fn a_quote_check_bundle_whose_quote_helper_fails() {
 // `develop`'s words already, bundles.
 #[test]
 fn a_tree_behind_develop_on_a_bundled_file_is_refused() {
-    use crate::record::testkit::{commit, git, PAGE};
+    use crate::record::testkit::PAGE;
+    use l7r_gate_core::ci::fixtures::{commit_all, git};
     let root = scratch("bundle-check-behind");
     edit_everything(&root);
     let dev = root.join("dev-tree");
@@ -661,13 +663,13 @@ fn a_tree_behind_develop_on_a_bundled_file_is_refused() {
         &["worktree", "add", "-q", "-b", "develop", &d, "HEAD"],
     );
     put(&dev, "README.md", "elsewhere\n");
-    let _ = commit(&dev, "develop moves elsewhere");
+    let _ = commit_all(&dev, "develop moves elsewhere");
     let o = root.join("out").to_string_lossy().into_owned();
     let elsewhere = bundle(&root, &["0094", "--out", &o, "--no-quotes"]);
     assert_eq!((elsewhere.code, elsewhere.stderr.as_str()), (0, ""));
     let took = "<h2 id=\"t\">Trade routes</h2>\n<p>Develop's words.</p>\n";
     put(&dev, PAGE, took);
-    let _ = commit(&dev, "develop edits the page");
+    let _ = commit_all(&dev, "develop edits the page");
     let behind = bundle(&root, &["0094", "--out", &o, "--no-quotes"]);
     assert_eq!(behind.code, 1);
     assert!(behind.stderr.contains("check-bundle: REFUSED - this tree lacks develop's tip for 1 file it bundles: research/questions/0094-trade.html"), "{}", behind.stderr);

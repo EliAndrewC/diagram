@@ -4,7 +4,7 @@
 use super::{core, values};
 use crate::claims::context::Tables;
 use crate::claims::units::{all_rust_units, rust_core, Unit};
-use crate::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 const LIB: &str = "use crate::far::FAR;
 // Research: the gap - NONE: plumbing

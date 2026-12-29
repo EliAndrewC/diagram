@@ -186,7 +186,7 @@ fn bundle_feature_line(root: &Path, named: &str) -> Result<Option<String>, ()> {
 // A bundle directory's name from what it bundles: lowercased, each run of characters other than `a-z` and `0-9` made one `-`, its
 // last 60 characters kept.
 fn bundle_slug(named: &str) -> String {
-    let slug = crate::record::units::re("[^a-z0-9]+")
+    let slug = crate::record::re("[^a-z0-9]+")
         .replace_all(&named.to_lowercase(), "-")
         .trim_matches('-')
         .to_owned();

@@ -8,7 +8,8 @@ use serde_json::json;
 
 #[cfg(test)]
 use super::*;
-use crate::record::testkit::{self, put, record};
+use crate::ci::fixtures::put;
+use crate::record::testkit::{self, record};
 
 // The testkit's record with what the modal bundles read besides: the style guide, the variant index, the knob registry and the
 // choices table.

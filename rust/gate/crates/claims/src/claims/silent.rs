@@ -17,8 +17,8 @@ use serde_json::{json, Map, Value};
 
 use super::index::{load_map, save_store};
 use super::reply::{bare, VERDICT};
+use crate::record::re;
 use crate::record::repo::Fail;
-use crate::record::units::re;
 
 // The searches a tree has asked for and not yet seen read: `{a claim's key, or an outside line's file: [pages]}`, a file of
 // that tree's own git directory ([`kept_at`]).

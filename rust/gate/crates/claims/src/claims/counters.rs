@@ -32,8 +32,8 @@ use super::commands::Out;
 use super::grammar::Claim;
 use super::index::{body_of, owed, Cur, Index, Store, CODE_TRIAGE, QUESTIONS};
 use super::units::{items, Unit};
+use crate::record::re;
 use crate::record::repo::{git_show, read_text, Fail};
-use crate::record::units::re;
 
 // What a claim cleared by the counter-only rule records.
 const COUNTER_CLEARED: &str = "counter-only (feature 446)";

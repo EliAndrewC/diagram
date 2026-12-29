@@ -24,7 +24,7 @@ use super::index::{
 };
 use super::units::items;
 use crate::record::repo::{fail, git, read_text, Fail};
-use crate::record::units::{digest, re};
+use crate::record::{digest, re};
 
 // The questions' part's answer: the numbered blocks, the snapshots, the pages read.
 type Cited = (Map<String, Value>, Map<String, Value>, PageMemo);

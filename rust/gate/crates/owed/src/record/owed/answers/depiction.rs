@@ -12,8 +12,8 @@ use serde_json::Value;
 use super::{answered, read_answer};
 use crate::record::history::touching;
 use crate::record::modals::{self, Modal};
+use crate::record::re;
 use crate::record::repo::{cat_blobs, universal, Fail};
-use crate::record::units::re;
 
 static LINE_NUMBERED: LazyLock<Regex> = LazyLock::new(|| re(r":\d+$"));
 

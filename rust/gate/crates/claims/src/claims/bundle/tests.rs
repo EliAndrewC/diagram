@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use super::{bundle, changed_lines, mark_changed};
 use crate::claims::index::current;
 use crate::claims::tests::{claims, fixture};
-use crate::record::testkit::{commit, git, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 #[test]
 fn the_lines_a_delta_changed_are_marked() {
@@ -21,7 +21,7 @@ fn the_lines_a_delta_changed_are_marked() {
     )
     .unwrap();
     put(&root, "rust/phases/src/new.rs", "pub fn n() {}\n");
-    commit(&root, "changed");
+    commit_all(&root, "changed");
     std::fs::remove_file(root.join("map-data/buildings/drawing.md")).unwrap();
     let got = changed_lines(&root, "origin/main");
     assert_eq!(got["rust/phases/src/lib.rs"], HashSet::from([15, 16, 17]));

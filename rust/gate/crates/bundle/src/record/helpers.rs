@@ -30,7 +30,7 @@ use crate::Reply;
 
 // What a report's default file name may not hold.
 static UNSAFE: std::sync::LazyLock<fancy_regex::Regex> =
-    std::sync::LazyLock::new(|| crate::record::units::re(r"[^A-Za-z0-9.-]+"));
+    std::sync::LazyLock::new(|| crate::record::re(r"[^A-Za-z0-9.-]+"));
 
 // The environment `source_pages` reads its ledger's context from: the process's.
 #[cfg(not(test))]

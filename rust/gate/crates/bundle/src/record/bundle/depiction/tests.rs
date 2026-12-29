@@ -8,7 +8,8 @@ use super::*;
 use crate::record::bundle::modal::{bundle, Ask};
 use crate::record::bundle::tests::held as scratch;
 use crate::record::bundle::Run;
-use crate::record::testkit::{commit, git, put, WELL};
+use crate::record::testkit::WELL;
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 const POOL_PAGE: &str = "<svg viewBox=\"0 0 9 9\"><g class=\"f k\" data-k=\"well\"><rect x=\"1\" y=\"2\" width=\"3\" stroke-width=\"9\"/><circle cx=\"4\" cy=\"5\" r=\"6\"/></g><g class=\"f o\" data-k=\"o\"><rect x=\"9\"/></g></svg>";
 
@@ -193,7 +194,7 @@ fn the_candidates_at_the_merge_base_and_the_geometry() {
         "research/questions/0095-other.drawing.html",
         "<h2>o</h2>",
     );
-    commit(&root, "base form");
+    commit_all(&root, "base form");
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     put(
         &root,
@@ -274,6 +275,6 @@ fn the_rare_paths_of_a_depiction_bundle() {
     };
     assert!(drawing_candidates(&root, &fresh).unwrap().is_empty());
     let bare = crate::checks::scratch("depiction-nocommit");
-    crate::record::testkit::git_held(&bare);
+    l7r_gate_core::ci::fixtures::held(&bare, &["-b", "main"]);
     assert!(drawing_candidates(&bare, &fresh).unwrap().is_empty());
 }

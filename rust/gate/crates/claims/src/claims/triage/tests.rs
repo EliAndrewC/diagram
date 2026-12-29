@@ -8,7 +8,7 @@ use serde_json::{json, Map, Value};
 use super::{checked_at, keep_texts, kept_text, record_triage, removed_words, triage_bundle, vet};
 use crate::claims::index::{current, load_map};
 use crate::claims::tests::{commit_as_origin, fixture, record_all, write_recorded};
-use crate::record::testkit::{commit, git, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 // The fixture recorded, then a page, a section and three units changed, and the index and snapshots as a
 // triage reads them: (root, index, store).
@@ -195,7 +195,7 @@ fn a_page_s_snapshot_is_kept_and_its_removed_words_found() {
     let plain = crate::checks::scratch("claims-triage-plain");
     assert_eq!(keep_texts(&plain, &units).unwrap(), 0);
     assert_eq!(kept_text(&plain, &fp).unwrap(), "");
-    let second = crate::record::units::digest(&["A second block."]);
+    let second = crate::record::digest(&["A second block."]);
     put(
         &root,
         "research/questions/0001-gap.html",
@@ -221,9 +221,9 @@ fn a_page_s_snapshot_is_kept_and_its_removed_words_found() {
         "docs/generated/claims-index.json",
         "{\"k\": {\"code\": \"c\"}}",
     );
-    commit(&root, "index");
+    commit_all(&root, "index");
     put(&root, "docs/generated/claims-index.json", "{");
-    commit(&root, "broken index");
+    commit_all(&root, "broken index");
     let (mut seen, mut log) = (HashMap::new(), None);
     let at = checked_at(&root, "k", "c", &mut seen, &mut log);
     assert_eq!(at, git(&root, &["rev-parse", "HEAD~1"]));
@@ -797,7 +797,7 @@ fn a_section_snapshot_s_words_live_in_the_repository_so_another_clone_forces_not
 // whose words do not hash to its digest, is not read.
 #[test]
 fn the_section_words_are_pruned_to_the_named_snapshots_one_line_a_block() {
-    use crate::record::units::digest;
+    use crate::record::digest;
     // no repository: git's answer to that is given in memory
     let _elsewhere = l7r_os::testkit::git::elsewhere();
     let dir = l7r_os::tempdir::TempDir::new("claims-section-words");
@@ -857,14 +857,14 @@ fn the_section_words_are_pruned_to_the_named_snapshots_one_line_a_block() {
 // an earlier answer, and that answer's snapshot was named, and its words kept, when it was recorded.
 #[test]
 fn a_pruned_block_s_words_are_found_in_the_kept_words_history() {
-    use crate::record::units::digest;
+    use crate::record::digest;
     let root = fixture("claims-section-words-history");
     let (a, b) = ("A row never committed.", "B row never committed.");
     let line = |w: &str| format!("{{\"block\": \"{}\", \"words\": \"{w}\"}}\n", digest(&[w]));
     put(&root, super::kept::SECTION_WORDS, &(line(a) + &line(b)));
-    commit(&root, "the kept words");
+    commit_all(&root, "the kept words");
     put(&root, super::kept::SECTION_WORDS, "");
-    commit(&root, "pruned");
+    commit_all(&root, "pruned");
     let want: HashSet<String> = [digest(&[a]), digest(&[b]), digest(&["never kept"])].into();
     let got = super::section_words(&root, "map-data/buildings/drawing.md", "Walls", &want);
     assert_eq!(got.values().collect::<Vec<_>>().len(), 2);
@@ -878,9 +878,9 @@ fn a_pruned_block_s_words_are_found_in_the_kept_words_history() {
     let c = "C row, kept at the old path.";
     let old = l7r_text::logs_dir::before(super::kept::SECTION_WORDS).unwrap();
     put(&root, &old, &line(c));
-    commit(&root, "kept before the move");
+    commit_all(&root, "kept before the move");
     std::fs::remove_file(root.join(&old)).unwrap();
-    commit(&root, "moved");
+    commit_all(&root, "moved");
     let one: HashSet<String> = [digest(&[c])].into();
     let got = super::section_words(&root, "docs/guidance/maps/buildings.md", "Walls", &one);
     assert_eq!(got[&digest(&[c])], c);
@@ -890,10 +890,10 @@ fn a_pruned_block_s_words_are_found_in_the_kept_words_history() {
 // commit with the document whole.
 #[test]
 fn a_split_document_s_removed_words_are_found_in_its_parts_history() {
-    use crate::record::units::digest;
+    use crate::record::digest;
     let root = fixture("claims-section-words-split");
     crate::claims::tests::split_buildings(&root);
-    commit(&root, "split");
+    commit_all(&root, "split");
     let part = root.join("map-data/buildings/drawing/part-1.md");
     let text = std::fs::read_to_string(&part).unwrap();
     put(
@@ -901,7 +901,7 @@ fn a_split_document_s_removed_words_are_found_in_its_parts_history() {
         "map-data/buildings/drawing/part-1.md",
         &text.replace("Walls stand.", "Walls stand tall."),
     );
-    commit(&root, "the part alone");
+    commit_all(&root, "the part alone");
     let want: HashSet<String> = [digest(&["Walls stand tall."])].into();
     let got = super::section_words(&root, "map-data/buildings/drawing.md", "Walls", &want);
     assert_eq!(got.values().collect::<Vec<_>>(), ["Walls stand tall."]);

@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use l7r_text::py_text::{collapse, is_space, strip};
 
-use crate::record::units::re;
+use crate::record::re;
 
 // The classes that a backing may open with; some also take question files.
 pub const CLASSES: [&str; 6] = [

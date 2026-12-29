@@ -13,9 +13,8 @@ use super::answers::{keep_parts, store_given};
 use super::{cli, read_at, units, FAMILIES};
 
 use crate::record::modals;
-use crate::record::testkit::{
-    commit, edit_everything, git, git_held, held, held_at, put, PAGE, WELL,
-};
+use crate::record::testkit::{edit_everything, held, held_at, PAGE, WELL};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn run(root: &Path, args: &[&str]) -> crate::Reply {
     let mut all = vec!["--root".to_owned(), root.to_string_lossy().into_owned()];
@@ -116,7 +115,7 @@ fn a_skipped_family_takes_out_its_checks_and_no_other() {
 fn the_listing_between_two_revisions_and_its_refusals() {
     let root = listed("owed-listing-between");
     let base = git(&root, &["rev-parse", "HEAD"]);
-    commit(&root, "edits");
+    commit_all(&root, "edits");
     let between = run(&root, &["--between", &base, "HEAD"]);
     assert!(between.stdout.contains("record-format:0094") && !between.stdout.contains("modal-"));
     assert_eq!(run(&root, &["--bogus"]).code, 2);
@@ -347,7 +346,7 @@ fn well_redrawn(tag: &str) -> (crate::checks::TempDir, Vec<modals::Modal>) {
     let root = checkout_at(&base);
     edit_everything(&root);
     put(&root, WELL, "Name: Well\nAbout: A well in the yard.\n\nIt is deep.\nGuesses: - a guess\n  continued\n- another\nEntry: research/questions/0094-trade.html\nDepiction: Drawn square now.\nDrawing: research/questions/0094-trade.drawing.html\n");
-    commit(&root, "the well redrawn");
+    commit_all(&root, "the well redrawn");
     std::fs::create_dir_all(store(&root)).unwrap();
     let now = modals::modals_now(&root, true).unwrap();
     (base, now)
@@ -526,7 +525,7 @@ fn the_store_with_the_test_variable_given() {
 fn a_record_with_no_commit_and_the_seams_noise() {
     // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = crate::checks::scratch("owed-nocommit");
-    git_held(&root);
+    l7r_gate_core::ci::fixtures::held(&root, &["-b", "main"]);
     put(
         &root,
         "research/questions/0094-trade.html",
@@ -813,10 +812,10 @@ fn an_answer_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
         &["update-ref", "refs/remotes/origin/main", base.trim()],
     );
     put(&root, file, "// as the answer's build held it\n");
-    let _ = commit(&root, "the landing's commit of it, unchanged");
+    let _ = commit_all(&root, "the landing's commit of it, unchanged");
     let then = git(&root, &["rev-parse", &format!("HEAD:{file}")]);
     put(&root, file, "// a later fix of the same landing\n");
-    let _ = commit(&root, "the landing's later commit");
+    let _ = commit_all(&root, "the landing's later commit");
     edit_everything(&root);
     let rows = units(&root, None, None, &FAMILIES, "").unwrap();
     let rf = rows

@@ -1,6 +1,6 @@
 // A claim on a tagged item is held to its tag, and changing its class to match moves no fingerprint.
 
-use l7r_gate_core::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 use super::{check, disagreements};
 use crate::claims::grammar::parse_claim;

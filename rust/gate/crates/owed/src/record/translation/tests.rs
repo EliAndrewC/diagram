@@ -1,7 +1,8 @@
 // The translated quotations a delta owes, read in process by the `research` crate.
 
 use super::{cli, language_of, owed, owed_in, report};
-use crate::record::testkit::{commit, edit_everything, git, held, put, PAGE};
+use crate::record::testkit::{edit_everything, held, PAGE};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 use std::os::unix::fs::PermissionsExt as _;
 
 fn args(list: &[&str]) -> Vec<String> {
@@ -57,7 +58,7 @@ fn a_pair_the_base_holds_is_owed_no_more() {
     let root = held("translation-kept");
     translated(&root);
     let rows = owed(&root).unwrap();
-    let kept = commit(&root, "the pairs");
+    let kept = commit_all(&root, "the pairs");
     git(&root, &["update-ref", "refs/remotes/origin/main", &kept]);
     assert!(owed(&root).unwrap().is_empty());
     let notes = root.join("research/questions/0094-trade.notes.html");
@@ -66,7 +67,7 @@ fn a_pair_the_base_holds_is_owed_no_more() {
     assert_eq!(cli(&args(&["--root", &r0])).code, 1);
     std::fs::set_permissions(&notes, std::fs::Permissions::from_mode(0o644)).unwrap();
     git(&root, &["update-ref", "-d", "refs/remotes/origin/main"]);
-    commit(&root, "no base");
+    commit_all(&root, "no base");
     assert_eq!(owed(&root).unwrap().len(), rows.len());
     std::fs::write(
         root.join(".git/record-checks/translation-pairs.json"),
@@ -101,7 +102,7 @@ fn a_pair_changed_since_its_answer_is_owed_though_the_base_holds_it() {
         "translation-check:0094#gloss",
     );
     let (read, glossed) = (fp(&root, t).unwrap(), fp(&root, g).unwrap());
-    commit(&root, "the pairs");
+    commit_all(&root, "the pairs");
     let s = store(&root);
     // a gloss answered at the words committed: its unit reads the page beside the notes, so its walk reads three names
     write_answer(&s, g, &glossed, "1 pair: 1 FAITHFUL", None).unwrap();
@@ -126,7 +127,7 @@ fn a_pair_changed_since_its_answer_is_owed_though_the_base_holds_it() {
         PAGE,
         &page.replace("More here.", "More \u{6728} (ki, \"timber\") here."),
     );
-    let landed = commit(&root, "translations fixed after their check")
+    let landed = commit_all(&root, "translations fixed after their check")
         .trim()
         .to_owned();
     git(&root, &["update-ref", "refs/remotes/origin/main", &landed]);
@@ -165,7 +166,7 @@ fn a_note_an_edit_makes_stale_is_found_in_the_history_kept_from_before_it() {
         "<h2>Other</h2>\n<p>A wall.<sup class=\"fn\" data-note=\"o\"></sup></p>\n",
     );
     let owed_now = units(&root, None, None, &["translation"], "").unwrap();
-    commit(&root, "the pairs");
+    commit_all(&root, "the pairs");
     let s = store(&root);
     for slug in ["translation-check:0094#t", "translation-check:0095#o"] {
         let unit = owed_now.iter().find(|u| u.slug == slug).unwrap();
@@ -176,7 +177,7 @@ fn a_note_an_edit_makes_stale_is_found_in_the_history_kept_from_before_it() {
     let trade = TRANSLATED.replace("the hedges", "the hedge rows");
     put(&root, "research/questions/0094-trade.notes.html", &trade);
     put(&root, other, &mended);
-    let landed = commit(&root, "mended").trim().to_owned();
+    let landed = commit_all(&root, "mended").trim().to_owned();
     git(&root, &["update-ref", "refs/remotes/origin/main", &landed]);
     put(&root, other, note);
     let mut delta = Delta::new(&root);
@@ -254,7 +255,7 @@ fn a_tree_that_is_no_repository_and_a_root_that_is_not_there() {
 fn a_quotation_copied_into_another_note_is_owed_there() {
     let root = held("translation-copied");
     translated(&root);
-    let kept = commit(&root, "the pairs");
+    let kept = commit_all(&root, "the pairs");
     git(&root, &["update-ref", "refs/remotes/origin/main", &kept]);
     assert!(owed(&root).unwrap().is_empty());
     let other = "research/questions/0095-other.notes.html";

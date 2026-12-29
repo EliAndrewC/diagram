@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::Transcripts;
-use crate::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 #[test]
 fn the_file_a_dispatch_names_is_opened_and_nothing_is_listed() {

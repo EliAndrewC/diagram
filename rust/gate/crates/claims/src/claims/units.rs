@@ -13,8 +13,8 @@ use serde_json::Value;
 pub use l7r_gate_process_claims::items::{items, section_blocks, sha, splitlines, Item, COMMENT};
 
 use super::grammar::{claims_of, lstrip, parse_claim, Claim};
+use crate::record::re;
 use crate::record::repo::Fail;
-use crate::record::units::re;
 
 // What a claim sits on, a Rust item or a procedure section, with its claims (its own, or its module's inherited) and the
 // fingerprint of its code or text (`core`).

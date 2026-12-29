@@ -2,36 +2,10 @@
 // that cannot be made panics, which fails the test that asked for it.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::LazyLock;
 
 use crate::ci::fixtures::kept::Kept;
-
-#[expect(
-    clippy::must_use_candidate,
-    reason = "a fixture runs git for what it does; most callers drop what it printed"
-)]
-pub fn git(dir: &Path, args: &[&str]) -> String {
-    let out = crate::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap();
-    assert!(out.status.success());
-    String::from_utf8_lossy(&out.stdout).trim().to_owned()
-}
-
-pub fn put(root: &Path, rel: &str, text: &str) {
-    let p = root.join(rel);
-    std::fs::create_dir_all(p.parent().unwrap()).unwrap();
-    std::fs::write(p, text).unwrap();
-}
-
-#[expect(
-    clippy::must_use_candidate,
-    reason = "a fixture commits for what it does; most callers drop the commit it names"
-)]
-pub fn commit(root: &Path, msg: &str) -> String {
-    git(root, &["add", "-A"]);
-    git(root, &["commit", "-qm", msg, "--allow-empty"]);
-    git(root, &["rev-parse", "HEAD"])
-}
+use crate::ci::fixtures::{commit_all, git, held as held_in_memory, put};
 
 // The map data's folder of `root` put where a revision from before its move holds it, and committed: the commit. A test of that time
 // starts here, and [`move_map_data`] brings the folder back.
@@ -39,13 +13,13 @@ pub fn before_the_move(root: &Path) -> String {
     let old = root.join(old_name());
     std::fs::create_dir_all(old.parent().unwrap()).unwrap();
     std::fs::rename(root.join("map-data"), old).unwrap();
-    commit(root, "the map data where it was")
+    commit_all(root, "the map data where it was")
 }
 
 // The folder [`before_the_move`] put at its old place, moved to its own and committed: the commit.
 pub fn move_map_data(root: &Path) -> String {
     std::fs::rename(root.join(old_name()), root.join("map-data")).unwrap();
-    commit(root, "the map data moved")
+    commit_all(root, "the map data moved")
 }
 
 fn old_name() -> String {
@@ -88,16 +62,11 @@ pub fn held(tag: &str) -> crate::checks::TempDir {
 #[must_use]
 pub fn held_at(root: &Path) -> PathBuf {
     std::fs::create_dir_all(root).unwrap();
-    git_held(root);
+    held_in_memory(root, &["-b", "main"]);
     fill(root);
-    let base = commit(root, "base");
+    let base = commit_all(root, "base");
     git(root, &["update-ref", "refs/remotes/origin/main", &base]);
     root.to_path_buf()
-}
-
-// An empty repository held in memory at `root`, on `main`.
-pub fn git_held(root: &Path) {
-    l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
 }
 
 fn make(root: &Path) {
@@ -109,7 +78,7 @@ fn make(root: &Path) {
     text.push_str("[user]\n\temail = t@example.org\n\tname = t\n[commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n");
     std::fs::write(&config, text).unwrap();
     fill(root);
-    let base = commit(root, "base");
+    let base = commit_all(root, "base");
     // origin/main as a loose ref written by hand, which saves a git process: `update-ref` would write no more in a fresh repository
     // of git's default ref backend
     put(root, ".git/refs/remotes/origin/main", &format!("{base}\n"));
@@ -196,4 +165,43 @@ pub fn edit_everything(root: &Path) {
         "<p>New.</p>\n",
     );
     put(root, "map-data/interactive/assets/modals/sheet/well.md", "Name: Sheet well\nAbout: A sheet's well, changed.\nEntry: research/questions/0095-other.html\n");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{before_the_move, edit_everything, move_map_data, record, PAGE, WELL};
+    use crate::record::repo::{cat_blobs, git_show};
+
+    #[test]
+    fn a_record_s_edits_are_written() {
+        let root = record("kit-record");
+        edit_everything(&root);
+        let new = root.join("research/sources/040-uncited-works/20501-key-c.html");
+        assert!(std::fs::read_to_string(new).unwrap().contains("New."));
+    }
+
+    // A file of the map data's folder is read at a commit from before its move and at one after it, by either name. Catches a base that
+    // reads as empty once the folder has moved, so that every pop-up looks new.
+    #[test]
+    fn a_map_data_file_is_read_on_both_sides_of_its_move() {
+        let root = record("repo-map-data");
+        let before = before_the_move(&root);
+        let after = move_map_data(&root);
+        let (before, old) = (before.trim(), l7r_text::data_dir::other(WELL).unwrap());
+        let text = git_show(&root, before, WELL).unwrap();
+        assert!(!text.is_empty());
+        for (rev, path) in [(before, old.as_str()), (&after, WELL), (&after, &old)] {
+            let got = git_show(&root, rev, path);
+            assert_eq!(got.as_ref(), Some(&text), "{rev} {path}");
+        }
+        let asked = [
+            format!("{after}:{WELL}"),
+            format!("{after}:map-data/none.md"),
+            format!("{after}:{PAGE}"),
+            format!("{before}:{WELL}"),
+        ];
+        let read = cat_blobs(&root, &asked);
+        assert_eq!((&read[0], &read[3], read[1].as_str()), (&text, &text, ""));
+        assert!(read[2].contains("Trade"));
+    }
 }

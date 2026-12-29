@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use l7r_gate_core::checks::scratch;
-use l7r_gate_core::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 use super::{resolve, restated, Pages};
 use crate::about::{about_feature, parse_explanation, FeatureClass};

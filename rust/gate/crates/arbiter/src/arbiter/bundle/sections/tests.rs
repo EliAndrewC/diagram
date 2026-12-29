@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 
 use super::*;
 use crate::record::bundle::tests::{held as scratch, state};
-use crate::record::testkit::{commit, git, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn assert_close(a: f64, b: f64) {
     assert!((a - b).abs() < 1e-9);
@@ -142,7 +142,7 @@ fn the_capped_round_cause() {
     assert!(lines[1].contains("the record's owed list could not be read"));
     give(Ok(Vec::new()));
     git(&root, &["add", "-A"]);
-    commit(&root, "now committed");
+    commit_all(&root, "now committed");
     let lines =
         capped_round_cause(&root, &out, ("quote-check", "q:0094"), &files, 1.0, &[]).unwrap();
     assert!(lines[2].contains(" now committed"));
@@ -253,7 +253,7 @@ fn the_round_counters() {
             && round_counter(&root, "u")[0].contains("Rounds counted after it: 3 of the 3 kept")
     );
     task_files(&root.join("specs/open/features/500-f"), "x");
-    let at = commit(&root, "landed");
+    let at = commit_all(&root, "landed");
     git(&root, &["update-ref", "refs/remotes/origin/main", &at]);
     let counted = &round_counter(&root, "u")[0];
     assert!(
@@ -273,7 +273,7 @@ fn the_round_counters() {
     let kept = json!({home: {"u": ["u@0", "u@99999999999"]}}).to_string();
     put(&root, ".git/review-rounds.json", &kept);
     put(&root, "specs/closed/standalone-tasks/S1.md", "x");
-    let at = commit(&root, "S1 finished");
+    let at = commit_all(&root, "S1 finished");
     git(&root, &["update-ref", "refs/remotes/origin/main", &at]);
     let counted = &round_counter(&root, "u")[0];
     assert!(counted.contains("1 of the 2 kept - u@99999999999"));
@@ -321,7 +321,7 @@ fn the_red_gates() {
             && text.contains("a run without a commit")
     );
     put(&root, "x.txt", "x");
-    let next = commit(&root, "next");
+    let next = commit_all(&root, "next");
     assert_eq!(
         between(&root, &json!({"commit": head}), &json!({"commit": next}))[0],
         format!("  between {head} and {next}:")
@@ -336,7 +336,7 @@ fn the_red_gates() {
     for n in 0..40 {
         put(&root, &format!("big{n}.txt"), &"line\n".repeat(40));
     }
-    let big = commit(&root, "big");
+    let big = commit_all(&root, "big");
     assert!(
         between(&root, &json!({"commit": next}), &json!({"commit": big}))[0]
             .contains("its stat alone")

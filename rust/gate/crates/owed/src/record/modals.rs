@@ -17,7 +17,8 @@ use l7r_gate_research::record::items;
 
 use super::delta::Delta;
 use super::repo::{cat_blobs, git, git_show, read_text, read_universal, Fail};
-use super::units::{digest, re, Keyed};
+use super::units::Keyed;
+use super::{digest, re};
 use reads::Reads;
 
 // Where the modals of the registry's kinds are (`l7r_gate_registry::kinds`), to name where no file of a modal is known.

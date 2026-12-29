@@ -2,8 +2,8 @@
 
 use super::{carried, gm_reviews};
 use crate::claims::tests::fixture;
-use crate::record::testkit::{git, put};
 use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{git, put};
 
 // Asserts LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers.
 #[test]

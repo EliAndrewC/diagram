@@ -6,8 +6,9 @@ use std::process::{Command, ExitStatus, Output};
 use super::Delta;
 use crate::record::repo::git;
 use crate::record::testkit::{
-    before_the_move, commit, edit_everything, held, move_map_data, put, record, PAGE, WELL,
+    before_the_move, edit_everything, held, move_map_data, record, PAGE, WELL,
 };
+use l7r_gate_core::ci::fixtures::{commit_all, put};
 
 mod e2e;
 
@@ -71,7 +72,7 @@ fn the_shared_diff_prints_what_each_narrow_diff_printed() {
         .changed(base, None, &pages)
         .unwrap()
         .contains("0094-trade.html\n"));
-    let head = commit(&root, "moved");
+    let head = commit_all(&root, "moved");
     assert_eq!(
         delta.changed(base, Some(&head), &pages).unwrap(),
         narrow(&root, base, Some(&head), &pages)
@@ -134,7 +135,7 @@ fn a_file_read_from_the_tree_is_the_blob_git_would_give() {
     put(&root, "research/questions/0098-gone.html", "gone\n");
     put(&root, "research/questions/0099-linked.html", "target\n");
     put(&root, "research/questions/0101-assumed.html", "assumed\n");
-    let base = commit(&root, "states");
+    let base = commit_all(&root, "states");
     let text = std::fs::read_to_string(root.join(PAGE)).unwrap();
     put(
         &root,
@@ -251,7 +252,7 @@ fn a_tree_with_no_repository_has_nothing_changed() {
 fn at_a_hand_in_the_record_owed_is_read_from_the_base_it_names() {
     let root = held("delta-hand-in");
     edit_everything(&root);
-    let base = commit(&root, "another task's staged batch");
+    let base = commit_all(&root, "another task's staged batch");
     put(&root, "scripts/work.sh", "true\n");
     let owed = || {
         let all = ["--root".to_owned(), root.to_string_lossy().into_owned()];
@@ -374,7 +375,7 @@ fn over_the_map_data_s_move_each_file_is_told_once_by_its_name() {
     let read = delta.texts(&base, &[WELL.to_owned()]);
     assert!(!read[0].is_empty() && !read[0].contains("altered"));
     // committed, with a file added: an addition and a deletion could pair as a rename, so the narrow diff runs itself
-    let last = commit(&root, "edited");
+    let last = commit_all(&root, "edited");
     let told = Delta::new(&root).changed(&base, Some(&last), &Delta::WATCHED);
     assert_eq!(
         hold(&told.unwrap()),

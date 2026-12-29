@@ -5,6 +5,7 @@ use super::{
     question, quotation_key, read_notes, reading, reading_of, stem_of, Index, Keyed, Record, Unit,
     NOTE, ORIG_STORED,
 };
+use crate::ci::fixtures::{git, put};
 use crate::record::testkit;
 
 fn files(pairs: &[(&str, &str)]) -> Keyed<String> {
@@ -214,7 +215,6 @@ fn small_readers() {
     assert_eq!((bare.check(), bare.subject()), ("bare", ""));
     assert_eq!(u.json()["subject"], "0094#k");
     assert!(bare.json().get("subject").is_none());
-    assert_eq!(digest(&[]).len(), 16);
 }
 
 #[test]
@@ -241,10 +241,10 @@ fn many_notes_files_are_kept_and_the_table_starts_again() {
 #[test]
 fn the_index_s_readers_read_a_repository_held_in_memory() {
     let root = testkit::held("units-index-held");
-    testkit::put(&root, testkit::PAGE, "<h2>Edited</h2>");
+    put(&root, testkit::PAGE, "<h2>Edited</h2>");
     let mut ix = Index::default();
     ix.read(&["0094-trade.html".to_owned()], &|name| {
-        testkit::git(&root, &["show", &format!("HEAD:research/questions/{name}")])
+        git(&root, &["show", &format!("HEAD:research/questions/{name}")])
     });
     assert_eq!(ix.headings.len(), 1);
     assert!(!ix.headings.contains(&mark("Edited")) && !ix.blocks.is_empty());
@@ -267,4 +267,20 @@ fn a_file_s_notes_and_originals_are_found_as_their_patterns_match_them() {
         let stored = text.replace("data-note", "data-orig");
         assert_eq!(originals_in(&stored), pairs_of(&ORIG_STORED, &stored), "{stored}");
     }
+}
+
+#[test]
+fn the_kept_pages_start_again_past_their_cap_and_a_table_extends() {
+    let mut files = Keyed::default();
+    for n in 0..12 {
+        files.insert(
+            format!("{n:04}-kit.html"),
+            format!("<h2>Page {n}</h2>\n<p>Body {n}.</p>\n"),
+        );
+    }
+    let rec = Record::of(&files, &Keyed::default());
+    assert!(rec.pages.contains("0011"));
+    let mut table: Keyed<u32> = Keyed::default();
+    table.extend([("a".to_owned(), 1), ("b".to_owned(), 2)]);
+    assert_eq!(table.get("b"), Some(&2));
 }

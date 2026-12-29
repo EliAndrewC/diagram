@@ -26,9 +26,10 @@ pub use answers::{
 use super::args::{parse, Parsed, Spec};
 use super::delta::Delta;
 use super::modals;
+use super::re;
 use super::repo::{cat_blobs, git, read_text, Fail};
 use super::translation;
-use super::units::{self, question, re, Keyed, Record, Unit, QUESTIONS, SOURCE_DIRS};
+use super::units::{self, question, Keyed, Record, Unit, QUESTIONS, SOURCE_DIRS};
 use crate::Reply;
 
 static SOURCE_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^\d+-([a-z0-9-]+)\.html$"));

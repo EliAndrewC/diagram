@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use super::{fmt_g, render, render_inline, tunables, unstated_rust};
 use crate::claims::index::current;
 use crate::claims::tests::{fixture, LIB};
-use crate::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 #[test]
 fn a_number_is_written_as_python_writes_it() {

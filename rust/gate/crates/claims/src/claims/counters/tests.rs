@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use super::counter_only;
 use crate::claims::tests::{claims, fixture};
 use crate::claims::units::{all_rust_units, rust_units, Unit};
-use crate::record::testkit::{commit, git, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 const BASE: &str = "// Research: the reach - NONE: plumbing
 pub fn reach(counts: &mut Counts, xs: &[u32]) -> u32 {
@@ -173,7 +173,7 @@ fn the_clear_records_a_rust_claim() {
         "    tally(counts, \"read@reach\", 2);\n    x + GAP + y\n",
     );
     put(&root, path, &counted);
-    commit(&root, "a counter");
+    commit_all(&root, "a counter");
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let mut idx = serde_json::Map::new();
     // recorded as a check records them: each core holds the constants it reads
@@ -266,7 +266,7 @@ fn at_a_hand_in_the_clear_reads_the_base_s_version() {
         "docs/generated/claims-index.json",
         &Value::Object(idx).to_string(),
     );
-    let base = commit(&root, "another task's staged batch");
+    let base = commit_all(&root, "another task's staged batch");
     let counted = staged.replace(
         "    x + GAP + y + 1.0\n",
         "    tally(counts, \"read@reach\", 2);\n    x + GAP + y + 1.0\n",

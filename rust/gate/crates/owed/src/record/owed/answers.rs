@@ -21,9 +21,10 @@ use super::{listing, units_in, zfill4, FAMILIES};
 use crate::record::args::Parsed;
 use crate::record::delta::Delta;
 use crate::record::modals;
+use crate::record::re;
 use crate::record::repo::{self, fail, git, read_universal, utc_now, Fail};
 use crate::record::units::{
-    self as ru, pairs_of, question, re, Unit, HREF, NOTE, ORIG_STORED, ORIG_TOKEN, PASSAGE,
+    self as ru, pairs_of, question, Unit, HREF, NOTE, ORIG_STORED, ORIG_TOKEN, PASSAGE,
 };
 use crate::Reply;
 

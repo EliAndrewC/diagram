@@ -12,8 +12,8 @@ use serde_json::{json, Map, Value};
 use super::super::index::{field, findings_of, Cur, Index, Store};
 use super::super::units::{doc_units, procedure_at};
 use super::BLOBS;
+use crate::record::digest;
 use crate::record::repo::{fail, git, Fail};
-use crate::record::units::digest;
 
 fn blob_map(qdir: &Path) -> Option<std::path::PathBuf> {
     let common = git(

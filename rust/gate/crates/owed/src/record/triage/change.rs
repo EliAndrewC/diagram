@@ -15,7 +15,7 @@ use fancy_regex::Regex;
 use l7r_check_rounds::checks::pages::{read_page, words};
 use l7r_gate_core::difflib::Tag;
 
-use super::super::units::re;
+use super::super::re;
 
 // A footnote marker as a block's words carry it.
 static MARKER: LazyLock<Regex> = LazyLock::new(|| re(r"\s*\[\^[^\]\s]+\]"));

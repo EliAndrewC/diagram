@@ -389,7 +389,7 @@ fn the_command_line() {
     };
     let store = mirror.join(".tooling/source-archive");
     std::fs::create_dir_all(&store).unwrap();
-    l7r_gate_core::record::testkit::git_held(&store);
+    l7r_gate_core::ci::fixtures::held(&store, &["-b", "main"]);
     std::fs::write(root.join("research/sources/_front.html"), "<main>\n").unwrap();
     std::fs::write(root.join("research/sources/_tail.html"), "</main>\n").unwrap();
     let dead = |_: &Path| -> l7r_gate_archive::Result<Box<dyn l7r_gate_archive::fetch::Client>> {

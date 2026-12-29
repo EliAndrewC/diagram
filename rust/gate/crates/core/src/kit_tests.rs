@@ -6,23 +6,16 @@ use std::path::Path;
 use serde_json::json;
 
 use crate::record::args::{parse_with, Spec};
-use crate::record::units::{Keyed, Record};
 
 #[test]
-fn the_fixtures_build_a_repository_and_a_record_s_edits() {
+fn the_fixtures_build_a_repository_and_a_check_state() {
     let dir = crate::ci::fixtures::repo("kit");
     let at = "2026-11-01T10:00:00+00:00";
     crate::ci::fixtures::git_at(&dir, at, &["commit", "-q", "--allow-empty", "-m", "dated"]);
     let said = crate::ci::fixtures::git(&dir, &["log", "-1", "--format=%an %aI %cI"]);
     assert_eq!(said.replace('Z', "+00:00"), format!("a {at} {at}"));
     assert!(dir.join(".git").is_dir());
-    let root = crate::record::testkit::record("kit-record");
-    crate::record::testkit::edit_everything(&root);
-    assert!(std::fs::read_to_string(
-        root.join("research/sources/040-uncited-works/20501-key-c.html")
-    )
-    .unwrap()
-    .contains("New."));
+    let root = crate::ci::fixtures::held_repo("kit-state");
     crate::record::bundle::tests::state(&root, &json!({"open": []}));
     assert!(root.join(".git/checks-open.json").is_file());
     assert_eq!(crate::record::bundle::tests::args(&["a", "b"]), ["a", "b"]);
@@ -82,22 +75,6 @@ fn a_list_a_last_value_and_a_positional_are_read_as_argparse_reads_them() {
     assert_eq!(got.last_of(&["--a", "--b"], "d"), "3");
     assert_eq!(got.last_of(&["--c"], "d"), "d");
     assert!(got.has("--b") && !got.has("--c"));
-}
-
-#[test]
-fn the_kept_pages_start_again_past_their_cap_and_a_table_extends() {
-    let mut files = Keyed::default();
-    for n in 0..12 {
-        files.insert(
-            format!("{n:04}-kit.html"),
-            format!("<h2>Page {n}</h2>\n<p>Body {n}.</p>\n"),
-        );
-    }
-    let rec = Record::of(&files, &Keyed::default());
-    assert!(rec.pages.contains("0011"));
-    let mut table: Keyed<u32> = Keyed::default();
-    table.extend([("a".to_owned(), 1), ("b".to_owned(), 2)]);
-    assert_eq!(table.get("b"), Some(&2));
 }
 
 #[test]

@@ -100,7 +100,7 @@ fn a_mixed_build_s_clears_are_triaged_again_by_the_landing_s_build() {
 fn a_mixed_clear_of_a_change_since_put_back_owes_nothing() {
     // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let root = mixed_clears("claims-landing-put-back");
-    crate::record::testkit::git(
+    l7r_gate_core::ci::fixtures::git(
         &root,
         &[
             "checkout",

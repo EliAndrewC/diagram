@@ -10,8 +10,8 @@ use fancy_regex::Regex;
 
 use super::index::Cur;
 use super::units::{items, rel, rglob, walked};
+use crate::record::re;
 use crate::record::repo::{read_text, Fail};
-use crate::record::units::re;
 
 // The labels whose value is ours, searched and silent first.
 const OURS: [&str; 3] = ["GUESS", "UNRESEARCHED", "CONVENTION"];

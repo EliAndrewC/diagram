@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::*;
-use crate::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 #[test]
 fn findings_are_read_whole() {

@@ -1,7 +1,7 @@
 // The base tree's one test on the real `git` and `tar` (491 plan D4).
 
 use super::super::base_tree;
-use crate::record::testkit::{commit, git, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 #[test]
 fn the_base_tree_is_packed_by_git_and_unpacked_by_tar() {
@@ -16,7 +16,7 @@ fn the_base_tree_is_packed_by_git_and_unpacked_by_tar() {
     git(&root, &["config", "user.name", "t"]);
     put(&root, "rust/a/src/lib.rs", "// as committed\n");
     put(&root, "other/left.md", "no part of it\n");
-    commit(&root, "base");
+    commit_all(&root, "base");
     put(&root, "rust/a/src/lib.rs", "// edited since\n");
     let into = crate::checks::scratch("claims-report-unpacked");
     base_tree(&root, "HEAD", &into).unwrap();

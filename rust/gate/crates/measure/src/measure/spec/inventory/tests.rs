@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 use super::{carries_marker, census, confidence, items, page_of, shares, STATED_ITEMS};
 

@@ -4,7 +4,7 @@
 
 use super::{figures, rust_stale, Page};
 use crate::claims::tests::{claims, fixture};
-use crate::record::testkit::{commit, git, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 const Q: &str = "research/questions/";
 
@@ -97,7 +97,7 @@ fn the_check_runs_on_a_rust_change_and_reads_no_python() {
     put(&root, &ptr, "<p>The inset is 23 ft.</p>\n");
     put(&root, "rust/engine/src/lib.rs", &source("23.0", &ptr));
     put(&root, "rust/gate/src/inset.rs", &source("23.0", &ptr));
-    commit(&root, "the inset");
+    commit_all(&root, "the inset");
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     // a crate new under `rust/` is walked; the gate's own crate is not; a file new since the base has no old figure; a page that is
     // not UTF-8 is read all the same, its bad bytes replaced; a `.py` change is not read
@@ -186,10 +186,10 @@ fn at_a_hand_in_the_old_figure_is_the_base_s() {
         "<p>As 0003-inset says, 24 ft.</p>\n",
     );
     put(&root, "rust/engine/src/lib.rs", &source("23.0", &ptr));
-    commit(&root, "the inset");
+    commit_all(&root, "the inset");
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     put(&root, "rust/engine/src/lib.rs", &source("24.0", &ptr));
-    let base = commit(&root, "another task's staged batch");
+    let base = commit_all(&root, "another task's staged batch");
     put(&root, "rust/engine/src/lib.rs", &source("25.0", &ptr));
     git(&root, &["add", "-A"]);
     let pages = |out: &str| -> Vec<String> {

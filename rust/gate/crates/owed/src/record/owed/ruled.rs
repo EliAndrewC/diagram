@@ -30,8 +30,9 @@ use serde_json::Value;
 use super::answers::{answer, bypass_log, unanswered_in, Named};
 use super::{fingerprints_at, units_in, FAMILIES};
 use crate::record::delta::Delta;
+use crate::record::re;
 use crate::record::repo::{git, Fail};
-use crate::record::units::{question, re};
+use crate::record::units::question;
 use crate::Reply;
 
 // A round trigger named in full in an ask's words.

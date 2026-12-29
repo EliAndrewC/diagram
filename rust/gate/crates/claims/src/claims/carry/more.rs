@@ -14,7 +14,7 @@ use crate::claims::grammar::parse_claim;
 use crate::claims::index::{body_of, Cur, Row};
 use crate::claims::tests::{claims, commit_as_origin, fixture, record_all};
 use crate::claims::units::rust_units;
-use crate::record::testkit::{commit, git, git_held, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn row_of(key: &str, line: &str) -> Row {
     let unit = Rc::new(
@@ -98,7 +98,7 @@ fn a_tree_with_nothing_to_read_reads_nothing() {
     let (owed, intro, pre, carried) = classified(&root, &at).unwrap();
     assert!(owed.is_empty() && intro.is_empty() && pre.is_empty() && carried.is_empty());
     let empty = crate::checks::scratch("claims-carry-empty");
-    git_held(&empty);
+    l7r_gate_core::ci::fixtures::held(&empty, &["-b", "main"]);
     assert!(classified(&empty, &at).unwrap().0.is_empty());
 }
 
@@ -151,12 +151,12 @@ fn an_index_that_is_no_table_or_no_json_raises() {
         index: Map::new(),
     };
     put(&root, "docs/generated/claims-index.json", "[1]");
-    commit(&root, "a list for an index");
+    commit_all(&root, "a list for an index");
     assert!(classified(&root, &at)
         .unwrap_err()
         .starts_with("AttributeError"));
     put(&root, "docs/generated/claims-index.json", "{");
-    commit(&root, "a broken index");
+    commit_all(&root, "a broken index");
     assert!(classified(&root, &at)
         .unwrap_err()
         .contains("JSONDecodeError"));

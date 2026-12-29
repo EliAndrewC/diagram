@@ -135,8 +135,8 @@ fn a_hold_that_cannot_keep_its_note_or_log_its_escape_refuses() {
         edit(WELL, "It is deep.", Some("It is a deep one."))
     );
     // the notes' directory and the store's bypass log are files, so neither can be written
-    l7r_gate_core::record::testkit::put(&root, "specs/_unfiled", "a file");
-    l7r_gate_core::record::testkit::put(&root, ".git/l7r-records/bypass-log", "a file");
+    l7r_gate_core::ci::fixtures::put(&root, "specs/_unfiled", "a file");
+    l7r_gate_core::ci::fixtures::put(&root, ".git/l7r-records/bypass-log", "a file");
     let kept = run(&root, &reply, &[]);
     assert_eq!(kept.code, 2, "{}", kept.stdout);
     let logged = run(&root, &reply, &["--rerun-ok", "the GM asked for it"]);

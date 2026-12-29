@@ -4,13 +4,14 @@ use std::path::Path;
 
 use super::{cat_blobs, git, git_show, read_text, read_universal, tree_of, universal, utc_now};
 use crate::ci::fixtures;
-use crate::record::testkit::{
-    before_the_move, held as record, move_map_data, record as made, PAGE, WELL,
-};
+
+const PAGE: &str = "d/one.txt";
 
 #[test]
 fn git_reads() {
-    let root = record("repo-reads");
+    let root = fixtures::held_repo("repo-reads");
+    fixtures::commit(&root, PAGE, "one\n");
+    fixtures::commit(&root, "d/two.txt", "two\n");
     assert!(git(&root, &["rev-parse", "HEAD"]).len() > 30);
     assert_eq!(git(&root, &["rev-parse", "--verify", "none"]), "");
     assert!(git_show(&root, "HEAD", PAGE).is_some());
@@ -21,10 +22,10 @@ fn git_reads() {
         &[
             format!("HEAD:{PAGE}"),
             "HEAD:none".to_owned(),
-            "HEAD:research/questions/0095-other.html".to_owned(),
+            "HEAD:d/two.txt".to_owned(),
         ],
     );
-    assert!(got[0].contains("Trade") && got[1].is_empty() && got[2].contains("Other"));
+    assert!(got[0] == "one\n" && got[1].is_empty() && got[2] == "two\n");
     assert!(cat_blobs(&root, &[]).is_empty());
     assert_eq!(
         cat_blobs(Path::new("/nonexistent/x"), &["HEAD:a".to_owned()]),
@@ -34,7 +35,7 @@ fn git_reads() {
 
 #[test]
 fn files_and_the_seam() {
-    let root = record("repo-files");
+    let root = fixtures::held_repo("repo-files");
     assert_eq!(universal("a\r\nb\rc"), "a\nb\nc");
     std::fs::write(root.join("crlf.txt"), "a\r\nb").unwrap();
     assert_eq!(read_text(&root.join("crlf.txt")).unwrap(), "a\nb");
@@ -71,8 +72,8 @@ fn the_mirror_and_the_polled_lock() {
 }
 
 #[test]
-fn a_scratch_record_is_its_own_tree() {
-    let root = record("repo-tree");
+fn a_scratch_repository_is_its_own_tree() {
+    let root = fixtures::held_repo("repo-tree");
     let tree = tree_of(&root);
     assert_eq!(tree, root.to_path_buf());
 }
@@ -99,35 +100,10 @@ fn the_mirror_is_the_resolver_s_main_checkout() {
     assert_eq!(mirror_of(&checkout), checkout);
 }
 
-// A file of the map data's folder is read at a commit from before its move and at one after it, by either name. Catches a base that
-// reads as empty once the folder has moved, so that every pop-up looks new.
-#[test]
-fn a_map_data_file_is_read_on_both_sides_of_its_move() {
-    let root = made("repo-map-data");
-    let before = before_the_move(&root);
-    let after = move_map_data(&root);
-    let (before, old) = (before.trim(), l7r_text::data_dir::other(WELL).unwrap());
-    let text = git_show(&root, before, WELL).unwrap();
-    assert!(!text.is_empty());
-    for (rev, path) in [(before, old.as_str()), (&after, WELL), (&after, &old)] {
-        let got = git_show(&root, rev, path);
-        assert_eq!(got.as_ref(), Some(&text), "{rev} {path}");
-    }
-    let asked = [
-        format!("{after}:{WELL}"),
-        format!("{after}:map-data/none.md"),
-        format!("{after}:{PAGE}"),
-        format!("{before}:{WELL}"),
-    ];
-    let read = cat_blobs(&root, &asked);
-    assert_eq!((&read[0], &read[3], read[1].as_str()), (&text, &text, ""));
-    assert!(read[2].contains("Trade"));
-}
-
 // A commit from before the settings' folder moved holds the old name alone, a later one the new, and either is asked by the old.
 #[test]
 fn a_setting_is_read_from_a_commit_on_either_side_of_its_folder_s_move() {
-    let root = record("repo-settings-moved");
+    let root = fixtures::held_repo("repo-settings-moved");
     let file = "docs/settings/knobs.json";
     fixtures::commit(&root, file, "1\n");
     fixtures::settings_moved(&root);

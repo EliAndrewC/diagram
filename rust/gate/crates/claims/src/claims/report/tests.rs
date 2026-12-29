@@ -16,7 +16,7 @@ use crate::claims::grammar::parse_claim;
 use crate::claims::index::{research_fp, Cur, Row};
 use crate::claims::tests::fixture;
 use crate::claims::units::{Pair, Unit};
-use crate::record::testkit::{commit, git, git_held, put};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 mod e2e;
 
@@ -117,7 +117,7 @@ fn a_form_problem_in_a_changed_file_refuses_and_the_base_tree_is_read() {
     let pairs: Vec<Pair> = vec![(unit("a", &[], &["bad"]), Vec::new())];
     assert!(delta_form_problems(&root, &pairs).is_empty());
     put(&root, "a.rs", "x\n");
-    commit(&root, "a");
+    commit_all(&root, "a");
     let got = delta_form_problems(&root, &pairs);
     assert_eq!(got.len(), 1);
     assert!(got[0].starts_with("a.rs:1 a: bad - the claims grammar: a claim is one line"));
@@ -144,7 +144,7 @@ fn a_form_problem_in_a_changed_file_refuses_and_the_base_tree_is_read() {
         "RuntimeError: claims: the base tree could not be read at HEAD: fatal: no"
     );
     let none = crate::checks::scratch("claims-report-none");
-    git_held(&none);
+    l7r_gate_core::ci::fixtures::held(&none, &["-b", "main"]);
     base_tree(&none, "HEAD", &none).unwrap();
 }
 
@@ -162,7 +162,7 @@ fn a_module_level_form_problem_in_a_changed_file_refuses() {
         (other, vec!["bad".into()]),
     ];
     put(&root, "a.rs", "x\n");
-    commit(&root, "a");
+    commit_all(&root, "a");
     let got = delta_form_problems(&root, &pairs);
     assert_eq!(got.len(), 1, "{got:?}");
     assert!(got[0].starts_with("a.rs module docstring: bad - the claims grammar: "));
@@ -184,7 +184,7 @@ fn at_a_hand_in_the_form_problems_are_the_work_s() {
         (n, Vec::new()),
     ];
     put(&root, "a.rs", "x\n");
-    let base = commit(&root, "another task's staged batch");
+    let base = commit_all(&root, "another task's staged batch");
     put(&root, "b.rs", "x\n");
     git(&root, &["add", "b.rs"]);
     put(&root, "n.rs", "x\n");
@@ -370,7 +370,7 @@ fn a_finding_on_unchanged_rust_code_is_pre_existing() {
     // Asserts RESEARCH_CLAIMS_CHECKED.introduced_refused.
     let root = fixture("claims-report-rust-base");
     put(&root, "docs/generated/claims-index.json", "{}");
-    commit(&root, "no rows");
+    commit_all(&root, "no rows");
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let cur = crate::claims::index::current(&root, &root.join("research/questions")).unwrap();
     let row = cur.get("rust/phases/src/lib.rs::GAP#gap").unwrap();
@@ -442,7 +442,7 @@ fn a_split_procedure_document_s_part_carries_its_form_problems_and_its_base() {
         part,
         &text.replace("No claim here.", "No claim here yet."),
     );
-    commit(&root, "the part alone");
+    commit_all(&root, "the part alone");
     let pairs = crate::claims::scope::all_units(&root, false).unwrap();
     let got = delta_form_problems(&root, &pairs);
     assert_eq!(got.len(), 1, "{got:?}");

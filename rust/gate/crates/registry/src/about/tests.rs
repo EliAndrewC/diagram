@@ -7,7 +7,7 @@ use super::{
 };
 use crate::kinds::{HAMLET_REGISTRY, SHEET_REGISTRY};
 use l7r_gate_core::checks::scratch;
-use l7r_gate_core::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 fn parts(text: &str) -> Vec<(String, String)> {
     parse_explanation(Some(text), "K").unwrap()

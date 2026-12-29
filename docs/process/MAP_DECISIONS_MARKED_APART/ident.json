@@ -7,6 +7,7 @@
       "kind": "event",
       "case": "the move of the tooling to a repository of its own is begun; or a decision is found whose mark says the wrong side"
     },
+    {"kind": "looks", "task": "F532.T19", "rule": "marked_stay_behind", "figures": {"works": {"by_hand": "the look's reader: lines of make split-count TIES=dependencies that end in rust/gate/crates/core/src/record/units.rs or rust/gate/crates/core/src/record/testkit.rs, with (test) after or not; 38 on 2026-12-28 before the change and 10 after it, above 10 is a miss, minor", "no_command": "make split-count prints a kind of tie for the whole tree, not for a file"}, "unbroken": {"by_hand": "the look's reader: reports in /diagram/.git/l7r-reports/ since F532.T19 reached develop that say record checks, claims or builder steps were owed or judged again with nothing changed in what they read; 0 on 2026-12-28, above 0 is a miss: an answer already given is asked for again", "no_command": "a check owed again for a changed digest is counted nowhere apart from one owed for changed words"}, "used": {"by_hand": "the look's reader: git grep -l 'fixtures::.*commit_all' -- rust/gate/crates, its files counted; 0 on 2026-12-28 before the change, 0 at a look is a miss, minor", "no_command": "a make target for the one count would be longer than the change"}}},
     {"kind": "looks", "task": "F532.T16", "rule": "marked_stay_behind", "figures": {"works": {"by_hand": "the session: of the seven agent files and three decisions F532.T16 names, those whose own text, a generated copy and a pointer apart, a reading finds to state a rule that holds for any project; 10 before the change, 0 after, above 0 is a miss, minor", "no_command": "whether a rule holds for any project is settled by reading it"}, "unbroken": {"by_hand": "the session: the agent files that make agent-sync says it wrote, in a tree at develop's tip; 0 after the change, above 0 is a miss: an agent is told an older rule until it is written again", "no_command": "the target writes the files and stands on the list of those that measure nothing"}, "used": {"by_hand": "the session: git grep -c 'generated: docs/instructions/agents/' -- .claude/agents, its counts added and halved; 0 before, 9 after, below 9 is a miss", "no_command": "a make target for the one count would be longer than the change"}}},
     {
       "kind": "looks",
@@ -271,6 +272,10 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/core/src/record.rs::tests::a_digest_keeps_its_form_and_its_parts_apart",
+      "why": "what the digest is, wherever its code stands"
+    },
     {
       "tests": "rust/gate/crates/split/src/sides/tests.rs::a_file_is_on_the_side_of_the_longest_pattern_that_fits_it",
       "why": "how a list places a file, beside the mark that places a decision"

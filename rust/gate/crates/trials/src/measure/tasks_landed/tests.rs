@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::record::testkit::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_os::iso::epoch;
 
 use super::{cli, hour_to_hour};

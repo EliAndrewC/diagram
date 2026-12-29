@@ -6,7 +6,8 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_gate_core::record::testkit::{put, PAGE, WELL};
+use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::record::testkit::{PAGE, WELL};
 
 use super::super::round::{between, Round};
 use super::{assemblable, blocks, edit, page, run};

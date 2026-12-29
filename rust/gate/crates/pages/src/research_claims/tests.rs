@@ -27,10 +27,10 @@ fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     let d = l7r_gate_core::ci::fixtures::scratch(tag);
     let mirror = std::fs::canonicalize(&*d).unwrap().join("diagram");
     std::fs::create_dir_all(&mirror).unwrap();
-    let git = |args: &[&str]| l7r_gate_core::record::testkit::git(&mirror, args);
+    let git = |args: &[&str]| l7r_gate_core::ci::fixtures::git(&mirror, args);
     // held in memory, the files on disk
     l7r_os::testkit::git::run(&mirror.to_string_lossy(), &["init", "-q"]);
-    l7r_gate_core::record::testkit::commit(&mirror, "the checkout");
+    l7r_gate_core::ci::fixtures::commit_all(&mirror, "the checkout");
     git(&["worktree", "add", "-q", "--detach", ".worktrees/me"]);
     let coordinator = l7r_text::builder_pool::Tree {
         tree: mirror.join(".worktrees/coordinator"),

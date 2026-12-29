@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::record::testkit::{git, git_held, put};
+use l7r_gate_core::ci::fixtures::{git, put};
 
 const ORIGIN: &str = "refs/remotes/origin/main";
 
@@ -58,7 +58,7 @@ pub fn fixture(tag: &str) -> l7r_os::tempdir::TempDir {
 // [`fixture`], `more` writing its own files into the tree before the one commit, which saves a test a commit of its own.
 pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
-    git_held(&root);
+    l7r_gate_core::ci::fixtures::held(&root, &["-b", "main"]);
     unpacked_in_process();
     put(&root, "rust/phases/src/lib.rs", LIB);
     put(

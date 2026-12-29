@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use super::commits;
 use crate::claims::tests::fixture;
-use crate::record::testkit::{commit, put};
+use l7r_gate_core::ci::fixtures::{commit_all, put};
 
 fn subjects(root: &Path) -> Vec<String> {
     let mut all: Vec<String> = commits(root).iter().map(|(_, s)| s.clone()).collect();
@@ -24,10 +24,10 @@ fn git(root: &Path, args: &[&str]) {
 fn a_history_is_walked_once_and_another_commits_told_from_it() {
     let root = fixture("impl-check-history");
     put(&root, "a.md", "a");
-    commit(&root, "500: on both");
+    commit_all(&root, "500: on both");
     git(&root, &["branch", "both"]);
     put(&root, "b.md", "b");
-    commit(&root, "500: on one alone");
+    commit_all(&root, "500: on one alone");
 
     let asked = Rc::new(RefCell::new(Vec::new()));
     let before = l7r_os::spawn::answering(None);
@@ -43,7 +43,7 @@ fn a_history_is_walked_once_and_another_commits_told_from_it() {
     assert_eq!(subjects(&root), one);
     git(&root, &["checkout", "-q", "both"]);
     put(&root, "c.md", "c");
-    commit(&root, "500: on the other alone");
+    commit_all(&root, "500: on the other alone");
     let other = subjects(&root);
     l7r_os::spawn::answering(before);
 
@@ -57,7 +57,7 @@ fn a_history_is_walked_once_and_another_commits_told_from_it() {
     // another repository does not hold the commit last read, and is walked whole
     let next = fixture("impl-check-history-next");
     put(&next, "d.md", "d");
-    commit(&next, "501: elsewhere");
+    commit_all(&next, "501: elsewhere");
     let there = subjects(&next);
     assert!(has(&there, "501: elsewhere") && !has(&there, "500: on both"));
 }
@@ -67,7 +67,7 @@ fn a_history_is_walked_once_and_another_commits_told_from_it() {
 fn a_directory_with_no_repository_has_no_commit() {
     let root = fixture("impl-check-history-none");
     put(&root, "a.md", "a");
-    commit(&root, "500: a");
+    commit_all(&root, "500: a");
     assert!(!commits(&root).is_empty());
     let none = std::env::temp_dir().join("impl-check-history-no-such-directory");
     assert!(commits(&none).is_empty());

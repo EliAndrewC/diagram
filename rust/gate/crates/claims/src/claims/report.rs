@@ -22,8 +22,8 @@ use super::index::{
 };
 use super::reply::{FINDINGS, VERDICTS};
 use super::units::Pair;
+use crate::record::re;
 use crate::record::repo::{fail, git, Fail};
-use crate::record::units::re;
 
 // A constant's name as a decision names it.
 static CONSTANT: LazyLock<Regex> = LazyLock::new(|| re(r"\b[A-Z][A-Z0-9_]{2,}\b"));

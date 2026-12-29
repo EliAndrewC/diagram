@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::{cli, missing_each, py_int, shown};
 use crate::claims::tests::{fixture, record_all};
-use crate::record::testkit::{commit, put};
+use l7r_gate_core::ci::fixtures::{commit_all, put};
 
 const SPEC: &str = "# x\n\n**Affects**: hamlet, Research Record\n";
 
@@ -21,11 +21,11 @@ fn ask(root: &Path, args: &[&str]) -> crate::Reply {
 // A feature `NNN-x` tagged `research record`, with a commit under `subject` that changes question 0001's findings page.
 fn feature(root: &Path, n: &str, subject: &str) -> std::path::PathBuf {
     put(root, &format!("specs/open/features/{n}-x/spec.md"), SPEC);
-    commit(root, "the spec");
+    commit_all(root, "the spec");
     let page = format!("research/{}/0001-gap.html", "questions");
     let body = std::fs::read_to_string(root.join(&page)).unwrap();
     put(root, &page, &format!("{body}<p>More.</p>\n"));
-    commit(root, subject);
+    commit_all(root, subject);
     root.join(format!("specs/open/features/{n}-x"))
 }
 
@@ -160,7 +160,7 @@ fn what_owes_nothing_and_what_cannot_be_read() {
     assert!(ask(&root, &["503"]).stdout.contains("503-x is not tagged"));
     // a tagged feature whose commits changed no findings page owes nothing
     put(&root, "specs/open/features/502-x/spec.md", SPEC);
-    commit(&root, "502: a spec only");
+    commit_all(&root, "502: a spec only");
     assert_eq!(
         ask(&root, &["502"]).stdout,
         "impl-check: 502-x's commits changed no question's findings - nothing is owed\n"

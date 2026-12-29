@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::{rust_context, Tables, CHASE_CHARS};
 use crate::claims::units::{rust_units, tokens, Unit};
-use crate::record::testkit::put;
+use l7r_gate_core::ci::fixtures::put;
 
 fn named(source: &str) -> Vec<(String, bool, Option<String>)> {
     super::named(&tokens(source))

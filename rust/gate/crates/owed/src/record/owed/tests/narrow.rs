@@ -6,8 +6,9 @@ use std::path::Path;
 use l7r_gate_core::record::units::owed;
 
 use crate::record::owed::{merge_base, read_at, read_questions, units, units_asked, units_in};
-use crate::record::testkit::{commit, edit_everything, git, held, put, NOTES, PAGE};
+use crate::record::testkit::{edit_everything, held, NOTES, PAGE};
 use crate::record::units::Unit;
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn said(units: Vec<Unit>) -> Vec<(String, String, String, String)> {
     let mut out: Vec<_> = units
@@ -50,7 +51,7 @@ fn every_kind_of_edit_owes_what_the_whole_record_says() {
         !slugs.contains(&"quote-check:0096#k".to_owned()),
         "{slugs:?}"
     );
-    let head = commit(&root, "edits");
+    let head = commit_all(&root, "edits");
     assert_eq!(same(&root, Some(&head)), slugs);
 }
 
@@ -97,7 +98,7 @@ fn a_base_file_the_tree_cannot_stand_for_is_read_of_git_and_let_go() {
     let root = held("narrow-crlf");
     let text = std::fs::read_to_string(root.join(NOTES)).unwrap();
     put(&root, NOTES, &text.replace('\n', "\r\n"));
-    let base = commit(&root, "carriage returns");
+    let base = commit_all(&root, "carriage returns");
     git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
     put(
         &root,

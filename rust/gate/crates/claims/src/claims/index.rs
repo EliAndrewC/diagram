@@ -21,7 +21,7 @@ use super::grammar::Claim;
 use super::scope::all_units;
 use super::units::{lstripped, Unit};
 use crate::record::repo::{fail, Fail};
-use crate::record::units::{digest, re};
+use crate::record::{digest, re};
 
 pub const INDEX: &str = "docs/generated/claims-index.json";
 pub const DEFERRED: &str = "rust/gate/crates/claims/claims-deferred.json";

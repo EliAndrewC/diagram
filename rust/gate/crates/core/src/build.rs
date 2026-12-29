@@ -570,7 +570,7 @@ mod tests {
         closure, current, landing, mixed, parse, refreshed, runs_in, same, with, within, Own,
         CLAIMS, CLAIMS_BESIDE, CLAIMS_ROOTS, DELETED, RECORD, RECORD_BESIDE, RECORD_ROOTS,
     };
-    use crate::record::testkit::{commit, git, held as record, put};
+    use crate::ci::fixtures::{commit_all, git, held_repo, put};
 
     // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
@@ -662,7 +662,7 @@ mod tests {
     // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
     fn a_blob_an_earlier_commit_of_the_landing_holds_is_the_landing_s_own() {
-        let dir = record("build-own");
+        let dir = held_repo("build-own");
         let root = dir.path();
         let (file, born, gone) = (
             "rust/gate/crates/owed/src/a.rs",
@@ -672,18 +672,18 @@ mod tests {
         let blob = |p: &str| git(root, &["rev-parse", &format!("HEAD:{p}")]);
         put(root, file, "base\n");
         put(root, gone, "base\n");
-        let base = commit(root, "the base");
+        let base = commit_all(root, "the base");
         git(root, &["update-ref", "refs/remotes/origin/main", &base]);
         let (at_base, gone_at_base) = (blob(file), blob(gone));
         put(root, file, "first\n");
         put(root, born, "born\n");
         std::fs::remove_file(root.join(gone)).unwrap();
-        let _ = commit(root, "the landing's first commit");
+        let _ = commit_all(root, "the landing's first commit");
         let (first, born_first) = (blob(file), blob(born));
         put(root, file, "second\n");
         put(root, born, "born, edited\n");
         put(root, gone, "back\n");
-        let _ = commit(root, "the landing's second commit");
+        let _ = commit_all(root, "the landing's second commit");
         let (head, never) = (blob(file), "0123456789012345678901234567890123456789");
         let build = json!({"commit": "c1", "dirty": {file: first, born: never}});
         let mut own = Own::at(root);
@@ -740,11 +740,11 @@ mod tests {
     // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
     fn a_stamp_drops_the_dirty_files_head_now_holds() {
-        let dir = record("build-refreshed");
+        let dir = held_repo("build-refreshed");
         let root = dir.path();
         put(root, "rust/a.rs", "a\n");
         put(root, "rust/b c.rs", "b\n");
-        let _ = commit(root, "committed unchanged after the build");
+        let _ = commit_all(root, "committed unchanged after the build");
         let blob = |p: &str| git(root, &["rev-parse", &format!("HEAD:{p}")]);
         let stamp = json!({"commit": "c1", "dirty": {
             "rust/a.rs": blob("rust/a.rs"), "rust/b c.rs": "b7", "rust/gone.rs": DELETED, "rust/new.rs": "b8"

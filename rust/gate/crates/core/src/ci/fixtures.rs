@@ -253,6 +253,21 @@ pub fn commit(dir: &Path, rel: &str, text: &str) {
     git(dir, &["commit", "-qm", "c"]);
 }
 
+// Every change in `dir` committed with the message `msg`, a commit with none too: the commit.
+//
+// # Panics
+//
+// Where git fails.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a fixture commits for what it does; most callers drop the commit it names"
+)]
+pub fn commit_all(dir: &Path, msg: &str) -> String {
+    git(dir, &["add", "-A"]);
+    git(dir, &["commit", "-qm", msg, "--allow-empty"]);
+    git(dir, &["rev-parse", "HEAD"])
+}
+
 // A scratch directory of the test, removed when it is dropped.
 pub fn scratch(tag: &str) -> l7r_os::tempdir::TempDir {
     l7r_os::tempdir::TempDir::new(&format!("gate-ci-{tag}"))

@@ -13,7 +13,7 @@ use fancy_regex::Regex;
 use l7r_gate_registry::items::Pages;
 use l7r_gate_research::record::items::{items, Item};
 
-use super::super::units::re;
+use super::super::re;
 
 static REFERENCE: LazyLock<Regex> =
     LazyLock::new(|| re(r"^- ((?:\[[a-z_]+=[^\]]*\]\s*)*)\{(\d{4})#([a-z0-9-]+)\}\s*$"));

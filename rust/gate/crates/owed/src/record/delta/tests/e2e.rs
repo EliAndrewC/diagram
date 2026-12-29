@@ -2,7 +2,8 @@
 
 use super::super::Delta;
 use crate::record::repo::git;
-use crate::record::testkit::{put, record, PAGE};
+use crate::record::testkit::{record, PAGE};
+use l7r_gate_core::ci::fixtures::put;
 
 #[test]
 fn a_diff_git_cannot_run_reads_every_base_file_from_git() {

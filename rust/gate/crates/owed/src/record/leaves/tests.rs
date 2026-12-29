@@ -8,7 +8,7 @@ use super::{
     abspath, americanize_cli, decide, edit_route, fragments_for, moved_only_cli, page_dir_for,
     relpath,
 };
-use crate::record::testkit::{commit, git_held};
+use l7r_gate_core::ci::fixtures::commit_all;
 
 fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
@@ -318,9 +318,9 @@ fn a_payload_that_is_no_object_fails_as_the_python_did_and_an_empty_input_passes
 #[test]
 fn the_moved_names_come_back_one_a_line() {
     let dir = crate::checks::scratch("leaves-moves");
-    git_held(&dir);
+    l7r_gate_core::ci::fixtures::held(&dir, &["-b", "main"]);
     std::fs::write(dir.join("old.md"), "same\n").unwrap();
-    commit(&dir, "c");
+    commit_all(&dir, "c");
     std::fs::write(dir.join("new.md"), "same\n").unwrap();
     std::fs::write(dir.join("edited.md"), "different\n").unwrap();
     let args = [

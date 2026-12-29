@@ -2,7 +2,8 @@
 
 use super::{references, resolved, tagged_now};
 use crate::record::modals::{fingerprints, modals_now, owed};
-use crate::record::testkit::{commit, git, held, put, DRAWING, WELL};
+use crate::record::testkit::{held, DRAWING, WELL};
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 use l7r_gate_registry::items::Pages;
 
 const WRITTEN: &str = "Name: Well\nAbout: A well in the yard.\n\nIt is deep.\nGuesses: - a guess\n  continued\n- another\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n";
@@ -17,7 +18,7 @@ fn a_page_gaining_a_tag_owes_no_pop_up() {
     let root = held("modals-refs-tag");
     put(&root, DRAWING, "<h2>How drawn</h2>\n<p>Drawn as a line.<sup class=\"fn\" data-note=\"d\"></sup> The line is a GUESS.</p>\n");
     put(&root, WELL, WRITTEN);
-    let base = commit(&root, "untagged");
+    let base = commit_all(&root, "untagged");
     put(&root, DRAWING, &drawing("a guess continued"));
     assert_eq!(owed(&root, &base, "hamlet/well").unwrap(), []);
 }
@@ -27,10 +28,10 @@ fn a_bullet_made_a_reference_owes_nothing_and_its_tag_reworded_owes_the_checks()
     let root = held("modals-refs-reference");
     put(&root, DRAWING, &drawing("a guess continued"));
     put(&root, WELL, WRITTEN);
-    let base = commit(&root, "tagged");
+    let base = commit_all(&root, "tagged");
     put(&root, WELL, BY_REFERENCE);
     assert_eq!(owed(&root, &base, "hamlet/well").unwrap(), []);
-    let base = commit(&root, "by reference");
+    let base = commit_all(&root, "by reference");
     put(&root, DRAWING, &drawing("a guess, reworded"));
     let rows = owed(&root, &base, "hamlet/well").unwrap();
     assert!(rows
@@ -68,7 +69,7 @@ fn a_moved_item_s_reworded_bullet_owes_the_checks() {
     let root = held("modals-refs-moved");
     put(&root, DRAWING, &drawing("a guess continued"));
     put(&root, WELL, &BY_REFERENCE.replace("{0094#g}", "{0095#g}"));
-    let base = commit(&root, "moved");
+    let base = commit_all(&root, "moved");
     assert_eq!(owed(&root, &base, "hamlet/well").unwrap(), []);
     put(&root, DRAWING, &drawing("a guess, reworded"));
     let rows = owed(&root, &base, "hamlet/well").unwrap();
@@ -83,7 +84,7 @@ fn a_moved_item_s_reworded_bullet_owes_the_checks() {
 fn pop_ups_sharing_pages_owe_the_fingerprints_each_has_alone() {
     let root = held("modals-refs-shared");
     put(&root, DRAWING, &drawing("a guess continued"));
-    let base = commit(&root, "tagged");
+    let base = commit_all(&root, "tagged");
     let weir = WELL.replace("well", "weir");
     let moved = BY_REFERENCE.replace("yard", "garden");
     put(&root, WELL, &moved);

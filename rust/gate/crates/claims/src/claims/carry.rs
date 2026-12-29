@@ -15,8 +15,8 @@ use l7r_text::settings_file::{entries, SWITCHES};
 
 use super::index::{field, is, live_rows, owed, Cur, Index, INDEX};
 use super::report::{base_tree, classify, load_deferred, open_findings, Base};
+use crate::record::re;
 use crate::record::repo::{fail, git, read_text, Fail};
-use crate::record::units::re;
 
 pub const RECORD: &str = "claims-carried.jsonl";
 // The standing feature that fixes claims findings: a landing with no engine code files its carries here.

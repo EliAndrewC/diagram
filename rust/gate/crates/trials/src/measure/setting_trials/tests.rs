@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use l7r_gate_core::record::testkit::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_lane_facts::watch_filing::waiting;
 use l7r_os::iso::epoch;
 use serde_json::{json, Value};

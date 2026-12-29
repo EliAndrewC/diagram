@@ -3,8 +3,9 @@
 
 use super::{fingerprint, of_modal, LABELS};
 use crate::record::modals::{fingerprints, modals_now, owed};
-use crate::record::testkit::{commit, git, held, put, DRAWING, WELL};
+use crate::record::testkit::{held, DRAWING, WELL};
 use crate::record::triage::triage_only;
+use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn page(blocks: &str) -> String {
     format!("<h2>How drawn</h2>\n<p>Drawn as a line.<sup class=\"fn\" data-note=\"d\"></sup></p>\n{blocks}")
@@ -78,7 +79,7 @@ fn attested_referenced_and_mere_tagging_owe_nothing() {
     let root = held("modals-labeled-none");
     let standing = "<p>The line is a GUESS.</p>\n";
     put(&root, DRAWING, &page(standing));
-    let base = commit(&root, "standing");
+    let base = commit_all(&root, "standing");
     put(
         &root,
         DRAWING,
@@ -89,7 +90,7 @@ fn attested_referenced_and_mere_tagging_owe_nothing() {
     assert_eq!(form_rows(&root, &base, "hamlet/well"), []);
     put(&root, DRAWING, &page(standing));
     put(&root, WELL, "Name: Well\nAbout: A well in the yard.\n\nIt is deep.\nGuesses: - {0094#ceiling}\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n");
-    let base = commit(&root, "referenced");
+    let base = commit_all(&root, "referenced");
     put(
         &root,
         DRAWING,
@@ -152,7 +153,7 @@ fn a_relabel_owes_and_a_moved_text_owes_its_form_check_once() {
             "The band is 90 ft wide, as recorded.",
         )),
     );
-    let base = commit(&root, "attested");
+    let base = commit_all(&root, "attested");
     put(
         &root,
         DRAWING,

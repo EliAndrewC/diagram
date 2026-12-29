@@ -54,7 +54,7 @@ fn answer_from_bundle(
         pages.insert(c[1].to_owned(), json!(c[2].to_owned()));
     }
     let pages = Value::Object(pages);
-    let sum = ru::digest(&[&text]);
+    let sum = crate::record::digest(&[&text]);
     let mut done = Vec::new();
     for c in UNIT_LINE.captures_iter(&text).map_while(Result::ok) {
         if checks.iter().any(|ch| c[1].split(':').next() == Some(ch)) {

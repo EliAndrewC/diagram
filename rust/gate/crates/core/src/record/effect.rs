@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::units::re;
+use super::re;
 
 // The form a filed note ends in, as a refusal prints it.
 pub const FORM: &str =
