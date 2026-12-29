@@ -2,7 +2,7 @@
 name: record-style
 description: Judges a research section's PRESENTATION against the style guide (research/STYLE.md) rule by rule - topic title, opening account, bullet form, cuts, terms - and, for a merge, what the old sections held that the new one lost; run on every section restyled under feature 292, from a check bundle.
 model: opus
-effort: high
+effort: low
 omitClaudeMd: true
 tools: Read, Grep
 ---
