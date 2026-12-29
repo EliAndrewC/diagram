@@ -227,3 +227,4 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
   added on the GM's words of that night; the sample's folder in Choices.
 - 2026-12-28, round 1 of the paths amendment: CHANGES REQUIRED, 6 items (main checkout refused by either name; remake no pause; which GM's notes;
   drive wanted sooner; T37 tests SC-015; T42 takes FR-026), applied.
+- 2026-12-28, round 2 of the paths amendment: FAITHFUL on 0ff0ed45b4, 2 mended (`NO_LOCAL_BRANCHES` changed by T43 too; D16 names FR-035's rules).

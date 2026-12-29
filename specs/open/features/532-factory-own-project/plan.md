@@ -115,9 +115,10 @@ are on the laptop and outlive it. That stop is the remake's, for the drive as mu
   resolves a path before it is compared, and what mends T12's lookups uses that reader.
 - After the remake the path is no link, and a work tree made before it still names the folder. So the reader takes either name of a row as the one
   project.
-- The guards ask the same reader. Where the resolved place is in the folder of `karo` or of the project worked, those two rules stand aside, and
+- The guards ask the same reader. Where the resolved place is in the folder of `karo` or of the project worked, the two rules of FR-035 stand aside, and
   the guards on the main checkout and on branches judge the place as if named by the project's path. A link to any other folder is judged by where it leads. T43 changes `HOST_REPO_NO_GIT_WRITES` and
-  `GM_ASSISTANT_TREE_UNWRITTEN`, which refuse these today, and the root guide's sentence that forbids them, once T15 is done with that guide.
+  `GM_ASSISTANT_TREE_UNWRITTEN`, which refuse these today, and the root guide's sentence that forbids them, once T15 is done with that guide. It also changes
+  `NO_LOCAL_BRANCHES.other_repository_passes`, which lets a branch through anywhere under `/host-l7r-repo`.
 - The GM's repository lists its project folders in its own `.gitignore`, so a new one shows there as untracked until the GM adds it.
 
 Turned down: a project made inside the container and copied out before a remake, which needs a check; the GM's link needs none.
