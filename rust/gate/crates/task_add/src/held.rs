@@ -121,6 +121,10 @@ fn answer(cmd: &Command) -> Option<Output> {
     if ["make", "sh"].contains(&&*program) && PROGRAMS.with_borrow(|p| p.real) {
         return None;
     }
+    // a script started by its path is a listed program of the project's, run as it stands
+    if program == "sh" && args.len() == 1 {
+        return None;
+    }
     let (name, args) = match &*program {
         "make" => {
             let listed = PROGRAMS.with_borrow(|p| p.listed.clone());

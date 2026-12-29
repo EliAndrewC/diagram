@@ -46,7 +46,7 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
-      "file": "rust/gate/crates/task_tick/src/project.rs",
+      "file": "rust/gate/crates/task_base/src/project.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
@@ -130,9 +130,11 @@
     "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/task/src/lib.rs",
     "rust/gate/crates/task/src/tests.rs",
-    "rust/gate/crates/task_tick/src/project.rs",
-    "rust/gate/crates/task_tick/src/project/tests.rs",
+    "rust/gate/crates/task_base/src/project.rs",
+    "rust/gate/crates/task_base/src/project/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
     "rust/gate/crates/task_tick/src/task_start/tests.rs",
+    "rust/gate/crates/task_tick/src/tick/tests/parts.rs",
     "rust/gate/programs/rest/src/lib.rs",
     "rust/gate/programs/rest/src/tests.rs",
     "rust/gate/programs/reviews/src/reviews.rs",
@@ -627,15 +629,23 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
-      "file": "rust/gate/crates/task_tick/src/project.rs",
+      "file": "rust/gate/crates/task_base/src/project.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
-      "file": "rust/gate/crates/task_tick/src/project/tests.rs",
+      "file": "rust/gate/crates/task_base/src/project/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
       "file": "rust/gate/crates/task_tick/src/task_start/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests/parts.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {

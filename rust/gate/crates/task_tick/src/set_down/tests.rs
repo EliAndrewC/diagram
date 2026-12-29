@@ -434,7 +434,7 @@ fn where_the_project_has_every_task_wait_the_stop_is_taken_under_the_cap() {
         "- [x] T29 done\n- [ ] T30 wait: a\n- [ ] T32\n- [ ] GM review (make gm-reviewed F=9001)\n";
     task_files(&d, tasks);
     let script = "cat > .git/told; echo 'the ruling'; echo 'talk with him'";
-    crate::project::tests::listed(&root, "all-wait", script);
+    crate::tests::listed(&root, "all-wait", script);
     let taken = down(&root, &session);
     assert_eq!(taken.code, 0, "{}", taken.stderr);
     assert!(
@@ -447,9 +447,9 @@ fn where_the_project_has_every_task_wait_the_stop_is_taken_under_the_cap() {
     let told = std::fs::read_to_string(root.join(".git/told")).unwrap();
     let held = told.contains("wait: a") && !told.contains("GM review");
     assert!(held, "{told}");
-    crate::project::tests::listed(&root, "all-wait", "cat > /dev/null");
+    crate::tests::listed(&root, "all-wait", "cat > /dev/null");
     assert_eq!(down(&root, &session).code, 2);
-    crate::project::tests::listed(&root, "all-wait", "echo broke >&2; exit 1");
+    crate::tests::listed(&root, "all-wait", "echo broke >&2; exit 1");
     let raised = down(&root, &session);
     assert!(
         raised.code == 1 && raised.stderr.contains("broke"),

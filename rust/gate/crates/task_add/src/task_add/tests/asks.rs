@@ -71,6 +71,7 @@ pub(super) const ANSWERS: [(&str, &str); 10] = [
 #[test]
 fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
     let (_dir, root) = laid("asks-all");
+    super::research::judged(&root);
     let before = changed(&root);
     let title = "mend a hook that costs 5 minutes";
     let said = by_hand(&root, &[], title, &[]);
@@ -130,6 +131,7 @@ fn a_place_left_unfilled_is_no_answer() {
 #[test]
 fn what_is_given_and_wrong_is_told_with_the_rest() {
     let (_dir, root) = laid("asks-wrong");
+    super::research::judged(&root);
     let env = [
         ("TASK_RESEARCH", "web"),
         ("TASK_TYPE", "Other"),
@@ -274,6 +276,7 @@ fn a_filing_with_no_type_is_told_which_types_do_not_stand_alone() {
 #[test]
 fn a_docs_task_and_a_speed_up_are_told_all_too() {
     let (_dir, root) = laid("asks-forms");
+    super::research::judged(&root);
     let nine = ["9001"];
     let docs = by_hand(&root, &nine, "a page", &[("TASK_KIND", "docs/tooling")]);
     assert_eq!(last(&docs), "make task-add F='9001' KIND='docs/tooling' PRIORITY='<first, last: reason, or no>' RESEARCH='<sources, physical or rendering>' TYPE='<what the work is on>' SORT='<the sort of work>' RULE='<serves, changes or adds IDENT.rule, or none: why>' FIGURES='<each figure and its method>' POPULATION='<what is counted>' BEFORE='<what it must run before>' TITLE='a page'");

@@ -30,11 +30,11 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
-use l7r_lane_facts::research_boxes;
 use l7r_records::features::{lookup::is_home_dir, shelf, task_view, tasks};
 use l7r_text::pyjson::dumps;
 use serde_json::{json, Value};
 
+use crate::project::{self, Boxes};
 use crate::{raised, read_strict, reply, Reply};
 pub use refusal::{Ask, Env, Section};
 use text::Refused;
@@ -58,7 +58,7 @@ const LAND_USAGE: &str = "usage: tick-task.py --land-check <feature> <note> <tas
 
 // What `make land`'s first pass asks of one task. `tick` is the refusal [`text::tick`] raises, "" when it would tick. `refusal` is what
 // [`refusal::refusal`] says with the landed check left out, "" when none; it is not asked where the tick refused. `box_open` says whether
-// [`text::boxes_refusal`] finds a research box open, which the landing reads to choose `--boxes` for the task's tick under `BOXES=1`.
+// its project ([`project::boxes`]) finds a box open, which the landing reads to choose `--boxes` for the task's tick under `BOXES=1`.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Checked {
     pub task: String,
@@ -120,13 +120,13 @@ fn checks_held(
 ) -> Raise<Vec<Checked>> {
     // the whole open tasks as lines
     let text = crate::open_tasks::whole(dir)?;
-    let deferred = l7r_lane_facts::switches::research(root).deferred();
     // the plan is judged once for the pass, on its first task to reach the gate: nothing below writes what it reads
     let shared = l7r_gate_plan::plan::Shared::default();
     let mut out = Vec::new();
     for task in tasks {
-        let box_open = !text::boxes_refusal(&text, task, false, deferred).is_empty();
-        let row = match tick_text(dir, &text, task, note, false) {
+        let own = project::boxes(root, &text, task)?;
+        let box_open = !own.refusal(false).is_empty();
+        let row = match tick_text(dir, &text, task, note, None) {
             Err(Refused::Value(why) | Refused::Exit(why)) => Checked {
                 task: task.clone(),
                 tick: why,
@@ -136,6 +136,7 @@ fn checks_held(
             Ok(_) => {
                 let mut ask = pass_ask((root, dir, task, note), env, (tasks, batch), section);
                 ask.shared = Some(&shared);
+                ask.boxes = Some(&own);
                 Checked {
                     task: task.clone(),
                     tick: String::new(),
@@ -217,7 +218,7 @@ fn tick_text(
     text: &str,
     task: &str,
     note: &str,
-    boxes: bool,
+    boxes: Option<&Boxes>,
 ) -> Result<(String, String), Refused> {
     match text::tick(text, task, note, boxes) {
         Err(Refused::Value(why))
@@ -298,7 +299,7 @@ fn closes_of(ask: &Ask) -> Raise<l7r_gate_reviews::reviews::closing::Closes> {
 // As `reviews::closing::closes`.
 pub fn closes_in(root: &Path, dir: &Path) -> Raise<l7r_gate_reviews::reviews::closing::Closes> {
     l7r_gate_reviews::reviews::closing::closes(
-        l7r_gate_claims::claims::impl_check::missing_each,
+        l7r_gate_task_base::project::close_owed,
         &root.join("specs"),
         dir,
     )
@@ -316,6 +317,8 @@ fn closing_said(reasons: &[String]) -> String {
 struct Judged {
     // the task's line, ticked
     line: String,
+    // what the project says of its boxes, where the tick ticks them
+    boxes: Option<Boxes>,
     late: late::Split,
     host: Option<l7r_gate_plan::plan::Host>,
     leaving: leaving::Leaving,
@@ -336,6 +339,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     let judged = l7r_gate_plan::plan::held_reads(|| judged(ask, boxes, landing));
     let Judged {
         line,
+        boxes,
         late,
         host,
         leaving,
@@ -346,7 +350,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         Ok(judged) => judged,
         Err(refused) => return refused,
     };
-    if let Err(why) = written(ask, &late, host.as_ref(), boxes) {
+    if let Err(why) = written(ask, &late, host.as_ref(), boxes.as_ref()) {
         return raised("tick", out, &err, &why);
     }
     let rel = match from_root(dir, root) {
@@ -420,7 +424,11 @@ fn judged(ask: &Ask, boxes: bool, landing: bool) -> Result<Judged, Reply> {
         Err(why) => return Err(raised("tick", out, &err, &why)),
     };
     let text = &late.text;
-    let (new, line) = match tick_text(dir, text, task, note, boxes) {
+    let own = match boxes.then(|| project::boxes(root, text, task)).transpose() {
+        Ok(own) => own,
+        Err(why) => return Err(raised("tick", out, &err, &why)),
+    };
+    let (new, line) = match tick_text(dir, text, task, note, own.as_ref()) {
         Ok(done) => done,
         Err(Refused::Value(why)) => {
             return Err(reply(
@@ -454,6 +462,7 @@ fn judged(ask: &Ask, boxes: bool, landing: bool) -> Result<Judged, Reply> {
     }
     Ok(Judged {
         line,
+        boxes: own,
         late,
         host,
         leaving,
@@ -514,7 +523,7 @@ fn written(
     ask: &Ask,
     late: &late::Split,
     host: Option<&l7r_gate_plan::plan::Host>,
-    boxes: bool,
+    boxes: Option<&Boxes>,
 ) -> Raise<()> {
     late.write(ask.dir)?;
     file_closed(ask.dir, ask.task, ask.note, host, boxes)
@@ -550,13 +559,13 @@ fn inside_box(
     )
 }
 
-// `task`'s own file closed with what was verified, its research boxes ticked where `boxes` asks it, none where it has no open one.
+// `task`'s own file closed with what was verified, its boxes ticked as `boxes` has them, none where it has no open one.
 fn file_closed(
     dir: &Path,
     task: &str,
     note: &str,
     host: Option<&l7r_gate_plan::plan::Host>,
-    boxes: bool,
+    boxes: Option<&Boxes>,
 ) -> Raise<()> {
     let files = task_view::once_of(dir);
     let Some(file) = task_view::holding(&files, task).filter(|f| f.open) else {
@@ -570,9 +579,9 @@ fn file_closed(
     if let Some(host) = host {
         fields.push((task_view::BUILT_INSIDE, &host.task));
     }
-    if boxes {
+    if let Some(boxes) = boxes {
         let at = task_view::on_disk(dir, file);
-        let new = task_view::boxes_ticked(&read_strict(&at)?, research_boxes::ticked);
+        let new = task_view::boxes_ticked(&read_strict(&at)?, |l| boxes.ticked(l));
         crate::write_file(&at, new.as_bytes())?;
     }
     task_view::close(dir, file, &fields)

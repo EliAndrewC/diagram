@@ -82,7 +82,7 @@ fn every_member_s_refusal_is_named_and_nothing_written() {
         &root.join("specs/open/features/9001-x"),
         "- [ ] T01 the frame\n      phase: water_frame\n- [ ] T02 other\n",
     );
-    crate::project::tests::listed(&root, "may-start", "echo 'T01 stands alone' >&2; exit 2");
+    crate::tests::listed(&root, "may-start", "echo 'T01 stands alone' >&2; exit 2");
     let phase = cli_with(&words(&["9001", "T02,T01"]), &root, &env);
     assert_eq!(phase.code, 2);
     assert!(

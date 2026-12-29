@@ -16,7 +16,7 @@
 // reads; a route that closes the feature itself asks [`closes`] and files the task ([`Closes::hold`]) as it closes.
 //
 // The implementation check lives in the `claims` crate, which is built on this one, so each caller hands it in as a function
-// ([`ImplCheck`]): the binary for `l7r-gate close-check` and `l7r-gate gm-review`, and `task`, which builds on `claims`, for the tick.
+// ([`ImplCheck`]): the binary for `l7r-gate close-check` and `l7r-gate gm-review`, and `task_base`'s `project::close_owed`, which asks the project's list, for the tick.
 
 pub mod follow_ups;
 pub mod landing;

@@ -152,6 +152,7 @@ fn every_refusal_of_the_tick_and_what_it_prints() {
         ),
         (1, true)
     );
+    crate::project::tests::holding(&root, "T03");
     assert!(tick(&a("T03", "n"), false, false)
         .stderr
         .contains("research box unticked"));
@@ -398,6 +399,7 @@ fn the_land_s_first_pass_asks_every_task_in_one_reading() {
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),
     ]);
+    crate::project::tests::holding(&root, "T03");
     let rows = checks(
         &root,
         &d,

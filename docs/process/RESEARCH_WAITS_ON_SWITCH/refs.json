@@ -34,11 +34,11 @@
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
     },
     {
-      "file": "rust/gate/crates/task_brief/src/builder_brief/research.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
     {
-      "file": "rust/gate/crates/task_tick/src/tick/text.rs",
+      "file": "rust/gate/crates/task_tick/src/project.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
     {
@@ -134,6 +134,18 @@
       "citation": "// PROCESS: `RESEARCH_WAITS_ON_SWITCH`"
     },
     {
+      "file": "rust/maps/tasks/src/boxes.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered"
+    },
+    {
+      "file": "rust/maps/tasks/src/briefed.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent"
+    },
+    {
+      "file": "rust/maps/tasks/src/filed.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
+    },
+    {
       "file": "scripts/make/switches.mk",
       "citation": "# PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
     }
@@ -143,7 +155,6 @@
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
-    "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RESEARCH_WAITS_ON_SWITCH.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -183,10 +194,9 @@
     "rust/gate/crates/task_add/src/task_add/research.rs",
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/research.rs",
-    "rust/gate/crates/task_brief/src/builder_brief/research.rs",
-    "rust/gate/crates/task_brief/src/builder_brief/research/tests.rs",
-    "rust/gate/crates/task_tick/src/tick/text.rs",
-    "rust/gate/crates/task_tick/src/tick/text/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief.rs",
+    "rust/gate/crates/task_tick/src/project.rs",
+    "rust/gate/crates/task_tick/src/project/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/category.rs",
     "rust/guard/shared/lane/src/pool_hold/category/tests.rs",
     "rust/guard/shared/lane_facts/src/switches.rs",
@@ -198,6 +208,12 @@
     "rust/maps/checks/src/research_boxes.rs",
     "rust/maps/checks/src/switches.rs",
     "rust/maps/checks/src/switches/tests.rs",
+    "rust/maps/tasks/src/boxes.rs",
+    "rust/maps/tasks/src/boxes/tests.rs",
+    "rust/maps/tasks/src/briefed.rs",
+    "rust/maps/tasks/src/briefed/tests.rs",
+    "rust/maps/tasks/src/filed.rs",
+    "rust/maps/tasks/src/filed/tests.rs",
     "scripts/make/switches.mk",
     "tests/hooks/test-research-switch-hooks.sh"
   ],
@@ -328,10 +344,6 @@
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
-      "name": "rust/gate/crates/task_tick/src/tick/text/tests.rs"
-    },
-    {
-      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
       "name": "rust/guard/shared/lane/src/pool_hold/category.rs"
     },
     {
@@ -387,10 +399,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
       "rule": "RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "rule": "RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
@@ -489,19 +497,15 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
     },
     {
-      "file": "rust/gate/crates/task_brief/src/builder_brief/research.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
     {
-      "file": "rust/gate/crates/task_brief/src/builder_brief/research/tests.rs",
-      "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
-    },
-    {
-      "file": "rust/gate/crates/task_tick/src/tick/text.rs",
+      "file": "rust/gate/crates/task_tick/src/project.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
     {
-      "file": "rust/gate/crates/task_tick/src/tick/text/tests.rs",
+      "file": "rust/gate/crates/task_tick/src/project/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
     {
@@ -603,6 +607,30 @@
     {
       "file": "rust/maps/checks/src/switches/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
+    },
+    {
+      "file": "rust/maps/tasks/src/boxes.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
+    },
+    {
+      "file": "rust/maps/tasks/src/boxes/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
+    },
+    {
+      "file": "rust/maps/tasks/src/briefed.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
+    },
+    {
+      "file": "rust/maps/tasks/src/briefed/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
+    },
+    {
+      "file": "rust/maps/tasks/src/filed.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
+    },
+    {
+      "file": "rust/maps/tasks/src/filed/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
     },
     {
       "file": "scripts/make/switches.mk",

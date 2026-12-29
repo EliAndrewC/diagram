@@ -12,7 +12,6 @@ use l7r_text::py_text::{split, strip};
 use l7r_text::pyjson::py_str;
 use serde_json::Value;
 
-use super::text::boxes_refusal;
 use super::{spec_dir, Raise};
 use crate::re;
 use crate::{git, read_strict, wording};
@@ -45,6 +44,8 @@ pub struct Ask<'a> {
     // The part of the plan's judgment that is the same for every task, kept across the tasks of one first pass ([`super::checks`]). None
     // for a tick, which writes what the judgment reads.
     pub shared: Option<&'a l7r_gate_plan::plan::Shared>,
+    // What the project says of the task's boxes, where a first pass has asked it already. None asks it.
+    pub boxes: Option<&'a crate::project::Boxes>,
     // Whether the task's plan section is owed at this ask ([`Section`]): always at a tick and a landing.
     pub section: Section,
     // The tree's changed paths against its base, at a hand-in's own tick, which the wording-only check reads in place of the task's
@@ -100,6 +101,7 @@ impl<'a> Ask<'a> {
             batch: Vec::new(),
             env,
             shared: None,
+            boxes: None,
             section: Section::Owed,
             changed: None,
             repair: None,
@@ -552,12 +554,12 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         String::new()
     };
     let asked = [
-        boxes_refusal(
-            &text,
-            task,
-            boxes,
-            l7r_lane_facts::switches::research(root).deferred(),
-        ),
+        match ask.boxes {
+            Some(own) => own.refusal(boxes).to_owned(),
+            None => crate::project::boxes(root, &text, task)?
+                .refusal(boxes)
+                .to_owned(),
+        },
         waits(root, dir)?,
         ejected_refusal(root, dir, task, ask.repair.as_deref()),
         // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held

@@ -89,6 +89,7 @@ fn every_refusal_is_said_together_numbered() {
             json!({"trigger": "round:x", "fix": "open", "tooling_fix": "the fix"})
         ),
     );
+    crate::project::tests::holding(&root, "T03");
     let mut a = ask(&root, &d, "T03", "n");
     a.escaped = None;
     let (why, message) = refusal(&a, true, false).unwrap();

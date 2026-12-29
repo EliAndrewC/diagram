@@ -42,7 +42,6 @@
     {"tests": "rust/gate/crates/pages/src/runner/work/tests.rs", "why": "the page queue's sessions, retries, environment and filing; the call that answers its accepted rounds states its rule"},
     {"tests": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs", "why": "the wait on a task's decisions and the round counter, CHECKS_DECIDE_THEN_FREEZE's and ROUND_ARBITER_RULES_AT_TRIPWIRE's, which the same guard file holds"},
     {"tests": "tests/hooks/test-check-bundle-hooks.sh", "why": "the wait on a task's decisions, CHECKS_DECIDE_THEN_FREEZE's, which the same guard holds"},
-    {"tests": "rust/gate/crates/task_tick/src/tick/text/tests.rs", "why": "how a tick rewrites a task's lines, its other refusals and the deferral's answer, RESEARCH_WAITS_ON_SWITCH's; the box answered none owed is asserted beside them"},
     {"tests": "rust/maps/checks/src/research_boxes.rs", "why": "which boxes a ticked physical task owes by its feature's number, which files the scan reads and the deferral's answer; the box answered none owed is asserted beside them"},
     {"tests": "rust/guard/shared/lane_facts/src/research_boxes.rs", "why": "the deferral's answer, RESEARCH_WAITS_ON_SWITCH's, and how a line is cut at its boxes; the box answered none owed is asserted beside them"}
   ]

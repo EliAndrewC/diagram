@@ -31,17 +31,29 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     assert!(n < 2000, "{n}");
 }
 
-// Catches the switch read and left out of the block, or a block taken past its cap by it.
+// Catches what the project says of a task left out of the block, a block taken past its cap by it, or a brief printed where its program
+// failed.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
-fn a_drawing_task_s_brief_says_that_research_is_deferred() {
-    let (dir, root) = world("brief-deferred");
+fn a_brief_holds_what_the_project_tells_its_builder() {
+    let (dir, root) = world("brief-told");
     let list = "# Tasks\n\n- [ ] T01 [kind: docs/map] a guide\n";
     task_files(&root.join("specs/open/features/9001-x"), list);
-    let set = serde_json::json!({"review-tier": {"state": "builder"}, "research": {"state": "deferred", "why": "w", "who": "x", "utc": "t"}});
-    l7r_os::testkit::knobs::write(&root, &set.to_string());
+    let e = env(&dir);
+    let words = ["T01", "9001", "fix"];
+    let told = dir.join("told");
+    let script = format!("cat > {}; echo Research switch: deferred.", told.display());
+    crate::tests::listed(&root, "briefed", &script);
     l7r_gate_task_tree::world::filed_on_develop(&root);
-    let said = checked(&dir, &root, &env(&dir), &["T01", "9001", "fix"]).stdout;
+    let said = checked(&dir, &root, &e, &words).stdout;
     assert!(said.contains("\nResearch switch: deferred.\n"), "{said}");
+    let told = std::fs::read_to_string(told).unwrap();
+    assert!(told.contains("[kind: docs/map]"), "{told}");
+    crate::tests::listed(&root, "briefed", "echo broke >&2; exit 1");
+    let no = super::run(&super::words(&words), &root, &e, "");
+    assert_eq!((no.code, no.stdout.as_str()), (2, ""));
+    let why = "builder-brief: the project's `briefed` failed, exit 1: broke\n";
+    assert!(no.stderr.contains(why), "{}", no.stderr);
 }
 
 // The make targets `text` names as commands, in backticks.

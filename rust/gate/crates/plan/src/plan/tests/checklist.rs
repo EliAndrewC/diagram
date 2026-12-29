@@ -153,7 +153,7 @@ fn an_answer_ends_at_an_html_comment() {
 #[test]
 fn the_attempts_log_a_fetch_writes_is_no_code() {
     let (root, _dir) = committed(SECTION);
-    put(&root, l7r_records::attempts::LOG);
+    put(&root, l7r_project::here().file("attempts-log").unwrap());
     let said = run(&root, &["decide", "375", "T01"]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let words = "T01's filing checklist stands in place of the plan review";
@@ -184,7 +184,7 @@ fn the_attempts_log_alone_is_no_work_done() {
         since: String::new(),
     };
     l7r_text::builder_pool::write(&root.join(".git"), &[held]).unwrap();
-    put(&root, l7r_records::attempts::LOG);
+    put(&root, l7r_project::here().file("attempts-log").unwrap());
     let alone = run(&root, &["decide", "375", "T01"]);
     assert!(
         alone.stdout.contains("MODE 4: PLAN REVIEW"),

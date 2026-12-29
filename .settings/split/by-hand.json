@@ -253,8 +253,6 @@
   {"path": "rust/gate/crates/plan/src/plan/engine_edit.rs", "factory": "used", "reason": "whether an edit is one of the engine's: the plan's door it answers by"},
   {"path": "rust/gate/crates/plan/src/plan/engine_edit/", "factory": "used", "reason": "whether an edit is one of the engine's: the plan's door it answers by"},
   {"path": "rust/maps/agent_sync/", "factory": "used", "reason": "the modal guides copied into the modal checks' agents: the files it writes"},
-  {"path": "rust/gate/crates/task_add/src/task_add/research.rs", "factory": "used", "reason": "what research a task does: the filing it is asked at"},
-  {"path": "rust/gate/crates/task_brief/src/builder_brief/research.rs", "factory": "used", "reason": "the research switch said in a brief: the brief's own rules"},
   {"path": "rust/Cargo.lock", "side": "project settings", "reason": "written by cargo from the manifests of both sides' packages, which hold the ties it repeats; each repository will have its own"},
   {"path": "rust/maps/tasks/", "factory": "used", "reason": "what the map project asks of its tasks as they start and stop: the commands it tells of"},
   {"path": "rust/maps/guards/", "factory": "used", "reason": "the map project's guards: the commands and files their refusals tell of"},

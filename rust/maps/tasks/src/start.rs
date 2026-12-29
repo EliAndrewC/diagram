@@ -17,28 +17,22 @@ use l7r_text::py_text::strip;
 use l7r_tree_walk::parked;
 use serde_json::{json, Value};
 
-use crate::{common_text, now_secs, phase_sources, raised, reply, toplevel_or_dot, utc_text};
+use crate::{
+    common_text, input, now_secs, phase_sources, raised, reply, toplevel_or_dot, utc_text, word,
+};
 use crate::{Env, Reply};
 
 // What a verb is told.
-struct Told {
-    root: PathBuf,
+pub(crate) struct Told {
+    pub(crate) root: PathBuf,
     common: PathBuf,
     feature: String,
     // each task's id and its line and block
-    tasks: Vec<(String, String)>,
+    pub(crate) tasks: Vec<(String, String)>,
 }
 
 fn told(cwd: &Path, stdin: &mut dyn Read) -> Result<Told, String> {
-    let mut text = String::new();
-    stdin
-        .read_to_string(&mut text)
-        .map_err(|e| format!("the input cannot be read: {e}"))?;
-    let v: Value = serde_json::from_str(&text).map_err(|e| format!("the input is no JSON: {e}"))?;
-    let word = |v: &Value, key: &str| {
-        let word = v[key].as_str().map(str::to_owned);
-        word.ok_or_else(|| format!("the input names no `{key}`"))
-    };
+    let v = input(stdin)?;
     let tasks = v["tasks"].as_array().ok_or("the input names no `tasks`")?;
     let tasks = tasks.iter().map(|t| Ok((word(t, "id")?, word(t, "text")?)));
     let root = toplevel_or_dot(cwd)?;
@@ -51,7 +45,7 @@ fn told(cwd: &Path, stdin: &mut dyn Read) -> Result<Told, String> {
 }
 
 // `asks` of what the input tells, or what was raised.
-fn answered(
+pub(crate) fn answered(
     cwd: &Path,
     stdin: &mut dyn Read,
     asks: impl FnOnce(&Told) -> Result<Reply, String>,

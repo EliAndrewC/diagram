@@ -14,6 +14,8 @@ shared-sheet = "RESEARCH-CLAIMS.md"
 # The words of a procedure's sections that the claims triage judged at, and the triages it skipped.
 section-words = ".tooling/logs/claims-section-words.jsonl"
 triage-skips = ".tooling/logs/claims-triage-skips.jsonl"
+# What each source was tried for and what came of it, a row added at each page read.
+attempts-log = "research/source-attempts.jsonl"
 # The claims put off, each with why.
 deferred = "rust/gate/crates/claims/claims-deferred.json"
 # The time each stage of the engine may take, and the runs measured against it.

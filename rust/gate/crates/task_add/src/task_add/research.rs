@@ -1,57 +1,64 @@
-// WHAT RESEARCH A TASK'S OWN WORK DOES (`TASK_RESEARCH`, `make task-add RESEARCH=`), written as the task's `research:` field, by which one
-// switch holds every task that searches (`l7r_lane::pool_hold::category`). Every filing made by hand says it. A close-out's fix round, a
+// WHAT RESEARCH A TASK'S OWN WORK DOES (`TASK_RESEARCH`, `make task-add RESEARCH=`), written as the task's `research:` field. The project
+// whose task it is says which words the field takes, what a filing that gives none is told, and with which boxes the task is filed: the
+// program `filed` of its list (`l7r_gate_task_base::project`) is told `{"words", "asked"}` and answers `{"field", "boxes"}`, or the
+// refusal. A project that lists none has the words kept as they are given, and no field where there are none. A close-out's fix round, a
 // note under another task and a tool's own filing are asked nothing: theirs search nothing.
 //
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.asked_at_filing
 
-use l7r_gate_core::Reply;
-use l7r_records::features::open_work::SOURCES;
-use l7r_text::py_text::strip;
+use std::path::Path;
 
-use crate::reply;
+use l7r_gate_core::Reply;
+use l7r_gate_task_base::project::told;
+use l7r_text::py_text::strip;
+use serde_json::json;
+
+use super::own_file::refusal;
+use crate::raised;
 use crate::tick::Env;
 
-// The other words of the field.
-pub(super) const PHYSICAL: &str = "physical";
-pub(super) const RENDERING: &str = "rendering";
+// The word that the flag of an older make line stands for.
+const FLAGGED: &str = "physical";
 
-const ASKS: &str = "say what research the task's own work does: RESEARCH=sources (it searches the internet for new sources, and waits while research is put off), RESEARCH=physical (it decides something drawn, and owes the research boxes; with a search of its own RESEARCH=\"physical, sources\") or RESEARCH=rendering (neither: work on the record, its archive and the sources cited there is documentation)";
-
-fn refusal(why: &str) -> Reply {
-    let said = format!("task-add: refused, nothing written - {why}\n");
-    reply(String::new(), said, 2)
+// A filing's `research:` field, "" for none, and the box lines its text opens with.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(super) struct Filed {
+    pub(super) field: String,
+    pub(super) boxes: String,
 }
 
-// The `research:` field of a filing: `RESEARCH=`'s words, `physical` where its flag is given; or the refusal of one that says
-// nothing, where the filing is asked (`need`) and its text's header does not say it (`own`).
+// What a filing in the project of `root` gets: of `RESEARCH=`'s words, [`FLAGGED`] with them where its flag is given (`physical`). It is
+// `asked` for words where the filing is (`need`) and its text's header does not give the field (`own`).
 pub(super) fn asked(
+    root: &Path,
     (env, need): (Env, bool),
     (own, physical): (bool, bool),
-) -> Result<String, Reply> {
+) -> Result<Filed, Reply> {
     let var = |name: &str| strip(&env(name).unwrap_or_default()).to_owned();
-    let said = var("TASK_RESEARCH");
-    let given: Vec<&str> = said.split([' ', ',']).filter(|w| !w.is_empty()).collect();
-    let known = [PHYSICAL, SOURCES, RENDERING];
-    if let Some(w) = given.iter().find(|w| !known.contains(w)) {
-        return Err(refusal(&format!("RESEARCH={w} is no word of it - {ASKS}")));
+    let mut words = var("TASK_RESEARCH");
+    if physical && !words.contains(FLAGGED) {
+        words = format!("{words} {FLAGGED}").trim_start().to_owned();
     }
-    let has = |w: &str| given.contains(&w) || (physical && w == PHYSICAL);
-    let words: Vec<&str> = known.into_iter().filter(|w| has(w)).collect();
-    if words.len() > 1 && has(RENDERING) {
-        return Err(refusal(&format!(
-            "RESEARCH=rendering stands alone - {ASKS}"
-        )));
-    }
-    if !words.is_empty() {
-        return Ok(words.join(", "));
-    }
-    let asks = need
+    let none = |v: &&str| var(v).is_empty();
+    let asked = need
         && !own
         && ["TASK_CLOSE_OUT", "TASK_FOLD_INTO"]
             .iter()
-            .all(|v| var(v).is_empty());
-    if asks {
-        return Err(refusal(ASKS));
+            .all(|v| none(&v));
+    let input = json!({"words": words, "asked": asked});
+    let broken = |why: &str| raised("task-add", String::new(), "", why);
+    match told(root, "filed", &input).map_err(|why| broken(&why))? {
+        None => Ok(Filed {
+            field: words,
+            boxes: String::new(),
+        }),
+        Some(Err(why)) => Err(refusal(why.trim_end())),
+        Some(Ok(said)) => match (said["field"].as_str(), said["boxes"].as_str()) {
+            (Some(field), Some(boxes)) => Ok(Filed {
+                field: field.to_owned(),
+                boxes: boxes.to_owned(),
+            }),
+            _ => Err(broken(&format!("the project's `filed` answered {said}"))),
+        },
     }
-    Ok(RENDERING.to_owned())
 }

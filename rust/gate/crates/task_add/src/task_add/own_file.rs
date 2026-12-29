@@ -37,7 +37,6 @@ use super::asks::Asks;
 use super::id::{free, next_id, next_standalone, release, reserve};
 use super::wrote::{Moved, Wrote};
 use super::{checked, flags, in_flight, lock, marked, speed_up, Put, USAGE};
-use crate::insert::PHYSICAL;
 use crate::tick::{repo_root, Env};
 use crate::{raised, reply, Reply};
 
@@ -200,8 +199,8 @@ struct Said<'a> {
     work: String,
     // the warnings of its tags likely misspelled
     warned: String,
-    // its `research` field
-    research: String,
+    // its `research` field and the boxes it is filed with
+    research: super::research::Filed,
     text: String,
     section: &'a str,
 }
@@ -233,8 +232,8 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
         ("touches", strip(&given[1])),
     ];
     fields.extend(said.tags.iter().map(|(k, v)| (k.as_str(), v.as_str())));
-    if !drafted.iter().any(|(k, _)| *k == RESEARCH) {
-        fields.push((RESEARCH, &said.research));
+    if !said.research.field.is_empty() && !drafted.iter().any(|(k, _)| *k == RESEARCH) {
+        fields.push((RESEARCH, &said.research.field));
     }
     fields.extend(&drafted);
     let mut warned = said.warned.clone();
@@ -244,11 +243,9 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
             let _ = writeln!(warned, "task-add: no tool reads the field `{key}` of SECTION={}: `{like}` misspelled? Filed as written, and ignored", said.section);
         }
     }
-    let physical = said.research.starts_with(super::research::PHYSICAL);
-    let boxes = if physical { PHYSICAL } else { "" };
     let whole = task_file::written(
         &fields,
-        &format!("{boxes}{}", under.trim_start_matches('\n')),
+        &format!("{}{}", said.research.boxes, under.trim_start_matches('\n')),
     );
     match task_file::read(id, &whole) {
         Ok(_) => Ok((whole, warned)),
@@ -502,7 +499,7 @@ pub(super) fn cli(
     // a header that does not read is refused where the file is composed
     let header = task_file::split(&text).map_or(Vec::new(), |(fields, _)| fields);
     let own = header.iter().any(|(k, _)| *k == RESEARCH);
-    let research = super::researched((own, physical), asks);
+    let research = super::researched(&root, (own, physical), asks);
     let drafted = header.iter().find(|(k, _)| *k == rule::FIELD);
     let named = super::rule::asked(&root, &line, drafted.map(|(_, v)| *v), asks.who());
     let named = named.map_err(|why| refusal(&why));

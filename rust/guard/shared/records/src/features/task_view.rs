@@ -587,7 +587,7 @@ pub fn boxes(file: &Listed) -> String {
 
 // The task's file `whole` with the lines of those boxes as `ticked` writes them.
 #[must_use]
-pub fn boxes_ticked(whole: &str, ticked: fn(&str) -> String) -> String {
+pub fn boxes_ticked(whole: &str, ticked: impl Fn(&str) -> String) -> String {
     let mut headed = false;
     whole
         .split_inclusive('\n')

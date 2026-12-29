@@ -137,6 +137,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         "[odd] another"
     );
 
+    super::research::judged(&root);
     // a feature's (its plan.md holds T09), its physical research boxes and its performance questions under the header
     let env = [
         kind,
@@ -572,18 +573,19 @@ fn a_standalone_conversion_s_close_out_is_a_standalone_task_past_any_cap() {
 #[test]
 fn a_filing_s_research_words_are_its_field_as_a_file_and_as_a_line() {
     let (_dir, root) = world("own-file-research");
-    let env = [KIND, ("TASK_RESEARCH", "sources, physical")];
+    super::research::judged(&root);
+    let env = [KIND, ("TASK_RESEARCH", "physical")];
     let (said, _) = file(&root, &[], "t", &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let text = std::fs::read_to_string(root.join(STANDALONE).join("S1.md")).unwrap();
-    assert!(text.contains("\nresearch: physical, sources\n"), "{text}");
+    assert!(text.contains("\nresearch: physical\n"), "{text}");
     assert!(text.contains("- [ ] research pass"), "{text}");
-    let env = env_of(&[("TASK_RESEARCH", "sources")]);
+    let env = env_of(&[("TASK_RESEARCH", "rendering")]);
     let said = super::super::cli_with(&super::words(&["9001"]), &root, "a search", &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let tasks = super::listed(&root);
     assert!(
-        tasks.contains("a search\n      research: sources\n"),
+        tasks.contains("a search\n      research: rendering\n"),
         "{tasks}"
     );
 }

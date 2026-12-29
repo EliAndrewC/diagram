@@ -1364,14 +1364,6 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
-      "name": "rust/gate/crates/task_brief/src/builder_brief/research.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
-      "name": "rust/gate/crates/task_brief/src/builder_brief/research/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs"
     },
     {

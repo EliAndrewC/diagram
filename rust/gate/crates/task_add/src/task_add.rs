@@ -340,9 +340,10 @@ fn placing(title: &str, asks: &mut Asks) -> priority::Place {
     asks.or(place, &["PRIORITY"], || priority::Place::Unasked)
 }
 
-// The filing's `research:` field, as [`research::asked`] reads it.
-fn researched(of: (bool, bool), asks: &mut Asks) -> String {
-    asks.or(research::asked(asks.who(), of), &["RESEARCH"], String::new)
+// The filing's `research:` field and boxes, as [`research::asked`] has them of the project of `root`.
+fn researched(root: &Path, of: (bool, bool), asks: &mut Asks) -> research::Filed {
+    let filed = research::asked(root, asks.who(), of);
+    asks.or(filed, &["RESEARCH"], research::Filed::default)
 }
 
 // The filing checklist's first answers, as [`checklist::asked`] writes them; `measured` is whether the task is given the Measurement list.
@@ -462,7 +463,7 @@ fn note(
     let (title, wrapped) = marked(&tagged, &root, performance, asks);
     let title = title.as_str();
     let place = placing(title, asks);
-    researched((false, physical), asks);
+    researched(&root, (false, physical), asks);
     asks.or(no_task(&root, title, env), &[], || ());
     let (feature, d) = if alone {
         ("standalone", Ok(own_file::folder(&root)))

@@ -3,9 +3,13 @@
 // word. Nothing is said where research is open, the default, nor to a task of the tooling alone.
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent
 
+use std::io::Read;
 use std::path::Path;
 
+use l7r_lane_facts::switches::research;
 use l7r_os::change_kind;
+
+use crate::{reply, start, Reply};
 
 const DEFERRED: &str = "Research switch: deferred.\n";
 
@@ -15,14 +19,14 @@ fn of_tooling(line: &str) -> bool {
     tag.is_some_and(|t| t.written().ends_with("/tooling"))
 }
 
-// The brief's line on the switch as `tree` holds it, for the tasks of `lines`; "" where there is nothing to say.
-pub(super) fn line<T>(tree: &Path, lines: &[(T, String)]) -> &'static str {
-    let draws = lines.iter().any(|(_, l)| !of_tooling(l));
-    if draws && l7r_lane_facts::switches::research(tree).deferred() {
-        DEFERRED
-    } else {
-        ""
-    }
+// What the brief of the tasks told says of the switch as the tree at `cwd` holds it; nothing where there is nothing to say.
+pub(crate) fn briefed(cwd: &Path, stdin: &mut dyn Read) -> Reply {
+    start::answered(cwd, stdin, |told| {
+        let draws = told.tasks.iter().any(|(_, l)| !of_tooling(l));
+        let says = draws && research(&told.root).deferred();
+        let said = if says { DEFERRED } else { "" };
+        Ok(reply(said.to_owned(), String::new(), 0))
+    })
 }
 
 #[cfg(test)]

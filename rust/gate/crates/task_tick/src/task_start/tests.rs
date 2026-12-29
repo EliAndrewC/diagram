@@ -117,7 +117,7 @@ fn the_project_is_asked_of_a_start_before_it_and_told_of_it_after() {
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let d = root.join("specs/open/features/9001-x");
     task_files(&d, "- [ ] T01 one\n      phase: x\n- [ ] T02 two\n");
-    crate::project::tests::listed(
+    crate::tests::listed(
         &root,
         "may-start",
         "i=$(cat); case $i in *phase*) echo \"no: $i\" >&2; exit 2;; esac",
@@ -128,7 +128,7 @@ fn the_project_is_asked_of_a_start_before_it_and_told_of_it_after() {
         && refused.stderr.contains("\"id\":\"T01\"");
     assert!(told, "{}", refused.stderr);
     assert!(!root.join(".git/task-marks").exists());
-    crate::project::tests::listed(&root, "started", "echo held; cat > .git/told");
+    crate::tests::listed(&root, "started", "echo held; cat > .git/told");
     let said = cli_with(&words(&["9001", "T02"]), &root, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.ends_with("\nheld\n"), "{}", said.stdout);
@@ -139,7 +139,7 @@ fn the_project_is_asked_of_a_start_before_it_and_told_of_it_after() {
     let told = std::fs::read_to_string(root.join(".git/told")).unwrap();
     assert!(told.contains("old-code: a.py"), "{told}");
     // raised after the mark: what was printed is kept
-    crate::project::tests::listed(&root, "started", "echo broke >&2; exit 1");
+    crate::tests::listed(&root, "started", "echo broke >&2; exit 1");
     let raised = cli_with(&words(&["9001", "T02"]), &root, &env);
     assert_eq!(raised.code, 1);
     assert!(raised.stdout.contains("is the active task"));

@@ -91,3 +91,12 @@
 - **Taken**: the copy knows the sources' names too. Before, a pointer to a source that stands was a finding.
 - **Rejected**: the copy made a repository, so that the whole tree's check could be asked of it: a filing would pay for the tree.
 - **Reopens**: a filing held because `spec-rows` gave no answer, 1 at a look.
+
+## 2026-12-29: The research a task does, as it is filed, briefed, ticked and closed, is asked of the map project's program (F532.T71)
+
+- **Weighed**: a further attempt after F532.T60, not enough because it took a task's start alone and left the tick, the filing and the brief by name; and after the tasks it names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `boxes`, `filed`, `briefed` and `close-owed` in `.settings/project/tasks.toml`; the first three are `rust/maps/tasks`, the last a verb of the implementation check that stood already.
+- **Taken**: an answer that is neither a refusal nor one that reads stops the tick, the filing, the brief or the close.
+- **Rejected**: `rust/maps/tasks` built on `claims` for `close-owed`: the verb answers it with no new dependency.
+- **Rejected**: the three shared modules moved now: open tasks still call them. F532.T81 takes them.
+- **Reopens**: a tick, a filing or a brief stopped because the program was not built, 1 at a look.

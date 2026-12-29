@@ -129,6 +129,7 @@ fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
     );
     assert_eq!(next_id(&d).unwrap(), "T10");
     std::fs::remove_file(d.join("tasks-done.md")).unwrap();
+    research::judged(&root);
     let said = cli(
         &words(&["9001", "--physical", "--performance"]),
         &root,
@@ -538,7 +539,7 @@ fn a_red_already_there_keeps_the_line() {
     assert!(kept.stderr.contains("already red"), "{}", kept.stderr);
     assert!(kept.stderr.contains("cites FR-401"));
     let tasks = listed(&root);
-    assert!(tasks.contains("- [ ] T10 [rule: unsettled] a clean line\n      research: rendering\n"));
+    assert!(tasks.contains("- [ ] T10 [rule: unsettled] a clean line\n"));
 }
 
 // A tree whose `make quick` cannot be listed files nothing.

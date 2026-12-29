@@ -67,6 +67,7 @@ use crate::builder_tree::{self, Env};
 use crate::reply;
 use crate::run_held;
 use crate::tasks_of::{feature_dir, spec_of, task_line};
+use l7r_gate_task_base::project;
 
 const USAGE: &str = "usage: make builder-brief T=<task(s)> F=<feature> KIND=fix|measurement|build-half|closing-half|fixup [JOBS=<1-3>] [MEASURES=<things measured>] [CRATE=\"<crate dirs>\"] [BLOCKS=\"<feature> T<n>\"] [LOAD=1] [REPAIR=<the lane's repair entry, as make builder-next prints it>]\n";
 
@@ -873,7 +874,22 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     } else {
         rule::line((&tree, &common), (&key, &bundle), &lines)
     };
-    let switch = research::line(&tree, &lines);
+    let asked: Vec<(String, String)> = lines
+        .iter()
+        .map(|(t, l)| (t.to_string(), l.clone()))
+        .collect();
+    // what the project tells the builder of these tasks, by its list
+    // PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent
+    // a batch's fix-up reads no task, and is told nothing
+    let said = if asked.is_empty() {
+        Ok(String::new())
+    } else {
+        project::ask(&tree, "briefed", &key, &asked).and_then(|said| said)
+    };
+    let switch = match said {
+        Ok(said) => said,
+        Err(why) => return refused(format!("builder-brief: {}\n", why.trim_end())),
+    };
     // the block's first line stays its marker
     let resumed = |block: String| {
         let block = if repair.is_some() {
@@ -888,7 +904,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
         };
         let went = went.unwrap_or_default();
         let left = handoffs::notes(&common, held_key, held_tasks, &went);
-        let after = went + &left + &ruled + switch;
+        let after = went + &left + &ruled + &switch;
         block.replacen('\n', &format!("\n{after}"), 1)
     };
     reply(
@@ -941,7 +957,6 @@ mod red_beside;
 mod repair_fit;
 mod repair_lines;
 pub(crate) mod repair_of;
-mod research;
 mod rule;
 mod taking;
 #[cfg(test)]

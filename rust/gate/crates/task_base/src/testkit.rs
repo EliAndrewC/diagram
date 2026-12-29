@@ -135,6 +135,18 @@ pub fn at_tier(root: &Path, tier: &str) {
     );
 }
 
+// The project of `root` lists the shell script `script` as `name`, beside what it lists already.
+pub fn listed(root: &Path, name: &str, script: &str) {
+    const LIST: &str = ".settings/project/tasks.toml";
+    put(root, &format!("asked/{name}.sh"), &format!("{script}\n"));
+    let own = format!("{name} = ");
+    let old = std::fs::read_to_string(root.join(LIST)).unwrap_or_default();
+    let mut lines: Vec<&str> = old.lines().filter(|l| !l.starts_with(&own)).collect();
+    let line = format!("{own}\"sh {}/asked/{name}.sh\"", root.display());
+    lines.push(&line);
+    put(root, LIST, &(lines.join("\n") + "\n"));
+}
+
 // The repository of a [`repo`] fixture.
 #[must_use]
 pub fn root_of(dir: &Path) -> PathBuf {

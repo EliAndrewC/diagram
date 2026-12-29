@@ -19,7 +19,7 @@ use l7r_gate_task_base::{
     common_text, git, now_secs, raised, re, read_strict, reply, toplevel_or_dot, utc_text,
     write_file,
 };
-use l7r_gate_task_base::{insert, open_tasks, paperwork_tree};
+use l7r_gate_task_base::{open_tasks, paperwork_tree};
 use l7r_gate_task_brief::builder_brief;
 use l7r_gate_task_tick::{task_start, tick};
 use l7r_gate_task_tree::builder_tree;

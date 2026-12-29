@@ -134,7 +134,7 @@ fn another_tree_s_mark_is_refused_and_a_phase_hold_is_lifted() {
         ("cat > /dev/null", "task-starts.jsonl\n"),
         ("echo 'still held' >&2; exit 2", "; still held\n"),
     ] {
-        crate::project::tests::listed(&root, "unstarted", script);
+        crate::tests::listed(&root, "unstarted", script);
         assert_eq!(start(&words(&["9001", "T01"]), &root, &env).code, 0);
         let said = cli(&words(&["9001", "T01"]), &root);
         assert!(said.stdout.ends_with(end), "{}{}", said.stdout, said.stderr);

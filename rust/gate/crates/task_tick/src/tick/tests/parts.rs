@@ -136,6 +136,7 @@ fn a_task_file_s_research_boxes_are_asked_and_ticked() {
         "---\nid: S7\ntitle: seven\ntype: Lane\nresearch: physical\n---\n\n      - [ ] research pass\n\nWhy.\n";
     put(&root, "specs/open/standalone-tasks/S7.md", text);
     let d = root.join("specs/open/standalone-tasks");
+    crate::project::tests::holding(&root, "S7");
     let ask = ask(&root, &d, "S7", "seen to work");
     let said = tick(&ask, false, false);
     assert_eq!(said.code, 2, "{}", said.stdout);
@@ -145,6 +146,29 @@ fn a_task_file_s_research_boxes_are_asked_and_ticked() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let closed = std::fs::read_to_string(root.join("specs/closed/standalone-tasks/S7.md")).unwrap();
     assert!(closed.contains("      - [x] research pass\n"), "{closed}");
+}
+
+// Catches a tick, or a first pass, that goes on where the project's program gave no answer of the boxes.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn a_tick_whose_project_gives_no_answer_of_its_boxes_writes_nothing() {
+    let dir = held_repo("tick-boxes-unanswered");
+    let root = root_of(&dir);
+    let d = root.join("specs/open/features/9001-x");
+    let before = crate::open_tasks::whole(&d).unwrap();
+    let ask = ask(&root, &d, "T03", "n");
+    crate::tests::listed(&root, "boxes", "echo broke >&2; exit 1");
+    let said = tick(&ask, true, false);
+    assert_eq!(said.code, 1, "{}", said.stderr);
+    assert!(said.stderr.contains("`boxes` failed, exit 1: broke"));
+    // the refusals are answered and the tick's own question is not
+    let once = "test -e asked/once && { echo broke >&2; exit 1; }; : > asked/once";
+    let answer =
+        r#"{"open": "", "held": "", "lines": ["      - [x] research pass"], "answered": false}"#;
+    crate::tests::listed(&root, "boxes", &format!("{once}; echo '{answer}'"));
+    let said = tick(&ask, true, false);
+    assert!(said.stderr.contains("`boxes` failed, exit 1: broke"));
+    assert_eq!(crate::open_tasks::whole(&d).unwrap(), before);
 }
 
 // Catches a tick that lists and parses the standalone tasks' files anew for each question it asks: over a thousand of them, a dozen times,

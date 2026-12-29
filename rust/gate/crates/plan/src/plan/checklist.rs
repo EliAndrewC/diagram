@@ -24,7 +24,6 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_gate_comments::comment_form::only::comments_only;
 use l7r_gate_core::record::repo::cat_blobs;
-use l7r_records::attempts::LOG;
 
 use super::questions::measured;
 use super::sections::{re, wording_only};
@@ -114,12 +113,17 @@ pub fn answered(section: &str) -> bool {
     body(section).is_some_and(|b| unanswered(b).is_empty() || measured(section) == Some(true))
 }
 
+// Is `path` the project's log of its attempts at a source (`attempts-log` of `.settings/project/names.toml`)? A project may have none.
+fn attempts_log(path: &str) -> bool {
+    l7r_project::here().file("attempts-log") == Some(path)
+}
+
 // Does a change to `path` land code, so that the filing checklist cannot stand in place of the plan review? The attempts log never does:
 // the fetch hook appends a row to it at each page read and no builder writes it, so a measurement that reads web pages would otherwise be
 // refused its checklist.
 #[must_use]
 pub fn lands_code(path: &str) -> bool {
-    path != LOG && !NO_CODE.is_match(path).unwrap_or(false)
+    !attempts_log(path) && !NO_CODE.is_match(path).unwrap_or(false)
 }
 
 // The first of `paths` whose change since commit `from` lands code: its place does ([`lands_code`]) and its text changes more than comments,
@@ -297,7 +301,9 @@ pub(super) fn refusal(root: &Path, spec_dir: &Path, section: &str, shown: &str) 
     let paths = changed(root);
     let code = code_among(root, "HEAD", None, &paths);
     let Some(body) = body(section) else {
-        let work = paths.iter().any(|p| p != LOG && !p.starts_with("specs/"));
+        let work = paths
+            .iter()
+            .any(|p| !attempts_log(p) && !p.starts_with("specs/"));
         let owed = work && code.is_none() && !says_small_change(section);
         return (owed && builders(root)).then(|| {
             format!(
