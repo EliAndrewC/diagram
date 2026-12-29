@@ -2,7 +2,7 @@
 name: record-format
 description: Checks a research entry as its casual reader meets it - VOCABULARY, SESSION NOTE, HISTORY, every prepass candidate ruled on - run on the questions whose visible words `make record-owed` says changed, from a check bundle.
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 tools: Read, Grep
 ---
