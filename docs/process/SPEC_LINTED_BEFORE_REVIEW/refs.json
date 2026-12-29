@@ -326,6 +326,10 @@
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "specs/closed/features/318-grow-outward-no-restart/plan.md"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
       "name": "specs/open"
     },
     {
