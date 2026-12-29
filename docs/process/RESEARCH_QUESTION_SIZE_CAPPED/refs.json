@@ -24,6 +24,8 @@
   ],
   "named_by": [
     ".claude/agents/size-exception.md",
+    "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/question-lists/research.md",
