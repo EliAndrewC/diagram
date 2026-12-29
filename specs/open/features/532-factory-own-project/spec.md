@@ -12,7 +12,8 @@
 
 **Input**: `request.md`, "2026-12-28, 9:42 AM ET: the split proposed", approved in the section after it; one container for
 several projects, "2026-12-28, about 7 PM ET: one Karo container approved, with Karo and one other project worked at a time", which governs over the
-earlier sections on containers
+earlier sections on containers; a path of its own for each project and how one is added, the last three sections of 2026-12-28, of which the third
+replaces the hazard and the check named in the second
 
 ## Why
 
@@ -115,6 +116,19 @@ inside the karo container, where the karo scheduler can decide which ones it's w
 - **FR-026**: First step: `karo` and one other project are worked at the same time, and a setting says which other one (the GM, 2026-12-28: "we
   probably want to be able to be making karo fixes while we are also working on one other project").
 
+- **FR-032**: Each project has a path of its own in the container: `/karo`, `/diagram`, `/gm-assistant` and so on. The factory's code names none of
+  them and asks the settings. The maps' own code may go on naming `/diagram`; those mentions are no ties and no work.
+- **FR-033**: A project is added to a running container by a link at its path to its folder under `/host-l7r-repo`, the laptop's shared folder (the
+  GM, 2026-12-28: "when the container is rebuilt that just becomes volumed in. That seems elegant."). The next remake of the container mounts the
+  folder at the same path. Nothing is copied, and nothing is checked before a remake, since the files are on the laptop from the start. The sample of
+  stage 4 is added this way, so neither it nor the first work on another project waits for a remake.
+- **FR-034**: `karo` resolves a project's path, links followed, before it compares any two, since git reports the real path while the path is a link.
+- **FR-035**: For the projects `karo` is told to work on, and for those alone, the two rules that keep sessions out of `/host-l7r-repo`
+  (`HOST_REPO_NO_GIT_WRITES`, `GM_ASSISTANT_TREE_UNWRITTEN`) and the root guide's sentence give way to edits and to the git writes the work needs.
+  Every other rule of such a project holds at its folder as at its path: what is refused in its main checkout, or on its branches, by the one name
+  is refused by the other. The GM's notes in `/host-l7r-repo/setting/` and every other folder there stay refused as they are
+  today: every git write by a guard, edits by a guard in gm-assistant's main tree and in the GM's download list, and elsewhere by the root guide's rule. Tests show both, what passes and what is refused.
+
 Until stage 5, `karo` and the maps share this repository and count as one project, `karo`. The other one is then stage 4's sample.
 
 ## Stage 4: prove it
@@ -159,7 +173,7 @@ what we're doing, but for a Python code base as well".
   project name".
 - **SC-008** (stage 2; FR-010, FR-014): the check's tests show each case FR-014 names, and a change to a file that holds a standing tie
   passes.
-- **SC-009** (FR-015): no builder is paused for this feature before stage 5's move.
+- **SC-009** (FR-015): no builder is paused for this feature before stage 5's move. The remake of the container (plan D15) is not such a pause.
 - **SC-010** (stage 3; FR-021): with two made-up projects that hold the same task id and the same branch names, each command answers for the
   project it was asked about, and the count of places that assume one project is 0.
 - **SC-011** (stage 4; FR-022, FR-023, FR-026): tasks of `karo` and of the sample are at work at the same time under one scheduler. While a planted
@@ -169,6 +183,12 @@ what we're doing, but for a Python code base as well".
 - **SC-013** (stage 5; FR-029): after the move every file, process decision and open task that stood before it is in exactly one of the two
   repositories, on the side the program gives it. No push to `karo`'s repository is dated before the pause.
 - **SC-014** (stage 3; FR-017): each check, guard, review and command that ran on the map project's work before stage 3 runs on it after.
+- **SC-015** (stages 4 and 5; FR-032, FR-033, FR-034): the sample is added to a running container by a link and a task of it lands there, with no
+  remake between. Asked by its path or by its folder, each command answers for the sample. After the remake the same path is a mount, its
+  files as they were left.
+- **SC-016** (stage 4; FR-035): in the guards' tests a commit and an edit in a work tree of a project `karo` is told to work on pass, by its path
+  and by its folder. A commit, an edit or a new branch in `karo`'s main checkout is refused by either name. A commit in the GM's notes in
+  `/host-l7r-repo/setting/`, in a folder of no such project, or through a link to either is refused, and so is each edit refused today.
 
 ## Choices
 
@@ -181,7 +201,9 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - The check has no escape (FR-013); a wrong side or word is corrected instead.
 - A free builder goes to whichever of the two projects has fewer at work, or to the other where that one has nothing ready. The GM's words leave
   open how the two share.
-- The sample needs no repository on GitHub: one inside the container serves.
+- The sample needs no repository on GitHub: one in its folder under `/host-l7r-repo` serves.
+- The projects `karo` is told to work on (FR-035) are itself and the one FR-026's setting names, not every project the container holds.
+- FR-035 adds no refusal: an edit there that only the root guide forbids today is not given a guard.
 - How the history goes along is left to stage 5's plan. This repository's own history is not rewritten either way
   (`HISTORY_NEVER_REWRITTEN`).
 
@@ -201,3 +223,8 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - 2026-12-28, round 1 of that amendment: FAITHFUL on 565991cca0, 8 mended (records exception settled in three places; which build runs; history copied whole, twice;
   test examples' number; renaming figure's method).
 - 2026-12-28, round 2 of that amendment: FAITHFUL on 362ad1396e, 5 mended (four task titles after T09's results; test examples' row in plan D13).
+- 2026-12-28, after that amendment: a path for each project, a project added by a link and the guards' way through (FR-032 to FR-035, SC-015, SC-016)
+  added on the GM's words of that night; the sample's folder in Choices.
+- 2026-12-28, round 1 of the paths amendment: CHANGES REQUIRED, 6 items (main checkout refused by either name; remake no pause; which GM's notes;
+  drive wanted sooner; T37 tests SC-015; T42 takes FR-026), applied.
+- 2026-12-28, round 2 of the paths amendment: FAITHFUL on 0ff0ed45b4, 2 mended (`NO_LOCAL_BRANCHES` changed by T43 too; D16 names FR-035's rules).
