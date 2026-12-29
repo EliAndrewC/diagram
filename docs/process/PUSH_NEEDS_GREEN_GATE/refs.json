@@ -381,6 +381,10 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
       "name": "map-data/interactive/assets"
     },
     {
@@ -389,7 +393,19 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
       "name": "rust/gate/crates/tree/src/stamp.rs"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
+      "name": "scripts/gates/l7r-gate.sh"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
@@ -406,6 +422,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
       "name": "S1390"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
+      "name": "S2825"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
