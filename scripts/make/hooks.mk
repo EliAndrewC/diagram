@@ -52,8 +52,8 @@ context-ok:     ## [project] let one builder past the context cap for an hour, a
 call-cost:      ## [project] what the shipped guard spends on one ordinary tool call, in millions of instructions, counted by callgrind so that load does not move it; and KEPT, the share of the last two hours' calls that read no task start again (S2299)   [GUARD=<another built guard>]
 	@d="$$(git rev-parse --show-toplevel)/docs/process/STOP_HOOKS_TIME_BUDGET/measurements"; bash "$$d/kept-share.sh" && bash "$$d/call-instructions.sh" $(GUARD)
 
-guard-log:      ## [project] the guard firings, listed - GUARD=<name> SINCE=YYYY-MM-DD EVENT=blocked|rewrote|escaped|reminded|passed FULL=1
-	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" measure guard-log $(if $(GUARD),--guard $(GUARD)) $(if $(SINCE),--since $(SINCE)) $(if $(EVENT),--event $(EVENT)) $(if $(FULL),--full)
+guard-log:      ## [project] the guard firings, listed - GUARD=<name> SINCE=YYYY-MM-DD EVENT=blocked|rewrote|escaped|reminded|passed FULL=1; COUNT=<rule> [OF=<rule>] only counts a rule's, for each 100 of another's
+	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" measure guard-log $(if $(GUARD),--guard $(GUARD)) $(if $(SINCE),--since $(SINCE)) $(if $(EVENT),--event $(EVENT)) $(if $(COUNT),--count $(COUNT)) $(if $(OF),--of $(OF)) $(if $(FULL),--full)
 
 hook-output:    ## [project] a session transcript's hook-output firings and bytes per window: the l7r-hook UserPromptSubmit notes and the Stop holds (alone: the hold the Stop's only text, an extra turn), each block's bytes as the session reads it and by its form; the patterns default to the owed reminders' (468 T133, 468 T116's replay.py; the method: F468/measurements/2026-12-03/468-t116-owed-after/results.md)   TRANSCRIPT=<the session's .jsonl> FROM=<ISO UTC> TO=<ISO UTC> [NOTE=<regex>] [HOLD=<regex>] [LIST=1] [JSON=1]
 	@if [ -z "$(TRANSCRIPT)" ] || [ -z "$(FROM)" ] || [ -z "$(TO)" ]; then printf 'make hook-output: TRANSCRIPT=, FROM= and TO= are required, e.g. TRANSCRIPT=%s FROM=2026-12-03T04:41:49Z TO=2026-12-03T06:41:49Z\n' "$$(ls -t $$HOME/.claude/projects/-diagram/*.jsonl 2>/dev/null | head -1)" >&2; exit 2; fi
