@@ -132,3 +132,14 @@
   some 5 to 10 M of price a day: `measurements/2026-12-29/s2770-three-tasks/results.md`.
 - **Rejected**: an hour's cache for builders, which over the same calls would have cost 35.4 M against 25.4 M.
 - **Reopens**: another evening whose dearest tasks are dear for a cause named nowhere in that file.
+
+## 2026-12-29: a task handed in twice within minutes has both lines whole (S2649)
+
+- **Weighed**: a further attempt after S2351 and S2537, not enough because a plain bug: the sweep looked at each task's last line alone, so a
+  repair's hand-in 6 to 12 minutes on, before the next sweep, hid the first one's (S2535, S137, S131, and S2833 after S2537). **The cause**: the
+  log was read by task where the rule speaks of hand-ins.
+- **Taken**: `logged_as_task_finishes`, its words unchanged: the sweep makes whole every hand-in's line that no line says the parts of. The first of two
+  gets no `after` line, since the second's whole holds that work.
+- **Taken**: `make task-time-turns-and-tokens` ends with the count of hand-ins never written whole, which the looks at S2351 made by hand.
+- **Rejected**: the looks' figure counted by task, not by hand-in. It would read 0 and leave the first hand-in with no figures.
+- **Reopens**: the trigger's case, one hand-in over two hours old never written whole.

@@ -7,7 +7,8 @@
 //
 // THE HAND-IN'S OWN LINE says when, the percentage and the account, and no `parts`: it is written as the hand-in ends. The
 // sweep writes it whole, a `filled` line, [`QUIET_S`] after it, from one reading that gives the `after` line too. Its `whole` says when
-// that was: a reader of the hours since its last look counts the task by it (`pace`'s `finished.rs`).
+// that was: a reader of the hours since its last look counts the task by it (`pace`'s `finished.rs`). Each hand-in has its own: a task a
+// repair hands in again minutes later has two, and the work after the first is in the second's whole, so it gets no `after` line.
 //
 // A `filled` LINE was written later from the transcripts (by the sweep, or [`fill`], `make usage-fill`): for a task that finished with no line, or
 // whose line came before its parts did, at that line's own `utc`, in place of it. Its percentage is that line's, else `unknown`.
@@ -169,10 +170,11 @@ impl Pass<'_> {
         (utc_of(at), with, fields)
     }
 
-    // The hand-in's line `old` of `key`, written at `at`, whole, and the `after` line where its work has ended: one reading gives both.
+    // The hand-in's line `old` of `key`, written at `at`, whole, and, of the task's `newest` hand-in, the `after` line where its work has
+    // ended: one reading gives both.
     // Where no transcript is found it is `unknown`, and is not looked for again.
     // PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes
-    fn whole(&mut self, key: &Key, at: f64, old: &Row) {
+    fn whole(&mut self, key: &Key, (at, old): (f64, &Row), newest: bool) {
         let tasks: Vec<String> = key.1.split(',').map(str::to_owned).collect();
         let found = self.index.of(&key.0, &tasks);
         let agents = agents(&found);
@@ -181,7 +183,7 @@ impl Pass<'_> {
         let of = (&*tasks, &*found, &*agents);
         let spent = |range| fields((self.common, &self.index), of, range, Some(&phases));
         let took = spent((f64::MIN, at));
-        let moved = self.still(&found, at);
+        let moved = self.still(&found, at).filter(|_| newest);
         let since = moved.and_then(|m| Some((m, spent((at, f64::INFINITY))?)));
         let since = since.map(|(moved, f)| self.later((at, moved), false, f));
         let mut with = old.clone();
@@ -198,6 +200,23 @@ impl Pass<'_> {
             self.add(key, &utc, with, fields);
         }
     }
+}
+
+// The hand-ins' lines from `floor` to `due` that no line says the parts of yet, by task and then by time: all of a task's, not its last
+// alone. One whose transcripts were looked for and not found says `unknown`, and is left to [`fill`].
+// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes
+fn waiting(rows: &[Row], (floor, due): (f64, f64)) -> BTreeMap<(Key, String), (f64, &Row)> {
+    let mut out = BTreeMap::new();
+    for row in rows.iter().filter(|r| !r.contains_key("after")) {
+        if let (Some(key), Some(at)) = (key_of(row), time_of(row)) {
+            if row.contains_key("parts") {
+                out.remove(&(key, utc_of(at)));
+            } else if at >= floor && at <= due {
+                out.insert((key, utc_of(at)), (at, row));
+            }
+        }
+    }
+    out
 }
 
 // Each task's last line since `floor`, and when it was written.
@@ -229,19 +248,20 @@ fn sweep_within(common: &Path, homes: &Homes, now: u64, wait: f64) {
     };
     let rows = log(common);
     sources::write((common, projects), &rows, (secs(now) - SWEEP_S, now), false);
-    let mut last = last_lines(&rows, secs(now) - SWEEP_S);
-    // a line whose transcripts were looked for and not found is left to [`fill`], one just written to a later sweep
-    let waits = |row: &Row| !row.contains_key("parts");
-    last.retain(|_, (at, row)| has_parts(row) || waits(row) && secs(now) - *at >= QUIET_S);
-    let mut since = last.values().map(|(at, _)| *at).fold(f64::MAX, f64::min);
+    let last = last_lines(&rows, secs(now) - SWEEP_S);
+    // a line just written is left to a later sweep
+    let waits = waiting(&rows, (secs(now) - SWEEP_S, secs(now) - QUIET_S));
+    let told = last.values().filter(|(_, row)| has_parts(row));
+    let ats = told.chain(waits.values()).map(|(at, _)| *at);
+    let mut since = ats.fold(f64::MAX, f64::min);
     if since >= f64::MAX {
         return;
     }
-    if last.values().any(|(_, row)| waits(row)) {
+    if !waits.is_empty() {
         // a whole line is read from the task's first brief on
         let pool = std::fs::read(common.join(l7r_text::names::POOL_LOG)).unwrap_or_default();
         let pool = String::from_utf8_lossy(&pool);
-        for (key, _) in last.iter().filter(|(_, (_, row))| waits(row)) {
+        for (key, _) in waits.keys() {
             let tasks: Vec<String> = key.1.split(',').map(str::to_owned).collect();
             since = since.min(briefed(&pool, &key.0, &tasks));
         }
@@ -254,12 +274,12 @@ fn sweep_within(common: &Path, homes: &Homes, now: u64, wait: f64) {
         now,
         lines: 0,
     };
-    for (key, (at, row)) in last {
-        if waits(row) {
-            pass.whole(&key, at, row);
-        } else {
-            pass.after(&key, at, false);
-        }
+    for ((key, _), (at, row)) in waits {
+        let newest = last.get(&key).is_some_and(|(t, _)| *t <= at);
+        pass.whole(&key, (at, row), newest);
+    }
+    for (key, (at, _)) in last.iter().filter(|(_, (_, row))| has_parts(row)) {
+        pass.after(key, *at, false);
     }
 }
 

@@ -41,6 +41,7 @@ use super::{log, secs, utc_of};
 use crate::Reply;
 
 pub mod busy_spend;
+mod hand_ins;
 mod held;
 mod memory;
 pub mod rate;
@@ -849,6 +850,7 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
     let window_tasks: Vec<&Task> = read.tasks.iter().collect();
     memory::section(&mut out, &window_tasks);
     week(&mut out, rows, window, now);
+    out.push_str(&hand_ins::said(rows, window, now));
     out
 }
 

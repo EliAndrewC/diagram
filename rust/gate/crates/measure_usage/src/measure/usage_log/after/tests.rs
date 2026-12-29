@@ -171,6 +171,46 @@ fn one_sweep_writes_the_whole_line_and_the_work_after_it() {
     assert_eq!(w.sweep(NOW + 1300), Vec::<Value>::new());
 }
 
+// Catches a task's first hand-in left without its whole line once a repair hands the task in again minutes later (S2535, S137,
+// S131, S2833), and the repair's work told a second time as work after the first.
+// Asserts TASK_USAGE_LOGGED.logged_as_task_finishes.
+#[test]
+fn each_hand_in_of_a_task_handed_in_twice_has_its_whole_line() {
+    let turn = |at: u64, id: &str| turn_at((at, id), ONE, &[]);
+    let world = |name: &str| {
+        let w = World::new(name);
+        let first = [brief_at(NOW - 600, "494", "T86"), turn(NOW - 500, "a")];
+        wrote(&w.transcript("s1.jsonl"), &first, NOW - 500);
+        let again = [
+            brief_at(NOW + 200, "494", "T86"),
+            turn(NOW + 300, "b"),
+            turn(NOW + 500, "c"),
+        ];
+        wrote(&w.transcript("s2.jsonl"), &again, NOW + 500);
+        for at in [NOW, NOW + 480] {
+            finished(&w.common, ("494", &tasks(&["T86"])), &w.homes, at);
+        }
+        w
+    };
+    let said = |lines: Vec<Value>| -> Vec<(Value, Value, bool)> {
+        let one = |l: Value| (l["utc"].clone(), l["turns"].clone(), l["after"].is_null());
+        lines.into_iter().map(one).collect()
+    };
+    let first = (json!(utc(NOW)), json!(1), true);
+    let second = (json!(utc(NOW + 480)), json!(2), true);
+    // each at its own time
+    let w = world("usage-twice");
+    assert_eq!(said(w.sweep(NOW + 700)), [first.clone()]);
+    let later = |at: u64| (json!(utc(at)), json!(1), false);
+    let want = [second.clone(), later(NOW + 1100)];
+    assert_eq!(said(w.sweep(NOW + 1100)), want);
+    assert_eq!(w.sweep(NOW + 1800), Vec::<Value>::new());
+    // and both by one sweep, where the sampler was down between
+    let w = world("usage-twice-late");
+    let want = [first, second, later(NOW + 5000)];
+    assert_eq!(said(w.sweep(NOW + 5000)), want);
+}
+
 // Asserts TASK_USAGE_LOGGED.later_work_its_own_line.
 #[test]
 fn a_repair_names_the_tasks_its_lane_entry_names() {

@@ -198,6 +198,33 @@ fn what_the_log_lacks_is_named_and_never_a_zero() {
     assert!(!picked, "{said}");
 }
 
+// Catches a hand-in with no whole line hidden by the task's next one, one too young or out of the window counted, and one whose
+// transcripts were looked for and not found taken for one never looked for.
+// Asserts TASK_USAGE_LOGGED.logged_as_task_finishes.
+#[test]
+fn the_hand_ins_never_written_whole_are_counted_each() {
+    let short = |at: u64, t: &str| json!({"utc": utc(at), "feature": "494", "tasks": [t]});
+    let log = rows(&[
+        short(NOW - 90_000, "T9"),
+        short(NOW, "T1"),
+        short(NOW + 480, "T1"),
+        line_of(NOW + 480, "494", &["T1"], 5.0, 1),
+        with(
+            line_of(NOW + 1080, "494", &["T1"], 5.0, 1),
+            "after",
+            json!(utc(NOW + 480)),
+        ),
+        with(short(NOW + 9, "T2"), "parts", json!("unknown")),
+        short(NOW + 9000, "T3"),
+    ]);
+    let ask = |now: u64| hand_ins::said(&log, (secs(NOW), secs(now)), secs(now));
+    let want = "never written whole: 1 of 3 (33.3 in 100); 1 of the 3 were handed in again within fifteen minutes.";
+    let got = ask(NOW + 9001);
+    assert!(got.contains(want), "{got}");
+    let got = ask(NOW + 60);
+    assert!(got.contains("whole: 0 of 0 (0.0 in 100)"), "{got}");
+}
+
 // Catches a task that lay a day between two builders told as the slowest, or picked as the median.
 // Asserts GATE_TIME_ATTRIBUTED.blocking_told_apart.
 #[test]
