@@ -313,7 +313,6 @@
   "named_by": [
     ".claude/agents/builder-step-check.md",
     ".claude/agents/pace-look.md",
-    ".settings/agent-models.json",
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/instructions/builder-brief.md",
     "docs/instructions/builder/common.md",
