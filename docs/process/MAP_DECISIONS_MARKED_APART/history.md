@@ -23,6 +23,13 @@
 - **Rejected**: the agent census moved to the `record` crate, as the task's title had it: it counts any project's agents, and `record` stays with the maps. It reads its three text helpers from `core`.
 - **Reopens**: a model trial's snapshot stopped by `map-folder`, 1 at a look.
 
+## 2026-12-29: The lint reds of a renamed copy are develop's own (F532.T99)
+
+- **Weighed**: a further attempt after F532.T38, F532.T74 and F532.T92, not enough because T92 linted the renamed copy alone. The cause is that a red on a renamed copy says nothing until the unrenamed one is asked the same.
+- **Taken**: `names_renamed_by_program` served and unchanged. Both copies linted: the same 85 crates red, and no finding is the renaming's. The figures are in `renaming.md`.
+- **Rejected**: mending the reds here: they are `develop`'s, and `lint_at_validation` gives them to the batch's fix-up.
+- **Reopens**: a lint finding of F532.T39's renamed copy that the unrenamed one, asked with `--keep-going`, does not have.
+
 ## 2026-12-29: The parked stages, the research switch and the boxes' answers leave the guards' shared libraries (F532.T81)
 
 - **Weighed**: a further attempt after F532.T71, not enough because code of three open tasks still called the three modules, and after F532.T90 and those it names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.

@@ -53,10 +53,19 @@ unrenamed clone of that commit.
 | `check file-scale` | 6,683 and 6,683 | red under the old names too, for 18 files; one more is over 1,000 lines by the formatter, `rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs`, 1,004 |
 | `check tree-scans` | 16,485 and 16,485 | red under the old names too, the same findings line for line; F532.T73 mended them on develop |
 | `rust dead` | - | red under the old names too, one function: F532.T85 |
-| `rust lint` | - | run to its end by F532.T92, 33 minutes: red, 1,015 findings in 85 crates, 49 of them functions over 100 lines, which a longer name can cause. The unrenamed copy was not linted beside it, so whose each is stands open: F532.T99 |
+| `rust lint` | - | red under the old names too, the same findings: 85 crates on both sides, none by the renaming (F532.T99, below) |
 | `rust cover` | - | red: 84 crates name lines that no test reaches. In three measured under the old names (`project`, `lane_facts`, `rust/maps/tasks`) they are the same lines, 15 files each; the other 81 are not compared. Whole-tree coverage last ran on develop's code on 2026-12-22. Two tests failed: one of `land_carry`, under the old names too (F532.T85), and a 60 s wait of `os`, which passed in the first round |
 
 The files are the same ones on both sides, name for name, not only as many.
+
+`rust lint` compared, 2026-12-29 (F532.T99): `make lint-changed` on the renamed copy of 556e37b845 with F532.T92's change, and on the unrenamed one, each copy's `develop` set so that all 110 crates are linted.
+
+- 1,015 findings on the renamed copy in 33 minutes, 1,013 on the other in 28; the same 85 crates red. By file, line and kind, the line followed through the formatter's changes, 1,036 distinct findings, warnings
+  among them, are on both sides, none on the unrenamed side alone and two on the renamed alone, both in tests of `rust/maps/reviews`. There cargo had stopped at the library's own errors before the tests' were told:
+  with `--keep-going` the unrenamed copy names both. So a difference of a few in a red crate is to be asked again so before it is called the renaming's.
+- Functions over 100 lines: 49 and the same 49, each as long under both names. Of all 48,860 functions of `rust/`, counted by a script in both trees, the renaming makes 148 longer and puts none over 100.
+- Not seen by either run: what a crate's later passes would say, since a red pass ends its crate's lint. That is so for the 85 red crates, on both sides alike.
+- The reds are `develop`'s own: lint is asked on the way to `main` alone (`lint_at_validation`), and `main` last moved on 2026-12-21. F532.T39's trial is to expect them, and compares with an unrenamed copy.
 
 `make hooks-test`: 47 minutes, to its end, in a linked worktree of the copy; 17 suites red, and `rust-tooling`, `pipe-race` and `guard-messages`, which read no name of the tooling. Each red suite, and what it showed when
 run again alone:
