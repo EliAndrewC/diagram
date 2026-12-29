@@ -520,6 +520,14 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "scripts/hooks/lib/tool-refresh.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "specs/open/features/532-factory-own-project/tasks/F532.T40.md"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
       "name": "S1974"
     },
     {
