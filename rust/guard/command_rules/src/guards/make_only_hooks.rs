@@ -54,7 +54,16 @@ pub const GUARD: Guard = Guard {
 // `l7r-guard.sh`, the dispatcher's own suite, `tests/hooks/test-l7r-guard.sh`, would count as a guard file. It is the name's end alone: a
 // pattern that must cross the path before it writes `[\w./-]*` itself, and one that needs no path does not, since that run, tried again
 // from each byte of a path, is most of what a search costs.
-const GUARD_FILE: &str = r"(?:Makefile|scripts/make/[\w-]+\.mk|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches\.toml|work-budget\.json)|\.settings/project/guards\.toml|crates/trials/work-budget\.json|rust/guard/(?:[a-z_]+/){0,2}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|(?<![\w-])l7r-(?:guard|kept)\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
+static GUARD_FILE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    // the project's own guards stand in the folder its names give, held as the tooling's are (`guard_files::named`)
+    let own = l7r_paths::guard_files::own_folder().map_or_else(String::new, |folder| {
+        let folder = fancy_regex::escape(folder);
+        format!(r"|{folder}/(?:src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|Cargo\.toml)")
+    });
+    format!(
+        r"(?:Makefile|scripts/make/[\w-]+\.mk|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches\.toml|work-budget\.json)|\.settings/project/guards\.toml|crates/trials/work-budget\.json|rust/guard/(?:[a-z_]+/){{0,2}}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){{0,2}}Cargo\.toml|(?<![\w-])l7r-(?:guard|kept)\.sh|(?<![\w.-])l7r-hook(?![\w.-]){own})"
+    )
+});
 // The names a command must hold before its writes are resolved: each guard file's last part alone, so that a write after a `cd` into
 // its directory (`cd .settings && cat > switches.toml`) still names it.
 const GUARD_NAMES: &[&str] = &[
@@ -300,6 +309,7 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
     let apart = |text: &str| text.contains("rust/guard") && text.contains("src/");
     let names = |text: &str| {
         apart(text)
+            || l7r_paths::guard_files::own_folder().is_some_and(|own| text.contains(own))
             || GUARD_NAMES
                 .iter()
                 .chain(SOURCE_NAMES)
@@ -360,7 +370,7 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
                 text
             }
         });
-    let raw = replace_suites(&interp::without_edits(cmd, raw));
+    let raw = replace_suites(&interp::without_edits(cmd, interp::without_unrun(cmd, raw)));
     let in_loops =
         || depth < interp::DEPTH && interp::loop_expansions(cmd).iter().any(|e| inner(e));
     PY_WRITES.iter().any(|p| p.is_match(&raw)) || write_via_name(&raw) || in_bodies() || in_loops()

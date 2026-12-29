@@ -962,3 +962,70 @@ fn a_permit_for_each_file_passes_a_git_command_that_takes_it() {
     grant("Makefile");
     assert!(run(commented, &d).is_empty());
 }
+
+// A program's reader joins each directory it binds with each name, so `docs/process` met `rust/guard/...`; no guard stands there.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn a_trees_guard_name_set_under_a_directory_inside_it_is_no_guard_file() {
+    let dir = guarded("glued");
+    let w = dir.display().to_string();
+    std::fs::create_dir_all(dir.join("rust/guard")).unwrap();
+    std::fs::create_dir_all(dir.join("docs")).unwrap();
+    let write = |at: &str| {
+        classify_at(
+            &format!("python3 - <<'E'\nopen('{at}','w').write('x')\nE"),
+            &w,
+        )
+    };
+    assert_eq!(write("docs/rust/guard/shared/os/src/cpu.rs"), "ok");
+    assert_eq!(write("rust/guard/shared/os/src/cpu.rs"), "guard-write");
+    assert_eq!(
+        write(".worktrees/new/rust/guard/shared/os/src/cpu.rs"),
+        "guard-write"
+    );
+}
+
+// S2055's and S2438's: a text that is only stored runs nothing, though the command goes on; one that the command runs, or that the
+// shell expands, is still read.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn a_heredoc_that_is_only_stored_writes_no_guard_file() {
+    let py = "p='scripts/make/builders.mk'\nopen(p,'w').write('x')";
+    let stored = |file: &str, mark: &str, after: &str| {
+        v(&format!("cat > {file} <<{mark}\n{py}\nE\n{after}"))
+    };
+    assert_eq!(stored("/tmp/q/mk.py", "'E'", "echo ok"), "ok");
+    assert_eq!(
+        stored(
+            "/tmp/q/report.md",
+            "'E'",
+            "cp /tmp/q/report.md /tmp/q/kept.md"
+        ),
+        "ok"
+    );
+    assert_eq!(
+        stored("/tmp/q/mk.py", "'E'", "python3 /tmp/q/mk.py"),
+        "guard-write"
+    );
+    assert_eq!(stored("/tmp/q/mk.py", "E", "echo ok"), "guard-write");
+    assert_eq!(stored("tools/mk.py", "'E'", "echo ok"), "guard-write");
+}
+
+// T33's: `> /tmp/s.$n` in a loop over suite names ends a scratch name in `l7r-hook`.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn a_scratch_name_ending_in_the_launchers_name_is_no_guard_file() {
+    assert_eq!(
+        v("for n in l7r-hook one; do echo $n > /tmp/q/s.$n; done"),
+        "ok"
+    );
+    assert_eq!(v("echo x > scripts/hooks/l7r-hook"), "guard-write");
+}
+
+// S1981's: a command that says `worktree add` judges scratch by name alone, but a builder's own recipe is no scratch.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn a_builders_own_recipe_passes_beside_a_worktree_add() {
+    let cmd = "echo 'git worktree add'; sed -i s/a/b/ scripts/make/hooks-test.mk; git worktree add -q /tmp/q/t";
+    assert_eq!(classify_at(cmd, "/w/.worktrees/b4"), "ok");
+}

@@ -9,6 +9,17 @@
   (measured 2026-12-27). So a `Makefile` below the root, which no tree has, is not looked for.
 - **Reopens**: a guard file that `files_held` names and a script changed untold in a tree the look went to.
 
+## 2026-12-29: four readings that refused a write of no held file (S2766)
+
+- **Weighed**: a further attempt after S2099, S2113, S2340, S2055, S2220 and S2541, not enough because of a plain bug: each mended the forms in its
+  own list, and these were in none. Judging every reading by where its write lands, or mending the four forms.
+- **Taken**: the four forms, `shell_route`: a tree's `rust/guard/` name set under a directory inside the tree is no file; a heredoc stored under
+  `/tmp` that the command runs nowhere is not read by the Python patterns; `l7r-hook` ending a longer name is none; a command naming
+  `worktree add` judges by name only what stands in scratch. The text patterns also hold the project's own guards, as `named` does.
+- **Rejected**: judging every reading by where its write lands: the patterns are there for writes the walk cannot place.
+- **Reopens**: a guard file written from a shell that one of the four readings let through.
+- **Measurements**: `docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2766-refusals/results.md`.
+
 ## 2026-12-27: a guard file's path joined from pieces (S2099)
 
 - **Weighed**: a further attempt after 449 T227, 451 T87, S1399 and S2173, not enough because the first two read a path only where the text

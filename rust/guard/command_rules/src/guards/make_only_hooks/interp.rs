@@ -74,7 +74,66 @@ pub(super) const DEPTH: usize = 3;
 // A guard file, or a directory holding guard sources (a last part with no extension: `.../tests.rs` names a file, not a directory).
 fn guard_path(p: &str) -> bool {
     let dir = !p.rsplit('/').next().unwrap_or(p).contains('.');
-    held(p) || (dir && held(&format!("{p}/_")))
+    !glued(p) && (held(p) || (dir && held(&format!("{p}/_"))))
+}
+
+// PROCESS: GUARD_EDIT_STATES_REASON.shell_route
+// Whether a path is a tree's `rust/guard/...` name set under a directory inside that tree (`docs/process/rust/guard/...`): a program's
+// reader joins each directory it binds with each name, and no such file is a guard's. A tree's root is none, whether it stands on disk
+// with `rust/guard` or is a worktree still to be made (`.worktrees/<name>`, or a `.git` of its own).
+fn glued(p: &str) -> bool {
+    p.split_once("/rust/guard/").is_some_and(|(above, _)| {
+        let above = Path::new(above);
+        let holds = |a: &Path| a.join("rust/guard").is_dir();
+        !holds(above)
+            && !above.join(".git").exists()
+            && !above.parent().is_some_and(|a| a.ends_with(".worktrees"))
+            && above.ancestors().skip(1).any(holds)
+    })
+}
+
+// A `cat` that stores a heredoc in a file under `/tmp`, its group 1 the file.
+static STORES: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?:^|;|&&)\s*cat\s+>>?\s*(/tmp/[\w./-]+)\s*$"));
+
+// `text`, made from the command, with each heredoc blanked that is only stored: its delimiter quoted, so nothing in it runs, and its
+// file prose (`.md`, `.txt`), or named nowhere else in a command that globs nothing and starts no Python, so the command runs it
+// nowhere. A call it spells is none the command makes; a script run later is read then. A text that stands twice is left as it is.
+pub(super) fn without_unrun(cmd: &str, text: String) -> String {
+    // a command that names what finds or loads its programs may have `cat` run something else
+    if cmd.contains("PATH=") || cmd.contains("LD_") {
+        return text;
+    }
+    HEREDOC
+        .captures_iter(cmd)
+        .map_while(Result::ok)
+        .fold(text, |text, c| {
+            let (Some(all), Some(word), Some(body)) = (c.get(0), c.get(2), c.get(4)) else {
+                return text;
+            };
+            let line = cmd[..all.start()].rsplit('\n').next().unwrap_or("");
+            let opener = format!("{line} {}", c.get(3).map_or("", |m| m.as_str()));
+            let quoted = cmd[all.start()..word.start()].contains(['\'', '"', '\\']);
+            let file = STORES.captures(opener.trim()).ok().flatten();
+            let unrun = file.and_then(|f| f.get(1)).is_some_and(|f| {
+                let name = f.as_str().rsplit('/').next().unwrap_or(f.as_str());
+                let outside = [&cmd[..body.start()], &cmd[body.end()..]].concat();
+                let idle = !outside.contains('*') && !outside.contains("python");
+                name.ends_with(".md")
+                    || name.ends_with(".txt")
+                    || (idle && outside.matches(name).count() == 1)
+            });
+            // bash takes a backslash out of a delimiter, so such a text may end sooner than its spelling says
+            if quoted
+                && !word.as_str().contains('\\')
+                && unrun
+                && text.matches(body.as_str()).count() == 1
+            {
+                text.replacen(body.as_str(), " ", 1)
+            } else {
+                text
+            }
+        })
 }
 
 // `path`, asked of what a program run in `dir` names, but for a word that is no path. Every file under a crate's `src/` is a guard

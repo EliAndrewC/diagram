@@ -13,7 +13,8 @@ static SHELL_WRITES: [Lazy; 3] = [
         |t| t.contains('>'),
         || {
             re(&format!(
-                r"(?<![-\w])>>?\s*[\w./-]*{GUARD_FILE}(?:[\s;&|)]|$)"
+                r"(?<![-\w])>>?\s*[\w./-]*{g}(?:[\s;&|)]|$)",
+                g = *GUARD_FILE
             ))
         },
     ),
@@ -22,7 +23,8 @@ static SHELL_WRITES: [Lazy; 3] = [
         // to the end of its own line, or of the lines a `\` joins to it: the next line is another command's, which may only read the file
         || {
             re(&format!(
-                r"sed\s+-i\b(?:\\\n|[^;|&\n])*?{GUARD_FILE}(?:[\s;&|)]|$)"
+                r"sed\s+-i\b(?:\\\n|[^;|&\n])*?{g}(?:[\s;&|)]|$)",
+                g = *GUARD_FILE
             ))
         },
     ),
@@ -30,7 +32,8 @@ static SHELL_WRITES: [Lazy; 3] = [
         |t| t.contains("tee"),
         || {
             re(&format!(
-                r"tee\s+(?:-a\s+)?[\w./-]*{GUARD_FILE}(?:[\s;&|)]|$)"
+                r"tee\s+(?:-a\s+)?[\w./-]*{g}(?:[\s;&|)]|$)",
+                g = *GUARD_FILE
             ))
         },
     ),
@@ -38,13 +41,19 @@ static SHELL_WRITES: [Lazy; 3] = [
 pub(super) static PY_WRITES: [Lazy; 2] = [
     Lazy::new(
         |t| t.contains(".write_text"),
-        || re(&format!(r#"{GUARD_FILE}["']\s*\)?\s*\)?\s*\.write_text"#)),
+        || {
+            re(&format!(
+                r#"{g}["']\s*\)?\s*\)?\s*\.write_text"#,
+                g = *GUARD_FILE
+            ))
+        },
     ),
     Lazy::new(
         |t| t.contains("open("),
         || {
             re(&format!(
-                r#"open\(\s*["'][^"']*{GUARD_FILE}["']\s*,\s*(?:mode\s*=\s*)?["'][wax]"#
+                r#"open\(\s*["'][^"']*{g}["']\s*,\s*(?:mode\s*=\s*)?["'][wax]"#,
+                g = *GUARD_FILE
             ))
         },
     ),
@@ -56,11 +65,15 @@ fn writes_a_name(text: &str) -> bool {
 static BINDS: [Lazy; 2] = [
     Lazy::new(writes_a_name, || {
         re(&format!(
-            r#"(\w+)\s*=\s*(?:pathlib\.)?Path\(\s*["'][^"']*{GUARD_FILE}["']\s*\)"#
+            r#"(\w+)\s*=\s*(?:pathlib\.)?Path\(\s*["'][^"']*{g}["']\s*\)"#,
+            g = *GUARD_FILE
         ))
     }),
     Lazy::new(writes_a_name, || {
-        re(&format!(r#"(\w+)\s*=\s*["'][^"']*{GUARD_FILE}["']"#))
+        re(&format!(
+            r#"(\w+)\s*=\s*["'][^"']*{g}["']"#,
+            g = *GUARD_FILE
+        ))
     }),
 ];
 
@@ -256,7 +269,7 @@ pub(super) fn walked_write(
             || t.path
                 .as_deref()
                 .filter(|_| t.program.is_none())
-                .is_some_and(|p| (held(p) || (kept && named(p))) && text_tool(&t.whole))
+                .is_some_and(|p| (held(p) || (kept && scratch(p) && named(p))) && text_tool(&t.whole))
             || t.program.as_deref().is_some_and(|b| {
                 // a program that changes no file writes none it names, though the walk may count it a writer where it stands
                 if !interp::changes_files(b, t.path.as_deref()) {
@@ -310,7 +323,7 @@ fn scratch_hits_placed(c: &str, targets: &[Target], kept: bool) -> bool {
         let p = t.path.as_deref();
         let (free, name) = (
             p.is_some_and(|p| !held(p)),
-            p.is_some_and(|p| like(p) || (!kept && named(p))),
+            p.is_some_and(|p| like(p) || (named(p) && !(kept && scratch(p)))),
         );
         // the segment whole: were it cut short, a long statement would lose its last word, which is its path
         match segments.iter_mut().find(|s| s.0 == t.whole) {

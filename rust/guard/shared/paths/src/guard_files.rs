@@ -45,7 +45,8 @@ pub fn source(file: &str) -> bool {
 }
 
 // The folder of the project's own guards, which its names give.
-fn own_folder() -> Option<&'static str> {
+#[must_use]
+pub fn own_folder() -> Option<&'static str> {
     l7r_project::here().folder("guards")
 }
 

@@ -114,6 +114,10 @@
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/interp.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
@@ -202,6 +206,7 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/edits/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/foreign.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/foreign/tests.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/interp.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
@@ -366,6 +371,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S2541"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S2766"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -777,6 +786,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S2766"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "491 T56"
     },
     {
@@ -790,6 +803,22 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2541-shell-refusals/results.md",
       "name": "S2541"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2766-refusals/results.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2766-refusals/results.md",
+      "name": ".settings/project/guards.toml"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2766-refusals/results.md",
+      "name": "S2541"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2766-refusals/results.md",
+      "name": "S2766"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
@@ -1099,6 +1128,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/foreign/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/interp.rs",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
