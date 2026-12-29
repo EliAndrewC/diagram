@@ -1,6 +1,8 @@
 // Whether a filing holds files under `specs/` alone, so that it goes onto `develop` at once, and which. No check that compiles reads
 // `specs/` (`rustc_base`'s `under`), so the promotion has nothing to say of such a filing that its own checks have not said.
 //
+// A change of agents' models and efforts alone (`agent_tier.rs`) goes with them, on the same grounds.
+//
 // Such a filing waits all the same where:
 // - it takes a file away. A feature moved between the folders, a close or a reopening, is judged by itself, whole (`moves.rs`);
 // - `develop` lacks a file it edits, or holds one it adds: that file's own filing or removal is on `staging` alone;
@@ -22,7 +24,7 @@ use super::super::branches::STAGING;
 use super::super::carry::tasks_md;
 use super::super::taken_ids::{features, number};
 use super::super::unfinished::merge_tree;
-use super::{commit, moves::Move, must, refs::regenerated, spec_files};
+use super::{agent_tier, commit, moves::Move, must, refs::regenerated, spec_files};
 
 // The files that the filing `tip`..`to` adds or edits, for `develop` at `d` to take, the idents' `refs.json` and the features it moves
 // (`moves`) aside: `Ok(Err)` says why it waits. `homes` are the features of `tip` and of `d`.
@@ -43,9 +45,12 @@ pub(super) fn files(
         .filter_map(|l| l.split_once('\t'))
         .filter(|(_, path)| !regenerated(path) && !moves.iter().any(|m| m.holds(path)))
         .collect();
-    if let Some((_, path)) = changed.iter().find(|(_, p)| !p.starts_with("specs/")) {
+    if let Some((_, path)) = changed
+        .iter()
+        .find(|(_, p)| !p.starts_with("specs/") && !agent_tier::alone(tree, [tip, to], p))
+    {
         return Ok(Err(format!(
-            "it carries {path}, and only files under specs/ go there at once"
+            "it carries {path}, and only files under specs/ and agents' models and efforts go there at once"
         )));
     }
     if let Some((_, path)) = changed.iter().find(|(how, _)| *how == "D") {

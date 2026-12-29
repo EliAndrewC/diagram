@@ -330,4 +330,9 @@ fn the_settings_names_are_merged_by_name() {
     let sides = [names(&[&a, &b, &c]), names(&[&a, &c]), names(&[&b, &c])];
     let left = done(KNOBS, [&sides[0], &sides[1], &sides[2]]);
     assert_eq!(left, Ok(names(&[&c])));
+    // two agents next to each other, each set by one side
+    let (low, low_b) = (a.replace("count", "low"), b.replace("count", "low"));
+    let sides = [names(&[&a, &b]), names(&[&low, &b]), names(&[&a, &low_b])];
+    let set = done(super::AGENT_MODELS, [&sides[0], &sides[1], &sides[2]]);
+    assert_eq!(set, Ok(names(&[&low, &low_b])));
 }

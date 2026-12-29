@@ -1,6 +1,6 @@
 // The rows of the landing's first pass that read the whole tree, asked of a move of `staging` or `develop` that can turn one red: the
-// process idents, the GM attributions, the record's money and, for `develop`, the audit register ([`Row`]). Unasked, a filing that takes
-// away a file a page points at, or a row a check wants, would refuse every batch after it.
+// process idents, the GM attributions, the record's money and, for `develop`, the audit register and the agents' tiers ([`Row`]).
+// Unasked, a filing that takes away a file a page points at, or a row a check wants, would refuse every batch after it.
 //
 // Each is the check itself, run in a standing scratch tree of the commit, so it reads what the lane will. The checks take from under a
 // second to some fifteen CPU-seconds and most filings write task lines alone, so a row is asked only where the move's own diff holds
@@ -20,6 +20,7 @@ use l7r_records::features::numbered::{numbered, Reader};
 use l7r_text::measurements;
 use serde_json::Value;
 
+use super::super::fast_track::agent_tier;
 use super::super::scratch_tree::standing;
 use super::super::unfinished::git;
 use super::must_raw;
@@ -42,6 +43,7 @@ enum Row {
     Attributions,
     Money,
     Register,
+    AgentTiers,
 }
 
 // What a move changes: every path, those it removes, and the lines it adds under `specs/` and outside it.
@@ -156,6 +158,7 @@ impl Change {
                     || p.starts_with(measurements::OLD)
                     || measurements::unit(p).is_some()
             }),
+            Row::AgentTiers => has(&|p| p == agent_tier::TABLE || agent_tier::agent(p)),
         })
     }
 }
@@ -253,6 +256,8 @@ fn said(row: Row, tree: &Path, at: &Path, base: &str) -> Result<Vec<String>, Str
             l.contains("REFUSED") || l.starts_with("audit-register: docs/process/audits/")
         }),
         Row::Money => money(tree, at)?,
+        // the scan `make static` asks at the promotion: a row and its file apart would stand red on `develop`
+        Row::AgentTiers => l7r_gate_checks::checks::agent_tiers(at),
     })
 }
 
@@ -302,9 +307,17 @@ pub(super) fn brought(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, 
 }
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.filing_asked
-// [`brought`] of a move of `develop`, the audit register asked too: an entry may stand on `staging` alone.
+// [`brought`] of a move of `develop`, the audit register asked too: an entry may stand on `staging` alone. So are the agents' tiers, which
+// a filing onto `staging` leaves to the promotion.
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.agent_tier_laid_at_once
 pub(super) fn brought_to_develop(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, String> {
-    let rows = [Row::Idents, Row::Attributions, Row::Money, Row::Register];
+    let rows = [
+        Row::Idents,
+        Row::Attributions,
+        Row::Money,
+        Row::Register,
+        Row::AgentTiers,
+    ];
     of(&rows, tree, from, to)
 }
 

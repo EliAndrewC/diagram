@@ -133,3 +133,17 @@
 - **Taken**: `move_laid_whole`, for a hand-in's closes too. A running batch's green is kept over such a move, in
   `green_promoted_over_filings`: a test showed git stop on it.
 - **Reopens**: a feature closed on `develop` whose work is not there, or a green lost to a move.
+
+## An agent's model and effort go at once (2026-12-29, S2875, `agent_tier_laid_at_once`)
+
+- **Weighed**: a further attempt after 468 T192, 464 T144, 498 T16, S1524 and S1644, not enough because the rule was too loose: each listed the
+  places whose files go at once, all under `specs/`. **The cause**: the door asked where a filing's files stand, not what the promotion has to say of them.
+  S2635 made the tier a setting, set with no task, and left it on `staging` until a promotion.
+  The GM: "is there any reason why you can not just put them directly onto the develop branch? I mean, I do not really see why that would be a
+  problem in this case for this kind of setting".
+- **Taken**: the two lines of an agent's file and the table, told by their text and not by the command that wrote them, since the filing
+  sees a commit alone. The `agent-models` scan, the one check that reads them, is asked of the commit laid on `develop`.
+- **Taken**: the table merged by key, so that a set does not wait for another agent's row beside it that `staging` alone holds.
+- **Rejected**: an agent's whole file: its words are instructions, which the promotion's checks read.
+- **Rejected**: every file under `.settings/`: a switch is read from the coordinator's tree and is in force as it is set, with no wait to end.
+- **Reopens**: `develop` red in the `agent-models` scan after a set, or a set that waits.

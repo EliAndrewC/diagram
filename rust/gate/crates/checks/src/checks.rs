@@ -48,6 +48,12 @@ use named_root::named_root;
 pub use spec_lint::introduced;
 pub use spec_rows::{brought as spec_rows_brought, NAMES as SPEC_ROWS_NAMES};
 
+// What the `agent-models` scan of `make static` says of the tree at `root`, for a filing that puts agents' tiers onto `develop` unrun.
+#[must_use]
+pub fn agent_tiers(root: &Path) -> Vec<String> {
+    documents::agent_models::scan(root)
+}
+
 // `text` with each match of `pattern` overwritten by as many spaces as it has characters.
 fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
     pattern

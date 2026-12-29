@@ -90,6 +90,7 @@
     "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
     "docs/process/CHEAPER_CHECK_PROVED/history.md",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
+    "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/07.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -255,6 +256,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2868"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2875"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",

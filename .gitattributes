@@ -46,6 +46,7 @@ rust/gate/crates/checks/builder-steps.json merge=keyed
 rust/gate/crates/rustc/src/rustc/git_starts_standing.txt merge=keyed
 rust/guard/shared/lane_facts/src/knobs/built_in.json merge=keyed
 .settings/switches.toml merge=keyed
+.settings/agent-models.json merge=keyed
 .settings/step-back.toml merge=keyed
 specs/task-map.tsv merge=keyed
 specs/**/measurements.json merge=keyed

@@ -183,9 +183,9 @@ fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_w
     ];
     let said = track(&root, &tip, &files);
     assert!(matches!(said, Track::Moved { .. }), "{said:?}");
-    assert!(said
-        .said()
-        .contains("files under specs/ alone, so put onto develop at once"));
+    assert!(said.said().contains(
+        "files under specs/ or agents' models and efforts alone, so put onto develop at once"
+    ));
     let got = git(&root, &["diff", "--name-status", &old, DEVELOP]);
     let mut want = vec![
         format!("M\t{S7}"),
@@ -726,6 +726,7 @@ fn the_tier_s_merge_with_a_filing_goes_under_staging_and_a_later_hand_in_s_chang
     assert!(holds(&root, &moved, STAGING), "staging holds develop");
 }
 
+mod agent_tier;
 // The archive index and note under `staging`.
 mod archive;
 mod archived_section;

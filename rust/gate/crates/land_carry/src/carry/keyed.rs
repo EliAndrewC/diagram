@@ -56,6 +56,10 @@ const GIT_STARTS: &str = "rust/gate/crates/rustc/src/rustc/git_starts_standing.t
 // The names a setting may have, with what each takes and its default: a line a name, which many tasks add to and take from.
 const KNOBS: &str = "rust/guard/shared/lane_facts/src/knobs/built_in.json";
 
+// Each agent's model and effort, a line an agent: two agents next to each other are set apart.
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key
+const AGENT_MODELS: &str = ".settings/agent-models.json";
+
 fn kind(path: &str) -> Option<Kind> {
     let project = l7r_project::here();
     match path {
@@ -63,7 +67,7 @@ fn kind(path: &str) -> Option<Kind> {
         BLOCKS => Some(Kind::Store),
         _ if project.file("claims-index") == Some(path) => Some(Kind::Claims),
         _ if project.file("claims-pages") == Some(path) => Some(Kind::Store),
-        KNOBS => Some(Kind::Object),
+        KNOBS | AGENT_MODELS => Some(Kind::Object),
         _ if path == l7r_text::data_dir::path("interactive/assets/glossary.json") => {
             Some(Kind::Object)
         }

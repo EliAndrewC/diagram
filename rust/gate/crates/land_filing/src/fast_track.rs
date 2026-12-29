@@ -1,6 +1,7 @@
 // A filing of files under `specs/` alone goes onto `develop` at once, new or edited: the promotion would run no check of it that its own
-// filing has not. A handout's tree starts at `develop`, and a task `develop` lacks is passed over. Without
-// this, such a task would wait until the correctness tier promotes `staging`, and a red `staging` makes that wait unbounded.
+// filing has not. So does a change of agents' models and efforts alone (`agent_tier.rs`). A handout's tree starts at `develop`, and a
+// task `develop` lacks is passed over. Without this, such a task would wait until the correctness tier promotes `staging`, and a red
+// `staging` makes that wait unbounded.
 //
 // [`filed`] runs once `make file-staged` has moved `staging` from `tip` to `to`. Where that move holds files under `specs/` alone
 // (`specs_alone.rs`), what it does to them is merged onto `develop`'s tip, a commit of its own: a new file as it stands, an edit where it
@@ -9,7 +10,8 @@
 //
 // Each feature's move, and the rest of the filing, is a part of its own: one that waits holds no other back, and is said. A part waits
 // for the promotion where:
-// - it carries a file outside `specs/`, takes one away, or finishes a task, or is a move with a ground of its own (`moves.rs`);
+// - it carries a file outside `specs/` that is no agent's tier, takes one away, or finishes a task, or is a move with a ground of its own
+//   (`moves.rs`);
 // - `develop` cannot take what it adds or edits as the file of the same task or feature, or not cleanly (`specs_alone.rs`);
 // - it would put a second task line there for one id;
 // - the landing's first pass would refuse `develop` for it (`file_staged::refused_on_develop`).
@@ -25,8 +27,8 @@
 // two copies meet in a merge, the list is written again from the merged tree.
 //
 // [`promote`] is the move of the correctness tier, `develop`'s other writer, to a snapshot it ran green. Where filings moved
-// `develop` meanwhile, by spec-only commits alone ([`spec_only`]: the record of the work, no engine code and no Rust), the snapshot and
-// `develop`'s tip are merged, `staging` takes the merge and `develop` moves onto it. A move by anything else is the caller's to report
+// `develop` meanwhile, by spec-only commits alone ([`spec_only`]: the record of the work, no engine code and no Rust; or an agent's tier),
+// the snapshot and `develop`'s tip are merged, `staging` takes the merge and `develop` moves onto it. A move by anything else is the caller's to report
 // ([`Unmoved::Moved`]), and so is a merge that stops, with what conflicts ([`Unmoved::Conflict`]). The merge is made wherever the green
 // commit lacks `develop`'s tip, not only where `develop` moved during the run: the first prefix of a bisection can lack a filing taken
 // before the snapshot.
@@ -64,13 +66,13 @@ fn holds(tree: &Path, a: &str, b: &str) -> Result<bool, String> {
     Ok(git(tree, &["merge-base", "--is-ancestor", a, b])?.0 == 0)
 }
 
-// The first path `from`..`to` changes that is neither spec-only nor an ident's `refs.json`, which a filing's lay writes on `develop`;
-// `Ok(None)` where every one is.
+// The first path `from`..`to` changes that is neither spec-only, an agent's tier nor an ident's `refs.json`, which a
+// filing's lay writes on `develop`; `Ok(None)` where every one is.
 fn not_spec(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
     let names = must(tree, &["diff", "--no-renames", "--name-only", from, to])?;
     Ok(lines(&names)
         .into_iter()
-        .find(|p| !spec_only(p) && !regenerated(p)))
+        .find(|p| !spec_only(p) && !regenerated(p) && !agent_tier::alone(tree, [from, to], p)))
 }
 
 fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, String> {
@@ -154,9 +156,9 @@ impl Track {
     pub fn said(&self) -> String {
         match self {
             Self::Silent => String::new(),
-            Self::Waits(why) => format!("file-staged: not put onto develop at once: {why} - its tasks wait for the correctness tier to promote {STAGING} (468 T186)\n"),
+            Self::Waits(why) => format!("file-staged: not put onto develop at once: {why} - it waits for the correctness tier to promote {STAGING} (468 T186)\n"),
             Self::Moved { from, to, held, .. } => {
-                let mut said = format!("file-staged: files under specs/ alone, so put onto develop at once, {} -> {}: its tasks are offered now\n", short(from), short(to));
+                let mut said = format!("file-staged: files under specs/ or agents' models and efforts alone, so put onto develop at once, {} -> {}: a new task in it is offered now\n", short(from), short(to));
                 for why in held {
                     said.push_str(&format!("file-staged: not put onto develop with them: {why} - it waits for the correctness tier to promote {STAGING} (468 T186)\n"));
                 }
@@ -171,6 +173,7 @@ impl Track {
 // # Errors
 // A git call that fails.
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.agent_tier_laid_at_once
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.move_laid_whole
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.own_change_alone
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break
@@ -282,7 +285,7 @@ fn rest_of(
 fn laid(tree: &Path, d: &str, to: &str, of: &str) -> Result<String, String> {
     let of = refs::fresh(tree, d, of)?;
     let msg = format!(
-        "file-staged: staging's {} laid onto develop {}, files under specs/ alone",
+        "file-staged: staging's {} laid onto develop {}, files under specs/ or agents' models and efforts alone",
         short(to),
         short(d)
     );
@@ -387,6 +390,7 @@ pub fn promote(
     Ok(Err(Unmoved::Moved(now)))
 }
 
+pub(super) mod agent_tier;
 mod judged;
 mod moves;
 mod refs;

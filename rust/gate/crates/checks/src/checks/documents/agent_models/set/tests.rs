@@ -84,6 +84,21 @@ fn a_set_writes_the_row_and_the_file_together() {
         "{}",
         read.stdout
     );
+    commit(&dir);
+    // two at once. Would catch the last agent alone written, or a refusal that holds for each of them said once an agent
+    let done = run(&dir, &["set", "a new", "sonnet", "low", "it reads", "", ""]);
+    assert_eq!((done.code, done.stderr.as_str()), (0, ""));
+    let rows = rows::read(&dir).unwrap();
+    for agent in ["a", "new"] {
+        assert_eq!(rows[agent], row("sonnet", "low", "it reads"));
+        let file = text(&dir, &format!(".claude/agents/{agent}.md"));
+        assert!(file.contains("model: sonnet\neffort: low\n"), "{file}");
+    }
+    let shown = run(&dir, &["show", "a new"]).stdout;
+    assert_eq!(shown.lines().count(), 2, "{shown}");
+    commit(&dir);
+    let said = run(&dir, &["set", "a new", "opus", "", "", "", ""]).stderr;
+    assert_eq!(said, "agent-model: REFUSED - WHY=\"<why>\" is required\n");
 }
 
 // Asserts CHECK_AGENT_PINS_ITS_TIER.set_by_command.
@@ -118,7 +133,7 @@ fn the_keys_leave_the_file_for_the_session_s_and_are_added_where_there_were_none
 fn each_refusal_says_what_to_give_and_writes_nothing() {
     let dir = world("agent-set-refused");
     let before = (text(&dir, FILE), text(&dir, FILE_A));
-    let cases: [(&[&str], &str); 10] = [
+    let cases: [(&[&str], &str); 12] = [
         (
             &["set", "a", "sonnet", "", "", "", ""],
             "WHY=\"<why>\" is required",
@@ -150,6 +165,15 @@ fn each_refusal_says_what_to_give_and_writes_nothing() {
         (
             &["set", BUILDER, "opus", "high", "builds", "", ""],
             "make tiers SET=builder-model=",
+        ),
+        // of several, one that cannot be set stops the rest
+        (
+            &["set", "a none", "sonnet", "", "it reads", "", ""],
+            "no agent \"none\"",
+        ),
+        (
+            &["set", " ", "opus", "high", "judges", "", ""],
+            "A=\"<agent> ...\" is required",
         ),
         (&["show", "none"], "none: no row in"),
         (&["set", "a"], "show <agent>, or set <agent>"),

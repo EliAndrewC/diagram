@@ -67,6 +67,22 @@ fn make_agent_model_s_recipe_sets_the_agent_and_commits_its_row_and_its_file() {
         ]
     );
 
+    // several agents: one call of each, their files all named, and past three the subject counts them
+    let several = |agents: &str| {
+        make(&[&format!("A={agents}"), "EFFORT=low", "WHY=cheap"]);
+        let (msg, words) = calls(&note).pop().unwrap();
+        (msg, words[2..].join(" "))
+    };
+    let files = ".settings/agent-models.json .claude/agents/a.md .claude/agents/b.md";
+    let two = ("chore: agent-model a b  low - cheap", files);
+    let said = several("a b");
+    assert_eq!((said.0.as_str(), said.1.as_str()), two);
+    let said = several("a b c d");
+    assert_eq!(said.0, "chore: agent-model 4 agents  low - cheap");
+    assert!(said
+        .1
+        .ends_with("b.md .claude/agents/c.md .claude/agents/d.md"));
+
     let dir = held_repo("lane-agent-model");
     let root = dir.path();
     git(root, &["config", "user.name", "Tester"]);

@@ -101,7 +101,7 @@ fn a_hand_in_with_no_code_that_closes_its_feature_closes_it_on_develop_too() {
         let want = if code {
             format!("(900 T01: the flow's work) changed it together with {WORK}")
         } else {
-            "hand-in: files under specs/ alone, so put onto develop at once".to_owned()
+            "hand-in: files under specs/ or agents' models and efforts alone, so put onto develop at once".to_owned()
         };
         assert!(said.stdout.contains(&want), "{}", said.stdout);
     }

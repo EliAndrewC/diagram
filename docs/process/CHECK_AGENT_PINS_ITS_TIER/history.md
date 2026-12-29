@@ -192,3 +192,11 @@
   the effort they started at. By turns, the last two have no task and so no arm.
 - **Rejected**: a setting of its own for the menders: no figure asks for another value.
 - **Reopens**: menders at low that leave the same red standing more often than those before 2026-12-29.
+
+## Several agents in one call (2026-12-29, S2875, `set_by_command`)
+
+- **Weighed**: a first attempt: 43 agents were set one by one on 2026-12-29, a commit and a filing each.
+- **Taken**: `A=` takes several names, which share the model, effort and reason, in one commit. All or none, each refusal said, so that
+  no call leaves a list half set.
+- **Rejected**: an agent already on the tier passed over in silence: a set that changes nothing is refused for one, and so for each.
+- **Reopens**: agents set one by one again for one reason.

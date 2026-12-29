@@ -14,10 +14,11 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
 - `judged_by_sheet`: every move of a model or an effort, an agent's or a builder's, is judged by `.settings/sheets/model-and-effort.md`: seven
   questions, a line each, in the reason of the move or the results of its reading. A task that reads one names that page and holds no list of
   its own. `make agent-model` and `make tiers` name the page; that its questions were answered is seen by whoever reads the results.
-- `set_by_command`: an agent's model and effort are a setting. `make agent-model A=<agent> MODEL= EFFORT= WHY="<why>"` writes its row of
-  `.settings/agent-models.json` and its file together, and in the coordinator's tree commits both and files them onto `staging`. No task,
-  plan or hand-fix answers are owed, and nothing is compiled. It refuses, nothing written, a set with no reason, one that changes nothing,
-  and the builder's. An agent whose modes want different models is split into two files, which no setting does. The rules of
+- `set_by_command`: an agent's model and effort are a setting. `make agent-model A="<agent> ..." MODEL= EFFORT= WHY="<why>"` writes its row of
+  `.settings/agent-models.json` and its file together, for one agent or several, all or none. In the coordinator's tree it files them in one
+  commit onto `staging`, and at once onto `develop` (`FILING_STRAIGHT_TO_DEVELOP.agent_tier_laid_at_once`). No task, plan or hand-fix
+  answers are owed, and nothing is compiled. It refuses, nothing written, a set with no reason, one that changes nothing, and the
+  builder's. An agent whose modes want different models is split into two files, which no setting does. The rules of
   `SETTING_CHANGED_WITHOUT_TASK` on `knobs.json`, a setting's place, its trial and the coordinator's record do not hold for these rows.
 - `unmeasured_listed`: a row says whether its tier was tried on recorded cases, its real runs read, or neither, with when and where. A new
   model or effort counts as neither until a set says otherwise (`TRIED=`, `WHERE=`). `make agent-model` lists those first, and the

@@ -110,3 +110,11 @@
 - **Rejected**: `type:` and `questions:`, lists as well: a type is chosen as a whole and the questions follow from it. `make carry` still leaves such a file to a person.
 - **Reopens**: a task's merged list lacks an id one side added, or holds one a side took out.
 - **Measurements**: `measurements/2026-12-28/s2764-waits-lists/`: the four on record merge, no id lost or doubled.
+
+## The agents' models merged by agent (2026-12-29, S2875, `keyed_files_by_key`)
+
+- **Weighed**: a further attempt after 493 T24 and S1976, not enough because other: each listed the files of its day, and
+  `.settings/agent-models.json` came on 2026-12-28 (S2635). It holds a row a line, and git stops on two changed side by side.
+- **Taken**: `keyed_files_by_key` takes in the table, by agent. One agent set differently by both sides still stops.
+- **Rejected**: a merge by field within a row: a model, its effort and its reason are one decision.
+- **Reopens**: a set or a hand-in stopped on the table where each side changed other agents.
