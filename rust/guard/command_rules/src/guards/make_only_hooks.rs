@@ -203,7 +203,7 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
     let writes = |run: &str, at: &str| {
         guard_write(run, &strip_quotes(&strip_heredocs(run)), at, 0) || reaches(run, at, &holds, 0)
     };
-    if interp::any_run(cmd, here, 0, &writes) {
+    if interp::any_run(cmd, here, "/", 0, &writes) {
         return "guard-write".to_owned();
     }
     "ok".to_owned()
@@ -530,7 +530,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
             let writes = |run: &str, at: &str| {
                 writes_project_makefile(run, at, 0) || reaches(run, at, &root, 0)
             };
-            if interp::any_run(cmd, &start, 0, &writes) {
+            if interp::any_run(cmd, &start, "/", 0, &writes) {
                 fire("blocked", "root-makefile-comment");
                 return vec![Answer::Refuse(MAKEFILE_COMMENT.to_owned())];
             }

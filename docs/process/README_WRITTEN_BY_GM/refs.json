@@ -15,6 +15,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.destination_judged"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
       "citation": "// PROCESS: README_WRITTEN_BY_GM.gm_delegated_escape"
     },
     {
@@ -166,6 +170,14 @@
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "S2801"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "S2807"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
       "name": "451 T67"
     },
     {
@@ -227,6 +239,10 @@
     {
       "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
       "name": "S2090"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
+      "name": "S2807"
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/measurements/looks.jsonl",

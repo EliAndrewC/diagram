@@ -358,10 +358,12 @@ fn received(body: &str) -> Cow<'_, str> {
 
 // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
 // Whether `judge` takes the command, started in `here`, or one that a Python program in it runs (`os.system('sed -i s/a/b/ Makefile')`),
-// started where the program stands; `depth` counts the programs entered. A shell's body is entered for the programs it holds.
-pub(super) fn any_run(
+// started where the program stands, at `lost` where that is unknown; `depth` counts the programs entered. A shell's body is entered for
+// the programs it holds.
+pub(crate) fn any_run(
     cmd: &str,
     here: &str,
+    lost: &str,
     depth: usize,
     judge: &dyn Fn(&str, &str) -> bool,
 ) -> bool {
@@ -373,10 +375,10 @@ pub(super) fn any_run(
     }
     let home = std::env::var("HOME").unwrap_or_default();
     let ran = walk_scripts(cmd, Some(here), "", &home).targets;
-    let inner = |run: &str, at: &str| any_run(run, at, depth + 1, judge);
+    let inner = |run: &str, at: &str| any_run(run, at, lost, depth + 1, judge);
     ran.iter().any(|t| {
         t.program.as_deref().is_some_and(|b| {
-            let at = t.path.as_deref().unwrap_or("/");
+            let at = t.path.as_deref().unwrap_or(lost);
             commands(&received(b)).iter().any(|run| inner(run, at))
         })
     }) || bodies(cmd)

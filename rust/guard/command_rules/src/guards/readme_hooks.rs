@@ -6,7 +6,8 @@
 // Judged: the file a file tool names, and a Bash command's write targets as `l7r_tree_walk::tree`'s walk finds them, with the files that
 // a `git rm`, `mv`, `checkout`, `restore`, `clean` or `merge-file` names (`by_git`), those either
 // reaches through a directory (`by_dir`), and those a merge, a patch or a stash brings (`by_merge`). A README written in
-// the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it. A name the command
+// the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it, in a command a
+// Python program runs too (`hit`). A name the command
 // merely holds (a copy's source, a sed script, a heredoc's text, a Python string's text) is not, nor is a README outside the tree (a
 // scratch file, or a scratch repository of its own), by either route. A README whose name or place a script builds is told after the
 // command (`after.rs`).
@@ -18,6 +19,7 @@ mod by_merge;
 mod by_tree;
 
 use std::borrow::Cow;
+use std::cell::RefCell;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -367,14 +369,43 @@ pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     let made = made_all(&cmd, standing, main, home);
     let tree =
         |p: &str| in_tree(p, main) || made.as_ref().is_none_or(|m| m.iter().any(|d| under(p, d)));
-    let named = walked.then(|| command_hit(&cmd, standing, &tree, main, home));
+    // PROCESS: README_WRITTEN_BY_GM.destination_judged
+    // Each command a Python program runs is judged as the shell's own, where the program stands (S2807). A program whose directory is
+    // unknown stands at `LOST`, so a README it spells by a relative path counts, as one it opens does.
+    let found = RefCell::new(None);
+    let judge = |line: &str, at: &str| {
+        let here = |p: &str| (at == LOST && under(p, LOST_ROOT)) || tree(p);
+        let hit = line_hit(line, at, walked, &here, main, home);
+        let is = hit.is_some();
+        found.replace(hit);
+        is
+    };
+    // a shell's `-c` program is asked too: its quotes, escaped, hide a Python program of its own from the command's reading
+    std::iter::once(cmd.to_string())
+        .chain(programs(&cmd))
+        .any(|c| interp::any_run(&c, standing, LOST, 0, &judge));
+    found.into_inner()
+}
+
+// The README one command line writes in the tree (`tree` says where it lies), standing in `standing`, or None: by the files it names
+// where `walked`, and by a directory whose files it brings or deletes.
+fn line_hit(
+    cmd: &str,
+    standing: &str,
+    walked: bool,
+    tree: &dyn Fn(&str) -> bool,
+    main: &str,
+    home: &str,
+) -> Option<String> {
+    let named = walked.then(|| command_hit(cmd, standing, tree, main, home));
     let sought = Sought {
         place: &|dir| tree(&format!("{dir}/README")),
         file: &|f| self::named(f) && tree(f),
         name: &self::named,
         main,
     };
-    let brought = || by_tree::hit(&cmd, standing, &sought);
+    let brought = || by_tree::hit(cmd, standing, &sought);
+    let brings = BRINGS.is_match(cmd);
     named.flatten().or_else(|| brings.then(brought).flatten())
 }
 

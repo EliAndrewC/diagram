@@ -948,3 +948,32 @@ fn an_f_strings_placeholder_is_code_and_not_its_text() {
     .collect();
     assert_eq!(wrong, []);
 }
+
+// A command a Python program runs is judged as the shell's own, where the program stands: it would catch `os.system` or an argv writing,
+// taking or bringing a README that `open` is refused (S2807).
+// Asserts README_WRITTEN_BY_GM.destination_judged.
+// Asserts README_WRITTEN_BY_GM.unresolved_refused.
+#[test]
+fn a_command_a_python_program_runs_is_judged_as_the_shell_s_own() {
+    let refused = [
+        r#"python3 -c "import os; os.system('sed -i s/a/b/ README.md')""#,
+        r#"python3 -c "import subprocess; subprocess.run(['sed','-i','s/a/b/','README.md'])""#,
+        r#"python3 -c "import os; os.system('rm README.md')""#,
+        r#"python3 -c "import os; os.system('git rm README.md')""#,
+        r#"python3 -c "import os; os.system('cd docs && echo x > README.md')""#,
+        r#"python3 -c "import subprocess; subprocess.run(['cp','a','README.md'], cwd='docs')""#,
+        "python3 <<'EOF'\nimport os\nos.system('printf x | tee README.md')\nEOF",
+        r#"bash -c "python3 -c \"import os; os.system('touch README.md')\"""#,
+        r#"cd "$D" && python3 -c "import os; os.system('sed -i s/a/b/ README.md')""#,
+    ];
+    let passed: Vec<_> = refused.iter().filter(|c| bash(c).is_none()).collect();
+    assert_eq!(passed, Vec::<&&str>::new());
+    let allowed = [
+        r#"python3 -c "import os; os.system('cat README.md')""#,
+        r#"python3 -c "import os; os.system('sed -i s/a/b/ /tmp/s2807/README.md')""#,
+        r#"cd /tmp/s2807 && python3 -c "import os; os.system('sed -i s/a/b/ README.md')""#,
+        r#"cd "$D" && python3 -c "import os; os.system('sed -i s/a/b/ /tmp/s2807/README.md')""#,
+    ];
+    let hit: Vec<_> = allowed.iter().filter_map(|c| bash(c)).collect();
+    assert_eq!(hit, Vec::<String>::new());
+}

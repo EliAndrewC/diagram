@@ -159,3 +159,12 @@
 - **Rejected**: every such merge refused: it stops the daily merge of `staging` once the GM adds a README. An unknown source refused, as the
   source-block guard does: it would stop each merge of a branch a variable names.
 - **Reopens**: a README of the tree lost or brought by a git call the guard passed, or a merge refused for a README of the GM's.
+
+## A README that a command a Python program runs writes (S2807)
+
+- **Weighed**: a further attempt after 451 T67, 524 T88, S1466, S2063, S2074, S2075 and S2090, not enough because of a plain bug: the guard judged the files a
+  program's code writes and not the commands it runs. For `destination_judged`, a list of the writing calls read in the program, or each
+  command handed to the judging the shell's own get.
+- **Taken**: the second: `tree::program::commands`, as the make-only guard reads it (S2801).
+- **Rejected**: a list of calls: it would teach the walk again, form by form.
+- **Reopens**: a README of the tree written by a command a Python program runs that the guard passed.
