@@ -125,6 +125,18 @@
       "name": "S2213"
     },
     {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/measurements/looks.jsonl",
+      "name": "S2370"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/measurements/looks.jsonl",
+      "name": "S2395"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/measurements/looks.jsonl",
+      "name": "S2448"
+    },
+    {
       "file": "docs/process/CODE_COMMENT_SAYS_WHY/why.md",
       "name": "rust/Cargo.toml"
     }
