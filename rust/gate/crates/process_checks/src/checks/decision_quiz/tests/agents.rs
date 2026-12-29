@@ -1,5 +1,5 @@
 // The quiz's agents are defined types: each role the step names dispatches a type of `.claude/agents/`, and each type's file
-// carries the tools and the model its work wants - a reader reads (sonnet), the writer and the grader judge (the session's model).
+// carries the tools its work wants and the model and effort of its row in `.settings/agent-models.json`.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -7,14 +7,15 @@ use std::path::PathBuf;
 use super::super::{Reader, GRADER, READER, WRITER};
 use crate::checks::frontmatter;
 
-// The repository the test reads, as the documents checks find it.
-fn agents() -> PathBuf {
+// A file of the repository the test reads, as the documents checks find it.
+fn repo(rel: &str) -> PathBuf {
     PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap())
-        .join("../../../../.claude/agents")
+        .join("../../../..")
+        .join(rel)
 }
 
 fn front(kind: &str) -> BTreeMap<String, String> {
-    let path = agents().join(format!("{kind}.md"));
+    let path = repo(&format!(".claude/agents/{kind}.md"));
     let text = std::fs::read_to_string(path).unwrap_or_default();
     frontmatter(&text).unwrap_or_default()
 }
@@ -28,27 +29,30 @@ fn each_reader_role_dispatches_the_reader_type() {
 }
 
 // A definition with the wrong tools or model spoils the quiz unseen: a blind reader given Grep or Bash could search the repository
-// for the key, and a judge pinned to a model would not follow a switch of the session's.
+// for the key, and an agent on another tier than its row's would run where `make agent-model` does not say. No tier is written here, so
+// that a switch of one, which moves the row and the file together, breaks nothing.
 // Asserts DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone.
 #[test]
-fn each_quiz_agent_file_names_its_type_its_tools_and_its_model() {
+fn each_quiz_agent_file_names_its_type_its_tools_and_its_row_s_tier() {
+    let rows = std::fs::read_to_string(repo(".settings/agent-models.json")).unwrap();
+    let rows: serde_json::Value = serde_json::from_str(&rows).unwrap();
     let want = [
-        (WRITER, "Read, Grep, Glob, Bash, Write", None),
-        (READER, "Read, Write", Some(("sonnet", "medium"))),
-        (GRADER, "Read, Write", None),
+        (WRITER, "Read, Grep, Glob, Bash, Write"),
+        (READER, "Read, Write"),
+        (GRADER, "Read, Write"),
     ];
-    for (kind, tools, tier) in want {
+    for (kind, tools) in want {
         let fm = front(kind);
         assert_eq!(fm.get("name").map(String::as_str), Some(kind));
         assert_eq!(fm.get("tools").map(String::as_str), Some(tools), "{kind}");
         let omits = fm.get("omitClaudeMd").map(String::as_str);
         assert_eq!(omits, Some("true"), "{kind}");
-        let pinned = fm
-            .get("model")
-            .map(String::as_str)
-            .zip(fm.get("effort").map(String::as_str));
-        assert_eq!(pinned, tier, "{kind}");
-        let neither = !fm.contains_key("model") && !fm.contains_key("effort");
-        assert_eq!(neither, tier.is_none(), "{kind}");
+        for key in ["model", "effort"] {
+            let row = rows[kind][key].as_str();
+            assert!(row.is_some(), "{kind} {key}");
+            // A row on `session` pins nothing, and its file carries neither key.
+            let pinned = row.filter(|v| *v != "session");
+            assert_eq!(fm.get(key).map(String::as_str), pinned, "{kind} {key}");
+        }
     }
 }

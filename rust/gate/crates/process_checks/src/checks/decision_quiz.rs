@@ -57,10 +57,10 @@ use runs::owed;
 
 pub const USAGE_LOG_TOOL: &str = "check-decision-quiz";
 
-// The defined agent types the quiz's roles are dispatched as, each a file of `.claude/agents/` with its tools and model. The
-// question-writer and the grader judge, on the session's model; every reader reads, on sonnet, with Read and Write alone, so that a
-// blind reader cannot search the repository for its key. A `general-purpose` agent would carry the root CLAUDE.md and every tool,
-// its model the dispatcher's choice each time.
+// The defined agent types the quiz's roles are dispatched as, each a file of `.claude/agents/` with its tools and the model and
+// effort of its row in `.settings/agent-models.json`. The question-writer and the grader judge; every reader reads, with Read and Write
+// alone, so that a blind reader cannot search the repository for its key. A `general-purpose` agent would carry the root CLAUDE.md and
+// every tool, its model the dispatcher's choice each time.
 pub const WRITER: &str = "decision-quiz-writer";
 // The readers' type: the reader, the no-history control and the pilot's full-source control.
 // PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone

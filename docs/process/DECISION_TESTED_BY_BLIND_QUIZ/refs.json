@@ -148,11 +148,23 @@
     },
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": ".settings/agent-models.json"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
       "name": "S1193"
     },
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
       "name": "S2028"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "S2635"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "S2880"
     },
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
@@ -233,6 +245,10 @@
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
       "name": "S2028"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "S2880"
     },
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",

@@ -80,3 +80,13 @@
 - **Taken**: `key_from_sources` as it stands; ids are read by the reader of the decisions' histories (`histories::ids`), and a task moved out
   of its feature is named where the task map has it.
 - **Reopens**: a form of a task's id that the histories' reader takes and the writer's list does not, or that neither takes.
+
+## The agents' tier read from its row (2026-12-29, S2880)
+
+- **Weighed**: how the test of the quiz agents' files knows their model and effort, since `make agent-model` (S2635) sets them. It held them
+  as literals, so the GM's low effort for every agent (2026-12-29) turned it red and held `develop` (check-4877).
+- **Rejected**: new literals: the next switch would turn the test red again.
+- **Rejected**: the agent files put back: the tier is the GM's.
+- **Taken**: `readers_see_files_alone` as it stands; the test holds each file to its row of `.settings/agent-models.json`, and its tools to the
+  rule.
+- **Reopens**: a tier set by `make agent-model` that turns a test red.
