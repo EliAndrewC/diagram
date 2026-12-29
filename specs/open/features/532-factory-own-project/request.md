@@ -130,3 +130,7 @@ The session's answer: names of functions and variables (275) stay as they are; a
 ## 2026-12-29, 12 PM ET: go on past 68% (Q17)
 
 Asked whether to go on with the split at 68% of the week, 1 to 1.5 points more, to ask again at 71%. The GM: "And yes, please proceed with the karo work while we do this as well, in the manner you suggested. Thank you."
+
+## 2026-12-29, 1 PM ET: the speed-up tasks beside the split, and the cap at 80% (Q18)
+
+Asked whether to pull in seven tasks that make a builder's checks, make decide and test picking faster (1 to 3 points, a guess), and to raise the soft cap from 75% to 80%. The GM: "I do want to do both, although I think my question for you is whether we should get started on that now, or if you think that we should wait until the karo split happens. ... if we're just about to start it, then we should do it first. But if it's gonna be a while longer, then yeah, let's just do that now."
