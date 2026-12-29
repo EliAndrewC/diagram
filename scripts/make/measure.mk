@@ -11,6 +11,11 @@ fix-yield:      ## [project] did each tooling fix save what it was meant to: its
 tool-yield:     ## [project] every tool measured: how often it runs, how often it changed something, its misfires and what the record cannot see yet (feature 406)   [KIND=guard|target|check|step|review]
 	@"$(TOOLS_AT)/scripts/gates/l7r-gate.sh" measure tool-yield --root "$$(git rev-parse --show-toplevel)" $(if $(KIND),--kind "$$KIND")
 
+# PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred
+.PHONY: builder-context
+builder-context:  ## [project] what the bar on a builder's reads does, over the builders started in a window: the share past 300,000 tokens of context by the bar in force, model and tree, and what is read of the same files in the 5 calls after a refusal (S1508)   SINCE=<ISO UTC> [UNTIL=<ISO UTC>]
+	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" measure builder-context $(if $(SINCE),"$(SINCE)") $(if $(UNTIL),"$(UNTIL)")
+
 # PROCESS: TOOL_CALLS_BATCHED.lookups_together
 .PHONY: builder-turns
 builder-turns:  ## [project] where the turns of the fix builders started since a time went, at the mean, the small tasks (1-10 code lines) beside all: reading before the first edit, to the first make decide, to the last hand-in, after it; and the calls refused by the read bar, for a guard file written from the shell and by any guard (S2220); the turns with a read refused, what is read past 100,000 tokens of context and the share past 300,000 (S2538)   SINCE=<ISO UTC>
