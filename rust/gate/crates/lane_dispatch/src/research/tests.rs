@@ -89,7 +89,7 @@ impl Site {
     }
 
     pub(super) fn takes(&self, lines: &str) {
-        let at = l7r_text::names::lane_dir(&self.common()).join(l7r_gate_pages::trees::TAKEN);
+        let at = l7r_text::names::lane_dir(&self.common()).join(l7r_gate_pages::taken::TAKEN);
         std::fs::write(at, lines).unwrap();
     }
 

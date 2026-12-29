@@ -159,6 +159,7 @@
 {"file":"rust/gate/crates/owed/src/record/triage/change.rs","name":"PAIR_RATIO","kind":"rust","init":"0.6"}
 {"file":"rust/gate/crates/owed/src/record/triage/change.rs","name":"SUBJECT_WORDS","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/pages/src/brief_load.rs","name":"CAP","kind":"rust","init":"4"}
+{"file":"rust/gate/crates/pages/src/coord.rs","name":"MAX","kind":"rust","init":"80"}
 {"file":"rust/gate/crates/pages/src/research_claims/moving.rs","name":"HOLD_WAIT_S","kind":"rust","init":"2.0"}
 {"file":"rust/gate/crates/pages/src/runner.rs","name":"KEY_CAP","kind":"rust","init":"10"}
 {"file":"rust/gate/crates/plan/src/plan/bundle.rs","name":"TOO_LONG","kind":"rust","init":"40"}

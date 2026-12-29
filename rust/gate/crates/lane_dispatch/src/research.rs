@@ -74,10 +74,10 @@ pub fn look(common: &Path, proc: &Path) -> Option<Look> {
     // under designated work a place takes its tasks alone, and the trees whose task is one; a tree whose task cannot be told is left
     if let Some(set) = policy::designated::standing(&crate::git::pool_tree(common)) {
         tasks.retain(|t| set.passed(std::slice::from_ref(t)).is_none());
-        let claims = l7r_lane::tasks_taken::read(common, trees::TAKEN);
+        let claims = l7r_gate_pages::taken::read(common);
         let claims: Vec<_> = claims
             .lines()
-            .filter_map(l7r_lane::tasks_taken::claimed)
+            .filter_map(l7r_gate_pages::taken::claimed)
             .collect();
         unfiled.retain(|tree| {
             let of = |(task, at): &(String, &str)| {
@@ -108,13 +108,13 @@ pub fn name(tree: &Path) -> String {
     name.to_string_lossy().into_owned()
 }
 
-// The tasks taken by the record (`l7r_lane::tasks_taken`) whose tree is one of `at_work`: a session stands there, or its work is not on `staging`
+// The tasks taken by the record (`l7r_gate_pages::taken`) whose tree is one of `at_work`: a session stands there, or its work is not on `staging`
 // yet. One taken in a tree since emptied and filed is free again where its box is still open. One session may take several, so every line
 // of a tree stands until the tree is given further work.
 fn taken(common: &Path, at_work: &[String]) -> BTreeSet<String> {
-    l7r_lane::tasks_taken::read(common, trees::TAKEN)
+    l7r_gate_pages::taken::read(common)
         .lines()
-        .filter_map(l7r_lane::tasks_taken::claimed)
+        .filter_map(l7r_gate_pages::taken::claimed)
         .filter(|(_, tree)| at_work.iter().any(|t| t == tree))
         .map(|(task, _)| task)
         .collect()
@@ -202,9 +202,9 @@ pub fn waiter(common: &Path, task: &str) -> Option<String> {
 pub fn waited(common: &Path, work: &Work) -> Option<String> {
     match work {
         Work::Task(t) => waiter(common, t),
-        Work::Unfiled(tree) => l7r_lane::tasks_taken::read(common, trees::TAKEN)
+        Work::Unfiled(tree) => l7r_gate_pages::taken::read(common)
             .lines()
-            .filter_map(l7r_lane::tasks_taken::claimed)
+            .filter_map(l7r_gate_pages::taken::claimed)
             .filter(|(_, at)| *at == name(tree))
             .find_map(|(task, _)| waiter(common, &task)),
     }

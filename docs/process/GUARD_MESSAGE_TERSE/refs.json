@@ -22,11 +22,11 @@
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->"
     },
     {
-      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
-      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
@@ -204,9 +204,9 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/process-format.md",
+    "rust/gate/crates/record/src/record/stale_terms.rs",
+    "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
-    "rust/gate/crates/spec_files/src/stale_terms.rs",
-    "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
     "rust/guard/guide/04-writing-a-guard.md",
@@ -352,15 +352,15 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "rust/gate/crates/record/src/record/stale_terms/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests/recipe.rs"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "rust/gate/crates/spec_files/src/stale_terms/tests.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -592,6 +592,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
+      "name": "rust/gate/crates/record/src/record/stale_terms.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
       "name": "rust/guard/command_rules/src/guards/static_runs_hooks.rs"
     },
     {
@@ -737,15 +741,15 @@
       "rule": "GUARD_MESSAGE_TERSE.worst_case_held"
     },
     {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms/tests.rs",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
       "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
-      "rule": "GUARD_MESSAGE_TERSE.list_capped"
-    },
-    {
-      "file": "rust/gate/crates/spec_files/src/stale_terms.rs",
-      "rule": "GUARD_MESSAGE_TERSE.list_capped"
-    },
-    {
-      "file": "rust/gate/crates/spec_files/src/stale_terms/tests.rs",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {

@@ -1,4 +1,4 @@
-// A FEATURE'S HANDOFF ROLLED OVER BY SESSION. Each session of a feature's queue appends its `## Session <name>`
+// A FEATURE'S HANDOFF ROLLED OVER BY SESSION. Each write and check session of a research feature's queue appends its `## Session <name>`
 // section to `specs/open/features/<feature>/briefs/handoff.md` with `make append`, so the file grows a section a session, and past the md-size bar the
 // queue's filing is refused at its end. So an append that would take the handoff to [`BAR`] first moves its whole earlier sections -
 // every one before the last `## ` heading, or every one where the line itself opens the next - into the next numbered part,

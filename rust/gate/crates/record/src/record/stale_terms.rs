@@ -16,14 +16,19 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_records::features::archive::spec_parts;
 
-use l7r_gate_core::difflib::{opcodes, Tag};
-use l7r_gate_core::record::{first_chars, py_lines, reply};
-use l7r_gate_core::Reply;
+use super::{first_chars, py_lines, reply};
+use crate::difflib::{opcodes, Tag};
+use crate::Reply;
 
-// Files whose old values are right to stand, beside those the project lists as `kept-as-tested`: they keep the value that was tested,
-// and when one was searched too, 16 of 18 candidates were false.
+// Files whose old values are right to stand: `research.md` keeps the value that was tested, and when it was searched too, 16 of
+// 18 candidates were false.
 // PROCESS: STALE_TERMS_SEARCHED.records_not_searched
-const SKIP_NAMES: &[&str] = &["request.md", "gm-request.md"];
+const SKIP_NAMES: &[&str] = &[
+    "request.md",
+    "gm-request.md",
+    "research.md",
+    "measurements.json",
+];
 const SKIP_DIR: &str = "measure";
 const ARCHIVE_DIR: &str = "archive";
 const COMMON: &str = "the and for that this with from are was were has have had not but its their they them then than into onto over each when where which while will would should could may must can one two all any more most some such only also both here there what how why who does did done being been same other after before under between against about";
@@ -275,7 +280,6 @@ fn skipped(name: &str) -> bool {
     let path = Path::new(name);
     let last = path.file_name().unwrap_or_default().to_string_lossy();
     SKIP_NAMES.contains(&last.as_ref())
-        || l7r_project::here().list("kept-as-tested").contains(&last.as_ref())
         || last.ends_with(".jsonl")
         || matches!(last.as_ref(), "plan-done.md" | "tasks-done.md")
         || path
@@ -570,10 +574,11 @@ fn read_ref(clone: &Path, reference: &str, feature: &str) -> Files {
         "{}/",
         l7r_gate_core::spec_dir::rel_at(clone, reference, feature)
     );
-    let names = l7r_gate_core::record::repo::git(
+    let names = crate::cohort::git(
         clone,
         &["ls-tree", "-r", "--name-only", reference, "--", &base],
-    );
+    )
+    .1;
     let mut out = Files::new();
     for full in names.split_whitespace() {
         let mut ask = Command::new("git");

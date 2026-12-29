@@ -33,7 +33,7 @@ ROOT=$(git rev-parse --show-toplevel)
 # ONE START AT A TIME: the lock stands from the choice of the tree until the queue is marked running in it, so two starts at once take two
 # trees. This shell alone holds it (`9>&-` on what it runs): a tool build left behind by a call would hold it for minutes.
 #
-# THE TASKS THE SESSIONS WORK ON are claimed for the tree by the same take (rust/guard/shared/lane/src/tasks_taken.rs), which refuses a start
+# THE TASKS THE SESSIONS WORK ON are claimed for the tree by the same take (rust/gate/crates/pages/src/taken.rs), which refuses a start
 # that does not say and one naming a task that another live tree has.
 GATE="$ROOT/scripts/gates/l7r-gate.sh"
 BRIEFS=${1:-}; NAME=${2:-}; MODEL=${3:-}; EFFORT=${4:-}; AGENTS=${5:-}; TREE=${6:-}; TASKS=${7:-}
