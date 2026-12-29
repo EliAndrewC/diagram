@@ -45,3 +45,4 @@ this `guide/` folder.
 |  | `escalation_hooks/unasked.rs` (S153) - the prompt's line on a turn the GM did not start, said once where the turn opens: all it writes is shown to them, so say only what is news |
 |  | `escalation_hooks/woken.rs` (S1832) - what a hook's wake says, shown to the GM on the screen, and the line asking the session whether it was needed |
 |  | `escalation_hooks/owed/reads.rs` (S1549) - the git and transcript readings behind the prompt's owed lines, made by a detached run after each prompt and Stop and kept, so no prompt waits for them |  |
+|  | `rust/guard/shared/hooks/src/guards/listed_hooks.rs` (532 T21) - the guards a project hands over in `.settings/project/guards.toml`: each started at its event and answering by the hook protocol, one that gives no answer said and passed, a broken list refused |  |

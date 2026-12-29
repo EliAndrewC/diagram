@@ -1,5 +1,5 @@
 // The guards by name, from the crates that hold them: seven family crates beside this one, and three of the shared crates
-// (`l7r_event_log`, `l7r_hooks`, `l7r_set_down`), which hold five guards between them. `lib::guards` puts them in their fixed order.
+// (`l7r_event_log`, `l7r_hooks`, `l7r_set_down`), which hold six guards between them. `lib::guards` puts them in their fixed order.
 
 #[cfg(test)]
 mod case_tables;
@@ -29,5 +29,7 @@ pub use l7r_guard_tree_rules::guards::{
     research_switch_hooks, source_block_hooks, spec_commit_hooks, wakeup_hooks,
 };
 pub use l7r_guard_upkeep::guards::{clone_sync_hooks, idle_tests_hooks, scratch_sweep_hooks};
-pub use l7r_hooks::guards::{conflict_marker_hooks, feature_approval_hooks, house_style_hooks};
+pub use l7r_hooks::guards::{
+    conflict_marker_hooks, feature_approval_hooks, house_style_hooks, listed_hooks,
+};
 pub use l7r_set_down::guards::set_down_hooks;

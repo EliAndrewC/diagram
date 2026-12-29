@@ -18,7 +18,7 @@ Each task frees packages of its own, tests included, so T21 to T27 and T60 go si
 | task | packages under `rust/` |
 |---|---|
 | T21 | `guard/src`, `guard/tree_rules`, `guard/run_state`; `check_rounds`, `set_down`, `records` and `os` of `guard/shared` |
-| T22 | `checks`, `ci`, `rustc` |
+| T22 | `rustc`; `checks` and `ci` went on to T64, T66 and T67 |
 | T23 | `measure`, `measure_session`, `trials`, `programs/measure` |
 | T24 | `review_worlds`, `review_ledger`, `programs/reviews` |
 | T25 | `arbiter`, `bundle`, `owed` |

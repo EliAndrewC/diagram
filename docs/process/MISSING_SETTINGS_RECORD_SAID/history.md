@@ -74,3 +74,15 @@
 - **Rejected**: a time limit on each: no figure says how long a check may take, and the callers differ. A guard's call has its hook's own limit.
 - **Weighed**: what a guard does where its program is not built (75), which is left for F532.T21 to settle: the GM ruled by 489 T01 that a hook skips such a tool and starts its build.
 - **Reopens**: a listed program that hangs its caller, or one that exits 75, 126 or 127 as its answer.
+
+## 2026-12-28: a listed guard that gives no answer is said, and the call goes on (F532.T21)
+
+- **Weighed**: another trouble than F532.T20's, which left open what a guard does with the error it brought. No attempt at it before.
+- **Taken**: `guard_unanswered_said`. A program not built, not startable or crashed is told once a session and logged each time, and the call goes on: the GM ruled by 489 T01 that a hook skips a tool that is not
+  built, and `HOOK_AND_GUARD_BRANCH.crash_falls_back` lets a call past a crashed guard of ours where no other copy answers.
+- **Taken**: a list broken in the tree at hand refuses, since one edit there turned its guards off and one edit mends it. The call that names the file passes, and `LISTED_OK` opens the rest.
+- **Taken**: a list missing from a tree is said and refuses nothing: every tree older than `guards.toml` would stand still.
+- **Taken**: what a program counts waits for the whole call to pass (`onPass`, a second start), as a guard built in has it (`Answer::OnPass`).
+- **Taken**: `deny` and `ask` refuse, and an answer that says something the guard does not read is no answer: passed over, another project's refusal would let the call through unsaid.
+- **Rejected**: a refusal for a program that crashed: one bad landing would stop every tree, and the mending of it.
+- **Reopens**: a listed guard that went unasked for hours, seen in the log's `failed-open` entries of `listed-hooks`.

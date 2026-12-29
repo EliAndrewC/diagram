@@ -16,6 +16,8 @@ name = "l7r_hooks"
 l7r_text = { path = "../text" }
 l7r_os = { path = "../os" }
 l7r_base = { path = "../base" }
+# the guards a project lists (532 T21)
+l7r_project = { path = "../project" }
 l7r_records = { path = "../records" }
 # the walk of a command and its parked stages, out of `l7r_records` (499 T97)
 l7r_tree_walk = { path = "../tree_walk" }

@@ -70,16 +70,17 @@ once it is public, and the maps then take the newer build.
 | T19 the general helpers moved | FR-018 | `units.rs`, `testkit.rs` and `glyph.rs` hold nothing general | T09 |
 | T20 the list of what a project hands over | FR-017 | a listed program is started and its answer kept; one that cannot start is said | T10, T11, which edits the same list of sides |
 | T21 the guards | FR-017, SC-014 | the map project's guards refuse as before, from `rust/maps/`; the time of a tool call before and after | T20 |
+| T62, T63, T65 what T21 left of the guards | FR-017, SC-014 | the map project's guards refuse as before, from `rust/maps/` | T24 |
 | T22 the crates `rustc` leaves out, by a setting | FR-017, SC-014 | no tie of `rustc` to the map project | T19, T20 |
 | T64 the first check of the map project's moved | FR-017 | `partial_citations` runs from `rust/maps/`, in a light tree too | T24 |
 | T66, T67 the other checks; `ci`'s switches | FR-017, SC-014 | the map project's checks run as before, from `rust/maps/` | T64 |
-| T23 the measurements | FR-017, SC-014 | the same figures, from `rust/maps/` | T20 |
+| T23 the measurements | FR-017, SC-014 | the same figures, from `rust/maps/` | T20, T24 |
 | T24 the reviews owed | FR-017, SC-014 | the same reviews are owed, asked of the list | T19, T20 |
-| T25 the arbiter and the bundles | FR-017, SC-014 | the same bundles, the maps' part from the list | T19, T20 |
-| T26 what a landing asks | FR-017, SC-014 | the same changes refused, asked of the list | T18 to T20 |
-| T27 the lane | FR-017, FR-020, SC-004, SC-014 | `make split-count TIES=dependencies` prints none of its packages, tests included | T18 to T20 |
+| T25 the arbiter and the bundles | FR-017, SC-014 | the same bundles, the maps' part from the list | T19, T20, T24 |
+| T26 what a landing asks | FR-017, SC-014 | the same changes refused, asked of the list | T18 to T20, T23 to T25 |
+| T27 the lane | FR-017, FR-020, SC-004, SC-014 | `make split-count TIES=dependencies` prints none of its packages, tests included | T18 to T20, T24, T63, T65 |
 | T28 the files that programs write | FR-019 | they name nothing of the map project's | T40 |
-| T30 stage 3 closed by the count | SC-004, SC-010, SC-014 | no tie left but what the spec excepts; what is excepted shown apart by the program; no place in code that runs that assumes one project | T12, T18 to T27, T42, T49 to T53, T60 |
+| T30 stage 3 closed by the count | SC-004, SC-010, SC-014 | no tie left but what the spec excepts; what is excepted shown apart by the program; no place in code that runs that assumes one project | T12, T18 to T27, T42, T49 to T53, T60, T66, T67 |
 | T31 one scheduler, two queues | FR-022, FR-026, SC-011 | tasks of both projects at work at once; the other one changed by a setting | T40, T42 |
 | T32 a promotion for each project | FR-023, SC-011 | a red in one, and the other lands | T31 |
 | T33 the running build | FR-024, SC-012 | a tree of another repository runs it by its own Makefile and hook settings; it changes by one command alone, and says which build it is | T42 |
@@ -98,15 +99,15 @@ once it is public, and the maps then take the newer build.
 | T48 the overhaul's script and its first package | FR-016, FR-020, FR-021, FR-036, SC-017 | the script run over all packages in a copy, with counts; one package finished alone, its tests passing; the price, and whether a talk is due | T12, T42 |
 | T49 the first batch | FR-016, FR-020, FR-021 | the guards' packages but those that T18, T27 and T60 change, which are T52's, hold no name of the map project's; its line in `overhaul.md` | T21, T33, T48 |
 | T50 the second batch | the same | the same for the packages no task of D8 or D10 changes, the shell scripts, workflows and make files | T48 |
-| T51 the third batch | the same | the same for the packages of T19 and T22 to T25 | T19, T22 to T25, T48 |
-| T52 the last batch | the same | the same for the packages of T18, T26, T27 and T60 | T18, T26, T27, T48, T60 |
-| T53 the lines left by hand | FR-016, FR-017, FR-020, FR-021, SC-004, SC-010, SC-014 | T48's list is empty; the factory's files build alone in a copy, their tests passing; a hand-in from a tree without the factory's scripts is asked for its green | T18 to T27, T33, T48, T60 |
+| T51 the third batch | the same | the same for the packages of T19 and T22 to T25 | T19, T22 to T25, T48, T66, T67 |
+| T52 the last batch | the same | the same for the packages of T18, T26, T27 and T60 | T18, T26, T27, T48, T60, T63, T65 |
+| T53 the lines left by hand | FR-016, FR-017, FR-020, FR-021, SC-004, SC-010, SC-014 | T48's list is empty; the factory's files build alone in a copy, their tests passing; a hand-in from a tree without the factory's scripts is asked for its green | T18 to T27, T33, T48, T60, T66, T67 |
 | T54 a builder's checks and the hand-in | FR-027 | they run what the project lists, and a brief names it; T48's script deleted | T35 |
 | T55 promotion and its repairs | FR-027 | a red test of the sample's is named, and charged to its change | T35 |
 | T56 kinds of file | FR-027 | what is code, a test or a package comes from the settings | T35 |
 | T57 commands without a Makefile | FR-027 | a builder's commands work in a tree that has none | T40 |
 | T58 the checks that read Rust | FR-027 | they run where they are listed, and none fails where there is no Rust | T35 |
 | T59 build folders | FR-027 | read from the settings | T35 |
-| T60 filing, brief, plan and tick | FR-017, FR-020, SC-014 | they work as before, the maps' part from the list | T19, T20 |
+| T60 filing, brief, plan and tick | FR-017, FR-020, SC-014 | they work as before, the maps' part from the list | T19, T20, T24 |
 
-T29 is withdrawn (D11). T46 and T47, filed twice, were withdrawn too. T12 is at work; T18, T19, T20, T38 and T42 are the next that can start.
+T29 is withdrawn (D11). T46 and T47, filed twice, were withdrawn too.

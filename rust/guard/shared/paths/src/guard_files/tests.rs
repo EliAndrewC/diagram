@@ -15,6 +15,7 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
         "/.claude/settings.json",
         "/tests/rolls.py",
         "/rust/gate/crates/trials/work-budget.json",
+        "/.settings/project/guards.toml",
         "/.settings/switches.toml",
         "/.settings/work-budget.json",
         "/rust/guard/src/guards/a.rs",

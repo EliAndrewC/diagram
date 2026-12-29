@@ -73,6 +73,8 @@ pub fn guards() -> Vec<Guard> {
         guards::review_round_hooks::GUARD,
         guards::make_only_hooks::GUARD,
         guards::guard_file_hooks::GUARD,
+        // the project's own guards, after every guard that refuses what may not be done at all and before those that log or rewrite last
+        guards::listed_hooks::GUARD,
         guards::record_edit_hooks::GUARD,
         guards::check_bundle_hooks::GUARD,
         guards::checks_hooks::GUARD,
@@ -499,6 +501,7 @@ mod tests {
         "review-round-hooks",
         "make-only-hooks",
         "guard-file-hooks",
+        "listed-hooks",
         "record-edit-hooks",
         "check-bundle-hooks",
         "checks-hooks",
