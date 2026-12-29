@@ -5,8 +5,8 @@
 // setting's change with nothing to compile, and this scan holds them alike.
 //
 // Judgment runs on Opus. What is purely mechanical is a script and runs on no model. A downgrade stands only after the cheaper model is run
-// on artifacts with known findings and finds them, three runs with each model, since one run of a check says little (the method, and every
-// model tried so far: `docs/process/feature-work/part-2.md`, "Models tried"). The GM may move a check ahead of its trial: its row then says
+// on artifacts with known findings, three runs with each model, since one run of a check says little, and misses no more than the card's bars
+// allow (the method, and every model tried so far: `docs/process/feature-work/part-2.md`, "Models tried"). The GM may move a check ahead of its trial: its row then says
 // that nobody has measured it, and names the task that reads it.
 //
 // Nothing is inherited. An agent file with no `model:` runs on the session's model and one with no `effort:` at the session's effort, so a

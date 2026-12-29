@@ -16,6 +16,9 @@ The answer key is `known.md`. It holds the first three cases as written before a
 | `tier-cycle`, `spec-cycle`, `verdict-apply` | no run on Sonnet yet | not known | - |
 | builders of plain measurements | on Sonnet since S2591, none read | not known; `docs/process/audits/builder-model.md` | - |
 
+The two marked FAILED were judged by the older rule, every known finding in every run. Both stay on Sonnet since (S2610): `coverage-check`, now
+`note-mark-check`, by the GM's bars, and `builder-step-check` once S2625 had put its questions anew.
+
 Sonnet did not take twice the tokens here, as it had on `escalation-check` in November.
 
 ## The runs

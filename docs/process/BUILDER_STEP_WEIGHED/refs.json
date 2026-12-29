@@ -373,6 +373,7 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/builder-steps.md",
     "docs/process/builder-step-checklist.md",
+    "docs/process/feature-work/part-2.md",
     "docs/process/for-other-projects.md",
     "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/checks/src/checks/builder_steps.rs",

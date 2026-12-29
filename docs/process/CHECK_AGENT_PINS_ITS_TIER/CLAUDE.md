@@ -2,12 +2,14 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
 
 - `judgment_on_opus`: a check that judges runs on Opus. An agent that only reads, counts or runs given commands may run on Sonnet, and
   what is mechanical is a script on no model.
-- `downgrade_after_trial`: a check moves to a cheaper model or effort only after that tier finds the known faults of recorded cases, in
-  three runs with each model (`l7r-gate measure model-trial`). The GM may move one ahead of its trial: its row says so and names the task
-  that reads it, and a fault it let through that a later reader finds puts it back.
+- `downgrade_after_trial`: a check moves to a cheaper model or effort after a trial on recorded cases, three runs with each model
+  (`l7r-gate measure model-trial`), and stays there while it misses under 5% of serious faults and under 20% of edge cases, false alarms held to
+  the same bars by what they stop, beside what the old tier itself misses on those cases. Past a bar, what it got wrong is read first, its
+  instructions are mended once where they left that open, and the same cases run again; only then does it go back. While that is tried, one
+  whose false alarm stops work runs on the old tier. A trial too small to tell says so, and the live runs decide.
+  The GM may move one ahead of its trial: its row says so and names the task that reads it.
   The review of a task's plan section (`plan-review`) was moved so on 2026-12-28. Ten tasks, those whose number ends in 0, are read on Opus too,
-  blind to the first verdict, and a block by either holds the work (`make decide` prints both). It is judged by the GM's bars, serious faults
-  missed in 5% and edge cases in 20%; past them its instructions are mended first, and only then does it go back.
+  blind to the first verdict, and a block by either holds the work (`make decide` prints both). It is judged by the same bars.
 
 - `judged_by_sheet`: every move of a model or an effort, an agent's or a builder's, is judged by `.settings/sheets/model-and-effort.md`: seven
   questions, a line each, in the reason of the move or the results of its reading. A task that reads one names that page and holds no list of

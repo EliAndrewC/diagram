@@ -89,6 +89,7 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/audits/builder-effort.md",
     "docs/process/audits/builder-model.md",
+    "docs/process/audits/declined-escalation-sonnet.md",
     "docs/process/audits/small-changes-on-sonnet.md",
     "docs/process/audits/sonnet-5-6-agents.md",
     "docs/process/feature-work/part-2.md",
@@ -190,7 +191,15 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2610"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2614"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2625"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -278,6 +287,10 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2610"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2614"
     },
     {
@@ -299,6 +312,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2647"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2653"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/look.py",
@@ -806,6 +823,10 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S2625"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
       "name": "489 T77"
     },
     {
@@ -997,6 +1018,14 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.judged_by_sheet"
+    },
+    {
+      "file": "docs/process/audits/declined-escalation-sonnet.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "docs/process/audits/sonnet-5-6-agents.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
       "file": "docs/process/feature-work/part-2.md",

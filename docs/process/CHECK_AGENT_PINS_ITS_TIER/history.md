@@ -137,3 +137,18 @@
 - **Rejected**: the default of `builder-effort` set to low now: bugs found after a day are not in yet. S2723 sets it.
 - **Reopens**: a severe fault of a low task's own making, or S2723's look.
 - **Measurements**: `measurements/2026-12-28/s2560-low-first-look/results.md`.
+
+## Every check judged by the GM's bars, its words mended before its tier (2026-12-28, S2610, `downgrade_after_trial`)
+
+- **Weighed**: a further attempt after S2582, not enough because the rule was too loose: it asked for the known faults and gave no share that may be
+  missed, so both checks were failed on every finding in every run; and after S2609, not enough because the rule was too loose: it put the
+  bars for the plan review alone.
+- **Weighed**: `builder-step-check` back on Opus, against staying. S2625 put its questions anew, and Sonnet gave Opus's verdict on 15 steps, six
+  runs each. The page it had been failed on, `light.md`, both models now refuse, for its row counts no fault.
+- **Taken**: the bars for every check, and the order: read what was missed, mend the words once, run the same cases again, then the dearer
+  tier. The GM: "another option is to ask ourselves whether a better checklist or set of instructions could have helped Sonnet".
+- **Taken**: `note-mark-check` stays on Sonnet at high effort: one item of seven missed in 3 of 4 runs, 3 of 28 verdicts, which stops nothing.
+  Two Opus runs disagreed on two items of ten.
+- **Rejected**: its instructions mended now: it is inside the bars, and new words would owe a trial of their own.
+- **Reopens**: a serious fault that `note-mark-check` let by, or its edge misses past 20% on more than the one bundle tried.
+- **Measurements**: `measurements/2026-12-28/sonnet-5-6/results.md`, whose verdicts of the two are by the older rule.
