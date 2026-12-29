@@ -184,22 +184,25 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
 
 // The list holds what each engine is built from: every crate its manifests reach and every file those compile in from outside, asked of the
 // walk the launcher itself asks (`tools_closure` and `tools_outside`). A crate that moves, or a new one an engine comes to build on, fails here
-// until the list names it, where the review gate would redraw no map for an edit of it.
+// until the list names it, where the review gate would redraw no map for an edit of it. In a project with no `scripts/hooks/lib` of its own the
+// walk is the running build's; the crates it takes from that build's `source/` stand outside the tree, where no change of the tree's is, so
+// `at_least` counts the crates that both keep.
 #[test]
 fn the_list_holds_every_source_an_engine_is_built_from() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let tree = tree.canonicalize().unwrap();
-    for (engine, at_least) in [("rust/building_maps", 6), ("rust/phases", 1)] {
-        let walk = r#". "$1/scripts/hooks/lib/tool-command.sh"; tools_closure "$1" "$2"; tools_outside "$1"
+    for (engine, at_least) in [("rust/building_maps", 5), ("rust/phases", 1)] {
+        let walk = r#"at=$1; [ -d "$at/scripts/hooks/lib" ] || at=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/running
+            . "$at/scripts/hooks/lib/tool-command.sh"; tools_closure "$1" "$2"; tools_outside "$1"
             printf '%s/\n' "${TOOLS_PATHS[@]}"; printf '%s\n' "${TOOLS_OUTSIDE[@]}""#;
         let mut cmd = std::process::Command::new("bash");
         cmd.args(["-c", walk, "walk"]).arg(&tree).arg(engine);
         let said = String::from_utf8(l7r_os::spawn::output(&mut cmd).unwrap().stdout).unwrap();
-        let sources: Vec<&str> = said.lines().filter(|l| !l.is_empty()).collect();
+        let own = format!("{}/", tree.display());
+        let sources: Vec<&str> = said.lines().filter_map(|l| l.strip_prefix(&own)).collect();
         assert!(sources.len() >= at_least, "{engine}: {said}");
         for source in sources {
-            let path = source.strip_prefix(&format!("{}/", tree.display()));
-            assert!(super::drawn_from(path.unwrap()), "{engine}: {source}");
+            assert!(super::drawn_from(source), "{engine}: {source}");
         }
     }
 }
