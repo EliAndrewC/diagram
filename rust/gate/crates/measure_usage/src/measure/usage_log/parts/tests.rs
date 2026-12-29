@@ -1,5 +1,6 @@
 // A task's parts, activity and clock, on agents built by hand.
 
+use super::super::super::shared::program::{OWN_SCRIPT, WAIT};
 use super::super::read::Turn;
 use super::*;
 use l7r_lane_facts::builder_brief::Marker;
@@ -161,8 +162,11 @@ fn a_check_is_told_by_its_steps_and_its_rest_has_its_own_name() {
     let own = json!({"tests": 1.0, STEPS: 0.5, NO_STEP: 2.5});
     assert_eq!(by("timeout 170 make builder-checks CRATE=x"), own);
     // before its first step and after its last a script's time is its own
-    let script = json!({"tests": 1.0, STEPS: 0.5, NO_STEP: 1.6, "shell reads and file edits": 0.9});
+    let script = json!({"tests": 1.0, STEPS: 0.5, NO_STEP: 1.6, OWN_SCRIPT: 0.9});
     assert_eq!(by("bash /tmp/standalone-s1-run.sh"), script);
+    // a wait on the check holds what no step of it does
+    let wait = json!({"tests": 1.0, STEPS: 0.5, NO_STEP: 1.6, WAIT: 0.9});
+    assert_eq!(by("timeout 170 tail --pid=12 -f /dev/null"), wait);
     // a plan review beside the check keeps its time, less the tests as before
     let review = json!({"tests": 1.0, "plan review: commands": 3.0});
     assert_eq!(by("make decide T=S1"), review);

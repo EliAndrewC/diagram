@@ -93,6 +93,13 @@ fn a_feature_on_course_to_pass_its_price_is_told_once_before_it_does() {
     let early = cli(&common, "2026-12-29T03:00:00Z").stdout;
     let held_2 = early.contains("within its price") && early.contains("too little");
     assert!(held_2, "{early}");
+    // Catches a share of the tokens that rests on another model's price and does not say so
+    let log = common.join("l7r-events/usage/usage.jsonl");
+    let new = std::fs::read_to_string(&log).unwrap();
+    std::fs::write(&log, new.replace("claude-opus-5-5", "claude-opus-5-7")).unwrap();
+    let named = "; no price is known for claude-opus-5-7: priced as claude-opus-5-6";
+    let told = cli(&common, "2026-12-29T03:00:00Z").stdout;
+    assert!(told.contains(named) && !early.contains(named), "{told}");
     // 2 points for 2 of 7 tasks heads for 7
     spent(&common, 52);
     // fails with: no quarter of an hour passed

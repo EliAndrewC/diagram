@@ -7,7 +7,8 @@
 // - it is a `git commit -m` that needs a heredoc. One whose message is unambiguous is rewritten into a quoted `-F -` heredoc;
 // - it carries a co-author address that is not ours;
 // - it pipes a `git merge`, `cherry-pick` or `revert` into `head`, `tail` or `grep`, which can hide the CONFLICT lines (`conflict.rs`);
-// - it holds `$$(`, for which Claude Code asks a permission no one answers (`prompt.rs`);
+// - it holds `$$(`, `$${` or a like text, for which Claude Code asks a permission no one answers (`prompt.rs`);
+// - it is an `rm` whose target could be a whole folder, for which Claude Code asks the same (`rm_target.rs`);
 // - it is a `sed -i` whose script opens on a variable that may be empty, which would edit every line (`sed_address.rs`);
 // - it searches the whole container, as `find /` does, or stops such a search by a name it does not run under (`disk_walk.rs`);
 // - it searches the whole history, as `git log -S<word>` over no path does (`history_search.rs`).
@@ -19,6 +20,7 @@ mod disk_walk;
 mod history_search;
 mod message;
 mod prompt;
+mod rm_target;
 mod sed_address;
 
 use std::path::{Path, PathBuf};
@@ -35,7 +37,7 @@ use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::ask_within;
 use l7r_text::shape::{executing_backticks, strip_heredocs};
-use l7r_text::spelled::GIT_VALUED;
+use l7r_text::spelled::{command_at, names, GIT_VALUED};
 
 pub const GUARD: Guard = Guard {
     name: "shell-check-hooks",
@@ -242,6 +244,14 @@ fn script_words_past(seg: &[Word]) -> (usize, Vec<&str>) {
         *first = first.trim_start_matches('(');
     }
     (at, words)
+}
+
+// Where `seg` runs the program `name`: its command word, past the script's own words, the variables it sets and its wrappers, each with
+// its own options (`xargs -0`, `sudo -u x`).
+fn runs(seg: &[Word], name: &str) -> Option<usize> {
+    let (past, words) = script_words_past(seg);
+    let at = command_at(&words);
+    names(words.get(at)?, name).then_some(past + at)
 }
 
 // Where the word `commit` of a `git commit` stands in `seg`, and the directories git's own `-C`s move it to first; None for another
@@ -463,6 +473,7 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
     commit_rules(cmd, base)
         .or_else(|| conflict::cut_conflict(cmd).map(|bad| ("cut-conflict", bad)))
         .or_else(|| prompt::harness_prompt(cmd).map(|bad| ("heredoc-prompt", bad)))
+        .or_else(|| rm_target::asked_target(cmd).map(|bad| ("rm-prompt", bad)))
         .or_else(|| sed_address::empty_address(cmd).map(|bad| ("sed-address", bad)))
         .or_else(|| whole(cmd, base))
 }
@@ -569,10 +580,15 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
     }
     fire("blocked", &shown, rule);
     // These messages are whole as they stand: each names its own fix or escape, so the wrapper of the other rules would only add words. For
-    // a heredoc-prompt the escape would be wrong too: a comment or a variable in the command is itself what raises the prompt.
+    // a heredoc-prompt or an rm-prompt the escape would be wrong too: past it the command stops on the prompt.
     if matches!(
         rule,
-        "cut-conflict" | "heredoc-prompt" | "sed-address" | "whole-disk" | "whole-history"
+        "cut-conflict"
+            | "heredoc-prompt"
+            | "rm-prompt"
+            | "sed-address"
+            | "whole-disk"
+            | "whole-history"
     ) {
         return vec![Answer::Refuse(message)];
     }

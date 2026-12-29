@@ -21,7 +21,7 @@ l7r_gate_core = { path = "../core" }
 # the container's memory limit and its memory in use (519 T34)
 l7r_gate_checks = { path = "../checks" }
 l7r_gate_memory = { path = "../memory" }
-# what a feature spent of the week, held to its price (S2865)
+# what a feature spent of the week, held to its price (S2865); the models' list prices, by which a key's spending is counted (S1079)
 l7r_gate_measure_usage = { path = "../measure_usage" }
 l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_process_checks = { path = "../process_checks" }

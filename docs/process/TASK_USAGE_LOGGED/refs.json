@@ -102,6 +102,10 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/totals.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/weeks.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.account_never_email"
     },
@@ -166,6 +170,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/totals.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/weeks.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/weeks/tests.rs",
     "rust/guard/shared/lane_facts/src/short_reads.rs",
@@ -862,6 +867,14 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
       "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/totals.rs",
+      "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/totals.rs",
+      "rule": "TASK_USAGE_LOGGED.reported_from_log_alone"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/weeks.rs",
