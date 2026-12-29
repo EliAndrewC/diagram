@@ -234,6 +234,7 @@ pub const NO_TIME: &[&str] = &[
     "week-usage",
     "token-spend",
     "throttle-spend",
+    "busy-spend",
     "figures",
     "gatecost",
     "ratchet",

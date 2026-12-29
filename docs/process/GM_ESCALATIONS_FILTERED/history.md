@@ -184,3 +184,16 @@
 - **Measurements**: measured 2026-12-29 by `make throttle-spend`: 16.12 million and 9.7 tasks over 2026-12-28 12Z to 17Z, 25.52 and 17.2 over 23Z to 04Z, 44.72
   and 23.4 over the idle stretch, in 53.2, 19.2 and 16.1 builder-hours.
 - **Reopens**: a way found to lower the figure with the week used up as fast, or the GM raising it again while it stands within its bar.
+
+## The complaint of the week's usage has a fourth number, the tokens of the six busiest hours (2026-12-29, S2823)
+
+- **Weighed**: a further attempt after S2584, S2733 and S2780, not enough because other: idle hours lower the first two, builders that sit waiting lower the
+  third, and tasks cut into pieces raise the WORK of all three. A doctored copy of 2026-12-26T21Z to 27T15Z passed them together.
+- **Taken**: `complaint_proved` served: `make busy-spend`, the mean of the six clock hours of most tokens, and as WORK the lesser of the tasks finished an hour
+  and the lines they changed an hour over 329, a task's mean over 2026-12-25T00Z to 28T00Z.
+- **Taken**: the busy hours, which S2780 turned down because no builder count tells them; here the tokens do.
+- **Rejected**: a divisor read afresh: it would fall with the tasks cut up. A repair of `main` as a task: it has no task's commit.
+- **Rejected**: the middle task's 179.5 lines for the divisor, built first (S2829): with one task in three cut into three, WORK rose from 9.0 to 15.0.
+- **Measurements**: measured 2026-12-29 by `make busy-spend`, over the 24 hours to each: 34.53 million and 12.1 tasks an hour to 2026-12-28T17:41Z, 35.93 and 15.3
+  to 12-29T04:02Z, 27.98 and 8.3 to 12-27T21Z; there WORK stays 8.3 with one task in three cut into three.
+- **Reopens**: a way found to lower the figure with the week used up as fast, or the GM raising it again while it stands within its bar.

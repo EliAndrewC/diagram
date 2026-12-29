@@ -10,6 +10,7 @@ beyond what each one's change needed, by the logs they left. It builds nothing. 
 | `pace/limits.rs` | the limits' file, `.settings/pace.json` |
 | `pace/settings.rs` | whose limits and list of steps a look holds to: those of `develop` where it is kept, else of its caller's tree |
 | `pace/finished.rs` | which tasks finished, their turns, and the commit and files of each |
+| `pace/changed.rs` | the lines that given tasks changed, by commit, for `make busy-spend` |
 | `pace/minutes.rs` | a task's minutes at work by the size of its change, and when its test lines count in that size |
 | `pace/held_off.rs` | the minutes a task was rightly put aside, left out of those between two builders |
 | `pace/small.rs` | what the builds of a change of 1 to 10 code lines compiled, by why |

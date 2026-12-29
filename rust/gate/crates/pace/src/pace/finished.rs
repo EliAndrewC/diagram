@@ -150,15 +150,20 @@ impl Done {
 
     // Whether the commit `hash` of the subject `subject` is its own: it closed each of its tasks, or the words before the first colon name each,
     // and its feature where it is one of a feature's.
-    fn owns(&self, hash: &str, subject: &str, closings: &Closings) -> bool {
+    pub(super) fn owns(&self, hash: &str, subject: &str, closings: &Closings) -> bool {
         let number = self.feature.split('-').next().unwrap_or_default();
         let alone = number == STANDALONE;
         let head = subject.split(':').next().unwrap_or_default();
         let named = (alone || holds(head, number)) && self.tasks.iter().all(|t| holds(head, t));
+        named || self.closed_by(hash, closings)
+    }
+
+    // Whether the commit `hash` closed each of its tasks.
+    pub(super) fn closed_by(&self, hash: &str, closings: &Closings) -> bool {
         // the hash may be a short one
         let closed = closings.range(hash.to_owned()..).next();
         let closed = closed.filter(|(whole, _)| whole.starts_with(hash));
-        named || closed.is_some_and(|(_, names)| self.files().iter().all(|f| names.contains(f)))
+        closed.is_some_and(|(_, names)| self.files().iter().all(|f| names.contains(f)))
     }
 
     // The lines of its commits, by `lines` of each.

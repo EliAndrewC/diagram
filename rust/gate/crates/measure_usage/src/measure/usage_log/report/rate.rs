@@ -127,17 +127,22 @@ pub(super) fn courses(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<Course<'_>> {
     out
 }
 
-// When each task of the stretch was finished, by its first line in the whole log: a line is written again as its figures come, and a
-// task counts in one stretch alone.
-pub(super) fn finished(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<f64> {
+// When each task of the stretch was finished.
+pub(super) fn finished(rows: &[Row], span: (f64, f64)) -> Vec<f64> {
+    named(rows, span).into_iter().map(|(at, _)| at).collect()
+}
+
+// Each task of the stretch, its feature and its ids joined by commas, and when it was finished: by its first line in the whole log, since a
+// line is written again as its figures come and a task counts in one stretch alone.
+pub(super) fn named(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<(f64, (String, String))> {
     let own = rows.iter().filter(|r| !r.contains_key("after"));
     let lines = own.filter_map(|r| Some((ts(text(r, "utc")).ok()?, key_of(r)?)));
     let mut lines: Vec<_> = lines.collect();
     lines.sort_by(|a, b| a.0.total_cmp(&b.0));
     let mut seen = BTreeSet::new();
     lines.retain(|(_, key)| seen.insert(key.clone()));
-    let first = lines.into_iter().map(|(at, _)| at);
-    first.filter(|at| *at > lo && *at <= hi).collect()
+    lines.retain(|(at, _)| *at > lo && *at <= hi);
+    lines
 }
 
 // The weighted tokens of the hour's line `row`: the builders', and all others'.

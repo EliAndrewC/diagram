@@ -3,8 +3,9 @@
 // of the gate does not rebuild it. `l7r-gate` answers the same verbs, through [`dispatch`].
 
 use l7r_gate_core::Reply;
+use l7r_gate_measure::measure::usage_log::report::busy_spend;
 use l7r_gate_measure::{measure, preflight};
-use l7r_gate_pace::pace;
+use l7r_gate_pace::pace::{self, changed::changed};
 use l7r_gate_split::{count, rename};
 use l7r_gate_tree::top;
 
@@ -37,6 +38,10 @@ pub fn arm(verb: &str) -> Option<Arm> {
     Some(match verb {
         "measure" => |a| match a.split_first() {
             Some((word, rest)) if word == "pace" => paced(rest),
+            // the tokens of the busiest hours beside the work done, whose lines `pace` reads
+            Some((word, rest)) if word == "busy-spend" => {
+                busy_spend::cli(rest, measure::now_secs(), &changed)
+            }
             Some((word, rest)) if word == "split" => count::cli(rest, &top()),
             Some((word, rest)) if word == "split-rename" => rename::cli(rest, &top()),
             _ => measure::cli(a, &top()),

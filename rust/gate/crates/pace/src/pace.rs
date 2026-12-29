@@ -32,6 +32,7 @@ use serde_json::{json, Value};
 
 pub mod answers;
 pub mod before;
+pub mod changed;
 pub mod crates;
 pub mod figures;
 pub mod finished;
