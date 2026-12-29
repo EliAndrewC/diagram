@@ -124,6 +124,7 @@
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/STOP_HOOKS_TIME_BUDGET/measurements/looks.jsonl",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "rust/gate/crates/arbiter/src/arbiter.rs",
@@ -571,6 +572,10 @@
     {
       "file": "docs/process/NO_MACHINE_PATH_IN_CODE/refs.json",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/measurements/looks.jsonl",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",
