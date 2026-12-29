@@ -173,7 +173,7 @@ what we're doing, but for a Python code base as well".
   remake between. Asked by its path or by its folder, each command answers for the sample. After the next remake the same path is a mount, its
   files as they were left.
 - **SC-017** (stages 3 and 5; FR-036): the records of the script's first package and of the move's trial each say what was spent so far and what trouble was
-  met. `overhaul.md` holds the running sum, a line for each task landed before the move. Where either was a case for a talk, the talk is dated before the next step.
+  met. `overhaul.md` holds the running sum, a line for each task landed before the move. Where any of these was a case for a talk, the talk is dated before the next step.
 - **SC-016** (stage 4; FR-035): in the guards' tests a commit and an edit in a work tree of a project `karo` is told to work on pass, by its path
   and by its folder. A commit, an edit or a new branch in `karo`'s main checkout is refused by either name. A commit in the GM's notes in
   `/host-l7r-repo/setting/`, in a folder of no such project, or through a link to either is refused, and so is each edit refused today.
@@ -212,3 +212,4 @@ The rounds before the paths amendment: [spec/02-first-review-rounds.md](spec/02-
   SC-017), on the GM's words of that evening.
 - 2026-12-28, round 1 of the smaller split: CHANGES REQUIRED, 8 items (green asked after the move; price summed as tasks land; documents exception allowed; T29's
   reason; counts' commit; D14's source; T50's files; T49's packages), applied.
+- 2026-12-28, round 2 of the smaller split: FAITHFUL on 8a179d3d09, 5 mended (T52's files; T54's title; D17's exception ruled; SC-017's "any of these"; T53's green in D17).

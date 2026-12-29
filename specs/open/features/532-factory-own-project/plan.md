@@ -152,6 +152,7 @@ that runs and the tests that compare with that code together, since the trial T0
 examples stay. T48's first idea for the tests, to be settled there: a package's tests get a settings file of their own, holding the names they use, so
 they compare as before in either repository. What the script cannot do, such as behavior made for the maps, it lists with why, and T53 does by hand.
 T53 also builds and tests the factory's files alone in a copy, which shows the tests that read the maps' files, and mends them (FR-020).
+It also has the running build ask for a hand-in's green where the tree lacks the factory's scripts (D9; FR-017).
 
 T48 finishes one package alone: it builds, its tests pass, its ties are counted. That is the example and the trial. The GM needs no look at it (2026-12-28, about 8 PM), so where it is clean
 the session goes on by itself. T48 says too what it cost; trouble that changes the plan, or a price far past what the GM was told, stops the work for a talk with
@@ -160,8 +161,8 @@ them (FR-036).
 The batches T49 to T52 then go side by side, each on packages whose hand-over (D8) is done, so that no two tasks edit one file at the same time. T53 goes beside them: it takes
 whole each file that holds a line the script cannot do, and the batches pass over those. Four batches is a GUESS, within 3 to 5.
 
-**Exception, for the reviewer of this section to rule: T49 to T52 owe no plan review and no rule check of their own.** They repeat what was
-reviewed here and in T48, and change no rule. Each is checked by the compiler, the tests and `make builder-checks`, and its hand-in names this ruling in
+**Exception, allowed by `spec-fidelity` on 2026-12-28: T49 to T52 owe no plan review and no rule check of their own.** They repeat what was
+reviewed here and in T48, and change no rule. It covers only what the script changes; a line altered by hand is T53's. Each is checked by the compiler, the tests and `make builder-checks`, and its hand-in names this ruling in
 `PLAN_REVIEW_OK=`. T48 and T53 are reviewed as any task.
 
 The questions of `docs/process/question-lists/overhaul.md`, answered here for the feature:
