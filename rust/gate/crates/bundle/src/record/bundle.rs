@@ -10,3 +10,4 @@ mod keys;
 pub mod modal;
 pub mod owed;
 mod parts;
+pub mod subject;

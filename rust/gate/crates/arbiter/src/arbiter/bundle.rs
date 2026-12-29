@@ -13,27 +13,23 @@ use l7r_check_rounds::checks::{load, state_path, store::load_all};
 use l7r_records::features::{review_record, task_view};
 use l7r_text::env::Rooted;
 use l7r_text::py_text::split;
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 
+use super::project;
 use crate::record::args::{parse_with, Spec};
-use crate::record::bundle::earlier::dispatches;
 use crate::record::bundle::{
     dashed, default_root, hit, py_path, py_str, pyre, relative, remove_tree, resolve, shown, write,
     Run,
 };
-use crate::record::repo::{fail, read_text, tree_of, Fail};
+use crate::record::repo::{fail, read_text, Fail};
 use crate::Reply;
 
-pub use l7r_gate_bundle::arbiter::bundle::marks;
 mod reviews;
 mod sections;
 
-use marks::{last_edits, mark_rounds, reply_in, subject_files, Transcripts};
+use l7r_gate_round_marks::{dispatches, last_edits, mark_rounds, reply_in, Transcripts};
 use reviews::{feature_section, plan_rounds, review_verdicts, spec_rounds, transcripts_base};
-use sections::{
-    capped_round_cause, claims_section, evidence_section, field, flow_sections, g, red_gate_runs,
-    round_counter, text,
-};
+use sections::{evidence_section, field, flow_sections, g, red_gate_runs, round_counter, text};
 
 static PLAN_REVIEW: LazyLock<Regex> =
     LazyLock::new(|| pyre(r"(?i)\bplan(?:'s)? (?:review|round)s?\b|\bplan-delta\b"));
@@ -251,12 +247,6 @@ fn trigger_feature_dir(root: &Path, trigger: &str) -> Option<PathBuf> {
     d.is_dir().then_some(d)
 }
 
-// The room table's questions, asked of the tree the scripts live in.
-fn cohort(tree: &Path, args: &[&str]) -> Reply {
-    let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
-    crate::cohort::cli(&args, tree)
-}
-
 // What the plan review's rounds add, and the plan as the bundle's file.
 fn with_plan(
     root: &Path,
@@ -291,10 +281,6 @@ fn ask_parts(
     let detail = field(owed, "detail", "");
     parts.push(format!("## The question\n\n{detail}\n\nA process question the session would have put to the GM. `continue`: go on as the question proposes; `accept`: it stands as it is (a waiver); `process-fault`: the process is wrong - name the fix as `tooling_fix`. Say in `what` exactly what the session does next.\n"));
     parts.extend(evidence_section(out, evidence)?);
-    let tree = tree_of(root);
-    if cohort(&tree, &["names-fit", &detail]).code == 0 {
-        parts.push(cohort(&tree, &["room-table"]).stdout);
-    }
     let mut texts = vec![detail];
     for f in evidence {
         let p = py_path(f);
@@ -302,7 +288,11 @@ fn ask_parts(
             texts.push(read_text(&p)?);
         }
     }
-    parts.extend(claims_section(root, &texts)?);
+    parts.extend(project::section(
+        root,
+        "question",
+        &json!({"texts": texts}),
+    )?);
     Ok(())
 }
 
@@ -485,7 +475,7 @@ fn subject_parts(
     let mut found = rounds_section(root, out, check, subject, trigger)?;
     parts.append(&mut found.lines);
     if files.is_empty() {
-        *files = subject_files(root, subject);
+        *files = project::lines(root, "subject-files", &json!({"subject": subject}))?;
     }
     if !found.last.is_empty() {
         let edits = last_edits(root, &found.last, files);
@@ -499,20 +489,8 @@ fn subject_parts(
         ));
     }
     if trigger.starts_with("round:") && !found.kept.is_empty() {
-        let since = found
-            .kept
-            .last()
-            .and_then(|v| v.get("t"))
-            .and_then(Value::as_f64)
-            .unwrap_or(0.0);
-        parts.extend(capped_round_cause(
-            root,
-            out,
-            (check, subject),
-            files,
-            since,
-            &found.kept,
-        )?);
+        let on = json!({"check": check, "subject": subject, "files": files, "rounds": found.kept, "out": shown(&resolve(&shown(out)))});
+        parts.extend(project::section(root, "round-cause", &on)?);
     }
     Ok(found)
 }
@@ -813,6 +791,23 @@ fn reply_of_run(out: String, err: String, code: i32) -> Reply {
     }
 }
 
+// The refusal of a question by the project's own rule of what one has to state (`question-unstated`), or nothing; one not judged is refused.
+fn unstated(root: &Rooted, why: &str, evidence: &[String]) -> Reply {
+    let mut files: Vec<Value> = Vec::new();
+    for f in evidence {
+        let p = py_path(f);
+        if p.is_file() && !files.iter().any(|k| k["name"] == json!(f)) {
+            let read = std::fs::read(&p).unwrap_or_default();
+            files.push(json!({"name": f, "text": String::from_utf8_lossy(&read)}));
+        }
+    }
+    let on = json!({"why": why, "files": files});
+    let said = project::section(root, "question-unstated", &on).unwrap_or_else(Some);
+    let code = if said.is_some() { 2 } else { 0 };
+    let said = said.map_or_else(String::new, |s| format!("arbiter-ask: {}\n", s.trim()));
+    reply_of_run(String::new(), said, code)
+}
+
 // The bundle's reply: its MANIFEST, or the refusal.
 fn answer(mut run: Run, done: Result<PathBuf, Stop>) -> Reply {
     match done {
@@ -862,11 +857,11 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     }
     let check_ask = p.text("--check-ask", "");
     if !check_ask.is_empty() {
-        let gaps = sections::pool_unstated(check_ask, &evidence);
-        if gaps.is_empty() {
-            return reply_of_run(String::new(), String::new(), 0);
-        }
-        return reply_of_run(String::new(), format!("arbiter-ask: {}. Roll the pool under every route the question offers (the sheets: `make rust-test CRATE=rust/building_maps`, the pool sweep; the hamlets: `make cohort`) and cite it - in WHY or a FILES= summary - before asking: `make arbiter-ask SUBJECT=... WHY=\"...\" FILES=\"<the summaries>\"`\n", gaps.join("; ")), 2);
+        return unstated(
+            &base.at(resolve(p.text("--root", "."))),
+            check_ask,
+            &evidence,
+        );
     }
     let root = base.at(resolve(p.text("--root", ".")));
     let slug = {

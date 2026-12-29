@@ -32,16 +32,19 @@ pub(super) fn ruled_cli(root: &Rooted, trigger: &str, file: &str, who: &str) -> 
     let owed = crate::plan::approach_ruled_for(root, t, &d, &landing_tasks(&row));
     out.push_str(&plan_accept(&d, &row));
     let claims_review = text(&row, "review");
-    if let Some(keys) = claims_review
-        .strip_prefix("claims:")
-        .filter(|_| text(&row, "ruling") == "accept")
-    {
-        out.push_str(&claims_accept(root, keys, t));
+    let mut unanswered = 0;
+    if claims_review.starts_with("claims:") && text(&row, "ruling") == "accept" {
+        let (said, red) = review_accept(root, claims_review, t);
+        out.push_str(&said);
+        unanswered = red;
     }
     out.push_str(&owed_line(owed));
     let (filed, code) = super::filed::row_filed(&d, t); // filed at once from the coordinator's tree
     out.push_str(&filed);
-    Reply { code, ..ok(out) }
+    Reply {
+        code: code | unanswered,
+        ..ok(out)
+    }
 }
 
 // A plan review's accept or process-fault applied as its verdict: a line, or nothing. It clears the blocks and the tasks its
@@ -118,20 +121,15 @@ pub(super) fn owed_line(owed: Option<String>) -> String {
         .map_or_else(String::new, |o| o + "\n")
 }
 
-// `make claims-accept`'s command, in process: its stdout then its stderr.
-fn claims_accept(root: &Path, keys: &str, trigger: &str) -> String {
-    let args = [
-        "--root",
-        &root.to_string_lossy(),
-        "accept",
-        "--keys",
-        keys,
-        "--trigger",
-        trigger,
-    ]
-    .map(str::to_owned);
-    let done = crate::claims::cli(&args);
-    format!("{}\n", (done.stdout + &done.stderr).trim())
+// An accept that stands as the verdict of a review of the project's own, recorded by its program: what it said, and 1 where it recorded
+// nothing, as the ruling itself stands by then.
+fn review_accept(root: &Path, review: &str, trigger: &str) -> (String, i32) {
+    let on = json!({"review": review, "trigger": trigger});
+    match project::asked(root, "accept-review", &on) {
+        Ok(Some(said)) => (format!("{}\n", said.trim()), 0),
+        Ok(None) => (format!("arbiter-ruled: nothing recorded on {review}: the project lists no `accept-review` in .settings/project/bundles.toml\n"), 1),
+        Err(why) => (format!("arbiter-ruled: nothing recorded on {review}: {why}\n"), 1),
+    }
 }
 
 pub(super) fn ruled_batch_cli(root: &Rooted, file: &str, who: &str) -> Reply {

@@ -102,62 +102,15 @@ fn root_dir() -> PathBuf {
     std::env::current_dir().unwrap_or_default()
 }
 
-// An accept on a round cap answers the check's units on its subject at today's words, so that the record no longer owes them.
+// An accept on a round cap is the answer of the round's check, in the project's own record of its checks: what was answered. A spec or plan
+// review's answer is the ruling itself, which no project's record holds.
 fn accept_answers(root: &Path, unit: &str, result: &str) -> Result<Vec<String>, Stop> {
     let (check, subject) = unit.split_once('|').unwrap_or((unit, ""));
-    let (kind, name) = subject.split_once(':').unwrap_or((subject, ""));
-    if !matches!(kind, "modal" | "q") || check.is_empty() || name.is_empty() {
+    if check == "spec-fidelity" {
         return Ok(Vec::new());
     }
-    let checks_named: &[&str] = if check == "modal-research" {
-        &["modal-accuracy", "modal-references", "modal-gaps"]
-    } else {
-        std::slice::from_ref(&check)
-    };
-    let mut done = Vec::new();
-    for c in checks_named {
-        done.extend(answer_units(root, c, result, kind, name)?);
-    }
-    Ok(done)
-}
-
-// The units of `check` on `kind=name` or `q=name` answered in the record.
-#[cfg(not(test))]
-fn answer_units(
-    root: &Path,
-    check: &str,
-    result: &str,
-    kind: &str,
-    name: &str,
-) -> Result<Vec<String>, Stop> {
-    use crate::record::owed::{answer, Named};
-    let named = Named {
-        q: if kind == "modal" { "" } else { name },
-        notes: "",
-        key: "",
-        kind: if kind == "modal" { name } else { "" },
-    };
-    answer(root, check, result, "", &named, "")
-        .map_err(|why| Stop::Refused(format!("record-owed said: {why}")))
-}
-
-// The test double for `answer_units`: `.fake-answer` in the root says what the record's `answer` would (`ok`, `none`, `fail`).
-#[cfg(test)]
-fn answer_units(
-    root: &Path,
-    check: &str,
-    _result: &str,
-    _kind: &str,
-    _name: &str,
-) -> Result<Vec<String>, Stop> {
-    match std::fs::read_to_string(root.join(".fake-answer"))
-        .unwrap_or_default()
-        .trim()
-    {
-        "ok" => Ok(vec![format!("u:{check}")]),
-        "fail" => Err(Stop::Refused("record-owed said: no engine here".to_owned())),
-        _ => Ok(Vec::new()),
-    }
+    let on = json!({"check": check, "subject": subject, "result": result});
+    project::lines(root, "accept-round", &on).map_err(Stop::Refused)
 }
 
 // A ruling's `for_gm` question, asked on the one list of the GM's questions, owed escalation-check, with the ruling's own time. Where
@@ -570,6 +523,14 @@ fn ruling_at(
     }
     let _ = std::fs::create_dir_all(&d);
     let value = Value::Object(row);
+    // before the ruling is written: one whose answer fails leaves nothing behind and can be ruled again, where a ruling that stands cannot
+    if text(&value, "ruling") == "accept" && text(&value, "kind") == "round" {
+        accept_answers(
+            root,
+            text(&value, "unit"),
+            &format!("accepted by the round arbiter ({trigger})"),
+        )?;
+    }
     // PROCESS: GM_REVIEW_AFTER_LANDING.rulings_stay_logged
     written(&d, &value)?;
     if !for_gm.is_empty() {
@@ -577,13 +538,6 @@ fn ruling_at(
     }
     if hour {
         l7r_gate_checkpoint::checkpoint::close_checkpoint(root, trigger);
-    }
-    if text(&value, "ruling") == "accept" && text(&value, "kind") == "round" {
-        accept_answers(
-            root,
-            text(&value, "unit"),
-            &format!("accepted by the round arbiter ({trigger})"),
-        )?;
     }
     home::pop_ruled(root, &d, trigger).map_err(Stop::Refused)?;
     Ok((value, d))
@@ -753,6 +707,7 @@ mod commands;
 mod filed;
 mod fixes;
 mod home;
+mod project;
 pub use crate::reviews::closing::{fix_hold, open_fixes};
 pub use fixes::pend_at_hand_in;
 use fixes::{fix_home, nit_answers, settle_fix, Landing};

@@ -1,0 +1,10 @@
+# What this project adds to the round arbiter's bundles and rulings, `<name> = "<program and its words>"` (F532.T25): the arbiter starts each at
+# the top of the tree it judges, an object of JSON on its input. `rust/gate/crates/arbiter/src/arbiter/project.rs` says what each is given
+# and answers; the program is `rust/maps/bundles/`.
+subject-files = "scripts/gates/l7r-gate.sh project rust/maps/bundles bundles subject-files"
+unit-files = "scripts/gates/l7r-gate.sh project rust/maps/bundles bundles unit-files"
+round-cause = "scripts/gates/l7r-gate.sh project rust/maps/bundles bundles round-cause"
+question = "scripts/gates/l7r-gate.sh project rust/maps/bundles bundles question"
+question-unstated = "scripts/gates/l7r-gate.sh project rust/maps/bundles bundles question-unstated"
+accept-round = "scripts/gates/l7r-gate.sh project rust/maps/bundles bundles accept-round"
+accept-review = "scripts/gates/l7r-gate.sh project rust/maps/bundles bundles accept-review"

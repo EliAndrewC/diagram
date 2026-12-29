@@ -15,6 +15,7 @@ use crate::record::bundle::tests::{args, held as scratch, state};
 use l7r_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn feature(root: &Path) {
+    programs(root);
     put(
         root,
         ".tooling/feature.json",
@@ -42,10 +43,16 @@ fn owed(root: &Path, value: &serde_json::Value) {
     .unwrap();
 }
 
-// The bundle's tests give the capped round's owed list instead of computing it: the owed crate tests that computation, about 35 `git`
-// calls a time, and these test the bundle around it.
-fn no_owed() {
-    super::sections::GIVEN.with(|g| *g.borrow_mut() = Some(Ok(Vec::new())));
+// What the project adds, by programs of a line each.
+fn programs(root: &Path) {
+    let files = "grep -q '\"q:0094\"' && echo research/questions/0094-trade.html || :";
+    let listed = [
+        ("subject-files", files),
+        ("round-cause", "printf '## What owes the capped round\\n\\n'; cat"),
+        ("question", "printf '## What the project says of it\\n\\n'; cat"),
+        ("question-unstated", "in=$(cat); case $in in *'a route'*) case $in in *'\"text\":\"r\"'*'\"text\":'*) echo 'a file given twice' ;; *'\"text\":\"r\"'*) echo 'a route with no result' ;; esac ;; esac"),
+    ];
+    super::project::tests::lists(root, &listed);
 }
 
 fn bundle_cli(root: &Path, extra: &[&str]) -> Reply {
@@ -57,7 +64,6 @@ fn bundle_cli(root: &Path, extra: &[&str]) -> Reply {
 
 #[test]
 fn a_round_trigger_and_its_rounds() {
-    no_owed();
     let root = scratch("arbiter-bundle-round");
     feature(&root);
     let reply = root.join("r.md");
@@ -131,7 +137,6 @@ fn a_round_trigger_and_its_rounds() {
 
 #[test]
 fn an_ask_s_bundle_and_a_busy_out() {
-    no_owed();
     // the spec rounds read a fixture's transcripts, not this machine's
     let none = scratch("arbiter-no-transcripts");
     super::reviews::TRANSCRIPTS.with(|t| *t.borrow_mut() = Some(none.to_path_buf()));
@@ -159,7 +164,7 @@ fn an_ask_s_bundle_and_a_busy_out() {
     );
     assert_eq!(ask.code, 0);
     let text = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
-    for part in ["## The question\n\nDoes ROUND_CAP", "## The evidence the question cites", "## The room table", "## The numbers it names", "## The plan review's rounds", "## Edits between rounds\n\n`edits.diff` beside this file: the last 20 commits touching specs/open/features/500-f/plan.md"] {
+    for part in ["## The question\n\nDoes ROUND_CAP", "## The evidence the question cites", "## What the project says of it\n\n{\"texts\":[\"Does ROUND_CAP hold at 12 ft?", "## The plan review's rounds", "## Edits between rounds\n\n`edits.diff` beside this file: the last 20 commits touching specs/open/features/500-f/plan.md"] {
         assert!(text.contains(part));
     }
     put(&root, "busy", "a file where the bundle goes");
@@ -176,7 +181,6 @@ fn an_ask_s_bundle_and_a_busy_out() {
 // The reversals, a red gate and the review rounds, apart from the ask's test because together they ran over the 0.1 s a test may take.
 #[test]
 fn reversals_red_gates_and_reviews() {
-    no_owed();
     // the spec rounds read a fixture's transcripts, not this machine's
     let none = scratch("arbiter-no-transcripts");
     super::reviews::TRANSCRIPTS.with(|t| *t.borrow_mut() = Some(none.to_path_buf()));
@@ -245,7 +249,6 @@ fn reversals_red_gates_and_reviews() {
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds: a batch holds the active feature's rounds and says how many others it leaves.
 #[test]
 fn a_batch_and_the_command_line() {
-    no_owed();
     let root = scratch("arbiter-bundle-batch");
     feature(&root);
     let reply = root.join("r.md");
@@ -336,15 +339,20 @@ fn a_batch_and_the_command_line() {
     }
     assert_eq!(bundle_cli(&root, &["--bogus"]).code, 2);
     assert_eq!(bundle_cli(&root, &["--check-ask", "which word?"]).code, 0);
-    let ask = bundle_cli(&root, &["--check-ask", "does the route regress the maps?"]);
-    assert!(
-        ask.code == 2
-            && ask
-                .stderr
-                .starts_with("arbiter-ask: the question names a route")
-    );
+    put(&root, "e/r.txt", "r");
+    let e = root.join("e/r.txt").to_string_lossy().into_owned();
+    let e = format!("{e} {e} /no/such");
+    let ask = bundle_cli(&root, &["--check-ask", "is a route fit?", "--evidence", &e]);
+    assert!(ask.code == 2 && ask.stderr == "arbiter-ask: a route with no result\n");
     assert_eq!(
-        crate::arbiter::cli(&args(&["bundle", "--check-ask", "x"])).code,
+        crate::arbiter::cli(&args(&[
+            "bundle",
+            "--root",
+            &root.to_string_lossy(),
+            "--check-ask",
+            "x"
+        ]))
+        .code,
         0
     );
     assert_eq!(batch_dir("Round:A--B"), "round-a-b");
@@ -352,7 +360,6 @@ fn a_batch_and_the_command_line() {
 
 #[test]
 fn the_rare_paths_of_the_arbiters_bundle() {
-    no_owed();
     let root = scratch("arbiter-bundle-rare");
     feature(&root);
     state(
@@ -402,7 +409,6 @@ fn the_rare_paths_of_the_arbiters_bundle() {
 fn a_trigger_naming_a_feature_or_task_it_cannot_resolve_is_refused_naming_the_form() {
     // a feature named by its path, not its directory name, must not be bundled: it would then be ruled in the active feature's log,
     // whose accept clears that feature's blocks
-    no_owed();
     let root = scratch("arbiter-bundle-form");
     feature(&root);
     let o = root.join("out").to_string_lossy().into_owned();
@@ -465,7 +471,6 @@ fn a_trigger_naming_a_feature_or_task_it_cannot_resolve_is_refused_naming_the_fo
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds: a ruled trigger is not bundled again.
 #[test]
 fn a_red_gate_trigger_no_guard_owes_is_refused_naming_the_owed_ones() {
-    no_owed();
     let root = scratch("arbiter-bundle-unowed-red");
     feature(&root);
     let o = root.join("out").to_string_lossy().into_owned();
@@ -510,7 +515,6 @@ fn a_red_gate_trigger_no_guard_owes_is_refused_naming_the_owed_ones() {
 // unit names (`trigger_feature_dir`), the fallback behind `home::resolve`.
 #[test]
 fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
-    no_owed();
     let root = scratch("arbiter-bundle-unit-feature");
     feature(&root);
     put(&root, ".tooling/feature.json", "{}");

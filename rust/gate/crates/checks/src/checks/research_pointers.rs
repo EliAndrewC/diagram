@@ -78,9 +78,9 @@ const FIXTURES: &[&str] = &[
     // the door's tests name fixture records
     "rust/gate/crates/arbiter/src/checks_door/",
     "rust/gate/crates/core/src/checks_door/",
-    // the arbiter bundle's tests name records of a scratch repository; its round marks sit in the bundles' crate
+    // the arbiter bundle's tests name records of a scratch repository; its round marks sit in a crate of their own
     "rust/gate/crates/arbiter/src/arbiter/bundle/",
-    "rust/gate/crates/bundle/src/arbiter/bundle/",
+    "rust/gate/crates/round_marks/src/",
     "rust/maps/measures/src/measure/depiction_replay/", // the replay's tests name records of a scratch repository
     "rust/guard/tree_rules/src/guards/check_bundle_hooks/", // a dispatch's fixture prompts name records of a scratch repository
     "rust/guard/tree_rules/src/guards/record_edit_hooks/",

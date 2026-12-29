@@ -1,5 +1,6 @@
 // A round's findings and how each stands to the rounds before it: NEW, REPEATED (an earlier round raised it) or REVERSING (its EDIT
-// undoes an earlier round's). The arbiter's bundle and a check bundle's earlier rounds both show these marks.
+// undoes an earlier round's); with a round's reply as its agent gave it. The round arbiter's bundle shows these marks for any review, and a
+// project's own check bundles may too. It builds on no code of the project the factory works on.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -11,14 +12,14 @@ use l7r_event_log::guards::event_log_hooks::verdict_of;
 use l7r_text::py_text::{is_space, strip};
 use serde_json::Value;
 
-use crate::difflib::{opcodes, Tag};
-use crate::record::bundle::{findall, head, hit, py_repr, pyre, split_on};
-use crate::record::py_lines;
-use crate::record::repo::read_text;
+use l7r_gate_core::difflib::{opcodes, Tag};
+use l7r_gate_core::record::bundle::{findall, head, hit, py_repr, pyre, split_on};
+use l7r_gate_core::record::py_lines;
+use l7r_gate_core::record::repo::read_text;
 
 mod transcripts;
 
-pub use transcripts::{Transcripts, MACHINE};
+pub use transcripts::Transcripts;
 
 static NUMBERED_START: LazyLock<Regex> = LazyLock::new(|| pyre(r"^\s{0,3}(?:\*\*)?\d+[.)]\s+\S"));
 static TOP_START: LazyLock<Regex> =
@@ -254,30 +255,17 @@ pub fn mark_rounds(replies: &[String], others: &[(String, String)]) -> Vec<Vec<(
 // The directory every session's transcripts lie under, its agents' among them.
 #[must_use]
 pub fn transcripts() -> PathBuf {
-    crate::measure::home().join(".claude").join("projects")
-}
-
-// Where [`reply_of`] and `research_held` read the transcripts: [`transcripts`]. In this crate's test build it is the empty path, which
-// holds nothing, so that no test depends on the transcripts of the machine it runs on; a test that wants one names its base to
-// [`reply_in`] or `research_held_in`.
-#[must_use]
-pub fn transcripts_base() -> PathBuf {
-    #[cfg(test)]
-    return PathBuf::new();
-    #[cfg(not(test))]
-    transcripts()
+    l7r_gate_core::measure::home()
+        .join(".claude")
+        .join("projects")
 }
 
 // A round's reply: the agent's own, read from its transcript while it lives, else the copy the hook kept.
 //
 // The transcript comes first because the kept copy can be wrong: many kept replies of a workflow's agents hold the request sent to the
 // agent, not its answer, and the next round would be handed that as the earlier round's reply.
+// Its transcript is looked up in `at`.
 #[must_use]
-pub fn reply_of(v: &Value) -> String {
-    reply_in(v, &MACHINE)
-}
-
-// [`reply_of`], its transcripts looked up in `at`.
 pub fn reply_in(v: &Value, at: &Transcripts) -> String {
     let own = at
         .of(v)
@@ -294,62 +282,25 @@ pub fn reply_in(v: &Value, at: &Transcripts) -> String {
         .unwrap_or_default()
 }
 
-static LINKED: LazyLock<Regex> = LazyLock::new(|| pyre(r"research/questions/[^\s,;]+?\.html"));
-static KEYED_LINE: LazyLock<Regex> = LazyLock::new(|| pyre(r"(?m)^(?:Entry|Drawing):(.*)$"));
-
-// The files a subject's checks read: a question's pages, or a pop-up's file with the pages its Entry: and Drawing: name; then each page a
-// split's pointer on them reaches (`modals::followed`, which the pop-ups' readers use too). Such a page of a question comes with its
-// notes and originals, as the question's own pages do, so that a later round's change section pairs an edit made there too.
+// The dispatches of the check state, oldest first.
 #[must_use]
-pub fn subject_files(root: &Path, subject: &str) -> Vec<String> {
-    let own = own_files(root, subject);
-    let mut out = own.clone();
-    for t in l7r_gate_owed::record::modals::followed(root, &own).split_off(own.len()) {
-        let stem = l7r_gate_owed::record::modals::stem(&t);
-        let q = stem.split_once('-').map_or(stem.as_str(), |p| p.0);
-        let found = if subject.starts_with("q:") {
-            own_files(root, &format!("q:{q}"))
-        } else {
-            vec![t]
-        };
-        for f in found {
-            if !out.contains(&f) && root.join(&f).is_file() {
-                out.push(f);
-            }
-        }
-    }
-    out
+pub fn dispatches(state: &Value) -> Vec<&Value> {
+    let at = |v: &Value| v.get("t").and_then(Value::as_f64).unwrap_or(0.0);
+    let mut all: Vec<&Value> = state
+        .get("dispatches")
+        .and_then(Value::as_object)
+        .map(|m| m.values().collect())
+        .unwrap_or_default();
+    all.sort_by(|a, b| at(a).total_cmp(&at(b)));
+    all
 }
 
-// A subject's own files, before the pointers are followed.
-fn own_files(root: &Path, subject: &str) -> Vec<String> {
-    if let Some(q) = subject.strip_prefix("q:") {
-        let dir = root.join("research").join("questions");
-        let prefix = format!("{q}-");
-        let mut found: Vec<String> = std::fs::read_dir(&dir)
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.file_name().to_string_lossy().into_owned())
-            .filter(|n| n.starts_with(&prefix))
-            .map(|n| format!("research/questions/{n}"))
-            .collect();
-        found.sort();
-        return found;
-    }
-    if let Some(name) = subject.strip_prefix("modal:") {
-        let own = format!("map-data/interactive/assets/modals/{name}.md");
-        let text = read_text(&root.join(&own)).unwrap_or_default();
-        let keyed = findall(&KEYED_LINE, &text, 1).join("\n");
-        let mut out = vec![own];
-        for f in findall(&LINKED, &keyed, 0) {
-            if !out.contains(&f) && root.join(&f).is_file() {
-                out.push(f);
-            }
-        }
-        return out;
-    }
-    Vec::new()
+// `git log`'s window opening at `secs`, seconds since the epoch. The zone is written because git takes `@<n>` alone as a timestamp
+// only from 100000000 up: below that its date parser reads the number as a day of this month at this time of day, so `@1` would
+// open the window at about now.
+#[must_use]
+pub fn since_arg(secs: i64) -> String {
+    format!("--since=@{secs} +0000")
 }
 
 // A round's EDIT blocks, each marked applied or not against the files as they stand.
@@ -379,6 +330,10 @@ pub fn last_edits(root: &Path, reply_text: &str, files: &[String]) -> Vec<String
         })
         .collect()
 }
+
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;
 
 #[cfg(test)]
 mod tests;

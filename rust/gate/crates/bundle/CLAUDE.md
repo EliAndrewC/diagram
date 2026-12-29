@@ -11,5 +11,5 @@ Paths are under `src/`.
 | `record/bundle/check/behind.rs` | the refusal of a bundle from a tree behind `develop` |
 | `record/bundle/modal.rs`, `depiction.rs` | `make modal-bundle`, and what `modal-depiction` reads beyond the pop-up, its glyph crop among it |
 | `record/bundle/earlier.rs` | the earlier rounds' verdicts handed to the next round |
-| `arbiter/bundle/marks.rs` | a finding marked NEW, REPEATED or REVERSING, for these bundles and the arbiter's |
+| `record/bundle/subject.rs` | the files a subject's checks read; a round's reply in this machine's transcripts (the marks: `round_marks`) |
 | `record/helpers.rs` | `quote-verbatim`, `record-prepass`, `style-prepass`, `source-pages` as commands and in process |

@@ -13,10 +13,11 @@ use l7r_check_rounds::checks::rounds::{
 };
 use l7r_check_rounds::checks::{load, reply, state_path, store::load_all};
 use l7r_event_log::guards::event_log_hooks::verdict_of;
+use l7r_gate_round_marks::{dispatches, last_edits, mark_rounds};
 use l7r_text::env::Rooted;
 use serde_json::Value;
 
-use crate::arbiter::bundle::marks::{last_edits, mark_rounds, reply_of, subject_files};
+use crate::record::bundle::subject::{reply_of, subject_files};
 use crate::record::bundle::{dash_runs, pyre, write};
 use crate::record::repo::{git, Fail};
 
@@ -67,17 +68,6 @@ fn strs(v: &Value, key: &str) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default()
-}
-
-// The dispatches of the check state, oldest first.
-pub fn dispatches(state: &Value) -> Vec<&Value> {
-    let mut all: Vec<&Value> = state
-        .get("dispatches")
-        .and_then(Value::as_object)
-        .map(|m| m.values().collect())
-        .unwrap_or_default();
-    all.sort_by(|a, b| num(a, "t").total_cmp(&num(b, "t")));
-    all
 }
 
 // The returned dispatches of `check` on `subject` since `since`, oldest first; a note-scoped bundle's only where they read one of its notes or the page.

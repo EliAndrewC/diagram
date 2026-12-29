@@ -17,13 +17,13 @@ use l7r_text::py_text::{split, strip};
 use serde_json::Value;
 
 use super::check::is_bundle;
-use super::earlier::{self, dispatches};
+use super::earlier;
 use super::{
     default_root, findall, head, py_path, py_repr, pyre, remove_tree, rstrip, shown, today, write,
     Run,
 };
-use crate::arbiter::bundle::marks::{reply_in, Transcripts, MACHINE};
 use crate::record::args::{parse_with, Parsed, Spec};
+use crate::record::bundle::subject::MACHINE;
 use crate::record::modals::{
     self, Modal, DEPICTION_CHECK, FORM_CHECK, MODAL_DIRS, ORDER, RESEARCH_AGENT, RESEARCH_CHECKS,
 };
@@ -33,6 +33,7 @@ use crate::record::repo::{fail, read_text, Fail};
 use crate::record::triage;
 use crate::record::units::Unit;
 use crate::Reply;
+use l7r_gate_round_marks::{dispatches, reply_in, Transcripts};
 
 const QUESTIONS: &str = "research/questions";
 const VARIANTS: &str = "research/assets/glossary-variants.txt";

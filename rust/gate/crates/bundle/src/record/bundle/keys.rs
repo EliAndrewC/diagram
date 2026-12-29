@@ -15,7 +15,6 @@ use super::check::{
     dumps, excerpt, flat, fresh, manifest, notes_subset, registry_entry, report_lines, run_script,
     untagged, url_of, with_earlier,
 };
-use super::earlier::dispatches;
 use super::owed::{self as bo};
 use super::{
     copy, default_root, head, py_path, py_str, relative, remove_tree, shown, slug, write, Run,
@@ -28,6 +27,7 @@ use crate::record::py_lines;
 use crate::record::re;
 use crate::record::repo::{fail, git_out, read_text, Fail};
 use crate::record::units::{read_notes, Unit, QUESTIONS};
+use l7r_gate_round_marks::dispatches;
 
 type Rows = Vec<(String, String, String)>;
 

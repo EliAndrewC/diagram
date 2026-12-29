@@ -268,7 +268,7 @@ fn fixes_are_settled_and_nits_answered() {
     );
     std::fs::write(nit_root.join(".fake-answer"), "fail").unwrap();
     let broken = run(&nit_root, &["nit", rid, "OLD", "NEW"]);
-    assert!(broken.code == 1 && broken.stderr.contains("record-owed said"));
+    assert!(broken.code == 1 && broken.stderr.contains("no engine here"));
 }
 
 // A pop-up's round is ruled in the feature its count began in: its nit is taken there while another feature is active.

@@ -1,4 +1,4 @@
-# The check bundles, the round marks, the owed tools' door (feature 449 T92's split).
+# The check bundles and the owed tools' door (feature 449 T92's split).
 [package]
 name = "l7r_gate_bundle"
 version = "0.1.0"
@@ -12,6 +12,7 @@ l7r_gate_owed = { path = "../owed" }
 l7r_gate_pool = { path = "../pool" }
 l7r_gate_registry = { path = "../registry" }
 l7r_gate_research = { path = "../research" }
+l7r_gate_round_marks = { path = "../round_marks" }
 l7r_text = { path = "../../../guard/shared/text" }
 l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }

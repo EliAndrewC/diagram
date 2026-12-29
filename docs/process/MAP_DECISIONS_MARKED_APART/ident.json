@@ -298,7 +298,8 @@
           "no_command": "a run on a copy leaves its record in the task's own file alone"
         }
       }
-    }
+    },
+    {"kind": "looks", "task": "F532.T25", "rule": "marked_stay_behind", "figures": {"works": {"by_hand": "the look's reader: lines of make split-count TIES=dependencies that name a file under rust/gate/crates/arbiter/ or rust/gate/crates/round_marks/ as holding the tie, with (test) after or not; 17 on 2026-12-28 before the change (2 of them in bundle/src/arbiter/, now round_marks) and 0 after it, above 0 is a miss, minor", "no_command": "make split-count prints a kind of tie for the whole tree, not for a file"}, "unbroken": {"by_hand": "the look's reader: reports in /diagram/.git/l7r-reports/ since F532.T25 reached develop that say make arbiter-bundle, arbiter-ask or arbiter-ruled was refused for a program of .settings/project/bundles.toml; 0 on 2026-12-28, above 0 is a miss: a task at a tripwire stands still until it is ruled on", "no_command": "the refusal is printed to the caller and counted nowhere", "ongoing": true}, "used": {"by_hand": "the look's reader: rulings on ask: triggers under specs/ made since F532.T25 reached develop, found by git log -G ask: over the rulings folders; each one's bundle asked the project's question program; 0 at a look is a miss, minor", "no_command": "a make target for the one count would be longer than the change"}}}
   ],
   "enforcement"
 : [

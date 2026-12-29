@@ -782,16 +782,11 @@ dependencies = [
  "l7r_base",
  "l7r_check_rounds",
  "l7r_event_log",
- "l7r_gate_bundle",
  "l7r_gate_checkpoint",
- "l7r_gate_claims",
- "l7r_gate_cohort",
  "l7r_gate_core",
  "l7r_gate_plan",
- "l7r_gate_pool",
- "l7r_gate_registry",
- "l7r_gate_research",
  "l7r_gate_reviews",
+ "l7r_gate_round_marks",
  "l7r_held_git",
  "l7r_hooks",
  "l7r_lane_facts",
@@ -848,6 +843,7 @@ dependencies = [
  "l7r_gate_pool",
  "l7r_gate_registry",
  "l7r_gate_research",
+ "l7r_gate_round_marks",
  "l7r_held_git",
  "l7r_os",
  "l7r_records",
@@ -2078,6 +2074,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "l7r_gate_round_marks"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_check_rounds",
+ "l7r_event_log",
+ "l7r_gate_core",
+ "l7r_held_git",
+ "l7r_text",
+ "serde_json",
+]
+
+[[package]]
 name = "l7r_gate_rustc"
 version = "0.1.0"
 dependencies = [
@@ -2629,6 +2638,27 @@ dependencies = [
  "l7r_gate_reviews",
  "l7r_os",
  "l7r_text",
+]
+
+[[package]]
+name = "l7r_maps_bundles"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_gate_bundle",
+ "l7r_gate_claims",
+ "l7r_gate_cohort",
+ "l7r_gate_core",
+ "l7r_gate_owed",
+ "l7r_gate_pool",
+ "l7r_gate_program",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "l7r_gate_round_marks",
+ "l7r_held_git",
+ "l7r_text",
+ "serde_json",
 ]
 
 [[package]]

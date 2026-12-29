@@ -11,4 +11,5 @@ Paths are under `src/`.
 | `arbiter/fixes.rs` | a tooling fix a ruling asked for: open, pending on a hand-in, done (`make arbiter-fix-done`, `make builder-done ARBITER_FIX=`) |
 | `arbiter/filed.rs` | a ruling filed onto `staging` at once |
 | `arbiter/bundle.rs`, `bundle/sections.rs`, `bundle/reviews.rs` | `make arbiter-bundle`: what it gathers, and what a short record is refused for |
+| `arbiter/project.rs` | what the project worked on adds to a bundle or a ruling, asked of the programs in `.settings/project/bundles.toml` |
 | `checks_door.rs` | `checks-close`, behind `make check-closed` |

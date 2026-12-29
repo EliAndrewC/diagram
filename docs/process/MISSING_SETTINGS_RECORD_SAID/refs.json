@@ -10,6 +10,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
+      "file": "rust/gate/crates/arbiter/src/arbiter/project.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
@@ -86,7 +90,7 @@
     ".settings/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
-    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history/02.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/NO_MACHINE_PATH_IN_CODE/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
@@ -94,6 +98,9 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "rust/gate/crates/arbiter/src/arbiter.rs",
+    "rust/gate/crates/arbiter/src/arbiter/project.rs",
+    "rust/gate/crates/arbiter/src/arbiter/project/tests.rs",
+    "rust/gate/crates/arbiter/src/arbiter/tests.rs",
     "rust/gate/crates/checkpoint/src/checkpoint.rs",
     "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
     "rust/gate/crates/checkpoint/src/readings.rs",
@@ -445,6 +452,22 @@
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/project.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/project.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/project/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {

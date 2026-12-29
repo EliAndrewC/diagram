@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, OnceLock};
+use std::sync::OnceLock;
 
 use serde_json::Value;
 
@@ -13,10 +13,6 @@ pub struct Transcripts {
     base: PathBuf,
     index: OnceLock<HashMap<String, PathBuf>>,
 }
-
-// This machine's own ([`super::transcripts_base`]), whose one listing every reader of the run shares.
-pub static MACHINE: LazyLock<Transcripts> =
-    LazyLock::new(|| Transcripts::new(&super::transcripts_base()));
 
 fn listed(dir: &Path) -> impl Iterator<Item = PathBuf> {
     std::fs::read_dir(dir)
@@ -35,7 +31,7 @@ fn index(base: &Path) -> HashMap<String, PathBuf> {
         .flat_map(|sub| std::iter::once(sub.clone()).chain(listed(&sub.join("workflows"))))
         .flat_map(|dir| listed(&dir))
         .collect();
-    crate::record::bundle::sort_paths(&mut found);
+    l7r_gate_core::record::bundle::sort_paths(&mut found);
     let mut out = HashMap::new();
     for path in found {
         let name = path.file_name().unwrap_or_default().to_string_lossy();

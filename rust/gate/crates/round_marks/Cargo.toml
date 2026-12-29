@@ -1,0 +1,24 @@
+# A review round's findings marked against the rounds before it, and its agent's reply found: any review's, out of the record's bundles
+# (F532.T25). It builds on no code of the project the factory works on.
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
+[package]
+name = "l7r_gate_round_marks"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fancy-regex = { workspace = true }
+l7r_gate_core = { path = "../core" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
+l7r_event_log = { path = "../../../guard/shared/event_log" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+l7r_held_git = { path = "../../../guard/shared/held_git" }
+
+[lints]
+workspace = true

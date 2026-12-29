@@ -68,15 +68,17 @@ fn rounds_are_marked_new_repeated_and_reversing() {
 
 #[test]
 fn replies_files_and_edits() {
-    let root = crate::checks::scratch("marks-replies");
+    let root = l7r_gate_core::checks::scratch("marks-replies");
     put(&root, "r.md", "the kept reply");
+    let none = Transcripts::new(Path::new(""));
+    let reply = |v| reply_in(&v, &none);
     assert_eq!(
-        reply_of(&json!({"reply": root.join("r.md").to_string_lossy()})),
+        reply(json!({"reply": root.join("r.md").to_string_lossy()})),
         "the kept reply"
     );
-    assert_eq!(reply_of(&json!({"reply": "/no/such", "aid": null})), "");
-    assert_eq!(reply_of(&json!({"aid": 12})), "");
-    assert_eq!(reply_of(&json!({"aid": "none-such"})), "");
+    assert_eq!(reply(json!({"reply": "/no/such", "aid": null})), "");
+    assert_eq!(reply(json!({"aid": 12})), "");
+    assert_eq!(reply(json!({"aid": "none-such"})), "");
     put(
         &root,
         "h/a/b/subagents/agent-x1.jsonl",
@@ -91,47 +93,25 @@ fn replies_files_and_edits() {
         Transcripts::new(&root.join("h")).of(&json!({"aid": "x2"})),
         None
     );
-    put(&root, "research/questions/0094-a.html", "now the words");
-    put(&root, "research/questions/0094-a.notes.html", "n");
-    assert_eq!(
-        subject_files(&root, "q:0094"),
-        vec![
-            "research/questions/0094-a.html",
-            "research/questions/0094-a.notes.html"
-        ]
-    );
-    put(&root, "map-data/interactive/assets/modals/hamlet/w.md", "About: x\nEntry: research/questions/0094-a.html, research/questions/0777-gone.html\nDrawing: research/questions/0094-a.html\n");
-    assert_eq!(
-        subject_files(&root, "modal:hamlet/w"),
-        vec![
-            "map-data/interactive/assets/modals/hamlet/w.md",
-            "research/questions/0094-a.html"
-        ]
-    );
-    assert!(subject_files(&root, "other").is_empty());
-    let reply = "EDIT  \n<<<\nthe words\n===\nnow the words\n>>>\nEDIT research/questions/0094-a.html\n<<<\nnot there\n===\nnot there either\n>>>\n";
+    put(&root, "docs/pages/a.html", "now the words");
+    let reply = "EDIT  \n<<<\nthe words\n===\nnow the words\n>>>\nEDIT docs/pages/a.html\n<<<\nnot there\n===\nnot there either\n>>>\n";
     assert_eq!(
         last_edits(
             &root,
             reply,
-            &[
-                "research/questions/0094-a.html".to_owned(),
-                "gone".to_owned()
-            ]
+            &["docs/pages/a.html".to_owned(), "gone".to_owned()]
         ),
         vec![
             "- APPLIED: (its file): 'the words' -> 'now the words'",
-            "- NOT APPLIED: research/questions/0094-a.html: 'not there' -> 'not there either'"
+            "- NOT APPLIED: docs/pages/a.html: 'not there' -> 'not there either'"
         ]
     );
     assert!(transcripts().ends_with(".claude/projects"));
-    // the test build's base is empty, so a test reads no transcript of the machine it runs on
-    assert_eq!(transcripts_base(), PathBuf::new());
 }
 
 #[test]
 fn a_reply_from_the_agents_own_transcript() {
-    let root = crate::checks::scratch("marks-transcript");
+    let root = l7r_gate_core::checks::scratch("marks-transcript");
     put(
         &root,
         "h/a/b/subagents/agent-x1.jsonl",
@@ -147,7 +127,7 @@ fn a_reply_from_the_agents_own_transcript() {
 fn a_wave_round_reads_its_agent_s_reply_over_a_wrong_kept_copy() {
     // the kept reply is the request sent to the agent; the transcript of an agent of a workflow, under its session's
     // subagents/workflows/<run>/, holds the reply it gave through StructuredOutput
-    let root = crate::checks::scratch("marks-wave");
+    let root = l7r_gate_core::checks::scratch("marks-wave");
     put(&root, "kept.md", "[Truncated: PARTIAL view - MANIFEST.md");
     put(
         &root,
@@ -174,44 +154,5 @@ fn a_wave_round_reads_its_agent_s_reply_over_a_wrong_kept_copy() {
             &Transcripts::new(&root.join("h"))
         ),
         "[Truncated: PARTIAL view - MANIFEST.md"
-    );
-}
-
-// A subject's files reach the pages its pages' split pointers name: a question's with its notes and originals, a pop-up's the page alone,
-// as its Entry: names pages (`modals::followed`).
-#[test]
-fn a_subject_s_files_follow_its_pages_pointers() {
-    let root = crate::checks::scratch("marks-follow");
-    put(
-        &root,
-        "research/questions/0059-intake.html",
-        "<p>Now at <a class=\"moved\" href=\"0333-weir.html\">the weir</a>.</p>\n",
-    );
-    put(&root, "research/questions/0059-intake.notes.html", "n");
-    put(&root, "research/questions/0333-weir.html", "<p>w</p>\n");
-    put(&root, "research/questions/0333-weir.notes.html", "wn");
-    put(&root, "research/questions/0333-weir.originals.html", "wo");
-    assert_eq!(
-        subject_files(&root, "q:0059"),
-        vec![
-            "research/questions/0059-intake.html",
-            "research/questions/0059-intake.notes.html",
-            "research/questions/0333-weir.html",
-            "research/questions/0333-weir.notes.html",
-            "research/questions/0333-weir.originals.html",
-        ]
-    );
-    put(
-        &root,
-        "map-data/interactive/assets/modals/hamlet/i.md",
-        "Entry: research/questions/0059-intake.html\n",
-    );
-    assert_eq!(
-        subject_files(&root, "modal:hamlet/i"),
-        vec![
-            "map-data/interactive/assets/modals/hamlet/i.md",
-            "research/questions/0059-intake.html",
-            "research/questions/0333-weir.html",
-        ]
     );
 }

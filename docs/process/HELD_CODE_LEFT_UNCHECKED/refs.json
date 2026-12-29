@@ -43,7 +43,7 @@
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/CLAUDE.md",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
-    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history/02.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
     "rust/gate/crates/ci/src/ci/switches.rs",

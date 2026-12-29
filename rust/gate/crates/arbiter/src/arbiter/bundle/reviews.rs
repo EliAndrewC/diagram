@@ -9,12 +9,13 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_check_rounds::checks::arbiter::subject_parts;
 use l7r_check_rounds::checks::reply;
+use l7r_gate_round_marks::{mark_rounds, since_arg};
 use l7r_records::features::lookup::PATTERN;
 use l7r_records::features::review_record;
 use serde_json::{json, Map, Value};
 
-use super::marks::mark_rounds;
-use super::sections::{field, g, json_file, since_arg, text, truthy};
+use super::super::project;
+use super::sections::{field, g, json_file, text, truthy};
 use crate::record::bundle::{hit, py_str, pyre, relative, shown, sort_paths, write};
 use crate::record::py_lines;
 use crate::record::repo::{fail, read_text, Fail};
@@ -208,7 +209,7 @@ pub(super) fn transcripts_base() -> PathBuf {
     #[cfg(test)]
     return TRANSCRIPTS.with(|t| t.borrow().clone()).unwrap_or_default();
     #[cfg(not(test))]
-    super::marks::transcripts()
+    l7r_gate_round_marks::transcripts()
 }
 
 // [`spec_rounds`] over the transcripts under `base`.
@@ -337,21 +338,16 @@ fn verifying(root: &Path, subject: &str) -> Vec<String> {
         .collect()
 }
 
-// The commits on the unit's sheet since its verdict was written, as `edits-since-verdict.diff`.
-fn sheet_edits(root: &Path, out: &Path, rec: &Path, name: &str) -> Result<(), Fail> {
+// The commits on the files the unit judged since its verdict was written, as `edits-since-verdict.diff`.
+fn unit_edits(root: &Path, out: &Path, rec: &Path, unit: &str) -> Result<(), Fail> {
     #[expect(clippy::cast_possible_wrap, reason = "an epoch")]
     let since = std::fs::metadata(rec)
         .and_then(|m| m.modified())
         .ok()
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
         .map_or(0, |d| d.as_secs() as i64);
-    // the sheet's folders, from the one pool walk
-    let sheet: Vec<String> = l7r_gate_pool::walk(root)
-        .in_tree(l7r_gate_pool::LIVE)
-        .filter(|m| m.name == name)
-        .map(l7r_gate_pool::Map::rel)
-        .collect();
-    let edits = if sheet.is_empty() {
+    let files = project::lines(root, "unit-files", &json!({"unit": unit}))?;
+    let edits = if files.is_empty() {
         String::new()
     } else {
         let at = since_arg(since);
@@ -363,13 +359,13 @@ fn sheet_edits(root: &Path, out: &Path, rec: &Path, name: &str) -> Result<(), Fa
             "--date=iso",
             "--",
         ];
-        args.extend(sheet.iter().map(String::as_str));
+        args.extend(files.iter().map(String::as_str));
         g(root, &args)
     };
     write(
         &out.join("edits-since-verdict.diff"),
         if edits.is_empty() {
-            "(no commit on the sheet since the verdict)\n"
+            "(no commit on the unit's files since the verdict)\n"
         } else {
             &edits
         },
@@ -399,7 +395,7 @@ pub fn review_verdicts(root: &Path, out: &Path, subject: &str) -> Result<Vec<Str
         std::fs::copy(&dispo, out.join("dispositions.json")).map_err(fail)?;
     }
     let verifies = verifying(root, subject);
-    sheet_edits(root, out, &rec, name)?;
+    unit_edits(root, out, &rec, subject)?;
     let rows = if rows.is_empty() {
         "- (no ledger row names it)".to_owned()
     } else {
@@ -414,7 +410,7 @@ pub fn review_verdicts(root: &Path, out: &Path, subject: &str) -> Result<Vec<Str
         "## The earlier rounds (from the verdict record and the ledger; the check state kept none)\n".to_owned(),
         format!("`earlier-verdict.json` beside this file is the unit's last verdict record. Its ledger rows:\n\n{rows}\n"),
         "## What was done about the last round\n".to_owned(),
-        format!("Each finding's disposition: `dispositions.json` (the review-accept rows, where there are any) and the measurements that verify a finding:\n\n{verifies}\n\nThe sheet's edits since the verdict: `edits-since-verdict.diff`.\n"),
+        format!("Each finding's disposition: `dispositions.json` (the review-accept rows, where there are any) and the measurements that verify a finding:\n\n{verifies}\n\nThe edits of the unit's files since the verdict: `edits-since-verdict.diff`.\n"),
     ])
 }
 

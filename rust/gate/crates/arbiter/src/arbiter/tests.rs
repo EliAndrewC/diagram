@@ -445,10 +445,15 @@ fn a_python_string_repr_chooses_its_quote() {
     assert_eq!(py_repr("a\\\n\t\r"), "'a\\\\\\n\\t\\r'");
 }
 
-// The double that a ruling's side effects meet: `.fake-answer` for the record's `answer`. A `for_gm` question needs none, since it goes on
-// the one list in the scratch repository.
+// The programs that a ruling's side effects meet, as a project's list has them: `.fake-answer` says what `accept-round` does, `ok`, `none`
+// or `fail`. A `for_gm` question needs none, since it goes on the one list in the scratch repository.
 fn python_tools(root: &Path) {
     std::fs::write(root.join(".fake-answer"), "ok").unwrap();
+    let accept = "case $(cat .fake-answer) in\n\
+        ok) sed -n 's/.*\"check\":\"\\([^\"]*\\)\".*/u:\\1/p' ;;\n\
+        fail) echo no engine here >&2; exit 1 ;;\nesac\n";
+    let review = "sed 's/.*\"review\":\"\\([^\"]*\\)\".*/recorded: \\1/'\n";
+    super::project::tests::lists(root, &[("accept-round", accept), ("accept-review", review)]);
 }
 
 // The question last asked of the GM in the repository at `root`.
@@ -531,14 +536,8 @@ fn the_rulings_tools_are_asked_by_path() {
         ("999", "2026-01-01T00:00:00Z")
     );
     assert_eq!(q.level, l7r_records::gm_questions::Level::Normal);
-    // a ruling written without its content key may be recorded again to carry it; the unit is a map new to the pool
+    // a ruling written without its content key may be recorded again to carry it
     let before = rows(&root).len();
-    let map = root.join("pool/hamlets/m");
-    std::fs::create_dir_all(&map).unwrap();
-    // a hamlet to the pool walk by its spec
-    std::fs::write(map.join("m.spec.json"), "{}").unwrap();
-    std::fs::write(map.join("m.json"), "{}").unwrap();
-    std::fs::write(map.join("m.svg"), "<svg/>").unwrap();
     let unit = "settlement-review|settlement-review--m";
     std::fs::write(
         root.join("specs/open/features/999-x/arbiter.jsonl"),
@@ -588,6 +587,7 @@ fn the_rulings_tools_are_asked_by_path() {
     );
 }
 
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
 fn a_plan_or_claims_ask_stands_as_that_reviews_verdict() {
     let root = clone_at("reviews");
@@ -631,7 +631,7 @@ fn a_plan_or_claims_ask_stands_as_that_reviews_verdict() {
         ],
     );
     assert!(
-        claims.stdout.contains("claims-accept: no such claim: a, b"),
+        claims.stdout.contains("recorded: claims:a;b\n"),
         "{}",
         claims.stdout
     );
@@ -681,11 +681,28 @@ fn a_plan_or_claims_ask_stands_as_that_reviews_verdict() {
         &["ruled", "ask:999-p", &rule, "--as", "round-arbiter"],
     );
     assert!(failed.code == 0 || failed.code == 1, "{}", failed.stderr);
+    // an accept that the project's program did not record is told, with exit 1: none listed, then one that fails
+    let ask = |n: &str| json!({"kind": "ask", "unit": "", "feature": "999-x", "t": 1, "review": format!("claims:{n}")});
+    owe(
+        &failing,
+        &json!({"ask:999-q": ask("a"), "ask:999-r": ask("b")}),
+    );
+    let ruled = |t: &str| run(&failing, &["ruled", t, &rule, "--as", "round-arbiter"]);
+    let none = ruled("ask:999-q");
+    let told = none
+        .stdout
+        .contains("nothing recorded on claims:a: the project lists no `accept-review`");
+    assert!(none.code == 1 && told, "{}", none.stdout);
+    super::project::tests::lists(&failing, &[("accept-review", "echo not today >&2; exit 1")]);
+    let red = ruled("ask:999-r");
+    let told =
+        red.stdout.contains("nothing recorded on claims:b: ") && red.stdout.contains("not today");
+    assert!(red.code == 1 && told, "{}", red.stdout);
 }
 
 // Asserts GM_REVIEW_AFTER_LANDING.question_judged.
 #[test]
-fn a_failed_tool_leaves_the_ruling_half_recorded_and_refuses() {
+fn a_failed_answer_leaves_no_ruling_and_it_can_be_ruled_again() {
     let root = clone_at("half");
     python_tools(&root);
     std::fs::write(root.join(".fake-answer"), "fail").unwrap();
@@ -702,12 +719,17 @@ fn a_failed_tool_leaves_the_ruling_half_recorded_and_refuses() {
             None,
             false,
         ),
-        "record-owed said",
+        "no engine here",
     );
-    assert_eq!(rows(&root).len(), 1);
+    assert!(rows(&root).is_empty(), "a ruling with no answer is written");
     assert!(std::fs::read_to_string(root.join(".git/arbiter-owed.json"))
         .unwrap()
         .contains("round:c|q:0105@3"));
+    std::fs::write(root.join(".fake-answer"), "ok").unwrap();
+    let accept = json!({"ruling": "accept", "why": "w", "reviewer": "upheld"});
+    let again = "round:c|q:0105@3";
+    record_ruling(&own(&root), again, &accept, "round-arbiter", None, false).unwrap();
+    assert_eq!(rows(&root).len(), 1);
     refused(
         record_ruling(
             &own(&root),
