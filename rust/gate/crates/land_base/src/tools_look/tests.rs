@@ -27,11 +27,22 @@ fn said(looks: &Path) -> String {
     std::fs::read_to_string(looks).unwrap_or_default()
 }
 
-// With no script in the clone, no stop.
+// With no script in the clone, the running build's, for that clone; with none there either, no stop. Catches a project with no scripts of
+// ours whose develop moves and whose own programs are then built by nobody.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
 #[test]
-fn a_clone_with_no_script_is_no_stop() {
+fn a_clone_with_no_script_is_looked_at_by_the_running_build_s() {
     let (_dir, root) = world("look-none");
+    let tools = root.join(".git/tools");
+    l7r_text::env::set("L7R_TOOLS_DIR", &tools);
     check(&root.join(".git"));
+    let looks = stand_in(&root);
+    let kept = tools.join("good").join(SCRIPT);
+    std::fs::create_dir_all(kept.parent().unwrap()).unwrap();
+    std::fs::rename(root.join(SCRIPT), kept).unwrap();
+    check(&root.join(".git"));
+    let clone = l7r_text::layout::Layout::from_common(&root.join(".git")).switch_home();
+    assert_eq!(said(&looks), format!("check {}\n", clone.display()));
 }
 
 // The script is the coordinator's tree's, given that tree - the switch home whose record `tools_check` reads - never the main

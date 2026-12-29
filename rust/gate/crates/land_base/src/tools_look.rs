@@ -11,12 +11,13 @@ const SCRIPT: &str = "scripts/hooks/lib/tool-source.sh";
 
 // The look started in the clone of `common`, waited on only for the script's own return (it detaches the builds). A script missing or
 // failing stops nothing, since the next gate call starts the look. The script is the clone's own copy, never a tier's tree's, which the
-// next snapshot would check out under a running bash. "The clone" is the layout resolver's switch home, the tree whose
+// next snapshot would check out under a running bash; in a project with none of our scripts, the running build's, which starts what that
+// project's own programs are owed. "The clone" is the layout resolver's switch home, the tree whose
 // `.settings/switches.toml` `tools_check` reads, never the main checkout.
 pub fn check(common: &Path) {
     let clone = &l7r_text::layout::Layout::from_common(common).switch_home();
     let _ = Command::new("bash")
-        .arg(clone.join(SCRIPT))
+        .arg(l7r_os::kept_build::script(clone, SCRIPT))
         .arg("check")
         .arg(clone)
         .stdin(Stdio::null())

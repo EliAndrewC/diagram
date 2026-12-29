@@ -50,8 +50,8 @@ The minutes are GUESSES, from what the trial's own mends took.
 | a kept build held no Rust source, agents or guides | `make running-build TO=` keeps them beside the build it names | - | done, this task |
 | `l7r_os` compiled in a table of the `record` crate | the table stands in `l7r_os` | - | done, this task |
 | a kept build held one script of `scripts/gates/` | it holds them all | - | done, this task |
-| nothing builds the map project's own programs (`rust/maps/*`): the refresh reads `karo`'s tree alone, so `make switches` and `make canon` are refused there | the refresh builds a project's listed programs from that project's `develop` | 90 | S2833 |
-| the lists of `.settings/project/` name a launcher that is not there | a line starts the running build's launcher | 20 | S2833 |
+| nothing builds the map project's own programs (`rust/maps/*`): the refresh reads `karo`'s tree alone, so `make switches` and `make canon` are refused there | the refresh builds a project's listed programs from that project's `develop` | - | done, S2833 |
+| the lists of `.settings/project/` name a launcher that is not there | a line starts the running build's launcher | - | done, S2833 |
 | 5 tests of the map project (`bundles`, `commands`, `landing`, `lane`, `measures`) hold each line of the lists as it stands, and the trial had put the running build's launcher into the lines | the lines stay as they are, once the row above is done | - | S2833 |
 | 1 test of the map project's `pool` crate reads an engine's sources by the tree's own `scripts/hooks/lib/tool-command.sh`, and got none | it asks the running build's | 20 | S2836 |
 | 423 recipe lines call the tree's own launcher, and `builder-done` the coordinator's tree's; the Makefile includes four files of the maps' | `TOOLS_AT`; a project's own targets are named by its `scripts/make/project.mk` | - | done, S2834 |

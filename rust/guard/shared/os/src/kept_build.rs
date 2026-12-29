@@ -15,25 +15,39 @@ pub fn link(tools: &Path) -> PathBuf {
     }
 }
 
-// The launcher that starts one of our programs for `tree`: the tree's own, else, in a project that holds no `scripts/`, that of the kept
-// build this program was started from (`L7R_GATE_STARTED`), which answers for the project its `L7R_PROJECT_TREE` names.
+// The launcher of our programs, from a tree's top.
+pub const LAUNCHER: &str = "scripts/gates/l7r-gate.sh";
+
+// The shared tools' directory: `L7R_TOOLS_DIR`, else the account's own; none where the account has no home.
 #[must_use]
-pub fn launcher(tree: &Path) -> PathBuf {
-    launcher_of(
-        tree,
-        std::env::var_os("L7R_GATE_STARTED").map(PathBuf::from),
-    )
+pub fn tools() -> Option<PathBuf> {
+    let named = l7r_text::env::opt("L7R_TOOLS_DIR").filter(|v| !v.is_empty());
+    let own = || Some(crate::tool::account_home()?.join(".cache/l7r-tools"));
+    named.map(PathBuf::from).or_else(own)
 }
 
-fn launcher_of(tree: &Path, started: Option<PathBuf>) -> PathBuf {
-    const AT: &str = "scripts/gates/l7r-gate.sh";
-    let own = tree.join(AT);
-    let kept = || Some(started?.parent()?.join(AT)).filter(|k| k.is_file());
-    if own.is_file() {
-        own
-    } else {
-        kept().unwrap_or(own)
-    }
+// The launcher that starts one of our programs for `tree`, as [`script`] finds it. A kept one answers for the project its
+// `L7R_PROJECT_TREE` names.
+#[must_use]
+pub fn launcher(tree: &Path) -> PathBuf {
+    script(tree, LAUNCHER)
+}
+
+// Our script `rel` for `tree`: the tree's own, else, in a project that holds none of ours, that of the kept build this program was started
+// from (`L7R_GATE_STARTED`), else that of the running build.
+#[must_use]
+pub fn script(tree: &Path, rel: &str) -> PathBuf {
+    let started = l7r_text::env::opt("L7R_GATE_STARTED").map(PathBuf::from);
+    script_of(tree, rel, started, tools())
+}
+
+fn script_of(tree: &Path, rel: &str, started: Option<PathBuf>, tools: Option<PathBuf>) -> PathBuf {
+    let own = tree.join(rel);
+    let started = started.and_then(|s| Some(s.parent()?.to_path_buf()));
+    let running = tools.map(|t| link(&t));
+    let kept = started.into_iter().chain(running).map(|b| b.join(rel));
+    let mut all = std::iter::once(own.clone()).chain(kept);
+    all.find(|s| s.is_file()).unwrap_or(own)
 }
 
 #[cfg(test)]
@@ -62,14 +76,20 @@ mod tests {
         let (build, tree) = (d.path().join("good.0123"), d.path().join("project"));
         let at = |p: &Path| p.join("scripts/gates/l7r-gate.sh");
         let started = Some(build.join("l7r-gate"));
-        assert_eq!(launcher_of(&tree, started.clone()), at(&tree), "none kept");
+        let served = |t: &Path, by: Option<PathBuf>| script_of(t, LAUNCHER, by, None);
+        assert_eq!(served(&tree, started.clone()), at(&tree), "none kept");
         for p in [&build, &tree] {
-            assert_eq!(launcher_of(&tree, None), at(&tree));
+            assert_eq!(served(&tree, None), at(&tree));
             std::fs::create_dir_all(p.join("scripts/gates")).unwrap();
             std::fs::write(at(p), "").unwrap();
             assert_eq!(launcher(p), at(p), "its own");
             let serves = if p == &build { &build } else { &tree };
-            assert_eq!(launcher_of(&tree, started.clone()), at(serves));
+            assert_eq!(served(&tree, started.clone()), at(serves));
         }
+        // a hook's guard is started by no gate: the running build's
+        std::os::unix::fs::symlink("good.0123", d.path().join("good")).unwrap();
+        let other = d.path().join("other");
+        let by_hook = script_of(&other, LAUNCHER, None, Some(d.path().to_path_buf()));
+        assert_eq!(by_hook, at(&d.path().join("good")));
     }
 }

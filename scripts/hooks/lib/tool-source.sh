@@ -246,6 +246,9 @@ tools_check() {
   # ONE CLONE'S TOOLS: another clone's `on` is not taken while that clone holds it (a second clone with a develop, or a fixture with the
   # real launcher, would else move every session's tools); one whose clone is gone, parked, or no switch home against one is
   # (`tools_holds`, 463 T147)
+  # another project's develop holds no tools: its move owes the programs of its own alone (S2833)
+  if [ -n "$TOOLS_WANT" ] && tools_project "$clone"; then tools_project_of "$clone"; tools_side_start "$TOOLS_CLONE"; return 0; fi
+  tools_first "$TOOLS/on"
   [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$clone" ] && tools_holds "$TOOLS_LINE" "$clone" && return 0
   mkdir -p "$TOOLS" || return 0
   if [ "$TOOLS_LINE" != "$clone" ]; then
@@ -343,8 +346,12 @@ tools_use() {
   local at
   tools_run; at=$TOOLS_RUN
   # the search and browser programs' own place (tool-refresh.sh), the running build's where one is named
-  ! tools_side_paths "$2" || { at=$TOOLS/side/running.$2; [ "$TOOLS_RUN" != "$TOOLS/good" ] && [ -e "$at" ] || at=$TOOLS/side/$2; }
   TOOLS_BIN=
+  if tools_side_paths "$2"; then
+    tools_side_of "$1"
+    if [ -n "$SIDE_OTHER" ]; then [ ! -x "$SIDE_AT/$2/$2" ] || TOOLS_BIN=$SIDE_AT/$2/$2; return 0; fi
+    at=$TOOLS/side/running.$2; [ "$TOOLS_RUN" != "$TOOLS/good" ] && [ -e "$at" ] || at=$TOOLS/side/$2
+  fi
   tools_first "$TOOLS/on"
   [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" = "$1" ] && [ -x "$at/$2" ] || return 0
   tools_first "$at/clone"; [ "$TOOLS_LINE" = "$1" ] && TOOLS_BIN=$at/$2
@@ -720,9 +727,31 @@ tools_side_verb() {
     echo "${0##*/}: waiting for develop's build of $name: the kept one, ${sha:0:10}, has no $TOOLS_WORD" >&2
     tools_side_wait "$TOOLS_CLONE" "$name" "$TOOLS_WANT"
   fi
-  tools_first "$TOOLS/side/$name/commit"; sha=$TOOLS_LINE
-  if [ -n "$sha" ] && [ -x "$TOOLS/side/$name/$name" ] && ! tools_unknown "$tree" "$sha" "$name" "$@"; then TOOLS_BIN=$TOOLS/side/$name/$name
+  tools_side_of "$TOOLS_CLONE"; tools_first "$SIDE_AT/$name/commit"; sha=$TOOLS_LINE
+  if [ -n "$sha" ] && [ -x "$SIDE_AT/$name/$name" ] && ! tools_unknown "$tree" "$sha" "$name" "$@"; then TOOLS_BIN=$SIDE_AT/$name/$name
   else tools_use "$TOOLS_CLONE" "$name"; fi
+}
+
+# tools_project_use <tree> <name> [<word>...]: TOOLS_BIN, the kept <name> that a call for <tree>, of another project, runs (S2833): that
+# project's own, its build started where it is owed and, by a call that is no hook's (`TOOLS_HOOK`), waited for where none is kept or the kept one
+# lacks the command. A program that its develop does not hold is the tools' own project's, the running build's first
+tools_project_use() {
+  local tree=$1 name=$2 d
+  shift 2
+  tools_project_of "$tree"; TOOLS_BIN=
+  tools_side_paths "$name" && [ -n "$TOOLS_CLONE" ] || return 0
+  tools_develop "$TOOLS_CLONE"
+  if [ -n "$TOOLS_WANT" ] && git -C "$TOOLS_CLONE" cat-file -e "$TOOLS_WANT:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null; then
+    tools_use "$TOOLS_CLONE" "$name"
+    if [ -n "${TOOLS_HOOK:-}" ]; then tools_side_start "$TOOLS_CLONE"
+    elif [ -z "$TOOLS_BIN" ]; then
+      ! tools_side_owed "$TOOLS_CLONE" "$name" "$TOOLS_WANT" || { echo "l7r-gate: waiting for the first build of $name, of $TOOLS_CLONE's develop" >&2; tools_side_wait "$TOOLS_CLONE" "$name"; }
+    else
+      tools_side_start "$TOOLS_CLONE"; tools_side_verb "$tree" "$name" "$@"
+    fi
+    return 0
+  fi
+  for d in "$TOOLS/side/running.$name" "$TOOLS/side/$name"; do [ ! -x "$d/$name" ] || { TOOLS_BIN=$d/$name; return 0; }; done
 }
 
 # tools_check_tree <tree>: true where <tree> is one of the correctness tier's: `check`, whose HEAD is a promotion's snapshot, or `check-develop`, where
@@ -893,11 +922,11 @@ if [ "${1:-}" = side ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_at "$HOME"
   . "${BASH_SOURCE[0]%/*}/build-slot.sh" && . "${BASH_SOURCE[0]%/*}/tool-store.sh" || exit 1
   # PROCESS: GUESS - a look every two seconds, for as long as any call waits on the refresh
-  while tools_develop "$2"; tools_side_any "$2" || exit 0; tools_develop_owed && [ -x "$TOOLS/side/l7r-embed/l7r-embed" ] && [ -x "$TOOLS/side/l7r-browser/l7r-browser" ] && [ "$SECONDS" -lt "${L7R_TOOLS_WAIT_SECS:-1800}" ]; do sleep 2; done
+  while tools_develop "$2"; tools_side_any "$2" || exit 0; [ -z "$SIDE_OTHER" ] && tools_develop_owed && [ -x "$TOOLS/side/l7r-embed/l7r-embed" ] && [ -x "$TOOLS/side/l7r-browser/l7r-browser" ] && [ "$SECONDS" -lt "${L7R_TOOLS_WAIT_SECS:-1800}" ]; do sleep 2; done
   for sha in 1 2; do
     sha=$TOOLS_WANT; [ -n "$sha" ] || exit 0
     tools_side_build "$2" "$sha" || exit 1
-    tools_develop "$2"; [ "$TOOLS_WANT" != "$sha" ] || exit 0
+    tools_develop "$2"; tools_side_any "$2" || exit 0
   done
   exit 0
 fi

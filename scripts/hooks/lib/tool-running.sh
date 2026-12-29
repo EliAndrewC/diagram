@@ -76,7 +76,7 @@ running_source() {
 
 # running_to <clone> <commit|newest|back>: the running build moved
 running_to() {
-  local clone=$1 sha was=
+  local clone=$1 sha was= p
   case $2 in
     newest) tools_first "$TOOLS/good/commit"; sha=$TOOLS_LINE ;;
     back) tools_first "$TOOLS/running.before/commit"; sha=$TOOLS_LINE ;;
@@ -91,8 +91,12 @@ running_to() {
     [ -z "$was" ] || running_link "good.$was" "$TOOLS/running.before" || return 1
     running_side "$clone" "$sha"
     printf '%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "${was:--}" "$sha" >> "$TOOLS/running.log" || return 1
+    # cargo asks a file's time alone: an older build's source, named again, is to read as new to what was compiled since
+    find "$TOOLS/good.$sha/source" -type f -exec touch {} +
     # last, so that a move cut short is made whole by the same command again
     running_link "good.$sha" "$TOOLS/running" || return 1
+    # every other project's programs are built on that build's source
+    for p in "$TOOLS"/projects/*/clone; do tools_first "$p"; [ -z "$TOOLS_LINE" ] || ( tools_side_start "$TOOLS_LINE" ); done
   fi
   running_say "$clone"
 }

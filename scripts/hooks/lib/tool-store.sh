@@ -48,8 +48,10 @@ tool_store_list() {
   esac
   [ -d "$tree/$crate" ] || return 1
   tools_closure "$tree" "$crate"; tools_outside "$tree"
+  # built on another repository's crates (S2833): that one's workspace settles their dependencies' versions and features
+  local d others=(); for d in "${TOOLS_PATHS[@]}"; do [ "${d#"$tree"/}" != "$d" ] || { others=("${d%%/rust/*}/rust/Cargo.toml"); break; }; done
   STORE_LIST=$(cd "$tree" 2>/dev/null && find "${TOOLS_PATHS[@]#"$tree"/}" "${TOOLS_OUTSIDE[@]#"$tree"/}" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml rust-toolchain \
-    rust-toolchain.toml \( -type d \( -name tests -o -name guide \) -prune \) -o -type f ! -name tests.rs ! -name '*_tests.rs' ! -name '*.md' -print 2>/dev/null \
+    rust-toolchain.toml "${others[@]}" \( -type d \( -name tests -o -name guide \) -prune \) -o -type f ! -name tests.rs ! -name '*_tests.rs' ! -name '*.md' -print 2>/dev/null \
     | LC_ALL=C sort -u)
   [ -n "$STORE_LIST" ]
 }
@@ -272,7 +274,7 @@ tool_store_why() {
   local b=$1 bin=$STORE_OUT/$1 line listed f
   STORE_WHY=no-list
   { read -r line < "$bin.d"; } 2>/dev/null && [[ $line != *\\* ]] \
-    && listed=$(tr ' ' '\n' <<< "${line#*: }" | xargs -d '\n' realpath -ms | sed -n "s|^$STORE_TREE/||p" | LC_ALL=C sort -u) \
+    && listed=$(tr ' ' '\n' <<< "${line#*: }" | xargs -d '\n' realpath -ms | sed -n -e "s|^$STORE_TREE/||p" -e "\|^$TOOLS/running/source/|p" | LC_ALL=C sort -u) \
     && [ -n "$listed" ] || return 0
   f=$(LC_ALL=C comm -23 <(printf '%s\n' "$listed") <(printf '%s\n' "${STORE_LISTS[$b]}") | head -n 1)
   STORE_WHY="unkeyed $f"; [ -z "$f" ] || return 0
@@ -287,13 +289,14 @@ tool_store_why() {
 # and put back while it ran would hash the same. By the time of its last change, which `cp -p` cannot set back (S1880); and by that of each
 # directory above it, which `mv` changes alone (S1889). An entry added there meanwhile reads the same: that build is only not kept
 tool_store_newer() {
-  local f d files; local -A dirs=()
+  local f d files own=() others=(); local -A dirs=()
   mapfile -t files <<< "${STORE_LISTS[$1]}"
   for f in "${files[@]}"; do
-    d=$f; while [[ $d == */* ]]; do d=${d%/*}; [ -z "${dirs[$d]:-}" ] || break; dirs[$d]=1; done
+    [[ $f != /* ]] || { others+=("$f"); continue; }  # the running build's: written once, and moved with its link
+    own+=("$STORE_TREE/$f"); d=$f; while [[ $d == */* ]]; do d=${d%/*}; [ -z "${dirs[$d]:-}" ] || break; dirs[$d]=1; done
   done
-  files+=("${!dirs[@]}")
-  f=$(find "${files[@]/#/$STORE_TREE/}" -cnewer "$STORE_LOOK" -print -quit 2>/dev/null)
+  for d in "${!dirs[@]}"; do own+=("$STORE_TREE/$d"); done
+  f=$(find "${own[@]}" "${others[@]}" -cnewer "$STORE_LOOK" -print -quit 2>/dev/null)
   [ -z "$f" ] || printf '%s\n' "${f#"$STORE_TREE/"}"
   return 0
 }

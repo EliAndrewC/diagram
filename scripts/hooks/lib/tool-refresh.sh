@@ -452,12 +452,52 @@ tools_replaced() {
 # A PROJECT'S OWN PROGRAMS ARE KEPT HERE TOO (F532.T24): those its lists, `.settings/project/`, start by `l7r-gate.sh project <folder>`. A hook
 # asks for one through the gate, and with none kept says so and skips its query, as with any tool not built (exit 75).
 
+# ANOTHER PROJECT'S PROGRAMS ARE KEPT IN A PLACE OF ITS OWN (S2833), `projects/<its path, a + for each />/`, laid out as `side/` is. They are built from
+# that project's own `develop`, and on the crates that its manifests name in the running build's `source/` (tool-running.sh), so a move of the
+# running build owes them as a move of its `develop` does. With no build named as running there is nothing to build them on. Such a project
+# is known by its main checkout, not its coordinator's tree.
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+
+# tools_project <clone>: true for a project whose tools are another repository's: `on` names that one, and <clone> has no launcher of its own
+tools_project() {
+  tools_first "$TOOLS/on"
+  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$1" ] && [ ! -e "$1/scripts/gates/l7r-gate.sh" ]
+}
+
+# tools_project_of <tree>: TOOLS_CLONE, the main checkout of the project <tree> is of, links followed; empty where it is in no repository
+# (`l7r_os::listed` finds the project's place by the same path)
+tools_project_of() {
+  tools_common_of "$1"
+  TOOLS_CLONE=${TOOLS_COMMON:+$(cd -P "${TOOLS_COMMON%/.git}" 2>/dev/null && pwd)}
+}
+
+# tools_side_of <clone>: SIDE_AT, the place of <clone>'s programs; SIDE_OTHER, set for another project, and SIDE_BASE, the commit of the
+# running build that its programs are built on, empty with none; SIDE_SAYS, whose commit a line names
+tools_side_of() {
+  SIDE_AT=$TOOLS/side SIDE_OTHER= SIDE_BASE= SIDE_SAYS="develop's"
+  tools_project "$1" || return 0
+  SIDE_OTHER=1 SIDE_SAYS="$1's"
+  SIDE_AT=${1#/}; SIDE_AT=$TOOLS/projects/${SIDE_AT//\//+}
+  tools_side_base; SIDE_BASE=$TOOLS_LINE
+}
+
+# tools_side_base: TOOLS_LINE, the commit of the running build where its source is kept beside it
+tools_side_base() { TOOLS_LINE=; [ ! -d "$TOOLS/running/source/rust" ] || tools_first "$TOOLS/running/commit"; }
+
+# tools_side_on_base <file>: true where <file> names the running build as it stands; true for the tools' own programs, built on none
+tools_side_on_base() {
+  local was=
+  [ -n "$SIDE_OTHER" ] || return 0
+  [ -r "$1" ] && read -r was < "$1"
+  [ "$was" = "$SIDE_BASE" ]
+}
+
 # tools_side_names <clone> <sha>: SIDE_NAMES, the programs kept here: the two, and what the project's lists at <sha> name, `rust/<a>/<b>` as
 # `l7r-<a>-<b>`
 tools_side_names() {
   local f
   SIDE_NAMES=(l7r-embed l7r-browser)
-  while read -r _ f; do f=${f#rust/}; SIDE_NAMES+=("l7r-${f//[\/_]/-}"); done     < <(git -C "$1" grep -hoE 'project rust/[a-z]+/[a-z_]+' "$2" -- .settings/project 2>/dev/null | sort -u)
+  while read -r _ f; do f=${f#rust/}; SIDE_NAMES+=("l7r-${f//[\/_]/-}"); done < <(git -C "$1" grep -hoE 'project rust/[a-z]+/[a-z_]+' "$2" -- .settings/project 2>/dev/null | sort -u)
 }
 
 # tools_side_paths <name>: SIDE_PATHS, the sources of a program kept here, and SIDE_READS, where all that it is built from stands: a
@@ -477,15 +517,19 @@ tools_side_paths() {
 # tools_side_owed <clone> <name> <sha>: true where develop's <sha> holds other sources of <name> than its kept build's, comments apart, and
 # no build of those failed within the hour. The workspace's files count here; the store's key then says whether what <name> reads of them moved
 tools_side_owed() {
-  local clone=$1 name=$2 sha=$3 at=$TOOLS/side/$2 was
+  local clone=$1 name=$2 sha=$3 at was
+  tools_side_of "$clone"; at=$SIDE_AT/$name
+  [ -z "$SIDE_OTHER" ] || [ -n "$SIDE_BASE" ] || return 1
   tools_side_paths "$name" && git -C "$clone" cat-file -e "$sha:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null || return 1
   local paths=("${SIDE_PATHS[@]}" "${SIDE_READS[@]}" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml ':(exclude)*.md')
+  # which of a project's crates its program is built on is not known here: the store's key then says whether what it reads moved
+  [ -z "$SIDE_OTHER" ] || paths+=(rust)
   tools_first "$at/clone"; was=$TOOLS_LINE; tools_first "$at/commit"
-  [ "$was" = "$clone" ] && [ -x "$at/$name" ] \
+  [ "$was" = "$clone" ] && [ -x "$at/$name" ] && tools_side_on_base "$at/base" \
     && { [ "$TOOLS_LINE" = "$sha" ] || git -C "$clone" "${TOOLS_QUIET[@]}" "$TOOLS_LINE" "$sha" -- "${paths[@]}" 2>/dev/null; } && return 1
-  tools_first "$TOOLS/side/failed.$name"
+  tools_first "$SIDE_AT/failed.$name"
   # PROCESS: GUESS - an hour: a build stopped by the machine is tried again, one that cannot pass costs a try an hour
-  [ -z "$TOOLS_LINE" ] || [ -z "$(find "$TOOLS/side/failed.$name" -mmin -60 2>/dev/null)" ] \
+  [ -z "$TOOLS_LINE" ] || [ -z "$(find "$SIDE_AT/failed.$name" -mmin -60 2>/dev/null)" ] || ! tools_side_on_base "$SIDE_AT/failed-base.$name" \
     || ! git -C "$clone" "${TOOLS_QUIET[@]}" "$TOOLS_LINE" "$sha" -- "${paths[@]}" 2>/dev/null
 }
 
@@ -500,6 +544,8 @@ tools_side_any() {
 
 # tools_side_lib <clone>: TOOLS_LIB (`tools_lib`), but this copy where that one, an older develop's, knows no `side`
 tools_side_lib() {
+  # another project has no copy of its own: this one, the running build's
+  if [ -n "$SIDE_OTHER" ]; then TOOLS_LIB=$(cd "${BASH_SOURCE[0]%/*}" && pwd)/tool-source.sh; return 0; fi
   tools_lib "$1"
   grep -q '^tools_side_build()' "${TOOLS_LIB%/*}/tool-refresh.sh" 2>/dev/null || TOOLS_LIB=$(cd "${BASH_SOURCE[0]%/*}" && pwd)/tool-source.sh
 }
@@ -510,10 +556,11 @@ tools_side_start() {
   local f
   [ -z "${L7R_TOOLS_NO_SIDE:-}" ] || return 0  # a suite's, that counts another build's calls of cargo
   tools_develop "$1"
-  tools_side_any "$1" && mkdir -p "$TOOLS/side" || return 0
+  tools_side_any "$1" && mkdir -p "$SIDE_AT" || return 0
+  [ -z "$SIDE_OTHER" ] || printf '%s\n' "$1" > "$SIDE_AT/clone"
   tools_side_lib "$1"
   ( for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
-    L7R_TOOLS_DIR="$TOOLS" tools_detached setsid nice -n 10 flock -n "$TOOLS/side/lock" bash "$TOOLS_LIB" side "$1" ) < /dev/null >> "$TOOLS/side/build.log" 2>&1 &
+    L7R_TOOLS_DIR="$TOOLS" tools_detached setsid nice -n 10 flock -n "$SIDE_AT/lock" bash "$TOOLS_LIB" side "$1" ) < /dev/null >> "$SIDE_AT/build.log" 2>&1 &
 }
 
 # tools_side_wait <clone> <name> [<sha>]: for a call that finds no kept <name>, or with <sha> one that lacks its command: one build of what
@@ -521,10 +568,11 @@ tools_side_start() {
 # ended it
 tools_side_wait() {
   local pid
-  mkdir -p "$TOOLS/side" || return 0
+  tools_side_of "$1"
+  mkdir -p "$SIDE_AT" || return 0
   tools_side_lib "$1"
   # PROCESS: GUESS - half an hour at most, as `tools_wait`; a look every half second
-  L7R_TOOLS_DIR="$TOOLS" tools_detached setsid -w flock -w "${L7R_TOOLS_WAIT_SECS:-1800}" "$TOOLS/side/lock" bash "$TOOLS_LIB" side "$1" < /dev/null >> "$TOOLS/side/build.log" 2>&1 &
+  L7R_TOOLS_DIR="$TOOLS" tools_detached setsid -w flock -w "${L7R_TOOLS_WAIT_SECS:-1800}" "$SIDE_AT/lock" bash "$TOOLS_LIB" side "$1" < /dev/null >> "$SIDE_AT/build.log" 2>&1 &
   pid=$!
   while tools_use "$1" "$2"; { [ -z "$TOOLS_BIN" ] || { [ -n "${3:-}" ] && tools_side_owed "$1" "$2" "$3"; }; } && kill -0 "$pid" 2>/dev/null; do sleep 0.5; done
 }
@@ -534,7 +582,7 @@ tools_side_wait() {
 tools_side_slot() {
   if [ -z "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
   HOME=$TOOLS_REAL build_slot_tell "$tgt/tool/$b.began" "$src" "" "$tgt/tool/$b"
-  L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}, $b" "" "$clone" "$b" tool-build
+  L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of $SIDE_SAYS ${sha:0:10}, $b" "" "$clone" "$b" tool-build
 }
 
 # tools_side_compile: <b> built in <tgt> and kept in the store; false, and TOOLS_WHY says why, where it is not
@@ -548,8 +596,9 @@ tools_side_compile() {
   gate=$(build_slot_writer "$tgt" "$TOOLS")
   owner=(${L7R_TOOLS_OWNER:-464 T62})  # the refresh's own (470 T74)
   tools_phase "$b"
-  if [ "$rc" -ne 0 ]; then TOOLS_WHY="did not build (cargo exit $rc; $TOOLS/side/build.log)"
+  if [ "$rc" -ne 0 ]; then TOOLS_WHY="did not build (cargo exit $rc; $SIDE_AT/build.log)"
   elif ! tools_side_passes "$tgt/tool/$b"; then TOOLS_WHY="does not start"
+  elif [ -n "$SIDE_OTHER" ] && { tools_side_base; [ "$TOOLS_LINE" != "$SIDE_BASE" ]; }; then TOOLS_WHY=$SIDE_MOVED
   else tool_store_put "$b"; return 0; fi
   tool_store_fail "$TOOLS_WHY"; return 1
 }
@@ -560,20 +609,26 @@ tools_side_passes() { "$1" < /dev/null 2>&1 | grep -q "^usage: ${1##*/}"; }
 # tools_side_build <clone> <sha>: each of the two that is owed built from develop's <sha> and kept; one that fails leaves its last kept one and
 # the other as they are. Run under `side/lock`
 tools_side_build() {
-  local clone=$1 sha=$2 dir=$TOOLS/side b tree from key new cargo
-  local src=$dir/src tgt=$dir/target
+  local clone=$1 sha=$2 dir b tree from key new cargo src tgt SIDE_MOVED="was cut off: the running build moved as it compiled"
+  tools_side_of "$clone"; dir=$SIDE_AT src=$SIDE_AT/src tgt=$SIDE_AT/target
   tools_cargo; cargo=$TOOLS_CARGO; build_slot_cargo "$cargo"
   # the checkout is of what a build reads alone: a tree of those paths, laid by a private index, so a file that did not move keeps its time
   mkdir -p "$src" "$tgt/tool"; rm -f "$dir/tree.index"
+  # cargo asks a file's time alone, and this running build's may be older than what was compiled on another's: its crates are taken anew
+  if ! tools_side_on_base "$tgt/base"; then
+    while IFS= read -r b; do rm -rf "$tgt/tool/.fingerprint/${b:?}"-*; done \
+      < <(grep -rhoP --include=Cargo.toml '^name = "\K[^"]+' "$TOOLS/running/source/rust/" | sort -u)
+    printf '%s\n' "$SIDE_BASE" > "$tgt/base"
+  fi
   if ! tree=$(export GIT_INDEX_FILE="$dir/tree.index"; set -o pipefail
       git -C "$clone" ls-tree -r "$sha" -- rust .cargo scripts/container | git -C "$clone" update-index --add --index-info && git -C "$clone" write-tree) \
     || ! GIT_INDEX_FILE="$dir/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$tree"; then
-    echo "l7r-tools: develop's ${sha:0:10} could not be checked out into $src"; return 1
+    echo "l7r-tools: $SIDE_SAYS ${sha:0:10} could not be checked out into $src"; return 1
   fi
   tools_side_names "$clone" "$sha"
   for b in "${SIDE_NAMES[@]}"; do
     tools_side_owed "$clone" "$b" "$sha" || continue
-    echo "l7r-tools: $b of develop's ${sha:0:10} ($(date -u +%FT%TZ))"
+    echo "l7r-tools: $b of $SIDE_SAYS ${sha:0:10} ($(date -u +%FT%TZ))"
     TOOLS_WHY= STORE_PLAIN=1  # PROCESS: NONE - `tools_cargo_build` clears the compiler flags itself
     tool_store_open "$src" "$tgt/tool" "$b"; key=${STORE_KEYS[$b]:-}
     tools_first "$dir/$b/key"
@@ -587,18 +642,21 @@ tools_side_build() {
     [ -n "$TOOLS_WHY" ] || { rm -rf "$new" "$dir/$b.$sha.old" && mkdir "$new" && cp "$from" "$new/$b" \
       && printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/$b.build.json" && printf '%s\n' "$sha" > "$new/commit" \
       && printf '%s\n' "$clone" > "$new/clone" && printf '%s\n' "$key" > "$new/key" \
+      && { [ -z "$SIDE_OTHER" ] || printf '%s\n' "$SIDE_BASE" > "$new/base"; } \
       && { [ ! -e "$dir/$b.$sha" ] || mv -T "$dir/$b.$sha" "$dir/$b.$sha.old"; } && mv -T "$new" "$dir/$b.$sha" \
       && ln -sfn "$b.$sha" "$dir/link.$b" && mv -T "$dir/link.$b" "$dir/$b"; } || TOOLS_WHY="could not be kept"
+    [ "$TOOLS_WHY" != "$SIDE_MOVED" ] || { echo "l7r-tools: $b $TOOLS_WHY"; return 0; }  # the caller asks again what is owed
     if [ -n "$TOOLS_WHY" ]; then
       printf '%s\n' "$sha" > "$dir/failed.$b"
-      printf "l7r-tools: %s of develop's %s %s: %s\n" "$b" "${sha:0:10}" "$TOOLS_WHY" \
+      [ -z "$SIDE_OTHER" ] || printf '%s\n' "$SIDE_BASE" > "$dir/failed-base.$b"
+      printf "l7r-tools: %s of %s %s %s: %s\n" "$b" "$SIDE_SAYS" "${sha:0:10}" "$TOOLS_WHY" \
         "$([ -x "$dir/$b/$b" ] && echo "the last kept one goes on" || echo "none is kept, so a call of it is refused")" | tee "$TOOLS/notice"
       continue
     fi
-    rm -f "$dir/failed.$b"
+    rm -f "$dir/failed.$b" "$dir/failed-base.$b"
     # the one before it stays: a search server started from it may start itself again by its own path
     ls -1dt "$dir/$b".*/ 2>/dev/null | tail -n +3 | grep -vxF -e "$dir/$(readlink "$dir/running.$b" 2>/dev/null)/" -e "$dir/$(readlink "$dir/before.$b" 2>/dev/null)/" | xargs -r -d '\n' rm -rf
-    echo "l7r-tools: develop's ${sha:0:10} is $b's build"
+    echo "l7r-tools: $SIDE_SAYS ${sha:0:10} is $b's build"
   done
   tools_replaced "$tgt"
 }

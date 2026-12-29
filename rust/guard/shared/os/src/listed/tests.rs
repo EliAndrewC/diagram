@@ -6,6 +6,7 @@ use std::path::Path;
 use l7r_project::listed::Listed;
 
 use super::{by_name, each, handed, named, start, start_in_hook, told, told_in_hook, told_within};
+use super::{project_place, LAUNCHER};
 use crate::tempdir::TempDir;
 
 fn project(name: &str, checks: &str) -> TempDir {
@@ -228,6 +229,38 @@ fn with_none_kept_the_launcher_is_asked_as_by_a_hook() {
     assert_eq!(hooked(&d, &listed), query);
     l7r_text::env::set("L7R_GATE_TARGET", d.path());
     assert_eq!(hooked(&d, &listed), query);
+}
+
+// Catches a project with no scripts of ours whose lists start a launcher that is not there, and one of its programs asked through the
+// launcher, or another repository's started, where its own is kept.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_project_without_the_launcher_is_served_by_the_running_build() {
+    let (d, mut listed) = shop("listed-elsewhere");
+    let tools = d.path().join("tools");
+    let other = TempDir::new("listed-project");
+    std::fs::create_dir(other.path().join(".git")).unwrap();
+    listed.top = other.path().to_path_buf();
+    std::fs::create_dir_all(tools.join("good/scripts/gates")).unwrap();
+    let running = tools.join("good").join(LAUNCHER);
+    let says = "#!/bin/sh\necho \"running [$L7R_GATE_HOOK] $L7R_PROJECT_TREE $*\"\n";
+    std::fs::write(&running, says).unwrap();
+    std::fs::set_permissions(&running, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let of = |hook: &str| {
+        let top = other.path().display();
+        format!("running [{hook}] {top} project rust/shop/two_words judge a")
+    };
+    assert_eq!(hooked(&d, &listed), of("1"), "none kept");
+    assert_eq!(start(other.path(), &listed, "").unwrap().out, of(""));
+    let place = project_place(&tools, other.path()).unwrap();
+    let main = other.path().canonicalize().unwrap();
+    let name = main.to_string_lossy()[1..].replace('/', "+");
+    assert_eq!(place, tools.join("projects").join(name));
+    let kept = place.join("l7r-shop-two-words");
+    std::fs::create_dir_all(place.parent().unwrap()).unwrap();
+    std::fs::create_dir(&place).unwrap();
+    std::fs::rename(tools.join("side/l7r-shop-two-words"), kept).unwrap();
+    assert!(hooked(&d, &listed).starts_with("l7r-shop-two-words [] 1 id"));
 }
 
 // Catches a suite that judges develop's kept program in place of the one its tree changes.

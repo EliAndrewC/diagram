@@ -277,7 +277,9 @@ miss=$(. "$ROOT/scripts/hooks/lib/tool-store.sh"
     tool_store_list "$ROOT" "$b" || { echo "$b: no list"; continue; }
     (cd "$ROOT" && grep '\.rs$' <<< "$STORE_LIST" | xargs grep -oE '^[^/]*(include_(str|bytes)!\(|include!\(|#\[path = )"[^"]+"' /dev/null) | while IFS=: read -r f m; do
       m=${m%\"}; p=$(realpath -ms --relative-to="$ROOT" "$ROOT/${f%/*}/${m##*\"}")
-      [ -e "$ROOT/$p" ] && ! grep -qxF "$p" <<< "$STORE_LIST" && echo "$b: $f reads $p"
+      [ -e "$ROOT/$p" ] && ! grep -qxF "$p" <<< "$STORE_LIST" || continue
+      # one that its closing test module alone names is compiled into no tool
+      tools_untested < "$ROOT/$f" | grep -qF "${m##*\"}" && echo "$b: $f reads $p"
     done
   done | grep -vE 'reads .*(/tests/|tests\.rs$|_tests\.rs$)')
 is "every file the tools compile in is in their key" "" "$miss"

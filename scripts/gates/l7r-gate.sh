@@ -129,14 +129,21 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/l7r-gate" ]; then
   [ -n "$at" ] && [ -e "$at/.git" ] || read -r at < "$TREE/main-checkout"
   [ ! -e "${L7R_PROJECT_TREE:-/}/.git" ] || at=$L7R_PROJECT_TREE
   # another project has no launcher of ours to hand the search and browser programs and a project's own on to: the kept program itself, the running build's
-  # first. Its engines are its own, built by its own Makefile
+  # first where the project's own develop holds none (`tools_project_use`). Its engines are its own, built by its own Makefile
   side= engine=exec
   if [ "$at" = "${L7R_PROJECT_TREE:-}" ]; then
     not_here() { echo "l7r-gate: refused - '$2' is an engine of the project's own, and this build holds none: its own Makefile builds and runs it" >&2; exit 1; }
     engine=not_here
     case ${BIN##*/} in l7r-browser|l7r-embed|"${FOLDER:+${BIN##*/}}")
-      for d in "${TREE%/*}/side/running.${BIN##*/}" "${TREE%/*}/side/${BIN##*/}"; do side=$d/${BIN##*/}; [ ! -x "$side" ] || break; done
-      [ -x "$side" ] || { echo "l7r-gate: refused - no ${BIN##*/} is kept in ${side%/*}; any call of it in the tools' own project builds it" >&2; exit 1; } ;;
+      . "$HERE/../hooks/lib/tool-source.sh"; TOOLS=${TREE%/*}
+      TOOLS_HOOK=$HOOK tools_project_use "$at" "${BIN##*/}" "$@"; side=$TOOLS_BIN
+      # GUARD_EDIT_OK: S2833 - a hook's query with no build kept is skipped, as in the tools' own project; it was refused
+      if [ -z "$side" ]; then
+        tools_side_of "$TOOLS_CLONE"; [ -n "$SIDE_BASE" ] || SIDE_AT="$SIDE_AT: make running-build TO=newest names the build that a project's programs are built on"
+        echo "l7r-gate: refused - no ${BIN##*/} is kept in $SIDE_AT (what its build said: build.log there)" >&2
+        [ -z "$HOOK" ] || exit 75
+        exit 1
+      fi ;;
     esac
   fi
   case ${side:+kept}${BIN##*/}:${1:-} in

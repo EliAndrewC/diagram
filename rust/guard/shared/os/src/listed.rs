@@ -9,8 +9,8 @@ use std::process::Command;
 use l7r_project::listed::{self, Listed};
 use l7r_text::layout::common_git_dir;
 
-use crate::kept_build::link;
-use crate::tool::{account_home, ask_command, command, hook_query, Said};
+use crate::kept_build::{launcher, link, tools, LAUNCHER};
+use crate::tool::{ask_command, command, hook_query, Said};
 
 // `listed` started for the tree at `root`, `input` on its input; its answer without its trailing newlines.
 //
@@ -47,16 +47,34 @@ fn hooked(
     if set(SUITE).is_some() {
         return start(root, listed, input);
     }
-    let (program, words) = listed.program();
+    let (mut query, words) = asking(listed);
     let said = if let Some(bin) = kept(listed) {
         // the launcher takes `project` and the folder off
         ask_command(held(direct(&bin, listed)), root, &words[2..], input)
     } else {
-        let mut query = command(&program);
         hook_query(&mut query);
         ask_command(held(query), root, &words, input)
     };
     answered(listed, judged(listed, said)?)
+}
+
+// The program of `listed` to start, and its words. Its line names the gate's launcher as the tools' own repository has it: a project that holds none
+// is served by the running build's, told the tree it answers for.
+// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+fn asking(listed: &Listed) -> (Command, Vec<&str>) {
+    let (program, words) = listed.program();
+    if !elsewhere(listed) {
+        return (command(&program), words);
+    }
+    let mut kept = command(&launcher(&listed.top).to_string_lossy());
+    kept.env("L7R_PROJECT_TREE", &listed.top);
+    (kept, words)
+}
+
+// Whether the line of `listed` names the gate's launcher in a project that has none.
+fn elsewhere(listed: &Listed) -> bool {
+    listed.command.split_whitespace().next() == Some(LAUNCHER)
+        && !listed.top.join(LAUNCHER).is_file()
 }
 
 // `bin`, the kept program of `listed`, with the environment the launcher starts it with for a hook's query.
@@ -76,7 +94,7 @@ fn direct(bin: &Path, listed: &Listed) -> Command {
 // The program's name where its line is `scripts/gates/l7r-gate.sh project rust/<folder>/<package>`.
 fn package(listed: &Listed) -> Option<String> {
     let words: Vec<&str> = listed.command.split_whitespace().collect();
-    let ["scripts/gates/l7r-gate.sh", "project", folder, ..] = words[..] else {
+    let [LAUNCHER, "project", folder, ..] = words[..] else {
         return None;
     };
     let folder = folder.strip_prefix("rust/")?;
@@ -89,12 +107,16 @@ fn package(listed: &Listed) -> Option<String> {
 // 0.5 to 1.25 s where the program itself took 0.04 (5 runs each, load 42, 2026-12-28).
 fn kept(listed: &Listed) -> Option<PathBuf> {
     let name = package(listed)?;
-    let tools = set("L7R_TOOLS_DIR").map(PathBuf::from);
     // a target or cargo of its own and no tools named: a suite's fixture, which the launcher answers from that target
-    if tools.is_none() && set("L7R_GATE_TARGET").or(set("L7R_GATE_CARGO")).is_some() {
+    if set("L7R_TOOLS_DIR").is_none() && set("L7R_GATE_TARGET").or(set("L7R_GATE_CARGO")).is_some()
+    {
         return None;
     }
-    let tools = tools.or_else(|| Some(account_home()?.join(".cache/l7r-tools")))?;
+    let tools = tools()?;
+    if elsewhere(listed) {
+        return Some(project_place(&tools, &listed.top)?.join(&name).join(&name))
+            .filter(|b| b.is_file());
+    }
     let first = |file: PathBuf| {
         let text = std::fs::read_to_string(file).ok()?;
         text.lines().next().map(str::to_owned)
@@ -110,6 +132,18 @@ fn kept(listed: &Listed) -> Option<PathBuf> {
     };
     let bin = at.join(&name);
     (ours && first(at.join("clone"))? == on && bin.is_file()).then_some(bin)
+}
+
+// Where the programs of another project than the tools' own are kept, that of the tree at `top`: `tools_side_of` of
+// `scripts/hooks/lib/tool-refresh.sh` names it.
+fn project_place(tools: &Path, top: &Path) -> Option<PathBuf> {
+    let main = common_git_dir(top).parent()?.canonicalize().ok()?;
+    let name = main.to_string_lossy();
+    Some(
+        tools
+            .join("projects")
+            .join(name.trim_start_matches('/').replace('/', "+")),
+    )
 }
 
 fn set(name: &str) -> Option<String> {
@@ -134,9 +168,9 @@ fn answered(listed: &Listed, said: Said) -> Result<Said, String> {
 // # Errors
 // As [`start`]'s.
 pub fn asked(at: &Path, listed: &Listed, more: &[&str], input: &str) -> Result<Said, String> {
-    let (program, mut words) = listed.program();
+    let (program, mut words) = asking(listed);
     words.extend(more);
-    judged(listed, ask_command(command(&program), at, &words, input))
+    judged(listed, ask_command(program, at, &words, input))
 }
 
 // What a start of `listed` came to: its answer, or why there is none.
@@ -305,8 +339,7 @@ pub fn handed(
     let Some(one) = listed::line(root, kind, name)? else {
         return Ok(None);
     };
-    let (program, words) = one.program();
-    let mut asked = command(&program);
+    let (mut asked, words) = asking(&one);
     asked.args(words).args(more).current_dir(at);
     crate::signal::ends_with_asker(&mut asked);
     let ended = crate::spawn::spawn(&mut asked).and_then(|mut child| child.wait());

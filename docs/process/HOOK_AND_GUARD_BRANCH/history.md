@@ -142,3 +142,12 @@
 - **Taken**: `running_build_named`, unchanged: a kept build holds all of `scripts/gates/`, and the one that is named also its commit's source.
 - **Rejected**: the source beside every kept build: it is about 100 MB, and only the named one is read by another project.
 - **Reopens**: a command of another project that finds a file missing in the running build.
+
+## Another project's own programs are built on the running build (2026-12-29, S2833)
+
+- **Weighed**: a further attempt after F532.T33 and F532.T39, not enough because no other project had programs to build then: the refresh read the tools' own `develop` alone, so
+  in the map project's copy `make switches` and `make canon` were refused, and a listed line named a launcher that project has not.
+- **Taken**: `running_build_named`: a place for each project under the shared tools, built from its own `develop` on the running build's source.
+- **Rejected**: one place for all projects: two would take turns at one checkout and one target.
+- **Rejected**: built on `develop`'s newest tools: the running build starts them, and its source is the only one kept.
+- **Reopens**: a project's program that answers by older code than its `develop`, or than the running build, an hour after the move.

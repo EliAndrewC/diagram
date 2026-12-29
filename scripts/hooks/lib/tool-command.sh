@@ -72,6 +72,7 @@ tools_closure() {
   for c in "$@"; do
     if [ ! -e "$tree/$c/Cargo.toml" ] && [ -e "$tree/${c%/*}/Cargo.toml" ]; then roots+=("${c%/*}"); else roots+=("$c"); fi
   done
+  # ANOTHER PROJECT names a crate of the tools once, in its workspace's table and by its full path in the running build's `source/` (S2833)
   mapfile -t TOOLS_PATHS < <(awk -v root="$tree" '
     function norm(p,   n, a, i, k, o, s) {
       n = split(p, a, "/"); k = 0
@@ -83,7 +84,13 @@ tools_closure() {
       s = ""; for (i = 1; i <= k; i++) s = s "/" o[i]
       return s
     }
+    function quoted(l) { sub(/^.*path *= *"/, "", l); sub(/".*$/, "", l); return l }
+    function under(d, p) { return norm(p ~ /^\// ? p : d "/" p) }
     BEGIN {
+      while ((getline l < (root "/rust/Cargo.toml")) > 0) {
+        if (l ~ /^\[/) { shared = (l ~ /^\[workspace\.dependencies\]/); continue }
+        if (shared && match(l, /[ {,]path *= *"[^"]*"/)) { n = l; sub(/[ =.].*$/, "", n); at[n] = under(root "/rust", quoted(substr(l, RSTART, RLENGTH))) }
+      }
       for (i = 1; i < ARGC; i++) q[++t] = norm(root "/" ARGV[i])
       while (h < t) {
         d = q[++h]; if (d in seen) continue
@@ -91,8 +98,8 @@ tools_closure() {
         while ((getline l < m) > 0) {
           if (l ~ /^\[/) { dep = (l ~ /^\[(target\..*\.)?(build-)?dependencies(\.[^]]*)?\]/); continue }
           if (dep && match(l, /(^|[ {,])path *= *"[^"]*"/)) {
-            p = substr(l, RSTART, RLENGTH); sub(/^.*path *= *"/, "", p); sub(/"$/, "", p); q[++t] = norm(d "/" p)
-          }
+            q[++t] = under(d, quoted(substr(l, RSTART, RLENGTH)))
+          } else if (dep && index(d, root "/") == 1 && l ~ /workspace *= *true/) { n = l; sub(/[ =.].*$/, "", n); if (n in at) q[++t] = at[n] }
         }
         close(m)
       }

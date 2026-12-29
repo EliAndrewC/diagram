@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# test-project-tools.sh - ANOTHER PROJECT'S OWN PROGRAMS, BUILT AND KEPT (S2833; `tools_project_use` in scripts/hooks/lib/tool-source.sh and the place
+# of its own that `tools_side_of` in tool-refresh.sh gives it): a project with none of our scripts, whose lists start the running build's
+# launcher, is served programs built from its own develop on that build's source, and no other's. A fake cargo logs each build and names in
+# each program the crate of the tools it was built on.
+# Asserts HOOK_AND_GUARD_BRANCH.running_build_named: red where a project's program is built by nobody, on another build than the one that runs, or
+# taken from another project
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TMP=$(cd "$(mktemp -d)" && pwd -P); trap ': > "$TMP/go"; rm -rf "$TMP"' EXIT
+FAILED=0
+is() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi; }
+has() { case "$3" in *"$2"*) printf 'ok    %s\n' "$1" ;; *) printf 'FAIL  %s\n      wanted a part [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1 ;; esac; }
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+for v in $(compgen -e | grep -E '^L7R_|^CARGO_|^RUST|^MAKE|^MFLAGS$'); do unset "$v"; done
+M="$TMP/main" P="$TMP/shop" TOOLS="$TMP/tools" H="$TMP/home"
+mkdir -p "$H/.rustup/update-hashes"; echo 1.87 > "$H/.rustup/settings.toml"; echo h > "$H/.rustup/update-hashes/x"
+crate() { mkdir -p "$1/src"; echo "fn $2() {}" > "$1/src/main.rs"; printf '[package]\nname = "%s"\n[dependencies]\n%s' "$3" "${4:-}" > "$1/Cargo.toml"; }
+
+# the tools' own repository, with two commits and a kept build of each; the project, which names the tools' crate in its workspace's table
+crate "$M/rust/guard/base" one l7r_base; mkdir -p "$M/scripts"
+cp -r "$ROOT/scripts/hooks" "$ROOT/scripts/gates" "$M/scripts/"; : > "$M/rust/Cargo.toml"
+git init -q -b develop "$M"; git -C "$M" add -A; git -C "$M" commit -qm one; S1=$(git -C "$M" rev-parse HEAD)
+echo 'fn two() {}' >> "$M/rust/guard/base/src/main.rs"; git -C "$M" commit -qam two; S2=$(git -C "$M" rev-parse HEAD)
+for s in "$S1" "$S2"; do
+  G="$TOOLS/good.$s"; mkdir -p "$G"; cp -r "$M/scripts" "$G/"
+  for b in l7r-guard l7r-gate l7r-rust; do printf '#!/bin/sh\nexit 0\n' > "$G/$b"; chmod +x "$G/$b"; done
+  echo "$s" > "$G/commit"; echo "$M" | tee "$G/clone" > "$G/main-checkout"
+done
+ln -s "good.$S2" "$TOOLS/good"; echo "$M" > "$TOOLS/on"
+crate "$P/rust/shop/shared" a l7r_shop_shared 'l7r_base.workspace = true
+serde = { workspace = true }
+'
+crate "$P/rust/shop/till" a l7r_shop_till 'l7r_shop_shared = { path = "../shared" }
+'
+crate "$P/rust/engine" a engine
+printf '[workspace]\nmembers = ["shop/till"]\n[workspace.dependencies]\nl7r_base = { path = "%s/running/source/rust/guard/base" }\nserde = "1"\n[profile.tool]\n' "$TOOLS" > "$P/rust/Cargo.toml"
+printf '[[package]]\nname = "l7r_shop_till"\nversion = "0.1.0"\n' > "$P/rust/Cargo.lock"
+mkdir -p "$P/.settings/project"; echo 'owed = "scripts/gates/l7r-gate.sh project rust/shop/till reviews owed"' > "$P/.settings/project/reviews.toml"
+git init -q -b develop "$P"; git -C "$P" add -A; git -C "$P" commit -qm base; git -C "$P" worktree add -q --detach "$P/.worktrees/b1"
+PLACE=${P#/}; PLACE=$TOOLS/projects/${PLACE//\//+}
+
+cat > "$TMP/cargo" <<'EOS'
+#!/usr/bin/env bash
+tree="$*"; tree=${tree#*--manifest-path }; tree=${tree%%/rust/Cargo.toml*}
+echo "till" >> "$CALLS"; base=$L7R_TOOLS_DIR/running/source/rust/guard/base/src/main.rs; on=$(grep -c fn "$base")
+[ ! -e "$BREAKS" ] || { echo "error: x" >&2; exit 101; }
+while [ -e "$HOLDS" ] && [ ! -e "$GO" ]; do sleep 0.05; done
+mkdir -p "$CARGO_TARGET_DIR/tool/.fingerprint/l7r_base-0"; cd "$CARGO_TARGET_DIR/tool" || exit 1
+printf '#!/usr/bin/env bash\n[ $# -gt 0 ] || { echo "usage: l7r-shop-till <cmd>" >&2; exit 2; }\necho "till%s on tools%s for ${L7R_GATE_TREE##*/}: $*"\n' "$(grep -c fn "$tree/rust/shop/till/src/main.rs")" "$on" > l7r-shop-till
+chmod +x l7r-shop-till; echo "$PWD/l7r-shop-till: $tree/rust/shop/till/src/main.rs $base $(cat "$ALSO" 2>/dev/null)" > l7r-shop-till.d
+EOS
+chmod +x "$TMP/cargo"
+export HOME="$H" CALLS="$TMP/calls" HOLDS="$TMP/holds" GO="$TMP/go" BREAKS="$TMP/breaks" ALSO="$TMP/also" L7R_TOOLS_HOME="$H" L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo" \
+  L7R_TOOL_PHASE_GATE=/bin/true L7R_TOOLS_WAIT_SECS=40 L7R_BUILD_SLOT_DIR="$TMP/slots"
+LIB="$ROOT/scripts/hooks/lib"
+till() { local t=$1; shift; L7R_PROJECT_TREE="$t" "$TOOLS/good/scripts/gates/l7r-gate.sh" project rust/shop/till "$@" 2> "$TMP/err" < /dev/null; }
+built() { grep -c . "$CALLS" 2>/dev/null; : > "$CALLS"; }
+settle() { for _ in $(seq 400); do flock -n "$PLACE/lock" true 2>/dev/null && return 0; sleep 0.05; done; return 1; }
+running() { "$LIB/tool-running.sh" "$@" > "$TMP/run" 2>&1; sleep 0.3; settle; }
+move() { echo "${2:-fn b() {\}}" >> "$P/$1"; git -C "$P" commit -qam "$1"; }
+check() { bash "$LIB/tool-source.sh" check "$P"; sleep 0.3; settle; }
+last() { tail -n 1 "$TOOLS/store/asks.log" | cut -f 5,8; }
+: > "$CALLS"
+
+echo "1. with no build named as running there is nothing to build on; with one, a call waits for the program and a hook's never does"
+till "$P" x; is "none named: refused" 1 "$?"; has "...saying what names one" "make running-build TO=newest" "$(cat "$TMP/err")"
+running "$S1"
+L7R_GATE_HOOK=1 till "$P" x; is "a hook's query is skipped, as any tool's not built" 75 "$?"
+sleep 0.3; settle; is "...and starts its build" 1 "$(built)"
+is "...which the next one runs, for the tree it was asked of" "till1 on tools1 for b1: x" "$(L7R_GATE_HOOK=1 till "$P/.worktrees/b1" x)"
+is "it is kept in the project's place, not among the tools' own" "l7r-shop-till no" "$(ls "$PLACE" | grep -m 1 '^l7r-shop-till$') $([ -e "$TOOLS/side" ] && echo yes || echo no)"
+is "...and in the store, by what it is built from" "built	-" "$(last)"
+rm -rf "$PLACE" "$TOOLS/store"; is "a typed call waits for the first build" "till1 on tools1 for shop: x" "$(till "$P" x)"; settle; built > /dev/null
+
+echo "2. it is built anew where its develop or the running build moved, and only by what it reads"
+move rust/engine/src/main.rs; check; is "an engine moved: nothing compiled" 0 "$(built)"
+is "...and it is this commit's" "$(git -C "$P" rev-parse develop)" "$(cat "$PLACE/l7r-shop-till/commit")"
+move rust/shop/till/src/main.rs; check
+is "its own sources moved: built as develop moves" "1 till2 on tools1 for shop: x" "$(built) $(till "$P" x)"
+is "...the tools stay those of their own project" "$M" "$(cat "$TOOLS/on")"
+running newest; is "the running build moved: built on that one" "1 till2 on tools2 for shop: x" "$(built) $(till "$P" x)"
+is "...what was compiled of the other's crates put away first" "$S2" "$(cat "$PLACE/target/base")"
+touch "$TMP/before"; sleep 0.05; running back; is "...and back, by the store" "0 till2 on tools1 for shop: x" "$(built) $(till "$P" x)"
+is "a source named again reads as new to cargo" yes "$([ "$TOOLS/running/source/rust/guard/base/src/main.rs" -nt "$TMP/before" ] && echo yes || echo no)"
+move rust/shop/till/src/main.rs 'fn v() { "boxes" }'
+is "a command the kept one lacks: the build that has it is waited for" "till3 on tools1 for shop: reviews boxes" "$(till "$P" reviews boxes)"
+settle; built > /dev/null
+
+echo "3. a build that fails or is overtaken takes nothing away"
+move rust/shop/till/src/main.rs; : > "$BREAKS"; check
+is "it fails: the last kept one goes on" "till3 on tools1 for shop: x" "$(till "$P" x)"
+has "...said" "l7r-shop-till of $P's $(git -C "$P" rev-parse --short=10 develop) did not build" "$(cat "$TOOLS/notice")"
+settle; built > /dev/null; till "$P" x > /dev/null; sleep 0.3; settle; is "...and is not tried at each call" 0 "$(built)"
+touch -d "2 hours ago" "$PLACE/failed.l7r-shop-till"; till "$P" x > /dev/null; sleep 0.3; settle; is "...but an hour on" 1 "$(built)"
+rm "$BREAKS"; running newest; is "another running build: tried again" "till4 on tools2 for shop: x" "$(till "$P" x)"
+built > /dev/null; move rust/shop/till/src/main.rs; : > "$HOLDS"; bash "$LIB/tool-source.sh" check "$P"
+for _ in $(seq 200); do [ -s "$CALLS" ] && break; sleep 0.05; done; "$LIB/tool-running.sh" back > /dev/null 2>&1; : > "$GO"; sleep 0.3; settle; rm -f "$HOLDS" "$GO"
+is "the running build moved as it compiled: none of a mixture is kept, and it is built on the new one" "2 till5 on tools1 for shop: x" "$(built) $(till "$P" x)"
+echo "$TOOLS/running/source/rust/other/lib.rs" > "$ALSO"; move rust/shop/till/src/main.rs; check
+is "a source of the running build that the key lacks: run, never stored" "unkept	unkeyed $(cat "$ALSO")" "$(last)"; rm "$ALSO"
+: > "$HOLDS"; move rust/shop/till/src/main.rs; timeout 2 flock "$PLACE/lock" bash "$LIB/tool-source.sh" side "$P" > /dev/null 2>&1
+is "a build cut off leaves the last kept one" "till6 on tools1 for shop: x" "$(till "$P" x)"; : > "$GO"; settle; rm -f "$HOLDS" "$GO"
+move rust/shop/till/src/main.rs; check; is "...and the next one brings what both commits since hold" "till8 on tools1 for shop: x" "$(till "$P" x)"
+[ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
+exit "$FAILED"
