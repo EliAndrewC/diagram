@@ -190,7 +190,8 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
 }
 
 // Catches a guard file that `guard_files::named` holds and `GUARD_FILE` leaves out, as `l7r-kept.sh` was: these writes the walk does not
-// place, so the pattern alone judges them. Every file of the tree that the list holds is asked, so the two cannot part.
+// place, so the pattern alone judges them. The last form names the file by its own name after a `cd`, which catches one that `GUARD_NAMES`
+// and `SOURCE_NAMES` leave out. Every file of the tree that the list holds is asked, so none of the lists can part from it.
 #[test]
 fn a_write_the_walk_cannot_place_is_a_guard_write_for_every_guard_file() {
     // Asserts GUARD_EDIT_STATES_REASON.shell_route.
@@ -211,15 +212,18 @@ fn a_write_the_walk_cannot_place_is_a_guard_write_for_every_guard_file() {
         "scripts/hooks/l7r-guard.sh",
         "scripts/hooks/l7r-kept.sh",
         "scripts/hooks/l7r-hook",
+        ".settings/project/guards.toml",
     ] {
         assert!(held.contains(&path), "{path}");
     }
     let mut passed = Vec::new();
     for path in held {
+        let (dir, base) = path.rsplit_once('/').unwrap_or((".", path));
         for cmd in [
             format!("find . -name x -exec sed -i s/a/b/ {path} \\;"),
             format!("D=$(git rev-parse --show-toplevel); sed -i s/a/b/ $D/{path}"),
             format!("uv run python - <<'EOF'\nopen('{path}','w').write('x')\nEOF"),
+            format!("cd {dir} && cat > {base} <<'EOF'\nx\nEOF"),
         ] {
             if v(&cmd) != "guard-write" {
                 passed.push(cmd);

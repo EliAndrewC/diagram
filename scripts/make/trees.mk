@@ -48,4 +48,4 @@ layout-restore:  ## [project] THE MOVE UNDONE (feature 463 T116, plan D6; step 7
 # PROCESS: NO_MACHINE_PATH_IN_CODE.no_machine_constant
 .PHONY: project-add
 project-add:   ## [project] a project added to this running container, with no remake: its folder under the laptop's shared one where there is none, a link to it at its path (AT=, else /<NAME>), and its row in this tree's .settings/project/projects.toml, to be landed with your work; run again for a listed one, as after a remake that did not mount it, it makes the link alone; refused where something else stands at the path; which other project is worked is that file's other=, changed by hand (F532.T42)   NAME=<project> [AT=<its path>] [FOLDER=<its folder's name>]
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" project-add "$(NAME)" "$(AT)" "$(FOLDER)"
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" project-add "$$NAME" "$(AT)" "$(FOLDER)"

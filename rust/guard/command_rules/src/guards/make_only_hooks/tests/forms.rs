@@ -10,6 +10,11 @@ const HELD: &[(&str, &str, &str)] = &[
         "rust/gate/crates/trials",
         "work-budget.json",
     ),
+    (
+        ".settings/project/guards.toml",
+        ".settings/project",
+        "guards.toml",
+    ),
     ("Makefile", "/diagram/.clones/s", "Makefile"),
     ("scripts/hooks/a-hooks.sh", "scripts/hooks", "a-hooks.sh"),
     (".claude/settings.json", ".claude", "settings.json"),
