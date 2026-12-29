@@ -1240,6 +1240,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "rust/gate/crates/land_carry"
     },
     {
@@ -1441,6 +1445,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "532 T75"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
+      "name": "532 T79"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/commands.txt",
