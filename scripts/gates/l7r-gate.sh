@@ -329,6 +329,8 @@ if [ "$TOOLS_WHICH" = kept ]; then
   fi
   # a command that copy does not know, in promotion's check tree, where nothing compiles: left to validation, no red
   [ -n "$HOOK$match${L7R_GATE_PRINT_FRESH:-}" ] || ! tools_left "$TREE" "$SHARED" "$@" || exit 0
+  # GUARD_EDIT_OK: F532.T86 - a typed call of a verb the kept program lacks waits for the build that has it; no refusal changed
+  [ -z "$FOLDER" ] || [ -n "$HOOK${L7R_GATE_PRINT_FRESH:-}${L7R_GATE_NO_BUILD:-}" ] || tools_side_verb "$TREE" "$SHARED" "$@"
   if [ -z "$match" ] && [ "$ask" != tools ] && [ "$TOOLS_BIN" != "$BIN" ]; then
     # a run's first ask names the build by its own folder, which no later refresh rewrites, and the run's calls are handed it
     # (`make hooks-test`), writing the tree's sources as the read recorder's c-tree lines

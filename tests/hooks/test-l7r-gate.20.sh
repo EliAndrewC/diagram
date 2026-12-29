@@ -123,6 +123,12 @@ settle; built > /dev/null; echo 'fn z() {}' >> "$B/rust/gate/src/main.rs"
 is "a builder's edit of a crate it is built on: none built" "l7r-shop-two-words tool1 x," "$(gate "$B" project rust/shop/two_words x),$(built)"
 git -C "$B" checkout -q -- rust/gate; move rust/gate/src/main.rs; side
 is "...that edit on develop: built anew, the two others not" "tool l7r-shop-two-words" "$(built | tr , '\n' | grep -E 'embed|browser|shop')"
+# Catches a verb new on develop, asked of the kept build of before it while the new one is owed, which answers it with its usage, read as
+# the project's refusal (F532.T86); the gate is refreshed, and the list moved, before the programs kept beside it are built
+# Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+settle; move rust/shop/two_words/src/main.rs 'fn v() { "boxes" }'; L7R_TOOLS_NO_SIDE=1 refresh
+is "a verb the kept one lacks: the build that has it is waited for" "l7r-shop-two-words tool2 reviews boxes" "$(gate "$M" project rust/shop/two_words reviews boxes)"
+is "...and it is the kept one" "$(tip)" "$(at l7r-shop-two-words)"
 for f in "" shop rust/shop ../x/y rust/shop/two_words/src; do gate "$L" project $f > /dev/null; is "no package's folder [$f]: refused" "2 1" "$? $(grep -c 'usage: project rust/<folder>/<package>' "$TMP/err")"; done
 settle; rm -rf "$TOOLS/side/l7r-shop-two-words"*; echo shop > "$BREAKS"; L7R_GATE_HOOK=1 gate "$L" project rust/shop/two_words x > /dev/null
 is "none kept: a hook's ask is skipped, as with any tool not built" 75 "$?"

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_project::listed::Listed;
 
-use super::{by_name, each, named, start_in_hook, told};
+use super::{by_name, each, named, start, start_in_hook, told};
 use crate::tempdir::TempDir;
 
 fn project(name: &str, checks: &str) -> TempDir {
@@ -210,5 +210,33 @@ fn a_suite_s_call_goes_to_the_launcher_as_a_typed_one() {
     assert_eq!(
         hooked(&d, &listed),
         "launcher [] project rust/shop/two_words judge a"
+    );
+}
+
+// Catches an older build's usage, its answer to a verb it has no arm for, taken as the project's refusal; and a refusal of its own, or
+// another program's usage, taken for one.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn a_build_that_does_not_know_the_words_gave_no_answer() {
+    let (d, mut listed) = shop("listed-usage");
+    let launcher = d.path().join("scripts/gates/l7r-gate.sh");
+    let ask = |says: &str, listed: &Listed| {
+        std::fs::write(&launcher, format!("#!/bin/sh\necho '{says}' >&2\nexit 2\n")).unwrap();
+        start(d.path(), listed, "")
+    };
+    let why = ask("usage: l7r-shop-two-words tasks a|b ...", &listed).unwrap_err();
+    let held = why.contains("does not know what it was asked") && why.contains("tasks a|b");
+    assert!(held, "{why}");
+    assert_eq!(
+        ask("usage: check spec-rows <copy>", &listed).unwrap().code,
+        2
+    );
+    assert_eq!(ask("a box is open", &listed).unwrap().code, 2);
+    listed.command = "sh scripts/gates/l7r-gate.sh".to_owned();
+    assert_eq!(
+        ask("usage: l7r-shop-two-words tasks", &listed)
+            .unwrap()
+            .code,
+        2
     );
 }

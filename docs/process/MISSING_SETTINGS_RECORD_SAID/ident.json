@@ -136,6 +136,27 @@
           "no_command": "a make target for the one count would be longer than the change"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T86",
+      "rule": "program_unstarted_said",
+      "past_cases": "one: 2026-12-29 in b9, `make task-add` given the usage of l7r-maps-tasks build 414302bf5f",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: tool results in session and builder transcripts holding `usage: l7r-maps-` from a make target's listed verb, or `does not know what it was asked`, those of this rule's own tests left out; 1 on 2026-12-29, above 0 is a miss",
+          "no_command": "a refused call is printed to its caller and counted nowhere",
+          "ongoing": true
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: tool results holding `waiting for develop's build of` where the same call was then cut or failed for the wait; 0 on 2026-12-29, above 0 is a miss, minor",
+          "no_command": "the line is printed and counted nowhere"
+        },
+        "used": {
+          "by_hand": "the look's reader: tool results holding `waiting for develop's build of`, counted; 0 on 2026-12-29, 0 at the third look with a verb added to .settings/project/ since is a miss, minor",
+          "no_command": "the line is printed and counted nowhere"
+        }
+      }
     }
   ],
   "enforcement": [

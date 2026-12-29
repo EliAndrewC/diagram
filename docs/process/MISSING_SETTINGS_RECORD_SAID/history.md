@@ -140,3 +140,13 @@
 - **Rejected**: older trees left unjudged until they take develop: a map under review could be edited there with nothing said. The new lines
   landed first beside the built-in guards: each call judged and counted twice, and a still older tree unjudged all the same.
 - **Reopens**: a tree found days later with such a list; or a call that waited on the program.
+
+## 2026-12-29: a build that lacks a listed verb is waited past, and its usage is no refusal (532 T86, F532.T86)
+
+- **Weighed**: a first attempt. F532.T20 left every exit but 75, 126, 127 and a signal as the program's answer; a project's program kept from before a verb answers that verb with its usage and exit 2, its refusal's
+  code. Seen 2026-12-29 in b9. The cause: develop's gate and a project's list move minutes before the programs kept beside them are built.
+- **Taken**: `program_unstarted_said`: `l7r_os::listed` takes `usage: <the program> ` with exit 2 as no answer. A typed call of such a verb first waits for develop's build of the program (`tools_side_verb`).
+- **Rejected**: the side programs built before the gate is stamped good: every hook would wait on them.
+- **Rejected**: waiting at every call of an older kept build: a call waits for no newer build than the one named as running.
+- **Rejected**: the verb skipped where the build lacks it: a check not asked would pass.
+- **Reopens**: a task call refused with a program's usage, or one that waits and still lacks its verb.

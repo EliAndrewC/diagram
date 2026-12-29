@@ -15,7 +15,8 @@ use crate::tool::{account_home, ask_command, command, hook_query, Said};
 // `listed` started for the tree at `root`, `input` on its input; its answer without its trailing newlines.
 //
 // # Errors
-// It could not be started, by us or by the shell or launcher its line names, or ended with no exit code of its own.
+// It could not be started, by us or by the shell or launcher its line names, ended with no exit code of its own, or answered that it
+// does not know what it was asked ([`unknown`]).
 pub fn start(root: &Path, listed: &Listed, input: &str) -> Result<Said, String> {
     answered(listed, asked(root, listed, &[], input)?)
 }
@@ -62,19 +63,22 @@ fn direct(bin: &Path, listed: &Listed) -> Command {
     program
 }
 
+// The program's name where its line is `scripts/gates/l7r-gate.sh project rust/<folder>/<package>`.
+fn package(listed: &Listed) -> Option<String> {
+    let words: Vec<&str> = listed.command.split_whitespace().collect();
+    let ["scripts/gates/l7r-gate.sh", "project", folder, ..] = words[..] else {
+        return None;
+    };
+    let folder = folder.strip_prefix("rust/")?;
+    Some(format!("l7r-{}", folder.replace(['/', '_'], "-")))
+}
+
 // The build that the gate's launcher would run for a hook's query of `listed`, where its line is `scripts/gates/l7r-gate.sh project
 // rust/<folder>/<package>` and one is kept for this repository: `tools_which` and `tools_use` of `scripts/hooks/lib/tool-source.sh` answer
 // the same. None sends the call to the launcher. WHY NOT THE LAUNCHER ALWAYS: it is paid at every tool call a guard is listed for, and took
 // 0.5 to 1.25 s where the program itself took 0.04 (5 runs each, load 42, 2026-12-28).
 fn kept(listed: &Listed) -> Option<PathBuf> {
-    let words: Vec<&str> = listed.command.split_whitespace().collect();
-    let ["scripts/gates/l7r-gate.sh", "project", folder, ..] = words[..] else {
-        return None;
-    };
-    let name = format!(
-        "l7r-{}",
-        folder.strip_prefix("rust/")?.replace(['/', '_'], "-")
-    );
+    let name = package(listed)?;
     let tools = set("L7R_TOOLS_DIR").map(PathBuf::from);
     // a target or cargo of its own and no tools named: a suite's fixture, which the launcher answers from that target
     if tools.is_none() && set("L7R_GATE_TARGET").or(set("L7R_GATE_CARGO")).is_some() {
@@ -132,8 +136,18 @@ fn judged(listed: &Listed, said: std::io::Result<Said>) -> Result<Said, String> 
         // a shell's codes for a program that cannot be run and for one not found
         126 | 127 => Err(unstarted(listed, &said)),
         -1 => Err(listed.failed("a signal ended it before it answered")),
+        2 if unknown(listed, &said) => Err(listed.failed(&format!(
+            "its build does not know what it was asked, so it gave no answer: {}",
+            said.err.trim_end()
+        ))),
         _ => Ok(said),
     }
+}
+
+// Whether `said` is the usage that a project's own program answers to words it has no arm for, as a build older than its list does: it
+// exits 2, which would else be read as the project's refusal.
+fn unknown(listed: &Listed, said: &Said) -> bool {
+    package(listed).is_some_and(|name| said.err.starts_with(&format!("usage: {name} ")))
 }
 
 // What is said of a program that its shell or the gate's launcher could not start.

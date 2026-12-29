@@ -706,6 +706,25 @@ tools_unknown() {
   return 1
 }
 
+# tools_side_verb <tree> <name> <word>...: where TOOLS_BIN, the kept build of a project's own program, lacks a command that <tree>'s code of
+# it has, TOOLS_BIN is the newest kept one that has it, develop's build of its tip waited for where that one is owed: develop's gate is
+# refreshed, and a project's list moves, before the programs kept beside it are built (F532.T86). Where none has it TOOLS_BIN stays, and
+# the usage it answers is said by its caller (`l7r_os::listed`)
+tools_side_verb() {
+  local tree=$1 name=$2 sha
+  shift 2
+  tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
+  [ -n "$sha" ] && tools_unknown "$tree" "$sha" "$name" "$@" || return 0
+  tools_develop "$TOOLS_CLONE"
+  if [ -n "$TOOLS_WANT" ] && tools_side_owed "$TOOLS_CLONE" "$name" "$TOOLS_WANT"; then
+    echo "${0##*/}: waiting for develop's build of $name: the kept one, ${sha:0:10}, has no $TOOLS_WORD" >&2
+    tools_side_wait "$TOOLS_CLONE" "$name" "$TOOLS_WANT"
+  fi
+  tools_first "$TOOLS/side/$name/commit"; sha=$TOOLS_LINE
+  if [ -n "$sha" ] && [ -x "$TOOLS/side/$name/$name" ] && ! tools_unknown "$tree" "$sha" "$name" "$@"; then TOOLS_BIN=$TOOLS/side/$name/$name
+  else tools_use "$TOOLS_CLONE" "$name"; fi
+}
+
 # tools_check_tree <tree>: true where <tree> is one of the correctness tier's: `check`, whose HEAD is a promotion's snapshot, or `check-develop`, where
 # `develop` is asked a failed test (the layout's role trees; TOOLS_COMMON as `tools_clone_of` read it)
 tools_check_tree() { [ -n "${TOOLS_COMMON:-}" ] && { [ "$1" = "${TOOLS_COMMON%/.git}/.worktrees/check" ] || [ "$1" = "${TOOLS_COMMON%/.git}/.worktrees/check-develop" ]; }; }
