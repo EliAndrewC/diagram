@@ -1102,6 +1102,10 @@
       "name": "529 T10"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
+      "name": "532 T88"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/why.md",
       "name": "scripts/gates/builder-green.sh"
     }
