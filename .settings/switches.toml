@@ -74,3 +74,9 @@ state = "6"
 why = "the GM, 2026-12-29: why not six, the designated work costs the same now or later"
 who = "Eli Courtwright"
 utc = "2026-12-29T15:04:33Z"
+
+[run-dispatch]
+state = "runner"
+why = "the GM, 2026-12-29: designated work costs the same now or later, so it starts by itself again"
+who = "Eli Courtwright"
+utc = "2026-12-29T15:04:46Z"
