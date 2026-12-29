@@ -15,11 +15,14 @@ fn real(path: &Path) -> std::path::PathBuf {
     path.to_owned()
 }
 
+// The folder of the settlement stages, by which a tree is known for the map project's: its launcher may stand in the running build.
+pub(super) const OURS: &str = "rust/phases";
+
 // Whether an edit of `path` is an edit of the engine of the tree at `root`: none in a tree that is not this project's.
 // PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits
 pub(super) fn waits(root: &Path, path: &Path) -> bool {
     let (full, top) = (real(path), real(root));
-    let ours = root.join("scripts/gates/l7r-gate.sh").is_file();
+    let ours = root.join(OURS).is_dir();
     let rel = full.strip_prefix(top).ok().filter(|_| ours);
     rel.is_some_and(|rel| delta::is_engine(&rel.to_string_lossy()))
 }

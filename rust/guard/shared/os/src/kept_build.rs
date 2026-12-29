@@ -2,6 +2,7 @@
 // (`scripts/hooks/lib/tool-source.sh`) answers the same.
 
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 // The link of the running build in the tools' directory `tools`: `running` where one is named, else `good`.
 // PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
@@ -31,6 +32,25 @@ pub fn tools() -> Option<PathBuf> {
 #[must_use]
 pub fn launcher(tree: &Path) -> PathBuf {
     script(tree, LAUNCHER)
+}
+
+// `asked`, which starts [`launcher`]'s for `tree`, answered for that tree. A kept build's launcher answers for the project it is told, by a
+// hook its main checkout and by a recipe the tree `make` runs in, so one asked about a work tree would answer for another.
+// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+pub fn serve<'a>(asked: &'a mut Command, tree: &Path) -> &'a mut Command {
+    if tree.join(LAUNCHER).is_file() {
+        return asked;
+    }
+    let tree = std::path::absolute(tree).unwrap_or_else(|_| tree.to_path_buf());
+    asked.env("L7R_PROJECT_TREE", tree)
+}
+
+// The command that starts [`launcher`]'s for `tree`, no words given yet.
+#[must_use]
+pub fn start(tree: &Path) -> Command {
+    let mut asked = Command::new(launcher(tree));
+    serve(&mut asked, tree);
+    asked
 }
 
 // Our script `rel` for `tree`: the tree's own, else, in a project that holds none of ours, that of the kept build this program was started
@@ -91,5 +111,22 @@ mod tests {
         let other = d.path().join("other");
         let by_hook = script_of(&other, LAUNCHER, None, Some(d.path().to_path_buf()));
         assert_eq!(by_hook, at(&d.path().join("good")));
+    }
+
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    // Catches a kept launcher asked about a work tree that answers for the main checkout, and a tree's own told of another project.
+    #[test]
+    fn the_kept_launcher_is_told_the_tree_it_is_asked_about() {
+        let d = crate::tempdir::TempDir::new("kept-told");
+        let told = |tree: &Path| {
+            let asked = start(tree);
+            let mut all = asked.get_envs();
+            all.find(|(k, _)| *k == "L7R_PROJECT_TREE")
+                .and_then(|(_, v)| v.map(PathBuf::from))
+        };
+        assert_eq!(told(d.path()).as_deref(), Some(d.path()));
+        std::fs::create_dir_all(d.path().join("scripts/gates")).unwrap();
+        std::fs::write(d.path().join(LAUNCHER), "").unwrap();
+        assert_eq!(told(d.path()), None);
     }
 }

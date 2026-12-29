@@ -55,7 +55,7 @@ pub trait Binaries {
     fn binary(&mut self, engine: Engine) -> Result<PathBuf, String>;
 }
 
-// The launcher, `scripts/gates/l7r-gate.sh <engine>`, asked for each engine's fresh binary; `build` false builds none.
+// The launcher that serves the tree (`l7r_os::kept_build`), given `<engine>`, asked for each engine's fresh binary; `build` false builds none.
 pub struct Launcher {
     pub root: PathBuf,
     pub build: bool,
@@ -63,7 +63,7 @@ pub struct Launcher {
 
 impl Binaries for Launcher {
     fn binary(&mut self, engine: Engine) -> Result<PathBuf, String> {
-        let mut cmd = Command::new(self.root.join("scripts/gates/l7r-gate.sh"));
+        let mut cmd = l7r_os::kept_build::start(&self.root);
         cmd.arg(engine.word())
             .env("L7R_GATE_PRINT_FRESH", "1")
             .current_dir(&self.root);

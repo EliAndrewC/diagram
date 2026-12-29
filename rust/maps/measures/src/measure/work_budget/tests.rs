@@ -154,6 +154,9 @@ fn driver() -> String {
 #[test]
 fn a_run_prints_the_table_and_writes_nothing_unasked() {
     let root = world("wb-print", &driver());
+    // the counting runs are the running build's where the tree has no launcher
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    l7r_os::testkit::tools_elsewhere(&root, &root.join("kept"));
     let got = cli(&[], &root);
     assert_eq!(got.code, 0, "{}", got.stderr);
     assert!(got.stdout.contains("| field | 150 |"));

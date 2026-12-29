@@ -26,6 +26,7 @@ use crate::record::bundle::{head, py_repr, py_str};
 use crate::Reply;
 use l7r_base::escape::enough;
 use l7r_gate_pool::{walk, Walk, LIVE};
+use l7r_os::kept_build::script;
 use l7r_text::layout::common_git_dir;
 
 const VERDICTS: [&str; 3] = ["PASS", "NEEDS-WORK", "NOT-REVIEWABLE"];
@@ -293,7 +294,7 @@ fn number(text: &str) -> Option<f64> {
 //
 // The lint could not be run or failed, or its pattern does not compile.
 pub fn figure_pattern(tree: &Path) -> Result<Regex, String> {
-    let done = Command::new(tree.join("scripts/gates/l7r-gate.sh"))
+    let done = l7r_os::kept_build::start(tree)
         .args(["check", "spec-lint", "--figure-pattern"])
         .output()
         .map_err(|e| e.to_string())?;
@@ -584,7 +585,7 @@ scripts/, export L7R_GUARD_TARGET as the real tree's target directory; then ask 
 // `green` (a green gate has seen this engine content), `running` (a gate target is live in this clone), [`PROBE_FAILED`] (the probe of
 // live runs failed to run) or `red`.
 pub(super) fn gate_state(clone: &Path) -> &'static str {
-    let fresh = Command::new(clone.join("scripts/gates/l7r-gate.sh"))
+    let fresh = l7r_os::kept_build::start(clone)
         .args(["stamp", "--fresh", "diagram"])
         .current_dir(clone)
         .output()
@@ -593,8 +594,9 @@ pub(super) fn gate_state(clone: &Path) -> &'static str {
         return "green";
     }
     // a probe that did not run is no answer: read as "nothing live", it would make every such gate red without a word
+    let probe = script(clone, "scripts/hooks/finished-run-hooks.sh");
     let Some(live) = Command::new("bash")
-        .arg(clone.join("scripts/hooks/finished-run-hooks.sh"))
+        .arg(probe)
         .arg("live")
         .arg(clone)
         .output()

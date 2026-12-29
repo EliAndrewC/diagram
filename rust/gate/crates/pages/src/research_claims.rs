@@ -189,9 +189,7 @@ fn settled_features(top: &Path) -> BTreeSet<String> {
                 && n.as_bytes()[3] == b'-'
         })
         .collect();
-    if dirs.is_empty()
-        || !runnable(&top.join("scripts/gates/l7r-gate.sh"))
-        || vocabulary(top).is_err()
+    if dirs.is_empty() || !runnable(&l7r_os::kept_build::launcher(top)) || vocabulary(top).is_err()
     {
         return BTreeSet::new();
     }

@@ -23,7 +23,6 @@
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use serde_json::{json, Value};
 
@@ -90,12 +89,8 @@ pub struct Launcher {
 
 impl Launch for Launcher {
     fn run(&mut self, args: &[String]) -> (bool, String) {
-        let script = self.root.join("scripts/gates/l7r-gate.sh");
-        match Command::new(&script)
-            .args(args)
-            .current_dir(&self.root)
-            .output()
-        {
+        let mut asked = l7r_os::kept_build::start(&self.root);
+        match asked.args(args).current_dir(&self.root).output() {
             Ok(o) => (
                 o.status.success(),
                 format!(
@@ -104,7 +99,10 @@ impl Launch for Launcher {
                     String::from_utf8_lossy(&o.stderr)
                 ),
             ),
-            Err(e) => (false, format!("{} did not start: {e}\n", script.display())),
+            Err(e) => (
+                false,
+                format!("{} did not start: {e}\n", asked.get_program().display()),
+            ),
         }
     }
 }

@@ -12,7 +12,6 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
-use std::process::Command;
 
 use serde_json::{json, Map, Value};
 
@@ -386,7 +385,7 @@ fn run(args: &[String], root: &Path) -> Result<String, String> {
     };
     let mut stdout = String::new();
     for args in RUNS {
-        let done = Command::new(root.join("scripts/gates/l7r-gate.sh"))
+        let done = l7r_os::kept_build::start(root)
             .args(["rust", "hamlet", "--crate"])
             .arg(root.join("rust/phases"))
             .env("HAMLET_ARGS", args)

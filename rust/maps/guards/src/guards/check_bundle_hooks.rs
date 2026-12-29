@@ -19,7 +19,7 @@ use l7r_hooks::protocol::{timing, Answer, Event, Guard, OnPass};
 use l7r_os::iso::now;
 use l7r_os::log;
 use l7r_os::session::Session;
-use l7r_os::tool::{ask, ask_gate};
+use l7r_os::tool::{ask, ask_gate_of};
 use l7r_text::layout;
 
 mod budget;
@@ -130,9 +130,8 @@ fn decide_first(
     if root.is_empty() {
         return None;
     }
-    let gate = tree.join("scripts/gates/l7r-gate.sh");
     let said = own::undecided(&event.input, Path::new(&root), |args| {
-        own::refusal(&ask_gate(here, &gate, args, ""))
+        own::refusal(&ask_gate_of(here, tree, args, ""))
     })?;
     let named = BUNDLE_NAMED
         .find(prompt)

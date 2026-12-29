@@ -9,7 +9,8 @@ use serde_json::{json, Map, Value};
 
 use l7r_base::sha256;
 use l7r_event_log::guards::event_log_hooks::own_git_dir;
-use l7r_os::tool::{ask, ask_gate, Said};
+use l7r_os::kept_build::launcher;
+use l7r_os::tool::{ask, ask_gate_of, Said};
 use l7r_text::layout::common_git_dir;
 
 // A JSON object read from `p`, or an empty one where the file is missing or holds none.
@@ -214,11 +215,10 @@ pub fn log_bypass(clone: &Path, why: &str, what: &str, at: SystemTime) {
 // on the branches that read it, by `ask_gate`, so a gate not built is not built here.
 #[must_use]
 pub fn engine_key(clone: &Path) -> String {
-    let gate = clone.join("scripts/gates/l7r-gate.sh");
-    if !gate.is_file() {
+    if !launcher(clone).is_file() {
         return String::new();
     }
-    let said = ask_gate(clone, &gate, &["delta", "key", "worktree"], "");
+    let said = ask_gate_of(clone, clone, &["delta", "key", "worktree"], "");
     if said.ok() {
         said.out.trim().to_owned()
     } else {
@@ -259,24 +259,23 @@ pub fn wall() -> i64 {
 // of the sources among this process's gate calls. A gate not built (`tool::UNBUILT`) is read as fresh: the check is skipped.
 #[must_use]
 pub fn stamp_fresh(clone: &Path) -> bool {
-    let said = stamp_said(clone, &clone.join("scripts/gates/l7r-gate.sh"));
+    let said = stamp_said(clone);
     said.ok() || said.unbuilt()
 }
 
-// What the launcher `gate` answers when asked whether the clone's gate is fresh.
-fn stamp_said(clone: &Path, gate: &Path) -> Said {
-    ask_gate(clone, gate, &["stamp", "--fresh", "diagram"], "")
+// What the launcher that serves the clone answers when asked whether its gate is fresh.
+fn stamp_said(clone: &Path) -> Said {
+    ask_gate_of(clone, clone, &["stamp", "--fresh", "diagram"], "")
 }
 
 // PROCESS: REVIEW_ON_GREEN_GATE.green_first
 // PROCESS: REVIEW_ON_GREEN_GATE.unbuilt_passes
-// Whether a green gate has seen exactly this content: by the clone's gate stamp where it holds the launcher, else by the engine key its
+// Whether a green gate has seen exactly this content: by the clone's gate stamp where a launcher serves it, else by the engine key its
 // last verification recorded. With no key nothing is green, but for a gate not built, which has none to give and skips the check.
 #[must_use]
 pub fn gate_green(clone: &Path, key: &str) -> bool {
-    let gate = clone.join("scripts/gates/l7r-gate.sh");
-    if gate.is_file() {
-        let said = stamp_said(clone, &gate);
+    if launcher(clone).is_file() {
+        let said = stamp_said(clone);
         return said.unbuilt() || (said.ok() && !key.is_empty());
     }
     if key.is_empty() {

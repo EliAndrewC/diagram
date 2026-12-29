@@ -685,3 +685,18 @@ fn a_one_shot_label_labels_its_own_clause_not_the_paragraph() {
         vec!["5 s"]
     );
 }
+
+// Catches a project with no scripts of its own whose gate reads as dead or red, and whose quoted figures are not judged.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_project_with_no_scripts_is_answered_by_the_running_build() {
+    let r = bare("kept");
+    tools(&r);
+    l7r_os::testkit::tools_elsewhere(&r, &r.join("kept"));
+    assert!(figure_pattern(&r).is_ok());
+    assert_eq!(gate_state(&r), "red");
+    put(&r, ".git/live", "9 make verify\n");
+    assert_eq!(gate_state(&r), "running");
+    put(&r, ".git/green", "");
+    assert_eq!(gate_state(&r), "green");
+}

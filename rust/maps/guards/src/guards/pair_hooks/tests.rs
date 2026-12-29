@@ -746,3 +746,25 @@ fn a_gate_not_built_skips_the_review_checks() {
     unbuilt(&snapped);
     assert!(snapped.judge().is_empty(), "{:?}", snapped.judge());
 }
+
+// Catches the review lookups going unanswered in a project with no launcher of its own.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_lookup_is_asked_of_the_running_build_where_the_tree_has_no_launcher() {
+    let f = Fixture::new("kept", "Bash", &json!({}));
+    let kept = f.clone.join("kept");
+    l7r_os::testkit::tools_elsewhere(&f.clone, &kept);
+    launcher(&kept.join(GATE), |words| says(0, &words.join(" ")));
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: f.input.clone(),
+    };
+    let cx = Ctx {
+        event: &e,
+        session: &Session::from_input(&json!({})),
+        clone: f.clone.to_path_buf(),
+        tree: f.clone.to_path_buf(),
+        fell_back: false,
+    };
+    assert_eq!(super::reviews(&cx, &["owed"]).out, "reviews owed");
+}

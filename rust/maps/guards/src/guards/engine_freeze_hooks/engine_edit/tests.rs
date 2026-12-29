@@ -4,18 +4,17 @@ use std::path::Path;
 
 use l7r_os::tempdir::TempDir;
 
-use super::{real, waits};
+use super::{real, waits, OURS};
 
 fn tree(ours: bool) -> TempDir {
     let root = TempDir::new("engine-edit");
-    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     if ours {
-        std::fs::write(root.join("scripts/gates/l7r-gate.sh"), "").unwrap();
+        std::fs::create_dir_all(root.join(OURS)).unwrap();
     }
     root
 }
 
-// A file not written yet waits as one that stands does, and a Rust file's whatever is changed in it.
+// It holds no `scripts/`, as the map project will hold none. A file not written yet waits as one that stands does, and a Rust file's whatever is changed in it.
 // Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
 #[test]
 fn an_engine_edit_waits_and_anything_else_passes() {

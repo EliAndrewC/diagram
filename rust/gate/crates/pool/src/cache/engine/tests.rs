@@ -127,6 +127,18 @@ fn the_launcher_names_a_fresh_binary_or_says_why_not() {
         .binary(Engine::BuildingMaps)
         .unwrap_err()
         .contains("older than its sources"));
+    // a project that holds no launcher is served by the running build's (S2841)
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    let project = root.join("project");
+    std::fs::create_dir_all(&project).unwrap();
+    l7r_os::testkit::tools_elsewhere(root, &root.join("kept"));
+    let mut served = Launcher {
+        root: project,
+        build: true,
+    };
+    let named = served.binary(Engine::BuildingMaps).unwrap();
+    assert_eq!(named, Path::new("/bin/building-maps-1"));
+    l7r_text::env::unset("L7R_GATE_STARTED");
     let mut none = Launcher {
         root: root.join("nowhere"),
         build: true,

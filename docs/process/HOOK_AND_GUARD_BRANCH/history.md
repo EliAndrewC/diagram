@@ -151,3 +151,12 @@
 - **Rejected**: one place for all projects: two would take turns at one checkout and one target.
 - **Rejected**: built on `develop`'s newest tools: the running build starts them, and its source is the only one kept.
 - **Reopens**: a project's program that answers by older code than its `develop`, or than the running build, an hour after the move.
+
+## The map project's own code asks the running build (2026-12-29, S2841)
+
+- **Weighed**: a further attempt after F532.T39, S2834 and S2833, not enough because they mended the recipes, the lists and the builds, and left 16 places in the map project's code
+  that started the tree's own launcher. Read in the code; no such project stands yet.
+- **Taken**: `running_build_named`, unchanged: those places ask `l7r_os::kept_build`, and a kept launcher is told the tree it is asked about, not the main checkout that a hook names.
+- **Taken**: a tree is known for the map project's by `rust/phases`, no longer by the launcher, so its freeze under review holds there too.
+- **Rejected**: a launcher of its own in the map project that hands on to the running build: a copy to keep in step in each project.
+- **Reopens**: a guard or program of the map project that passes a call by for want of a launcher, or answers for another tree than it was asked about.

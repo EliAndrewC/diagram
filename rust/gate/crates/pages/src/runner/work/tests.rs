@@ -1038,3 +1038,17 @@ fn a_queue_asked_to_stop_resumes_nothing_and_ends_with_its_reason() {
         assert!(filed.contains("--file-own"), "{filed}");
     }
 }
+
+// Catches a queue in a project with no launcher of its own that ends unfiled.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn the_queue_s_end_runs_the_running_build_s_launcher_where_the_tree_has_none() {
+    let d = l7r_gate_core::ci::fixtures::scratch("work-kept");
+    put(&d.join("tree/scripts/gates/l7r-gate.sh"), "");
+    l7r_os::testkit::tools_elsewhere(&d.join("tree"), &d.join("kept"));
+    let got = end_gate(
+        Path::new("/t/tool/l7r-gate-rest"),
+        &d.join("tree").to_string_lossy(),
+    );
+    assert_eq!(got, d.join("kept/scripts/gates/l7r-gate.sh"));
+}

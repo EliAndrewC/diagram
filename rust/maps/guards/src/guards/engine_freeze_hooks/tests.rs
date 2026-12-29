@@ -15,10 +15,9 @@ struct World {
     sub: PathBuf,
 }
 
-// Has the tree at `at` the gate's launcher, by which it is known for this project's.
+// Has the tree at `at` the folder of the stages, by which it is known for this project's.
 fn project(at: &Path) {
-    std::fs::create_dir_all(at.join("scripts/gates")).unwrap();
-    std::fs::write(at.join("scripts/gates/l7r-gate.sh"), "").unwrap();
+    std::fs::create_dir_all(at.join(super::engine_edit::OURS)).unwrap();
 }
 
 fn world(tag: &str) -> World {

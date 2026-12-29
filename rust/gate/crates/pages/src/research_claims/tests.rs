@@ -199,11 +199,14 @@ fn the_sweep_releases_each_live_claim_of_a_closed_feature() {
         sweep(&top, &s, "d").unwrap(),
         "research-claims sweep: 0 release line(s) for 0 claim(s) of closed features"
     );
-    // a broken vocabulary, no gate of its own, or no feature directories at all: nothing is closed
+    // a broken vocabulary, no gate that serves it, or no feature directories at all: nothing is closed
     put(&top, ".tooling/affects.json", "{");
     assert!(settled_features(&top).is_empty());
     std::fs::remove_file(top.join(".tooling/affects.json")).unwrap();
-    std::fs::remove_file(top.join("scripts/gates/l7r-gate.sh")).unwrap();
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    l7r_os::testkit::tools_elsewhere(&top, &d.join("kept"));
+    assert_eq!(settled_features(&top).len(), 2, "the running build's gate");
+    l7r_text::env::unset("L7R_GATE_STARTED");
     assert!(settled_features(&top).is_empty());
     assert!(settled_features(&d.join("nothing")).is_empty());
 }

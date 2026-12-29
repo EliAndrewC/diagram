@@ -194,6 +194,18 @@ pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
     })
 }
 
+// [`ask_gate`] of the launcher that serves `tree` (`kept_build::launcher`): its own, else the running build's, which answers for it.
+#[must_use]
+pub fn ask_gate_of(dir: &Path, tree: &Path, args: &[&str], stdin: &str) -> Said {
+    gate_asked(&crate::kept_build::launcher(tree), args, |mut bash, all| {
+        crate::kept_build::serve(&mut bash, tree);
+        asked(bash, dir, all, stdin, stripped).unwrap_or(Said {
+            code: -1,
+            ..Said::default()
+        })
+    })
+}
+
 // [`ask_gate`] for a hook's query that a stale binary answers as well as a fresh one (`own-make`, `lock held`, `reviews ledger-owed`),
 // with no stdin, and neither passing nor keeping `GATE_FRESH`. Building a binary here instead would hold the hook behind a build slot
 // until its timeout killed it.
@@ -634,9 +646,9 @@ mod tests {
     use std::time::Duration;
 
     use super::{
-        ask, ask_gate, ask_gate_built, ask_gate_within, ask_git_private, ask_started, ask_within,
-        flock, flock_released, flock_within, gate_binary, stale, taken, within, within_by, Held,
-        UNBUILT,
+        ask, ask_gate, ask_gate_built, ask_gate_of, ask_gate_within, ask_git_private, ask_started,
+        ask_within, flock, flock_released, flock_within, gate_binary, stale, taken, within,
+        within_by, Held, UNBUILT,
     };
 
     // Catches a program that answers before it has read all its input, which would wait for its reader while we wait for it
@@ -944,6 +956,24 @@ mod tests {
             ask_gate(d.path(), Path::new("/no/such.sh"), &["plan"], "").code,
             127
         );
+    }
+
+    // A tree with no launcher is asked about through the running build's, told that tree; a call that cannot start answers -1.
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    #[test]
+    fn a_tree_s_question_goes_to_the_launcher_that_serves_it() {
+        let d = crate::tempdir::TempDir::new("ask-gate-of");
+        let tree = d.path().join("project");
+        std::fs::write(
+            stub_gate(d.path(), "project"),
+            "echo \"$L7R_PROJECT_TREE $1\"\n",
+        )
+        .unwrap();
+        crate::testkit::tools_elsewhere(&tree, &d.path().join("kept"));
+        let said = ask_gate_of(d.path(), &tree, &["plan"], "");
+        assert_eq!(said.out, format!("{} plan", tree.display()));
+        let nowhere = d.path().join("gone");
+        assert_eq!(ask_gate_of(&nowhere, &tree, &["plan"], "").code, -1);
     }
 
     // The bounded asker runs the launcher by bash and shares the kept binary's name both ways; a call killed at its limit answers -1, a

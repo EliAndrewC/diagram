@@ -84,7 +84,7 @@ pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Re
             diagnostics::picture_diff::main(rest, &raster::Host::current())
         }
         (Some("page-lit"), _) => {
-            diagnostics::page_lit::main(rest, &tree.join("scripts/gates/l7r-gate.sh"))
+            diagnostics::page_lit::main(rest, &l7r_os::kept_build::launcher(tree))
         }
         (Some("building-programs"), _) => programs::main(rest, tree),
         (Some("notes-census"), _) => census::main(rest),

@@ -295,6 +295,9 @@ fn the_launcher_runs_the_gate_script() {
         (true, "said ok x\nerr\n".to_owned())
     );
     assert!(!l.run(&["no".to_owned()]).0);
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    l7r_os::testkit::tools_elsewhere(&root, &root.join("kept"));
+    assert!(l.run(&["ok".to_owned()]).0, "the running build's");
 }
 
 // The real table: every row's reference is a live map in one of its folders, and every building-map tier the building types declare with a

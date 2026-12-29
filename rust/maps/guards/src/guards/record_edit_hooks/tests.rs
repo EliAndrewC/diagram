@@ -137,3 +137,22 @@ fn a_gate_that_fails_routes_nothing() {
     gate_ends(&root, 1, said);
     assert!(call(&e, &root, &root).is_empty());
 }
+
+// Catches an edit of the record that goes unrouted in a project with no launcher of its own.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_tree_with_no_launcher_has_its_route_from_the_running_build() {
+    l7r_os::log::quiet();
+    let root = dir("route-kept");
+    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
+    std::fs::write(root.join("scripts/gates/l7r-gate.sh"), "").unwrap();
+    l7r_os::testkit::tools_elsewhere(&root, &root.join("kept"));
+    gate(
+        &root.join("kept"),
+        r#"{"verdict": "refuse", "message": "no"}"#,
+    );
+    let page =
+        json!({"file_path": "/r/research/site/q/x.html", "old_string": "o", "new_string": "n"});
+    let e = event(Some(&root), "Edit", &page);
+    assert_eq!(call(&e, &root, &root).len(), 1);
+}

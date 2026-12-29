@@ -13,7 +13,7 @@ use l7r_check_rounds::checks::handle;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log;
 use l7r_os::session::Session;
-use l7r_os::tool::ask_gate;
+use l7r_os::tool::ask_gate_of;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -103,10 +103,9 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) 
     if mode == "pretool-bash" {
         return Vec::new();
     }
-    let gate = tree.join("scripts/gates/l7r-gate.sh");
-    let said = ask_gate(
+    let said = ask_gate_of(
         here,
-        &gate,
+        tree,
         &["record", "edit-route"],
         &event.input.to_string(),
     );

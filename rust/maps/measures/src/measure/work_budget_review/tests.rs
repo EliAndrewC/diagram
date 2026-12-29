@@ -443,3 +443,19 @@ fn an_accepted_sheet_over_its_accepted_figure_is_refused() {
     );
     assert_eq!(route(&within, "GATED").code, 0);
 }
+
+// Catches the push's count refused in a project with no launcher of its own.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_tree_with_no_launcher_is_counted_by_the_running_build() {
+    let root = world(
+        "wbr-kept",
+        &table(),
+        &comb(110),
+        &polder(),
+        &totals(90, 40, 30),
+    );
+    l7r_os::testkit::tools_elsewhere(&root, &root.join("kept"));
+    let got = route(&root, "GATED");
+    assert_eq!(got.code, 0, "{}", got.stderr);
+}

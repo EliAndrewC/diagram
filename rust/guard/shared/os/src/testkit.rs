@@ -33,6 +33,14 @@ pub fn launcher(script: &Path, says: impl Fn(&[&str]) -> Said + 'static) {
     LAUNCHERS.with_borrow_mut(|l| l.insert(script.to_path_buf(), Rc::new(says)));
 }
 
+// Moves the `scripts/` of `tree` into the kept build `build` and has this thread's programs started from that build, as in a project
+// that holds none: for a test that such a project is served.
+pub fn tools_elsewhere(tree: &Path, build: &Path) {
+    std::fs::create_dir_all(build).unwrap();
+    std::fs::rename(tree.join("scripts"), build.join("scripts")).unwrap();
+    l7r_text::env::set("L7R_GATE_STARTED", build.join("l7r-gate"));
+}
+
 // The launcher `script` is run again on this thread: for a test of how it is run.
 pub fn unlaunched(script: &Path) {
     LAUNCHERS.with_borrow_mut(|l| l.remove(script));

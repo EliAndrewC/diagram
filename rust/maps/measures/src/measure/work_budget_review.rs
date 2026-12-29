@@ -24,7 +24,6 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
-use std::process::Command;
 
 use serde_json::Value;
 
@@ -194,7 +193,7 @@ fn kept_or_run(
 
 // One counting run through the wrapper: `l7r-gate.sh rust hamlet --crate <crate>` with the counters on.
 fn wrapped(root: &Path, krate: &str, args: &str, envs: &[(&str, &str)]) -> Result<String, String> {
-    let done = Command::new(root.join("scripts/gates/l7r-gate.sh"))
+    let done = l7r_os::kept_build::start(root)
         .args(["rust", "hamlet", "--crate"])
         .arg(root.join(krate))
         .env("HAMLET_ARGS", args)

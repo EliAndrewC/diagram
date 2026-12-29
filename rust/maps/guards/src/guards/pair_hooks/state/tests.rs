@@ -300,3 +300,21 @@ fn a_landing_sets_the_rounds_back_under_a_pointer_kept_from_before_the_move() {
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
     assert_eq!(round_number(&dir, "u", "next"), 2);
 }
+
+// Catches a work tree of a project with no launcher of its own that reads as never green and has no engine key, or is answered for the
+// project's main checkout.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_tree_with_no_launcher_is_answered_for_by_the_running_build() {
+    let c = clone("kept");
+    let gates = c.join("scripts/gates");
+    std::fs::create_dir_all(&gates).unwrap();
+    std::fs::write(
+        gates.join("l7r-gate.sh"),
+        "echo KEY; [ \"$L7R_PROJECT_TREE\" = \"$PWD\" ]\n",
+    )
+    .unwrap();
+    l7r_os::testkit::tools_elsewhere(&c, &c.join("kept"));
+    assert_eq!(engine_key(&c), "KEY");
+    assert!(gate_green(&c, "KEY") && super::stamp_fresh(&c));
+}

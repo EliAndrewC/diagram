@@ -601,7 +601,7 @@ fn opening(line: &str) -> String {
 #[must_use]
 pub fn end_gate(exe: &Path, root: &str) -> PathBuf {
     if is_gate(exe) {
-        return Path::new(root).join("scripts/gates/l7r-gate.sh");
+        return l7r_os::kept_build::launcher(Path::new(root));
     }
     exe.to_path_buf()
 }
@@ -675,6 +675,7 @@ fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> (String, bool)
         .env_remove("L7R_GATE_FRESH")
         .env("L7R_GATE_TOOLS", "1")
         .stdin(Stdio::null());
+    l7r_os::kept_build::serve(&mut cmd, Path::new(&run.ctx.root));
     if end {
         // the queue's own filing, let through its mark
         cmd.env(

@@ -81,10 +81,9 @@ pub(crate) fn reviews(cx: &Ctx, args: &[&str]) -> l7r_os::tool::Said {
     gate(cx, &all)
 }
 
-// `l7r-gate <args>` from the guard's tree, its freshness walk shared with the process's other gate calls (`tool::ask_gate`).
+// `l7r-gate <args>` from the guard's tree, its freshness walk shared with the process's other gate calls (`tool::ask_gate_of`).
 pub(crate) fn gate(cx: &Ctx, args: &[&str]) -> l7r_os::tool::Said {
-    let script = cx.tree.join("scripts/gates/l7r-gate.sh");
-    l7r_os::tool::ask_gate(&cx.clone, &script, args, "")
+    l7r_os::tool::ask_gate_of(&cx.clone, &cx.tree, args, "")
 }
 
 // The tree the guard runs from: `L7R_GUARD_TREE`, which the wrapper and the suites' shim export, else `cwd`.

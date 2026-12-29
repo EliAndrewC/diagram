@@ -408,3 +408,24 @@ fn a_capped_stage_and_a_failing_footnote_are_refused() {
     let got = judge(&e, &Session::from_input(&e.input), &root, &root);
     assert!(refused(&got, "BLOCKED: "), "{got:?}");
 }
+
+// Catches a check let out before its task is decided in a project with no launcher of its own.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_tree_with_no_launcher_has_the_decision_asked_of_the_running_build() {
+    l7r_os::log::quiet();
+    let d = coordinator_at("decide-kept");
+    std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
+    std::fs::write(d.join("scripts/gates/l7r-gate.sh"), "").unwrap();
+    l7r_os::testkit::tools_elsewhere(&d, &d.join("kept"));
+    gate(&d.join("kept"), |words| match words[0] {
+        "plan" => says(1, "decide first: make decide F=9 T=T1"),
+        _ => says(0, ""),
+    });
+    let got = call(
+        &event("Agent", Some(&d), "record-format", "/x/MANIFEST.md"),
+        &d,
+        &d,
+    );
+    assert!(refused(&got, "decide first"), "{got:?}");
+}
