@@ -12,6 +12,7 @@
 //
 // A `for` loop's variable is read once for each of its first 20 words, so `for f in Makefile; do tee $f` writes the Makefile.
 
+use std::borrow::Cow;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -25,7 +26,9 @@ use l7r_text::shape::{
     blank_heredocs, shell_quoted_spans, DELIMITER, DELIMITER_END, HEREDOC_LINE, HEREDOC_OPENS,
 };
 pub(super) use l7r_tree_walk::tree::changes_files;
+use l7r_tree_walk::tree::program::commands::commands;
 pub(crate) use l7r_tree_walk::tree::program::{code, joined, program_names};
+use l7r_tree_walk::tree::walk_scripts;
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
@@ -343,6 +346,42 @@ pub(super) fn bodies(cmd: &str) -> Vec<Body> {
         }
     }
     out
+}
+
+// A program as Python receives it: one whose first quote is escaped stands in a shell's double quotes, which take the backslash.
+fn received(body: &str) -> Cow<'_, str> {
+    match body.find(['\'', '"']) {
+        Some(at) if body[..at].ends_with('\\') => ESCAPED.replace_all(body, "$1"),
+        _ => body.into(),
+    }
+}
+
+// PROCESS: GUARD_EDIT_STATES_REASON.shell_route
+// Whether `judge` takes the command, started in `here`, or one that a Python program in it runs (`os.system('sed -i s/a/b/ Makefile')`),
+// started where the program stands; `depth` counts the programs entered. A shell's body is entered for the programs it holds.
+pub(super) fn any_run(
+    cmd: &str,
+    here: &str,
+    depth: usize,
+    judge: &dyn Fn(&str, &str) -> bool,
+) -> bool {
+    if judge(cmd, here) {
+        return true;
+    }
+    if depth >= DEPTH || !cmd.contains("python") {
+        return false;
+    }
+    let home = std::env::var("HOME").unwrap_or_default();
+    let ran = walk_scripts(cmd, Some(here), "", &home).targets;
+    let inner = |run: &str, at: &str| any_run(run, at, depth + 1, judge);
+    ran.iter().any(|t| {
+        t.program.as_deref().is_some_and(|b| {
+            let at = t.path.as_deref().unwrap_or("/");
+            commands(&received(b)).iter().any(|run| inner(run, at))
+        })
+    }) || bodies(cmd)
+        .iter()
+        .any(|body| matches!(body, Body::Shell(text) if inner(text, here)))
 }
 
 // The command once for each of the first 20 words of each `for` loop, the loop's variable replaced by the word (`$f`, `${f}`, `"$f"`).

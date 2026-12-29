@@ -32,6 +32,7 @@ use l7r_text::regex::Lazy;
 use l7r_text::shape::triple_quoted_spans;
 
 mod argv;
+pub mod commands;
 mod joins;
 mod lands;
 mod parse;

@@ -837,6 +837,113 @@ fn a_held_file_a_subprocess_writes_is_written() {
     assert!(wrong.is_empty(), "{wrong:?}");
 }
 
+// Would catch: a held file written by a command that a Python program spells passed, since the file was no literal of its own (S2801); or
+// such a command that writes none refused.
+#[test]
+fn a_held_file_a_program_s_command_writes_is_written() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let d = guarded("by-command");
+    let here = d.to_str().unwrap();
+    let wrong: Vec<_> = [
+        ("os.system('sed -i s/a/b/ Makefile')", true),
+        (
+            "subprocess.run(['bash','-c','sed -i s/a/b/ Makefile'])",
+            true,
+        ),
+        ("subprocess.run('sed -i s/a/b/ Makefile', shell=True)", true),
+        ("subprocess.run(['rm','-r','scripts/make'])", true),
+        (
+            "subprocess.run(['cp','/tmp/rust.mk','-t','scripts/make'])",
+            true,
+        ),
+        (
+            "S='sed'\nsubprocess.run([S,'-i','s/a/b/','Makefile'])",
+            true,
+        ),
+        (
+            "subprocess.run([*pre,'sed','-i','s/a/b/','Makefile'])",
+            true,
+        ),
+        (
+            "def sh(c):\n    subprocess.run(c, shell=True)\nsh('rm -r scripts/make')",
+            true,
+        ),
+        (
+            "os.system(\"python3 -c \\\"open('Makefile','w')\\\"\")",
+            true,
+        ),
+        ("os.system('cat Makefile')", false),
+        ("os.system('cp Makefile /tmp/x')", false),
+        ("subprocess.run(['cp','Makefile',to])", false),
+        ("subprocess.run(['rm','-r','docs'])", false),
+        (
+            "subprocess.run('sed -i s/a/b/ Makefile', shell=True, cwd='/tmp/q')",
+            false,
+        ),
+        ("d = tempfile.mkdtemp()\nos.system(f'cp /tmp/x {d}/Makefile')", false),
+        ("d = tempfile.mkdtemp()\nos.system(f'echo x > {d}/Makefile')", false),
+        ("d = tempfile.mkdtemp()\nos.chdir(d)\nos.system('echo x > Makefile')", false),
+        ("d = tempfile.mkdtemp()\nsubprocess.run('git init && echo x > Makefile', shell=True, cwd=d)", false),
+        ("os.system('echo x > Makefile')\nos.chdir(tempfile.mkdtemp())", true),
+        ("os.chdir('docs')\nos.system('echo x > ../Makefile')", true),
+        ("r = os.path.join(tempfile.mkdtemp(), 'repo')\nos.system(f'echo x > {r}/Makefile')", false),
+        ("r = Path(tempfile.mkdtemp()) / 'repo'\nsubprocess.run('echo x > Makefile', shell=True, cwd=r)", false),
+        ("d = tempfile.mkdtemp()\nd = tempfile.mkdtemp()\nos.system(f'echo x > {d}/Makefile')", false),
+        ("print('sed -i s/a/b/ Makefile')", false),
+    ]
+    .iter()
+    .filter(|(body, writes)| {
+        let cmd = format!("python3 - <<'EOF'\nimport os, subprocess\n{body}\nEOF");
+        (classify_at(&cmd, here) == "guard-write") != *writes
+    })
+    .collect();
+    assert!(wrong.is_empty(), "{wrong:?}");
+    for (cmd, want) in [
+        (
+            "python3 -c \"import os; os.system('sed -i s/a/b/ Makefile')\"",
+            "guard-write",
+        ),
+        (
+            "bash -c 'python3 -c \"import os; os.system(\\\"rm -r scripts/make\\\")\"'",
+            "guard-write",
+        ),
+        (
+            "cd docs && python3 -c \"import os; os.system('sed -i s/a/b/ ../Makefile')\"",
+            "guard-write",
+        ),
+        (
+            "cd docs && python3 -c \"import os; os.system('rm a.md')\"",
+            "ok",
+        ),
+    ] {
+        assert_eq!(classify_at(cmd, here), want, "{cmd}");
+    }
+}
+
+// Would catch: a trailing comment passing a write of the Makefile that a Python program's command makes (S2801).
+#[test]
+fn no_comment_passes_a_makefile_a_program_s_command_writes() {
+    // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
+    let d = guarded("by-command-comment");
+    let refused = |run: &str| {
+        let cmd = format!("python3 -c \"import os; os.system('{run}')\" # GUARD_EDIT_OK: a reason of several words");
+        let input = json!({"tool_input": {"command": cmd}, "cwd": d.to_str().unwrap()});
+        let event = Event {
+            name: "PreToolUse".to_owned(),
+            input,
+        };
+        let ctx = Ctx {
+            tree: d.to_path_buf(),
+            here: d.to_path_buf(),
+        };
+        judge(&event, &Session::from_input(&event.input), &ctx)
+            .iter()
+            .any(|a| matches!(a, Answer::Refuse(text) if text.contains("no GUARD_EDIT_OK comment passes")))
+    };
+    assert!(refused("sed -i s/a/b/ Makefile"));
+    assert!(!refused("sed -i s/a/b/ .claude/settings.json"));
+}
+
 // A repository with two make pieces, a guard's source, a folder of no guard file and one git ignores, and beside it in scratch a copy of
 // each kind to put in.
 fn guarded(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {

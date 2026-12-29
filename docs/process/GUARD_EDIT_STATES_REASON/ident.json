@@ -72,6 +72,26 @@
         }
       }
     },
+    {
+      "kind": "looks",
+      "task": "S2801",
+      "rule": "shell_route",
+      "figures": {
+        "works": {
+          "by_hand": "the session: held guard files written since the landing by a command that a Python program runs, spelled as one string (os.system, shell=True, bash -c) or as an argv, by name or through a directory, with no reason given, read from the transcripts; above 0 is a miss. Count beside it those of a command the program computes, which no reading sees",
+          "no_command": "the guard log keeps a refusal and no write that passed; that is read from the command in the transcripts",
+          "ongoing": true
+        },
+        "unbroken": {
+          "by_hand": "the session: guard-write refusals since the landing of a Python program for a command it runs that writes no held file, listed by replay.py of measurements/2026-12-29/s2801-commands/; 0 of 3,130 on 2026-12-29, above 1 is a miss",
+          "no_command": "the guard log keeps a refusal and not whether it was right; that is read from the command in the transcripts"
+        },
+        "used": {
+          "by_hand": "the session: guard-write refusals since the landing of a Python program whose command writes a held file; 0 of 3,130 on 2026-12-29, below 1 says only that the case has not come",
+          "no_command": "the guard log keeps the command's refusal and not which reading refused it"
+        }
+      }
+    },
     {"kind": "looks", "task": "S2791", "rule": "shell_route", "figures": {"works": {"by_hand": "the session: guard-write refusals of fix builders since the landing whose command writes no held file, listed by refusals.py of measurements/2026-12-29/s2541-shell-refusals/, per builder; 0.007 before (4 of 588), above 0.02 is a miss", "no_command": "the guard log keeps a refusal and not whether it was right; that is read from the command in the transcripts"}, "unbroken": {"by_hand": "the session: held guard files written from a shell with no reason given since the landing, through one of S2791's mended readings (a subprocess's argv name, a path under /tmp, a lambda, git show, diff, a printed heredoc); above 0 is a miss", "no_command": "the guard log keeps a refusal and not whether it was right; that is read from the command in the transcripts", "ongoing": true}, "used": {"by_hand": "the session: commands in the builders' transcripts of the four mended shapes that passed; 4 of the replayed 123 on 2026-12-29, below 1 says only that the case has not come", "no_command": "the guard log keeps a refusal and not whether it was right; that is read from the command in the transcripts"}}}
   ],
   "enforcement": [

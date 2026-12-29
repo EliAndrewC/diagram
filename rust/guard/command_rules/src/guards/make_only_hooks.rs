@@ -200,7 +200,10 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
         return "guard-edit-ok".to_owned();
     }
     let holds = |f: &str| held(f) || (kept(cmd) && named(f));
-    if guard_write(cmd, &strip_quotes(&bare), here, 0) || reaches(cmd, here, &holds, 0) {
+    let writes = |run: &str, at: &str| {
+        guard_write(run, &strip_quotes(&strip_heredocs(run)), at, 0) || reaches(run, at, &holds, 0)
+    };
+    if interp::any_run(cmd, here, 0, &writes) {
         return "guard-write".to_owned();
     }
     "ok".to_owned()
@@ -524,7 +527,10 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
             // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
             // asked before the reason, so that a bare comment is not told to add one that is then refused
             let root = |f: &str| held(f) && project_makefile(f);
-            if writes_project_makefile(cmd, &start, 0) || reaches(cmd, &start, &root, 0) {
+            let writes = |run: &str, at: &str| {
+                writes_project_makefile(run, at, 0) || reaches(run, at, &root, 0)
+            };
+            if interp::any_run(cmd, &start, 0, &writes) {
                 fire("blocked", "root-makefile-comment");
                 return vec![Answer::Refuse(MAKEFILE_COMMENT.to_owned())];
             }
