@@ -357,6 +357,10 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
+      "name": "S2055"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
       "name": "S2146"
     },
     {
@@ -405,6 +409,10 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
+      "name": "S2626"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
       "name": "S2627"
     },
     {
@@ -414,6 +422,10 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
       "name": "S2764"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
+      "name": "532 T64"
     }
   ],
   "rules": [
