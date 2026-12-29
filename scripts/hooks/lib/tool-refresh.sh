@@ -135,8 +135,9 @@ tools_passes() {
 
 # PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 # tools_shell <clone> <sha> <directory>: develop's <sha>'s own scripts kept in <directory>, a kept build, for the hooks to run
-# (`scripts/hooks/l7r-hook`, and the guards by rust/guard/shared/base/src/kept_tree.rs): `scripts/`'s hooks, `gates` whole and container
-# setup, and the two files a guard reads. `main-checkout`, the path of the checkout they serve, is written last and only
+# (`scripts/hooks/l7r-hook`, and the guards by rust/guard/shared/base/src/kept_tree.rs): `scripts/` whole, the recipes of another
+# project starting its scripts from here (S2838), and
+# the two files a guard reads. `main-checkout`, the path of the checkout they serve, is written last and only
 # where they pass (`tools_shell_passes`). Where they do not, the last good build's scripts are kept in their place, and with none of
 # those either every hook runs the main checkout's copy. TOOLS_SHELL_WHY says what failed; the build itself is kept either way. A commit that holds no dispatcher (a suite's fixture) keeps none, and says nothing.
 tools_shell() {
@@ -146,7 +147,7 @@ tools_shell() {
   git -C "$clone" cat-file -e "$sha:scripts/hooks/l7r-kept.sh" 2>/dev/null || return 0
   main=$(git -C "$clone" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); main=${main%/.git}
   while IFS= read -r p; do paths+=("$p"); done < <(git -C "$clone" ls-tree --name-only "$sha" -- \
-    scripts/hooks scripts/container scripts/gates Makefile scripts/make research/blocked-domains.json 2>/dev/null)
+    scripts Makefile research/blocked-domains.json 2>/dev/null)
   if ! git -C "$clone" archive "$sha" -- "${paths[@]}" 9>&- | tar -x -C "$to" 9>&-; then TOOLS_SHELL_WHY="could not be copied"
   elif tools_shell_passes "$to"; then printf '%s\n' "$main" > "$to/main-checkout"; return 0
   fi
@@ -175,7 +176,7 @@ tools_shell_passes() {
   local at=$1 f ev try rc secs=${L7R_TOOLS_SHELL_SECS:-30}
   try=$(mktemp -d) || { TOOLS_SHELL_WHY="could not be tried"; return 1; }
   for f in l7r-hook l7r-kept.sh; do sh -n "$at/scripts/hooks/$f" 9>&- || TOOLS_SHELL_WHY="has a syntax error in scripts/hooks/$f"; done
-  for f in "$at"/scripts/hooks/*.sh "$at"/scripts/hooks/lib/*.sh "$at"/scripts/container/*.sh "$at"/scripts/gates/*.sh; do
+  for f in "$at"/scripts/*.sh "$at"/scripts/hooks/*.sh "$at"/scripts/hooks/lib/*.sh "$at"/scripts/container/*.sh "$at"/scripts/gates/*.sh; do
     [ -z "$TOOLS_SHELL_WHY" ] && [ -e "$f" ] || continue
     bash -n "$f" 9>&- || TOOLS_SHELL_WHY="has a syntax error in ${f#"$at"/}"
   done

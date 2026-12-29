@@ -47,9 +47,10 @@ fn holds(root: &Path, of: &str, commit: &str) -> bool {
     git(root, &["merge-base", "--is-ancestor", commit, of]).0
 }
 
-// `scripts/take-tip.sh <tip>` run in `root`: its words, or its refusal's.
+// `scripts/take-tip.sh <tip>`, the tools' where `root` holds none, run in `root`: its words, or its refusal's.
 fn take_tip(root: &Path, tip: &str) -> Result<String, String> {
-    let script = root.join("scripts/take-tip.sh");
+    let script = l7r_gate_core::program::scripts_for(root, std::env::current_exe().ok().as_deref())
+        .join("take-tip.sh");
     let out = l7r_os::spawn::output(Command::new(&script).arg(tip).current_dir(root))
         .map_err(|e| format!("{} did not run: {e}", script.display()))?;
     let said = format!(

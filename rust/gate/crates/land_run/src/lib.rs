@@ -681,11 +681,10 @@ fn raised(why: &str) -> Reply {
     }
 }
 
-// The gate tree's `scripts/`: `L7R_GATE_TREE`'s, which `l7r-gate.sh` sets, else the root's.
+// The gate tree's scripts (`L7R_GATE_TREE`, which `l7r-gate.sh` sets, else the root), or the tools' where it holds none.
 fn scripts_of(root: &Path) -> PathBuf {
-    std::env::var_os("L7R_GATE_TREE")
-        .map_or(root.to_path_buf(), PathBuf::from)
-        .join("scripts")
+    let tree = std::env::var_os("L7R_GATE_TREE").map_or(root.to_path_buf(), PathBuf::from);
+    l7r_gate_core::program::scripts_for(&tree, std::env::current_exe().ok().as_deref())
 }
 
 fn print_line(line: &str) {

@@ -208,3 +208,14 @@
   project it is told, as the hooks' dispatcher does.
 - **Rejected**: the callers of `sync-with-main.sh` and `take-tip.sh` with them: those scripts name the tree's launcher inside, and are S2861's.
 - **Reopens**: a script of ours that another project's lane, hand-in or builder does not start, or that answers for another tree.
+
+## A kept build holds all of the tools' scripts, and they find each other there (2026-12-29, S2838)
+
+- **Weighed**: a further attempt after F532.T33, F532.T39, S2834 and S2841, not enough because a kept build listed `scripts/`'s folders one by one and none of
+  their tests ran a top-level script from one: in a project with no tools, `make land`, `backup`, `land-tooling`, `state-push` and `state-restore` would have
+  ended with No such file.
+- **Taken**: `running_build_named`, unchanged: a kept build holds all of `scripts/` (1.3 MB, `du -sh scripts`, 2026-12-29), and a tree with no
+  `scripts/gates` is served the scripts kept beside the program or script that asks.
+- **Rejected**: the four scripts added to the list: the next top-level script would be left out the same way.
+- **Rejected**: the tools' scripts always, over the tree's own: in this repository a builder's tree tries its changes to them.
+- **Reopens**: a command of another project that looks for a tools' script in its own tree.

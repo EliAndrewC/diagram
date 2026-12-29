@@ -98,5 +98,18 @@ fn name(exe: &Path) -> String {
         .into_owned()
 }
 
+// The tools' `scripts/` a command for `tree` starts: the tree's own where it holds the gates, else those kept beside the running
+// program `exe` - another project's tree holds none (S2838). With neither, the tree's, so the failure names it.
+// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+#[must_use]
+pub fn scripts_for(tree: &Path, exe: Option<&Path>) -> PathBuf {
+    let own = tree.join("scripts");
+    let kept = exe.and_then(Path::parent).map(|d| d.join("scripts"));
+    match kept {
+        Some(kept) if !own.join("gates").is_dir() && kept.join("gates").is_dir() => kept,
+        _ => own,
+    }
+}
+
 #[cfg(test)]
 mod tests;

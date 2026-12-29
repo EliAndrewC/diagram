@@ -104,6 +104,10 @@
     {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamp_escape"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused"
     }
   ],
   "named_by": [
@@ -664,6 +668,10 @@
     {
       "file": "scripts/sync-with-main.sh",
       "rule": "PUSH_NEEDS_GREEN_GATE.stamp_escape"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "PUSH_NEEDS_GREEN_GATE.unstamped_refused"
     },
     {
       "file": "tests/hooks/test-parts.3.sh",

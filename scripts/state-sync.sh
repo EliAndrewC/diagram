@@ -106,7 +106,7 @@ else flock 9; fi
 
 case "$REMOTE" in https://*)
   export GIT_ASKPASS="$HERE/git-askpass-token.sh"
-  if [ -z "${GITHUB_TOKEN:-}" ]; then GITHUB_TOKEN=$(cd "$HERE/.." && scripts/gates/l7r-gate.sh github-token 2>/dev/null </dev/null || true); fi
+  if [ -z "${GITHUB_TOKEN:-}" ]; then GITHUB_TOKEN=$("$HERE/gates/l7r-gate.sh" github-token 2>/dev/null </dev/null || true); fi
   export GITHUB_TOKEN ;;
 esac
 export GIT_TERMINAL_PROMPT=0

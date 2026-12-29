@@ -42,6 +42,8 @@ trap lt_record EXIT
 tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.claude/workflows/*|CLAUDE.md|*/CLAUDE.md|Makefile|.claude/settings.json|docs/generated/make-targets.html|.tooling/logs/review-ledger|.tooling/logs/review-ledger/*|docs/process/[[:upper:]]*/*|rust/guard/guide/*|research/citation-rules.md|research/citation-rules/*|.gitignore|*/.gitignore) return 0 ;; *) return 1 ;; esac; }
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
+# the tools' scripts: the tree's own where it holds the gates, else those beside this one - another project's tree holds none (S2838)
+TS=scripts; [ -d "$ROOT/scripts/gates" ] || TS=${LT_GATE%/gates/l7r-gate.sh}
 # THE PATHS ARE THE LAYOUT RESOLVER'S (feature 463 T071, plan D2 and step 4's unit S0; `l7r-gate layout <name>`, asked in the tree):
 # the landing runs only in the COORDINATOR'S TREE - the registry's `/diagram/.worktrees/coordinator` (476 T56: the old shape's session
 # clone gone) - and never in the main checkout, the mirror; a builder's or the lane's tree is neither. Its log and steps live in the
@@ -85,7 +87,7 @@ fi
 # GUARD_EDIT_OK: feature 385 T72 (plan D92) - A PLAN REVIEW'S ROW IS WRITTEN HERE: its agent recorded the verdict with `make
 # plan-verdict`, so where it was recorded is known; 81 such rows were written by hand on 2026-10-18 and two landings refused for one.
 # Any other owed pass still refuses below, as before.
-( cd "$ROOT" && eval "${LAND_TOOLING_PLAN_ROWS:-scripts/gates/l7r-gate.sh reviews ledger-owed --write-plan-reviews --ledger .tooling/logs/review-ledger}" ) >&2 || :
+( cd "$ROOT" && eval "${LAND_TOOLING_PLAN_ROWS:-"$TS/gates/l7r-gate.sh" reviews ledger-owed --write-plan-reviews --ledger .tooling/logs/review-ledger}" ) >&2 || :
 if git -C "$ROOT" rev-parse -q --verify HEAD >/dev/null && [ -n "$(git -C "$ROOT" status --porcelain -- .tooling/logs/review-ledger 2>/dev/null)" ]; then  # T72: a fresh repo has no HEAD to diff
   git -C "$ROOT" add -- .tooling/logs/review-ledger  # a month file the write started is untracked (484 T04)
   git -C "$ROOT" commit -q -m "the plan reviews' ledger rows, written at landing (feature 385 T72)" -- .tooling/logs/review-ledger || die "the plan reviews' ledger rows could not be committed"
@@ -101,7 +103,7 @@ fi
 # worktree regenerates main's make-targets page, but the clone's own copy stayed stale, and the clone's next push refused it. So a
 # Makefile in FILES lands only with the clone's page current, and that page lands beside it.
 if grep -qxE 'Makefile|scripts/make/[^/]+\.mk' <<< "$(printf '%s\n' "$@")"; then
-  ( cd "$ROOT" && eval "${LAND_TOOLING_DOCS_CHECK:-scripts/gates/l7r-gate.sh make-docs . --check}" ) >/dev/null 2>&1 \
+  ( cd "$ROOT" && eval "${LAND_TOOLING_DOCS_CHECK:-"$TS/gates/l7r-gate.sh" make-docs . --check}" ) >/dev/null 2>&1 \
     || die "docs/generated/make-targets.html is stale against the clone's Makefile - run \`make docs\`, commit the page, and land again"
   if ! grep -qx 'docs/generated/make-targets.html' <<< "$(printf '%s\n' "$@")" && ! git -C "$ROOT" diff --quiet "$base" HEAD -- docs/generated/make-targets.html 2>/dev/null; then
     set -- "$@" docs/generated/make-targets.html
@@ -124,7 +126,7 @@ if [ -z "${LEDGER_ROWS_OK:-}" ]; then
   for f in $(git -C "$ROOT" ls-tree --name-only HEAD -- .tooling/logs/review-ledger/ 2>/dev/null); do
     case "${f##*/}" in 20*.md) git -C "$ROOT" show "HEAD:$f" ;; esac
   done > "$committed" 2>/dev/null || :
-  if ! ( cd "$ROOT" && eval "${LAND_TOOLING_LEDGER:-scripts/gates/l7r-gate.sh reviews ledger-owed --refuse --ledger}" "$committed" ) >&2; then
+  if ! ( cd "$ROOT" && eval "${LAND_TOOLING_LEDGER:-"$TS/gates/l7r-gate.sh" reviews ledger-owed --refuse --ledger}" "$committed" ) >&2; then
     rm -f "$committed"
     die "check passes owe ledger rows (above) - write them (make ledger-owed WRITE=\"<where you recorded what you did>\"), commit, and land again"
   fi
@@ -155,7 +157,7 @@ trap 'cleanup; lt_record' EXIT
 merge_main() {
   git -C "$ROOT" merge -q --no-edit origin/main >/dev/null 2>&1 && return 0
   # stopped on a feature's archive alone (two ticks' parts numbered alike): finished by the archive's rule (464 T133)
-  ( cd "$ROOT" && L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-archive ) && return 0
+  ( cd "$ROOT" && L7R_GATE_STALE_OK=1 "$TS/gates/l7r-gate.sh" land --merge-archive ) && return 0
   local own="" other="" f
   for f in $(git -C "$ROOT" diff --name-only --diff-filter=U); do
     case "$(git -C "$ROOT" log -1 --format=%s origin/main -- "$f")" in "Tooling from $(basename "$ROOT"),"*) own="$own $f" ;; *) other="$other $f" ;; esac
@@ -171,7 +173,8 @@ merge_main() {
 
 if ! git -C "$WT" apply --index "$patch" 2>/dev/null; then
   # GUARD_EDIT_OK: feature 385 T30 - never merged under a running gate (the round arbiter on red-gate@2026-10-18T12:36:36Z)
-  if [ -x "$ROOT/scripts/gates/l7r-gate.sh" ] && "$ROOT/scripts/gates/l7r-gate.sh" lock held "$(git -C "$ROOT" rev-parse --absolute-git-dir)"; then
+  local_gate=$ROOT/scripts/gates/l7r-gate.sh; [ "$TS" = scripts ] || local_gate=$TS/gates/l7r-gate.sh
+  if [ -x "$local_gate" ] && "$local_gate" lock held "$(git -C "$ROOT" rev-parse --absolute-git-dir)"; then
     die "FILES do not apply onto the latest main, and a gate is running in this clone - nothing is merged under it; run this again when it ends"
   fi
   if ! merge_main; then
@@ -257,7 +260,7 @@ if [ -n "$failed" ]; then
   tail -25 "$log" >&2
   die "the checks failed in the worktree (${failed# }; full log: $log) - fix in the clone, commit, run this again"
 fi
-push=${LAND_TOOLING_PUSH:-scripts/sync-with-main.sh done}
+push=${LAND_TOOLING_PUSH:-"$TS/sync-with-main.sh" done}
 # PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees
 # SYNC_BACKUP=off: the worktree is not a clone - its work is the clone's own commits, backed up at the clone's own stop. Backed
 # up under the fixed name backup/<clone>-tooling, a refused landing left a tip no later landing contained, and every one

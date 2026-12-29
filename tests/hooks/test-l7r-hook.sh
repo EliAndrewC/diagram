@@ -24,6 +24,7 @@ git init -q "$M"; git -C "$M" commit -q --allow-empty -m base
 git -C "$M" worktree add -q --detach "$C"
 mkdir -p "$C/scripts/gates" "$C/scripts/container" "$C/research"
 cp -r "$ROOT/scripts/hooks" "$C/scripts/"; cp "$ROOT/scripts/gates/l7r-gate.sh" "$C/scripts/gates/"
+cp "$ROOT"/scripts/{sync-with-main,land-tooling,state-sync,take-tip,git-askpass-token}.sh "$C/scripts/"
 echo "echo another" > "$C/scripts/gates/another.sh"
 printf '#!/bin/bash\necho "develop-setup $*"\n' > "$C/scripts/container/setup-dev-env.sh"
 echo 'all:' > "$C/Makefile"; mkdir -p "$C/scripts/make"; echo 'piece:' > "$C/scripts/make/x.mk"; echo '{}' > "$C/research/blocked-domains.json"
@@ -60,6 +61,8 @@ echo "1. the scripts are kept with the build, and a hook runs them"
 keep "$S1"; G="$TOOLS/good.$S1"
 is "tools_shell keeps them" "0|$M" "$KEPT|$(cat "$G/main-checkout" 2>/dev/null)"
 is "what a guard reads is there" "yes" "$([ -x "$G/scripts/hooks/lib/writer-alive.sh" ] && [ -x "$G/scripts/gates/l7r-gate.sh" ] && [ -e "$G/scripts/gates/another.sh" ] && [ -e "$G/Makefile" ] && [ -e "$G/scripts/make/x.mk" ] && [ -e "$G/research/blocked-domains.json" ] && echo yes)"
+# a project's own Makefile starts these from the running build, holding no scripts/ (S2838)
+is "...and the scripts the recipes start" "yes" "$(for f in sync-with-main land-tooling state-sync take-tip git-askpass-token; do [ -x "$G/scripts/$f.sh" ] || { echo "no $f"; exit; }; done; echo yes)"
 hook PreToolUse
 is "a hook's call: develop's guard, given the whole input and the main checkout as its tree" "develop PreToolUse|$IN|$M 0" "$OUT $RC"
 GUARD_RC=2 hook PreToolUse
@@ -264,6 +267,13 @@ is "...and a listed program, the same" "rust x" "$(own project rust/shop/stock x
 has "...one that is not kept, refused in words" "no l7r-shop-till is kept" "$(own project rust/shop/till x)"
 has "a program that is not kept is refused in words" "no l7r-browser is kept" "$(own browser x)"
 has "an engine that the project does not hold is refused in words" "so there is no engine '$engine' to build" "$(own "$engine" x)"
+# the scripts the recipes start, run from the running build in that project: each asks the kept gate, never a `scripts/` of the project's (S2838)
+git -C "$P" worktree add -q --detach "$P/.worktrees/t"; touch "$P/.worktrees/t/dirty"
+cp "$TOOLS/running/l7r-gate" "$TMP/gate.was"
+printf '#!/usr/bin/env bash\ncase "$1 $2" in "layout main-checkout") echo "%s" ;; *) echo "gate $*" ;; esac\n' "$P" > "$TOOLS/running/l7r-gate"
+OUT=$(cd "$P/.worktrees/t" && L7R_TOOLS_DIR="$TOOLS" L7R_PROJECT_TREE="$PWD" CLONE_GITHUB="$P" GITHUB_TOKEN=x timeout 60 "$TOOLS/running/scripts/sync-with-main.sh" done 2>&1)
+has "...its push asks the kept gate for unfinished work" "gate land --unfinished $P/.worktrees/t" "$OUT"
+cp "$TMP/gate.was" "$TOOLS/running/l7r-gate"
 rm -f "$TOOLS/running" "$TOOLS/running.before"
 
 echo "7. the setup: provisioned once for each copy of it, whichever copy a session runs"

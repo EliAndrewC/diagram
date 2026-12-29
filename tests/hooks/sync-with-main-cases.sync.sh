@@ -576,7 +576,7 @@ printf '%s %s %s\n' "\${L7R_GATE_STALE_OK:--}" "\${L7R_GATE_NO_BUILD:--}" "\$*" 
 exec "$real" "\$@"
 EOF
 # the recipe with where its scripts stand (S2834)
-{ grep '^TOOLS_AT ?= ' "$HERE/../../Makefile"; awk '/^pool-index-if-stale:/{p=1;print;next} p&&/^\t/{print;next} p{exit}' <(makefile_text "$HERE/../.."); } > "$c/Makefile"
+{ echo 'TOOLS_AT = $(CURDIR)'; awk '/^pool-index-if-stale:/{p=1;print;next} p&&/^\t/{print;next} p{exit}' <(makefile_text "$HERE/../.."); } > "$c/Makefile"  # the recipe starts the gate at TOOLS_AT (S2834)
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main ) && git -C "$D/main" fetch -q origin  # the ref as a push here leaves it
 OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --hook 2>&1)
 check "the hook's sync-in" 0 $?

@@ -1,4 +1,4 @@
-use super::{answering, answering_in, as_program, env, is_gate, real, LAND, MEASURE};
+use super::{answering, answering_in, as_program, env, is_gate, real, scripts_for, LAND, MEASURE};
 use std::path::Path;
 
 // A test takes nothing from the process it runs in, and code run as a program does; `started` is asked of the programs themselves,
@@ -60,4 +60,22 @@ fn the_live_form_takes_the_launcher_of_the_tree_it_was_started_from() {
     assert!(got.is_absolute() && got.ends_with("scripts/gates/l7r-gate.sh"));
     assert!(is_gate(Path::new("/x/l7r-gate-task (deleted)")));
     assert!(!is_gate(Path::new("/x/other")));
+}
+
+// Catches `make land` or `make procedure-take` looking for the tools' scripts in a project that holds none (No such file), and a tree
+// with its own gates losing them to the running build's.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_tree_with_no_gates_takes_the_scripts_kept_beside_the_program() {
+    let dir = std::env::temp_dir().join(format!("l7r-scripts-for-{}", std::process::id()));
+    let (tree, build) = (dir.join("project"), dir.join("build"));
+    let exe = build.join("l7r-gate");
+    std::fs::create_dir_all(tree.join("scripts/make")).unwrap();
+    assert_eq!(scripts_for(&tree, Some(&exe)), tree.join("scripts"));
+    std::fs::create_dir_all(build.join("scripts/gates")).unwrap();
+    assert_eq!(scripts_for(&tree, Some(&exe)), build.join("scripts"));
+    assert_eq!(scripts_for(&tree, None), tree.join("scripts"));
+    std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
+    assert_eq!(scripts_for(&tree, Some(&exe)), tree.join("scripts"));
+    std::fs::remove_dir_all(&dir).unwrap();
 }

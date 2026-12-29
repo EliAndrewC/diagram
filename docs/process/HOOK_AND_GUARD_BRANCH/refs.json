@@ -6,6 +6,10 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "rust/gate/crates/core/src/program.rs",
+      "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs",
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.failed_build_opens_repair"
     },
@@ -182,6 +186,7 @@
     "docs/process/reviewer-notes/part-15.md",
     "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs",
     "rust/gate/crates/cohort/src/push/tests.rs",
+    "rust/gate/crates/core/src/program.rs",
     "rust/gate/crates/core/src/program/tests.rs",
     "rust/gate/crates/land_base/src/backup/tests.rs",
     "rust/gate/crates/land_base/src/tools_look/tests.rs",
@@ -327,6 +332,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S2838"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S2841"
     },
     {
@@ -463,6 +472,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S2838"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S2841"
     },
     {
@@ -549,6 +562,10 @@
     },
     {
       "file": "rust/gate/crates/cohort/src/push/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/core/src/program.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
