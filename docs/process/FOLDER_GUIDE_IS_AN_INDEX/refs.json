@@ -23,6 +23,7 @@
     "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
     "docs/process/MAP_KINDS_NAMED_IN_WORDS/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "docs/process/for-other-projects.md",
     "map-data/CLAUDE.md",
     "rust/gate/CLAUDE.md"
   ],

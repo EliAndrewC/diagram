@@ -192,6 +192,7 @@
     "docs/process/audits/coordinator-wake-calls.md",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-4.md",
+    "docs/process/for-other-projects.md",
     "docs/process/iteration-loop.md",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",

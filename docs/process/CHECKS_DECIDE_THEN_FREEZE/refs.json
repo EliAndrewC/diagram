@@ -217,6 +217,7 @@
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-3.md",
     "docs/process/feature-work/part-4.md",
+    "docs/process/for-other-projects.md",
     "docs/process/process-decisions/part-7.md",
     "research/editing-the-record.md",
     "rust/gate/crates/arbiter/src/checks_door.rs",

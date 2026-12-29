@@ -128,6 +128,7 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/audits/builder-effort.md",
     "docs/process/audits/usage-log-sweep.md",
+    "docs/process/for-other-projects.md",
     "docs/process/measurement/part-2.md",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs",
     "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",

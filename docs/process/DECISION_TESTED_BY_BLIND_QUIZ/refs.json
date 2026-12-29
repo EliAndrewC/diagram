@@ -124,6 +124,7 @@
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/for-other-projects.md",
     "docs/process/procedures/process-decision-conversion.md",
     "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/blind.rs",

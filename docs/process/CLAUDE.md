@@ -2,7 +2,8 @@
 
 **Reading this from another project?** Some of what stands here is particular to this project, its maps or the one laptop it runs on: counts of
 builders and compile slots, memory, power, Rust's build. Much is not: what was tried, with its figures, on saving tokens, on where a task's time
-goes, and on reviews, in work done by Claude Code. Take the reasoning and measure again; the numbers are this machine's.
+goes, and on reviews, in work done by Claude Code. Take the reasoning and measure again; the numbers are this machine's. Start with
+[for-other-projects.md](for-other-projects.md): the findings that hold anywhere, each with its figure and how sure it is, and what not to copy.
 
 **Process decisions**
 

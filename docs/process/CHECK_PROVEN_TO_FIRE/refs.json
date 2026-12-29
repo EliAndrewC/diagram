@@ -70,6 +70,7 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
+    "docs/process/for-other-projects.md",
     "docs/process/map-work-checklist.md",
     "docs/process/question-lists/checks.md",
     "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",

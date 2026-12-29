@@ -103,6 +103,7 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-4.md",
+    "docs/process/for-other-projects.md",
     "docs/process/reviews/part-1.md",
     "rust/gate/crates/review_owed/src/reviews/prereq.rs",
     "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",

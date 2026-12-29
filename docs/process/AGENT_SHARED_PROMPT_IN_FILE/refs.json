@@ -150,6 +150,7 @@
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",
+    "docs/process/for-other-projects.md",
     "docs/process/process-decisions/part-8.md",
     "docs/process/question-lists/token-efficiency.md",
     "rust/gate/crates/lane_dispatch/src/dispatch.rs",

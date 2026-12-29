@@ -92,6 +92,7 @@
     "docs/process/audits/small-changes-on-sonnet.md",
     "docs/process/audits/sonnet-5-6-agents.md",
     "docs/process/feature-work/part-2.md",
+    "docs/process/for-other-projects.md",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
     "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
     "rust/gate/crates/checks/src/checks/documents/agent_models/set/tests.rs",
