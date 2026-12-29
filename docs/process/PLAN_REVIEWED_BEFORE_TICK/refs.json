@@ -607,10 +607,6 @@
   "names": [
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": ".claude/agents/escalation-check.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": ".claude/agents/spec-fidelity.md"
     },
     {
@@ -619,19 +615,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "docs/process/question-lists/measurements.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "docs/process/question-lists/reviews.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S18"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S152"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -640,10 +624,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S951"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1104"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -663,23 +643,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1450"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1495"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1517"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1835"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1836"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -688,10 +652,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1902"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1972"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -708,10 +668,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2016"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2037"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -755,42 +711,6 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2568"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2583"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2586"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2587"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2588"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2589"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2609"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2633"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "451 T84"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "461 T136"
     },
     {
@@ -800,10 +720,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "477 T311"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "477 T317"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -823,22 +739,6 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "494 T13"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "494 T73"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "497 T71"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "501 T32"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "503 T70"
     },
     {
@@ -848,18 +748,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "519 T21"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "527 T16"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "528 T73"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "528 T93"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1224,6 +1112,142 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/09.md",
       "name": "528 T58"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": ".claude/agents/escalation-check.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "docs/process/question-lists/measurements.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "docs/process/question-lists/reviews.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S152"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S1104"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S1227"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S1450"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S1495"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S1835"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S1972"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2037"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2117"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2568"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2583"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2586"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2587"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2588"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2589"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2592"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2633"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "S2645"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "451 T84"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "477 T311"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "477 T317"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "494 T13"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "494 T73"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "497 T71"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "501 T32"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "519 T21"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "527 T16"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "528 T73"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/10.md",
+      "name": "528 T93"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -3724,6 +3748,142 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2583-reviews-by-type/verdicts.py",
       "name": "S2583"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/grounds_kind.py",
+      "name": "S2588"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/pop.py",
+      "name": "S2588"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S1384"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2055"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2056"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2063"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2074"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2075"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2089"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2090"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2103"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2344"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2345"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2365"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2373"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2383"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2511"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2561"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2565"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2583"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2588"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2592"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2614"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2617"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2621"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2632"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2645"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "S2662"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/results.md",
+      "name": "532 T09"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2588-question-lists/sonnet.py",
+      "name": "S2588"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
