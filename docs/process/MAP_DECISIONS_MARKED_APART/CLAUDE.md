@@ -9,6 +9,8 @@ A mark tells the decisions about maps or their research from the tooling's, whic
 - `new_tie_refused`: a change adds no tie from a file of the tooling's to the map project - code built on its code, or a name of its folders,
   files or words - and no new code file that `.settings/split/` puts on no side. `make builder-checks` refuses both (`check split-ties`). A tie that
   stood may stay, move or be edited. What lands past the check is filed by the next `make pace` look, first in the queue.
+- `one_project_counted`: `make split-count` counts apart where the tooling's code takes it that there is one project: a path of this repository, its
+  git directory, a branch by name, a task's id with no project, or a pattern that reads such an id. `TIES=one-project` gives each its file and line. Nothing refuses a new one.
 
 Whoever writes the decision sets the mark by hand, by its main use. A mark missing is not refused, and there is no escape. Instead of
 leaving one wrong: add the field, or take it out. A new tie has no escape either. Instead: read the name from the project's settings (`.settings/project/names.toml`, by `rust/guard/shared/project`), move the code to

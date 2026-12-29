@@ -230,6 +230,27 @@
           "no_command": "a make target for the one count would be longer than the change"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T12",
+      "rule": "one_project_counted",
+      "past_cases": "caught 193 of 193, stopped 0 of 37",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: of 40 lines drawn at random from make split-count TIES=one-project, those in tests and those of a task id left out (shuf -n 40), how many are none of the four sorts; 1 of 40 on 2026-12-28, above 2 is a miss, minor; and lines that factory code gained since the last look with /diagram or refs/heads/ in code, by git log -p, that it does not list; 0 on 2026-12-28, above 0 is a miss, minor",
+          "no_command": "the program that would count them is the one judged"
+        },
+        "unbroken": {
+          "target": "split-count",
+          "figure": "([0-9]+)  files git tracks",
+          "below": 1
+        },
+        "used": {
+          "by_hand": "the look's reader: whether the amendment of specs/*/features/532-factory-own-project that files the rest of stage 3, or an open task of it, rests on one-project-estimate.md or on this count; 1 on 2026-12-28 (F532.T30, whose title asks for no place that assumes one project), 0 is a miss, minor",
+          "no_command": "whether a plan rests on a count is read in it"
+        }
+      }
     }
   ],
   "enforcement"

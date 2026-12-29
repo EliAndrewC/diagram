@@ -145,8 +145,8 @@ fn the_ties_are_counted_by_kind_and_printed_with_their_lines() {
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
         std::fs::write(at, text).unwrap();
     };
-    write("tools/a.rs", b"icing cakes/held.md\n// icing\n");
-    write("tools/tests.rs", b"icing\n");
+    write("tools/a.rs", b"icing cakes/held.md\n// icing\nT1 S2\n");
+    write("tools/tests.rs", b"icing T1\n");
     write("tools/logs/b.txt", b"icing\n");
     write("tools/packed", &[0xff, 0xfe]);
     write("cakes/held.md", b"tools/a.rs\n");
@@ -168,6 +168,13 @@ fn the_ties_are_counted_by_kind_and_printed_with_their_lines() {
       2      2      2       0      0      0  candidates: the map project's files naming the factory's, which may hold its rules or code
       0      0      0       0      0      0  needs: the map project's code built on factory code, not to be removed
       0      0      0       0      0      0  names: left out of the ties: this repository's own names in the factory's files, for one renaming
+      3      2      2       0      1      0  one-project: left out of the ties: places in factory code that take it there is one project
+one-project by sort, a path being one of `paths` too:
+      0 path, and 0 in tests
+      0 git directory, and 0 in tests
+      0 branch, and 0 in tests
+      2 task id, and 1 in tests
+      0 id pattern, and 0 in tests
 the candidates' files marked as holding factory matter: 1; not marked: 1
 files of either side that hold no text, not read for ties: 1
 ";

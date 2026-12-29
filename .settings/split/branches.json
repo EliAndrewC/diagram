@@ -1,0 +1,4 @@
+{
+  "branches": ["develop", "staging", "task/"],
+  "in full": ["main"]
+}

@@ -22,7 +22,7 @@ mod tied;
 use tied::Ties;
 
 const UNPLACED: &str = "unplaced";
-const USAGE: &str = "usage: make split-count [LIST=\"factory|map project|project settings|unplaced\" | TIES=\"dependencies|paths|words|documents|candidates|needs|names\"]\n";
+const USAGE: &str = "usage: make split-count [LIST=\"factory|map project|project settings|unplaced\" | TIES=\"dependencies|paths|words|documents|candidates|needs|names|one-project\"]\n";
 const TIES: &str = "--ties";
 // How many folders deep the unplaced are grouped: `specs/closed/features/` is one line, and no feature is a line of its own.
 // PROCESS: NONE

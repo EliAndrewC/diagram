@@ -56,6 +56,12 @@ pub struct Line {
 }
 
 impl Line {
+    // Whether a comment stands at `at`, in a test's file too.
+    #[must_use]
+    pub const fn comments(&self, at: usize) -> bool {
+        at >= self.comment
+    }
+
     #[must_use]
     pub const fn at(&self, at: usize) -> Place {
         match self.whole {

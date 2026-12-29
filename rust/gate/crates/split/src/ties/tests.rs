@@ -76,14 +76,17 @@ fn check(path: &str, text: &str, wanted: Wanted) {
 // Would catch a path's own words counted beside it, a name counted twice on a line, and the factory's own names taken for ties.
 #[test]
 fn factory_code_is_tied_by_the_paths_and_the_words_it_names() {
-    let text = "use tools::a;\nlet at = \"cakes/plum/\"; // cakes/plum/ and the icing\n// tools/a.rs, icing, Icing\npan.rs\n\"/bakery/tools/a.rs\" bakery_oven /bakery\n";
+    let text = "use tools::a;\nlet at = \"cakes/plum/\"; // cakes/plum/ and the icing\n// tools/a.rs, icing, Icing\npan.rs\n\"/bakery/tools/a.rs\" bakery_oven /bakery // /bakery/x T12\n";
     let wanted: Wanted = &[
         (2, Kind::Paths, "cakes/plum/", Place::Code),
         (2, Kind::Words, "icing", Place::Comment),
         (3, Kind::Words, "icing", Place::Comment),
         (5, Kind::Paths, "/bakery/tools/a.rs", Place::Code),
         (5, Kind::Paths, "/bakery", Place::Code),
+        (5, Kind::Paths, "/bakery/x", Place::Comment),
         (5, Kind::Names, "bakery", Place::Code),
+        (5, Kind::OneProject, "path /bakery/tools/a.rs", Place::Code),
+        (5, Kind::OneProject, "path /bakery", Place::Code),
     ];
     check("tools/a.rs", text, wanted);
     let wanted: Wanted = &[
@@ -192,4 +195,15 @@ fn a_tree_without_the_words_is_refused() {
     assert!(refused(tree.path()).contains("each heading"));
     std::fs::remove_file(&at).unwrap();
     assert!(refused(tree.path()).contains("words.json: "));
+}
+
+// Would catch a place told twice on a line, one in a comment of a test told, and a document or the other side's file told at all.
+// Asserts MAP_DECISIONS_MARKED_APART.one_project_counted.
+#[test]
+fn what_takes_it_that_there_is_one_project_is_told_in_factory_code_alone() {
+    let text = "say(\"T12 T12\"); // T13\n";
+    let wanted: Wanted = &[(1, Kind::OneProject, "task id T12", Place::Test)];
+    check("tools/tests.rs", text, wanted);
+    check("docs/process/OVENS_ARE_HOT/why.md", text, &[]);
+    check("cakes/plum.rs", text, &[]);
 }

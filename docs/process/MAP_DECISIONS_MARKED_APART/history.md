@@ -172,3 +172,15 @@
 - **Rejected**: the names compiled in from the file: one build of the tools must serve several projects.
 - **Rejected**: a default in the code where a key is missing: it would be the map project's name again.
 - **Reopens**: a guard or a command that lost a path the file names, or a key that only the maps could mean.
+
+## What takes it that there is one project is counted (2026-12-28, F532.T12)
+
+- **Weighed**: a first attempt. The nearest is F532.T03, which counted ties between the two sides and nothing that assumes a single project.
+- **Weighed**: which decision owns the count: this one, whose command it is, or an ident of its own.
+- **Rejected**: an ident of its own: the count reads the same files by the same command and is dropped with the ties once stage 3 is done.
+- **Taken**: `one_project_counted`, by the form of what is written, in code and not in comments. The branches stand in `.settings/split/branches.json`.
+- **Rejected**: the branches in `words.json`: an installed build older than the change refused the file, and with it every tree's check.
+- **Rejected**: a new place refused at `make builder-checks`: every id counts as bare until a form with a project is settled.
+- **Measurements**: `specs/*/features/532-factory-own-project/one-project-estimate.md`. Of 193 lines that a search apart from the program found with the path or the two branches' refs,
+  it told 192, and the last after a mend; of 37 lines where a branch's name is only a table's key it told none.
+- **Reopens**: a place of one of the five sorts found by hand and not listed, or over 2 of 40 listed that are none.

@@ -6,7 +6,7 @@ use std::path::Path;
 
 use crate::sides::{Lists, Matter, Side};
 use crate::ties::place::Place;
-use crate::ties::{Kind, Reader, Tie};
+use crate::ties::{single, Kind, Reader, Tie};
 
 // Every tie, each with its file, and how many files on either side hold no text to read.
 pub struct Ties<'t> {
@@ -85,6 +85,22 @@ impl<'t> Ties<'t> {
                 at(Place::Record),
                 kind.name(),
                 kind.what()
+            );
+        }
+        out.push_str("one-project by sort, a path being one of `paths` too:\n");
+        for sort in single::SORTS {
+            let of = |t: &&(&str, Tie)| {
+                t.1.name
+                    .strip_prefix(sort)
+                    .is_some_and(|n| n.starts_with(' '))
+            };
+            let all = self.of_kind(Kind::OneProject).filter(of);
+            let (tests, code): (Vec<_>, Vec<_>) = all.partition(|t| t.1.place == Place::Test);
+            let _ = writeln!(
+                out,
+                "{:>7} {sort}, and {} in tests",
+                code.len(),
+                tests.len()
             );
         }
         let files = self.files(Kind::Candidates);

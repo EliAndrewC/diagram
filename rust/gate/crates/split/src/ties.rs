@@ -10,6 +10,7 @@ pub mod code;
 pub mod modules;
 pub mod paths;
 pub mod place;
+pub mod single;
 pub mod words;
 
 use std::collections::BTreeSet;
@@ -19,6 +20,7 @@ use crate::source::Source;
 use modules::Modules;
 use paths::Paths;
 use place::{Line, Place, Places};
+use single::Single;
 use words::Words;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -31,6 +33,8 @@ pub enum Kind {
     Needs,
     // no tie: the repository's own names, told so that nobody forgets what is left out
     Names,
+    // no tie either: where the factory takes it that there is one project ([`single`])
+    OneProject,
 }
 
 impl Kind {
@@ -42,6 +46,7 @@ impl Kind {
         Self::Candidates,
         Self::Needs,
         Self::Names,
+        Self::OneProject,
     ];
 
     // The word that asks for the kind's own lines.
@@ -55,6 +60,7 @@ impl Kind {
             Self::Candidates => "candidates",
             Self::Needs => "needs",
             Self::Names => "names",
+            Self::OneProject => "one-project",
         }
     }
 
@@ -70,6 +76,7 @@ impl Kind {
             }
             Self::Needs => "the map project's code built on factory code, not to be removed",
             Self::Names => "left out of the ties: this repository's own names in the factory's files, for one renaming",
+            Self::OneProject => "left out of the ties: places in factory code that take it there is one project",
         }
     }
 
@@ -90,7 +97,7 @@ impl Kind {
                 path.ends_with("Cargo.toml") || path.ends_with(".rs")
             }
             Self::Documents => place::document(path),
-            Self::Paths | Self::Words => !place::document(path),
+            Self::Paths | Self::Words | Self::OneProject => !place::document(path),
             Self::Candidates | Self::Names => true,
         }
     }
@@ -124,6 +131,7 @@ pub struct Reader<'t> {
     words: Words,
     paths: Paths<'t>,
     modules: Modules,
+    single: Single,
     // the factory's process decisions, and the make targets of its make files
     decisions: BTreeSet<&'t str>,
     targets: BTreeSet<String>,
@@ -148,9 +156,13 @@ impl<'t> Reader<'t> {
             let name = p.strip_prefix(DECISIONS)?.strip_prefix('/')?;
             name.strip_suffix("/ident.json").filter(|_| factory(p))
         });
+        let words = Words::of(&text)?;
+        let at = format!("{DIR}/{}", single::FILE);
+        let branches = source.text(&at).unwrap_or_else(|| "{}".to_owned());
         Ok(Self {
             lists,
-            words: Words::of(&text)?,
+            single: Single::of(&branches).map_err(|e| format!("{at}: {e}"))?,
+            words,
             paths: Paths::of(tracked, lists),
             modules: Modules::of(source.clone(), tracked),
             decisions: decisions.collect(),
@@ -226,6 +238,9 @@ impl<'t> Reader<'t> {
                 None if names == Kind::Candidates => self.of_factory(line, &at),
                 None => self.of_map_project(line, &at, names, &built.spans),
             };
+            if names == Kind::Paths {
+                found.extend(self.one_project(line, &at));
+            }
             let on = built.on.into_iter();
             found.extend(on.map(|(file, from)| (depends, file, at.at(from))));
             out.extend(found.into_iter().map(|(kind, name, place)| Tie {
@@ -270,6 +285,15 @@ impl<'t> Reader<'t> {
         };
         out.extend(found.into_iter().map(tie));
         out
+    }
+
+    // Where `line`, but for its comment, takes it that there is one project, each sort and name once.
+    fn one_project(&self, line: &str, at: &Line) -> Vec<(Kind, String, Place)> {
+        let mut seen = BTreeSet::new();
+        let mut found = self.single.found(line, &self.words);
+        found.retain(|(from, name)| !at.comments(*from) && seen.insert(name.clone()));
+        let tie = |(from, name)| (Kind::OneProject, name, at.at(from));
+        found.into_iter().map(tie).collect()
     }
 
     // Where `line` names a folder or a file on `side`.

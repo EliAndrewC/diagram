@@ -50,6 +50,10 @@
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
     {
+      "file": "rust/gate/crates/split/src/ties/single.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.one_project_counted"
+    },
+    {
       "file": "rust/guard/shared/project/src/lib.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
@@ -108,6 +112,9 @@
     "rust/gate/crates/split/src/sides/tests.rs",
     "rust/gate/crates/split/src/ties/paths.rs",
     "rust/gate/crates/split/src/ties/paths/tests.rs",
+    "rust/gate/crates/split/src/ties/single.rs",
+    "rust/gate/crates/split/src/ties/single/tests.rs",
+    "rust/gate/crates/split/src/ties/tests.rs",
     "rust/guard/shared/project/src/lib.rs",
     "scripts/make/builder-checks.mk",
     "tests/hooks/test-makefile-layout.sh"
@@ -136,6 +143,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/split"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/split/branches.json"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -236,6 +247,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T11"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T12"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -423,6 +438,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T12"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T14"
     },
     {
@@ -432,6 +451,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T16"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T30"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-made-up-names/results.md",
@@ -674,6 +697,18 @@
     {
       "file": "rust/gate/crates/split/src/ties/paths/tests.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
+      "file": "rust/gate/crates/split/src/ties/single.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.one_project_counted"
+    },
+    {
+      "file": "rust/gate/crates/split/src/ties/single/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.one_project_counted"
+    },
+    {
+      "file": "rust/gate/crates/split/src/ties/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.one_project_counted"
     },
     {
       "file": "rust/guard/shared/project/src/lib.rs",

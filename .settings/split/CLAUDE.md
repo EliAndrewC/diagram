@@ -21,6 +21,8 @@ research tools too.
   names that a test makes up, that any program writes or that git reads. Such a name after a folder of the map project is a tie still.
   Under `own names` are `l7r` and `diagram`, the names of this repository: every crate bears the one, so they are no ties, and `TIES=names` tells
   them apart. Under `root` is the folder it stands in, `/diagram`: any path written out from there is a tie of the kind `paths`.
+- `branches.json` - the repository's branches, by which `TIES=one-project` tells one written out in the factory's code. One that ends in `/` begins many
+  names. Under `in full` are those whose bare name says other things too, told only as `refs/heads/main` or `origin/main`.
 
 `make builder-checks` refuses a tie of the kinds `dependencies`, `paths` and `words` that a change adds, and a new code file on no side (`check split-ties`), by
 these lists as the tree has them. It has no escape: take the name from the project's settings, or put a wrong side or word right here, with its reason, in the same change.
