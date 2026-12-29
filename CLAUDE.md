@@ -1,6 +1,6 @@
 # L7R Diagram - the settlement and building map generator
 
-<!-- container-mounts: ..:/host-l7r-repo .cargo-cache:/home/agent/.cache/l7r-cargo-target .tools-cache:/home/agent/.cache/l7r-tools ~/.local/share/diagram-private:/home/agent/.config/l7r -->
+<!-- container-mounts: ..:/host-l7r-repo .cargo-cache:/home/agent/.cache/l7r-cargo-target .tools-cache:/home/agent/.cache/l7r-tools ~/.local/share/diagram-private:/home/agent/.config/l7r /mnt/ext:/ext:rslave ../karo:/karo -->
 <!-- PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount -->
 
 This project makes the maps of the GM's L5R worldbuilding: settlement maps, and maps of buildings and compounds. This file holds
