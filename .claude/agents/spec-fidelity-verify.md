@@ -3,7 +3,7 @@ name: spec-fidelity-verify
 description: A later round of spec-fidelity (MODE 3): confirms each item of the previous verdict against the diff since it - routed here by review_round_hooks.rs, not dispatched by hand.
 tools: Read, Grep, Bash
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 ---
 
