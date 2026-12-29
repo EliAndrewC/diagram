@@ -1,6 +1,5 @@
 // A process change that owes no plan review, at its hand-in and its tick.
 
-use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::ci::fixtures::task_files;
 
 use super::super::{hand_in_refusal, refusal};
@@ -19,7 +18,10 @@ fn a_process_change_no_review_reads_is_held_until_its_rule_is_judged() {
         "{\"feature\": \"9001-x\", \"task\": \"T01\", \"utc\": \"2029-12-31T00:00:00Z\"}\n";
     std::fs::write(root.join(".git/task-starts.jsonl"), started).unwrap();
     let d = root.join("specs/open/features/9001-x");
-    l7r_os::testkit::knobs::write(&root, "{\"review-tier\": {\"state\": \"builder\"}}");
+    // every rule judged, whatever the task is numbered
+    let set =
+        "{\"review-tier\": {\"state\": \"builder\"}, \"rule-judged-one-in\": {\"state\": \"1\"}}";
+    l7r_os::testkit::knobs::write(&root, set);
     task_files(
         &d,
         "# Tasks\n\n- [ ] T01 [kind: local/tooling] [rule: changes A.one] x\n",

@@ -60,15 +60,6 @@ fn row_of(raw: &str) -> Result<Option<Map<String, Value>>, String> {
     }
 }
 
-// Every row of a JSON-lines file, each read by [`row_of`] before any is used.
-fn rows(path: &Path) -> Result<Vec<Map<String, Value>>, String> {
-    let mut out = Vec::new();
-    for raw in lines_of(path)? {
-        out.extend(row_of(&raw)?);
-    }
-    Ok(out)
-}
-
 fn kind(v: &Value) -> &'static str {
     match v {
         Value::Null => "NoneType",

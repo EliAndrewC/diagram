@@ -1,6 +1,6 @@
 // Plans and open tasks rolled over into parts are read whole by the tick, and each change is made in the part that holds it.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use l7r_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::put;
