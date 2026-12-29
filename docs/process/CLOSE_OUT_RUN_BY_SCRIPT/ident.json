@@ -50,11 +50,11 @@
     }
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/claims/src/claims/process/tests.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
-    {"tests": "rust/gate/crates/claims/src/claims/process/tests/converted.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
-    {"tests": "rust/gate/crates/claims/src/claims/process/tests/ident.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
-    {"tests": "rust/gate/crates/claims/src/claims/process/tests/layouts.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
-    {"tests": "rust/gate/crates/claims/src/claims/process/tests/summary.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
+    {"tests": "rust/gate/crates/process_claims/src/process/tests.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
+    {"tests": "rust/gate/crates/process_claims/src/process/tests/converted.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
+    {"tests": "rust/gate/crates/process_claims/src/process/tests/ident.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
+    {"tests": "rust/gate/crates/process_claims/src/process/tests/layouts.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
+    {"tests": "rust/gate/crates/process_claims/src/process/tests/summary.rs", "why": "how process claims are found, fingerprinted, bundled, triaged and recorded for every decision, not what a close-out sends to its judges"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs", "why": "which hand-in asks for a plan section, PLAN_REVIEWED_BEFORE_TICK's to state"},
     {"tests": "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs", "why": "the opening check's refusals of a verdict or a call it cannot read"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/of_ident.rs", "why": "how the check matches an ident's values and refuses a bad call"},

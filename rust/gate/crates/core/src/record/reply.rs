@@ -88,3 +88,6 @@ pub fn reply_text(path: &Path) -> Result<String, Fail> {
 pub fn reply_of(_root: &Path, path: &str) -> Result<String, Fail> {
     reply_text(Path::new(path))
 }
+
+#[cfg(test)]
+mod tests;

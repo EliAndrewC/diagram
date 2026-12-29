@@ -356,7 +356,7 @@ impl Source<'_> {
 
     // The Rust functions' changed exits, `new` the lines the delta adds.
     fn functions(&self, text: &str, new: &[usize], out: &mut Vec<Exit>) {
-        for (name, kind, first, last, ..) in l7r_gate_claims::claims::rust_items(text) {
+        for (name, kind, first, last, ..) in l7r_gate_process_claims::items::rust_items(text) {
             if kind != "function" && kind != "method" {
                 continue;
             }

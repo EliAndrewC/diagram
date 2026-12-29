@@ -27,7 +27,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_claims::claims::process::each::each;
+use l7r_gate_process_claims::process::each::each;
 use serde_json::{json, Value};
 
 use super::rules::Reference;
@@ -449,7 +449,7 @@ fn text(refs: &Value) -> String {
 
 // Whether `dir` holds the new layout's decision files, and none of the old.
 fn new_layout(dir: &Path) -> bool {
-    use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
+    use l7r_gate_process_claims::process::{NEW_LAYOUT, OLD_LAYOUT};
     NEW_LAYOUT.iter().all(|f| dir.join(f).exists())
         && !OLD_LAYOUT.iter().any(|f| dir.join(f).exists())
 }

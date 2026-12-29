@@ -82,10 +82,6 @@
       "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
     },
     {
-      "tests": "rust/gate/crates/claims/src/claims/reply/tests.rs",
-      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
-    },
-    {
       "tests": "rust/gate/crates/owed/src/record/leaves/tests.rs",
       "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
     },

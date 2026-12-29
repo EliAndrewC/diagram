@@ -1,6 +1,6 @@
 // The process claims' two files merged key by key from the three sides of a merge, as the carry's rules ask
 // (`rust/gate/crates/land_carry/src/carry/claims_rows.rs`): the index ([`super::INDEX`]) by [`index`], and the decision blocks its rows
-// were judged at ([`super::BLOCKS`]) by [`blocks`], after it. The research claims' index is merged by [`index`] too. A store of either
+// were judged at ([`super::BLOCKS`]) by [`blocks`], after it. The project's own claims index is merged by [`index`] too. A store of either
 // that is merged alone, with no merged index to read, is both sides' entries ([`stores`]). Two close-outs in flight add rows at neighboring keys, where git's text
 // merge stops though no row is in question. Each file is written by its own writer's text, so that nothing reads the merge as stale.
 
@@ -8,8 +8,8 @@ use std::cmp::Ordering;
 
 use serde_json::{Map, Value};
 
-use super::super::index::{field, index_text, is, map_of, store_text, Index};
 use super::cited;
+use crate::rows::{field, index_text, is, map_of, store_text, Index};
 
 // The index merged from its three sides' texts. A row only one side added, changed or removed is that side's, and one both changed alike
 // is taken. Of a row both changed differently, the side that leaves its claim owed wins ([`owing`]): a check run once too often costs a
@@ -71,7 +71,7 @@ fn owing<'a>(
         .ok_or((o, t))
 }
 
-// The day a row was last answered: the latest of its check's (`checked` in the process index, `date` in the research one) and its
+// The day a row was last answered: the latest of its check's (`checked` in the process index, `date` in the project's) and its
 // triage's; "" where it names none.
 fn day(row: &Value) -> &str {
     ["checked", "date", "triaged"]
@@ -83,7 +83,7 @@ fn day(row: &Value) -> &str {
 
 // Of two rows that each answer the claim, the later answer; of one day's two, ours, with the blocks both were judged at where both
 // judged one code ([`joined`]). `None` where one day gave two verdicts, since nothing says which stands. No check is lost by the choice:
-// a row holds the fingerprints of the code and the research it was judged at, so a claim that the merge moved past them reads as owed.
+// a row holds the fingerprints of the code and of what it cites as judged, so a claim that the merge moved past them reads as owed.
 fn later(ours: &Value, theirs: &Value) -> Option<Value> {
     match day(ours).cmp(day(theirs)) {
         Ordering::Greater => Some(ours.clone()),
@@ -95,7 +95,7 @@ fn later(ours: &Value, theirs: &Value) -> Option<Value> {
 }
 
 // `ours` with the blocks `theirs` was judged at added after its own, for each decision that both hold under one `ident` digest. A page
-// of the research index names a snapshot and lists no blocks, so its row is ours as it stands.
+// of the project's index names a snapshot and lists no blocks, so its row is ours as it stands.
 fn joined(ours: &Value, theirs: &Value) -> Value {
     let mut row = ours.clone();
     let pages = row.get_mut("pages").and_then(Value::as_object_mut);

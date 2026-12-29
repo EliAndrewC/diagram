@@ -42,6 +42,10 @@
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {
+      "file": "rust/gate/crates/process_claims/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
       "file": "rust/gate/crates/review_ledger/Cargo.toml",
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
     },
@@ -130,6 +134,7 @@
     "rust/gate/crates/comments/Cargo.toml",
     "rust/gate/crates/lane_flow/Cargo.toml",
     "rust/gate/crates/memory/Cargo.toml",
+    "rust/gate/crates/process_claims/Cargo.toml",
     "rust/gate/crates/review_ledger/Cargo.toml",
     "rust/gate/crates/review_owed/Cargo.toml",
     "rust/gate/src/lib.rs",
@@ -6092,6 +6097,14 @@
     },
     {
       "file": "rust/gate/crates/lane_flow/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/Cargo.toml",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {

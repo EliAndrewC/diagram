@@ -621,17 +621,3 @@ fn a_corrected_claim_s_finding_is_answered_or_owed_again() {
         [(key.to_owned(), super::super::drawn::DRAWN.to_owned())]
     );
 }
-
-// A block's curly quotation marks are written as themselves, so that the house-style check sees a quotation; escaped, a British word
-// inside one would be reported.
-#[test]
-fn the_store_keeps_a_block_s_quotation_marks() {
-    let dir = crate::checks::scratch("claims-store-quotes");
-    let path = dir.join("docs/process/claims-blocks.json");
-    let store: super::Store =
-        Map::from_iter([("ab12".to_owned(), json!("the “Centre Works” compiler"))]);
-    super::save_store(&path, &store).unwrap();
-    let text = std::fs::read_to_string(&path).unwrap();
-    assert_eq!(text, "{\n\"ab12\": \"the “Centre Works” compiler\"\n}\n");
-    assert_eq!(load_map(&path).unwrap(), store);
-}

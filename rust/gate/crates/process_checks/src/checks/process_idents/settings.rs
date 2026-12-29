@@ -41,8 +41,8 @@ use serde_json::{json, Value};
 
 use super::{cite, DIR};
 use crate::checks::git_text;
-use l7r_gate_claims::claims::process::each::each;
 use l7r_gate_core::word_origin::Search;
+use l7r_gate_process_claims::process::each::each;
 
 // The list of settings that stood uncited when the rule was first checked.
 pub const BASELINE: &str = super::checklist::BASELINE;
@@ -333,7 +333,7 @@ fn constants(
     let starts: Vec<usize> = std::iter::once(0)
         .chain(text.match_indices('\n').map(|(i, _)| i + 1))
         .collect();
-    for (qual, kind, here, last, _doc, body) in l7r_gate_claims::claims::rust_items(text) {
+    for (qual, kind, here, last, _doc, body) in l7r_gate_process_claims::items::rust_items(text) {
         let (first, last, qual) = (here + base, last + base, format!("{outer}{qual}"));
         if kind == "function" || kind == "method" {
             // a body-less declaration (`fn decl();`) has none to enter

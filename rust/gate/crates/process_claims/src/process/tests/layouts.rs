@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use super::{has, run, P, RESEARCH_INDEX};
-use crate::claims::tests::fixture_with;
-use crate::claims::units::{section_blocks, sha};
-use crate::record::testkit::put;
+use super::fixture_with;
+use super::{has, run, OTHER_INDEX, P};
+use crate::items::{section_blocks, sha};
+use crate::scratch::put;
 
 const CARD: &str =
     "# NEW_RULE - builders wait four minutes\n\nThe rule: builders wait four minutes.\n";
@@ -27,7 +27,7 @@ fn world(tag: &str) -> l7r_os::tempdir::TempDir {
             "docs/process/NEW_RULE/ident.json",
             "{\"label\": \"MEASURED\"}\n",
         );
-        put(root, "docs/generated/claims-index.json", RESEARCH_INDEX);
+        put(root, "docs/other/claims-index.json", OTHER_INDEX);
     })
 }
 

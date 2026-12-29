@@ -249,7 +249,7 @@ pub fn clean_boxes(root: &Path, sha: &str, unmerged: &[String]) -> Result<Vec<St
 
 // Whether `docs/process/<name>/` holds a new-layout ident's decision files, which a `refs.json` is regenerated from.
 pub fn new_layout(root: &Path, name: &str) -> bool {
-    use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
+    use l7r_gate_process_claims::process::{NEW_LAYOUT, OLD_LAYOUT};
     let dir = root
         .join(l7r_gate_process_checks::checks::process_idents::DIR)
         .join(name);

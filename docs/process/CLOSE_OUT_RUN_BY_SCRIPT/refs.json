@@ -74,14 +74,6 @@
       "citation": "<!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept -->"
     },
     {
-      "file": "rust/gate/crates/claims/src/claims/process.rs",
-      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/process.rs",
-      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/closing.rs",
       "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
     },
@@ -120,6 +112,14 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
       "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process.rs",
+      "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/close_out.rs",
@@ -353,9 +353,6 @@
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/procedures/verdict-apply.md",
     "docs/process/process-format.md",
-    "rust/gate/crates/claims/src/claims/process.rs",
-    "rust/gate/crates/claims/src/claims/process/tests/converted.rs",
-    "rust/gate/crates/claims/src/claims/process/tests/ident.rs",
     "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/closing.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
@@ -376,6 +373,9 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/of_ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs",
+    "rust/gate/crates/process_claims/src/process.rs",
+    "rust/gate/crates/process_claims/src/process/tests/converted.rs",
+    "rust/gate/crates/process_claims/src/process/tests/ident.rs",
     "rust/gate/crates/task_add/src/task_add/close_out.rs",
     "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
@@ -657,26 +657,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/claims/src/claims/process/tests.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/claims/src/claims/process/tests/converted.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/claims/src/claims/process/tests/ident.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/claims/src/claims/process/tests/layouts.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/claims/src/claims/process/tests/summary.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/closing.rs"
     },
     {
@@ -698,6 +678,26 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/process_claims/src/process/tests.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/process_claims/src/process/tests/converted.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/process_claims/src/process/tests/ident.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/process_claims/src/process/tests/layouts.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "rust/gate/crates/process_claims/src/process/tests/summary.rs"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
@@ -3378,22 +3378,6 @@
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept"
     },
     {
-      "file": "rust/gate/crates/claims/src/claims/process.rs",
-      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/process.rs",
-      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/process/tests/converted.rs",
-      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/process/tests/ident.rs",
-      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/closing.rs",
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task"
     },
@@ -3460,6 +3444,22 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/replaced.rs",
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_rules_kept"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process/tests/converted.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side"
+    },
+    {
+      "file": "rust/gate/crates/process_claims/src/process/tests/ident.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/close_out.rs",

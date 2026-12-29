@@ -1,0 +1,27 @@
+# The claims of process decisions (F532.T14, out of `l7r_gate_claims`, which keeps the claims of the project worked on):
+# `l7r-gate claims --kind process`, the citations' one reader, a Rust file's items, and what the two kinds of claim share - an index's
+# rows, a reply's lines, the command line. It builds on no code of the project the factory works on.
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
+[package]
+name = "l7r_gate_process_claims"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fancy-regex = { workspace = true }
+l7r_gate_comments = { path = "../comments" }
+l7r_gate_core = { path = "../core" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_hooks = { path = "../../../guard/shared/hooks" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+l7r_held_git = { path = "../../../guard/shared/held_git" }
+
+[lints]
+workspace = true

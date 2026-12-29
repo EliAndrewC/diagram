@@ -14,6 +14,7 @@ pub use l7r_gate_core::{codeid, logs, word_origin, Reply};
 pub use l7r_gate_pages as pages;
 pub use l7r_gate_plan::plan;
 pub use l7r_gate_plan_procedure::procedure;
+pub use l7r_gate_process_claims::process;
 pub use l7r_gate_record::record;
 pub use l7r_gate_registry as registry;
 pub use l7r_gate_reviews::reviews;
@@ -148,7 +149,13 @@ fn arm_records(verb: &str) -> Option<Arm> {
         "open-features" => |a| open_features::cli(a, Path::new(".")),
         "close-check" => |a| close_check::cli(a, claims::impl_check::missing_each),
         "impl-check" => |a| claims::impl_check::cli(a, &top()),
-        "claims" => |a| claims::cli(a),
+        "claims" => |a| {
+            if process::asked(a) {
+                process::cli(a)
+            } else {
+                claims::cli(a)
+            }
+        },
         "tunables" => |a| claims::tunables_cli(a),
         "research-backlog" => |a| claims::backlog::backlog_cli(a),
         _ => return None,

@@ -11,7 +11,7 @@ reply: `make claims-*`, `make impl-check`, `make research-backlog`, `make tunabl
 | `grammar.rs`, `labels.rs`, `item_labels.rs` | how a claim is written; a label at odds with its own words, or with the page's tag |
 | `units.rs`, `scope.rs` | which files and items are read for claims |
 | `index.rs` | why a claim is owed a check, or is not: the rows and their fingerprints |
-| `saved.rs` | the index written: which rows a write drops, and which it keeps because this tool could not read their file |
+| `saved.rs` | the research index written |
 | `reads.rs`, `drawn.rs`, `counters.rs` | a claim owed because a constant it reads moved, or the code that draws a section; one cleared because only work counters were added |
 | `triage.rs`, `triage/kept.rs` | the cheap first look at what a page's edit touches |
 | `bundle.rs`, `context.rs` | what the checking agent is given |
@@ -21,4 +21,6 @@ reply: `make claims-*`, `make impl-check`, `make research-backlog`, `make tunabl
 | `own_units.rs` | the units of a few files alone, as the whole walk reads them, for `owed_in.rs` |
 | `stale.rs`, `tunables.rs`, `backlog.rs` | a page that states an old figure; numbers no source gives; decisions not yet researched |
 | `impl_check.rs` | `make impl-check`, and the closing check's question |
-| `process.rs`, `process/` | the same machinery over `PROCESS:` citations (`KIND=process`), its rows in `docs/process/claims-index.json` |
+
+The claims of process decisions (`KIND=process`) are [`process_claims`](../process_claims/CLAUDE.md)', and so is what both kinds share: a
+Rust file's items, an index's rows, a reply's lines, the command line.

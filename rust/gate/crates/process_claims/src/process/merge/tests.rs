@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 
 use super::{blocks, index, stores};
-use crate::claims::index::{index_text, store_text};
+use crate::rows::{index_text, store_text};
 
 fn text(rows: &Value) -> String {
     index_text(rows.as_object().unwrap())
@@ -116,7 +116,7 @@ fn of_one_days_two_answers_ours_stands_with_the_blocks_both_judged_of_one_code()
     ] {
         assert_eq!(merged(other), Ok(ours.clone()));
     }
-    // the research index's rows: a page is its snapshot's digest
+    // the project's index: a page is its snapshot's digest
     let page = |digest: &str| json!({"date": "2026-12-15", "pages": {"p.html": digest}});
     assert_eq!(one([was, page("a"), page("b")]), Ok(page("a")));
 }

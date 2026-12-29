@@ -50,7 +50,7 @@ fn own(dir: &Path, base: &Path, into: &mut BTreeSet<Task>) {
 pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
     let mut found = BTreeSet::new();
     // read as the process claims and `check process-idents` read them: bare or in backticks, alone, in a list or with a rule
-    let citing: BTreeSet<String> = l7r_gate_claims::claims::process::cite::read(root)
+    let citing: BTreeSet<String> = l7r_gate_process_claims::process::cite::read(root)
         .into_iter()
         .filter(|c| c.names.iter().any(|n| n == ident))
         .map(|c| c.path)

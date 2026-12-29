@@ -26,7 +26,6 @@
 {"file":"rust/gate/crates/claims/src/claims/tunables.rs","name":"TRIVIAL","kind":"rust","init":"[ 0.0, 1.0, 2.0, 3.0, 4.0, 10.0, 100.0, 90.0, 180.0, 360.0, 255.0, 0.5, ]"}
 {"file":"rust/gate/crates/claims/src/claims/units.rs","name":"TOKENIZED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/gate/crates/claims/src/claims/units.rs","name":"SOURCE_READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
-{"file":"rust/gate/crates/claims/src/claims/units.rs","name":"ITEM_ASKED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/gate/crates/cohort/src/cohort/seeds.rs","name":"PINNED","kind":"rust","init":"901..907"}
 {"file":"rust/gate/crates/cohort/src/cohort/seeds.rs","name":"FRESH_BASE","kind":"rust","init":"10_000"}
 {"file":"rust/gate/crates/cohort/src/push.rs","name":"OWN_LINE","kind":"rust","init":"240"}
@@ -40,7 +39,6 @@
 {"file":"rust/gate/crates/land/src/land/memory.rs","name":"GATE_RESERVE_MB","kind":"rust","init":"3500"}
 {"file":"rust/gate/crates/land/src/land/memory.rs","name":"ROLL_MB","kind":"rust","init":"500"}
 {"file":"rust/gate/crates/land/src/land/memory.rs","name":"GATE_WORKERS","kind":"rust","init":"6"}
-{"file":"rust/gate/crates/land/src/land/memory.rs","name":"MEMWATCH_FRESH_S","kind":"rust","init":"900.0"}
 {"file":"rust/gate/crates/land/src/land/stop.rs","name":"IGNORE","kind":"rust","init":"1"}
 {"file":"rust/gate/crates/land/src/land/stop.rs","name":"STOP_WAIT","kind":"rust","init":"std::time::Duration::from_secs(10)"}
 {"file":"rust/gate/crates/land/src/land/take_main.rs","name":"TAKE_TRIES","kind":"rust","init":"3"}

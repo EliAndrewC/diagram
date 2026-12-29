@@ -15,6 +15,7 @@ l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_owed = { path = "../owed" }
 l7r_gate_plan = { path = "../plan" }
+l7r_gate_process_claims = { path = "../process_claims" }
 l7r_gate_research = { path = "../research" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_tree = { path = "../tree" }
@@ -24,7 +25,6 @@ l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
 l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
-l7r_hooks = { path = "../../../guard/shared/hooks" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

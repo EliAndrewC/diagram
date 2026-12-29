@@ -138,6 +138,10 @@ fn the_doors_read_stdin_to_its_end() {
         .contains("the cases file is required"));
     assert_eq!(ask(&["impl-check"]).code, 2);
     assert_eq!(ask(&["claims"]).code, 2);
+    // the process claims' command is their own crate's: it knows no `gate`
+    assert!(ask(&["claims", "gate", "--kind", "process"])
+        .stderr
+        .contains("invalid choice: 'gate'"));
     assert_eq!(ask(&["tunables", "--bogus"]).code, 2);
     assert_eq!(ask(&["research-backlog", "--bogus"]).code, 2);
     assert!(ask(&["pool"]).stderr.starts_with("usage: pool index"));

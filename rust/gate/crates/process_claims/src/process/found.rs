@@ -1,6 +1,6 @@
 // The process claims as the tree holds them now: each `PROCESS:` citation that `cite` reads, a claim of the unit it sits in,
 // fingerprinted on that unit's text (`code`) and on each cited ident's `ident.json` and decision blocks - `decision.md`'s, or
-// `CLAUDE.md`'s then `why.md`'s - (`pages`, `research`), as a research claim is on its unit and its cited pages.
+// `CLAUDE.md`'s then `why.md`'s - (`pages`), as a claim of the project's own is on its unit and its cited pages.
 //
 // Its unit goes by the file's kind. In Rust it is the item (`units::items`) whose lines, with the comments and attributes directly
 // above it, hold the citation, else the whole file (a module header's citation). In Markdown it is the section under the nearest heading
@@ -12,7 +12,7 @@ use std::path::Path;
 use serde_json::{json, Map, Value};
 
 use super::cite;
-use crate::claims::units::{items, section_blocks, sha};
+use crate::items::{items, section_blocks, sha};
 
 // The two words that stand in an ident's place.
 pub const WORDS: [&str; 2] = ["GUESS", "NONE"];
@@ -35,7 +35,6 @@ pub struct Claim {
     pub code: String,
     // IDENT -> {"blocks": [its decision blocks' digests], "ident": its `ident.json`'s digest}.
     pub pages: Map<String, Value>,
-    pub research: String,
 }
 
 impl Claim {
@@ -162,8 +161,8 @@ fn rule_target(line: &str) -> Option<&str> {
     (!assigns).then(|| head.split_whitespace().next()).flatten()
 }
 
-// The pages of a claim citing `names` at `root`, and their digest.
-fn pages(root: &Path, names: &[String]) -> (Map<String, Value>, String) {
+// The pages of a claim citing `names` at `root`, each with its files' digests.
+fn pages(root: &Path, names: &[String]) -> Map<String, Value> {
     let mut out = Map::new();
     for n in names.iter().filter(|n| !WORDS.contains(&n.as_str())) {
         let digests: Vec<String> = decision_blocks(root, n)
@@ -175,8 +174,7 @@ fn pages(root: &Path, names: &[String]) -> (Map<String, Value>, String) {
             json!({"blocks": digests, "ident": sha(&ident_json(root, n))}),
         );
     }
-    let research = sha(&Value::Object(out.clone()).to_string());
-    (out, research)
+    out
 }
 
 // The claims of one file's text at `path`, read at `root`.
@@ -199,7 +197,7 @@ pub fn of_file(root: &Path, path: &str, text: &str) -> Vec<Claim> {
         } else {
             format!("{base}@{}", n + 1)
         };
-        let (pages, research) = pages(root, &c.names);
+        let pages = pages(root, &c.names);
         out.push(Claim {
             key,
             path: path.to_owned(),
@@ -211,7 +209,6 @@ pub fn of_file(root: &Path, path: &str, text: &str) -> Vec<Claim> {
             code: sha(&body),
             text: body,
             pages,
-            research,
         });
     }
     out

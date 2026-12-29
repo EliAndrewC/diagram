@@ -2,16 +2,16 @@
 // what it cites - its ident's `decision.md` (or `CLAUDE.md` and `why.md`) and `ident.json` - moved since its last verdict. The claims
 // verbs run them with `--kind process` (`make claims-owed KIND=process`, and `claims-triage`, `claims-triaged`, `claims-bundle`,
 // `claims-checked`, `claims-report` the same). The rows are kept in an index of their own, `docs/process/claims-index.json`, in the
-// research index's form and written by the same code (`index::save_index`, `triage::record_triage`), so no process round touches the
-// research index; the decision blocks a triage shows as removed are kept beside it, in `docs/process/claims-blocks.json`.
+// form of the project's own claims index and written by the same code (`rows::save_index`, `triage::record_triage`), so no process round touches the
+// project's index; the decision blocks a triage shows as removed are kept beside it, in `docs/process/claims-blocks.json`.
 //
-// The research claims' machinery is used wherever it fits. What is left out, and why:
+// The machinery of the project's own claims is used wherever it fits. What is left out, and why:
 //
 // - the triage skip of 3 claims or fewer (`TRIAGE_SKIP_MAX`): process claims are few, so it would send every decision edit to a full
 //   check and the triage would never run;
 // - the flight marks and the landing's wait: no landing waits on a process claim;
 // - `NEEDS-RESEARCH` and `UNCLAIMED`, both refused: a decision rests on a measurement or a ruling, its label says where it has none,
-//   and an uncited item is another check's to name;
+//   and an item with no citation is another check's to name;
 // - the notes kept in a feature (`noted.jsonl`), the hold on "the pages are silent", the carry and the known drifts: the findings here
 //   only report;
 // - a module's inherited claims, the code triage and the rekey and refingerprint migrations: a unit that moved is owed a fresh check.
@@ -21,13 +21,14 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-use super::commands::{default_out, path_text, Out};
-use super::index::{field, load_map, save_index, save_store, Index};
-use super::reply::{bare, parse_reply, VERDICT};
-use super::saved::keep_unread;
-use super::triage::{read_reply, record_triage, refused, FIX_FORM};
-use crate::record::args::Parsed;
+use crate::record::args::{Parsed, Spec};
 use crate::record::repo::Fail;
+use crate::reply::{bare, parse_reply, VERDICT};
+use crate::rows::{field, load_map, save_index, save_store, Index};
+use crate::saved::keep_unread;
+use crate::triage::{read_reply, record_triage, refused, FIX_FORM};
+use crate::verbs::{answer, default_out, path_text, Out, Verbs};
+use crate::Reply;
 
 mod bundles;
 pub mod cite;
@@ -38,7 +39,7 @@ mod owed;
 
 // Where the idents' directories live, and the process claims' records beside them.
 pub const DIR: &str = "docs/process";
-// The process claims' index, of the research index's form.
+// The process claims' index, of the form of the project's own claims index.
 pub const INDEX: &str = "docs/process/claims-index.json";
 // The decision blocks the index's rows were judged at, by digest: what a triage shows as removed.
 pub const BLOCKS: &str = "docs/process/claims-blocks.json";
@@ -64,19 +65,58 @@ pub fn decision_files(dir: &Path) -> &'static [&'static str] {
 // The verdicts a process claim takes: `NEEDS-RESEARCH` and `UNCLAIMED` are not among them.
 pub const VERDICTS: [&str; 4] = ["IN-STEP", "DRIFTED", "MISLABELED", "CANNOT-TELL"];
 
-// Whether `p` asks for the process claims (`--kind process`); another kind refused.
-//
-// # Errors
-//
-// A `--kind` neither `research` nor `process`: the usage line naming the two.
-pub fn asked(p: &Parsed) -> Result<bool, String> {
-    match p.text("--kind", "research") {
-        "research" => Ok(false),
-        "process" => Ok(true),
-        other => Err(format!(
-            "argument --kind: invalid choice: '{other}' (choose from 'research', 'process')"
-        )),
-    }
+// Whether the words of a `l7r-gate claims` call ask for the process claims (`--kind process`).
+#[must_use]
+pub fn asked(args: &[String]) -> bool {
+    args.iter().any(|a| a == "--kind=process")
+        || args
+            .windows(2)
+            .any(|w| w[0] == "--kind" && w[1] == "process")
+}
+
+// The flags each command takes, and those it requires.
+fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
+    let v = Spec::value;
+    let (mut taken, required): (Vec<Spec>, &'static [&'static str]) = match cmd {
+        "owed" => (Vec::new(), &[]),
+        "triage" => (vec![v("--out"), v("--ident")], &[]),
+        "triaged" => (vec![v("--bundle"), v("--reply")], &["--bundle", "--reply"]),
+        // the make target hands on `F=` and `REASON=` where they are given: no process claim reads them
+        "bundle" => (
+            vec![
+                Spec::flag("--owed"),
+                v("--units"),
+                v("--ident"),
+                v("--old"),
+                v("--out"),
+                v("--reason"),
+                v("--feature"),
+            ],
+            &[],
+        ),
+        "record" => (
+            vec![v("--bundle"), v("--reply"), v("--feature")],
+            &["--bundle", "--reply"],
+        ),
+        "report" => (vec![Spec::flag("--all")], &[]),
+        _ => return None,
+    };
+    taken.push(v("--kind"));
+    Some((taken, required))
+}
+
+// `l7r-gate claims [--root DIR] <command> --kind process [...]`.
+#[must_use]
+pub fn cli(args: &[String]) -> Reply {
+    answer(
+        args,
+        &Verbs {
+            start: &|_| (),
+            specs: &specs,
+            refused: &|_| None,
+            body: &run,
+        },
+    )
 }
 
 struct World {
@@ -114,7 +154,7 @@ impl World {
         self.index
             .retain(|k, _| self.claims.iter().any(|c| &c.key == k));
         let found = self.claims.iter().map(|c| c.path.as_str()).collect();
-        keep_unread(root, &found, &was, &mut self.index, MARK, o)?;
+        keep_unread(root, &found, &was, &mut self.index, MARK, &[], o)?;
         if let Some(b) = blocks.and_then(Value::as_object) {
             self.store.extend(b.clone());
         }
@@ -146,12 +186,12 @@ fn out_dir(root: &Path, p: &Parsed, name: &str) -> PathBuf {
     }
 }
 
-// `l7r-gate claims <cmd> --kind process ...`.
+// The body of `l7r-gate claims <cmd> --kind process ...`.
 //
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
-pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail> {
+fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail> {
     let mut w = World::read(root)?;
     match cmd {
         "owed" => {
@@ -232,6 +272,7 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
                 &reply,
                 &crate::record::bundle::today(),
                 &[],
+                &["pages", "code"],
             );
             w.index = index;
             w.save(root, data.get("blocks"), o)?;
@@ -389,7 +430,7 @@ const OFF_BUNDLE: &str = "not a claim of this bundle";
 // PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.old_decision_names_the_side
 fn line_refused(line: &str, units: &Map<String, Value>, grounded: bool) -> String {
     if line.starts_with("UNCLAIMED ") {
-        return "UNCLAIMED is no process verdict: an uncited item is the settings rule's (plan D14)".to_owned();
+        return "UNCLAIMED is no process verdict: an item with no citation is the settings rule's (plan D14)".to_owned();
     }
     let Some(m) = VERDICT.captures(line).ok().flatten() else {
         return "no verdict it can read".to_owned();
@@ -457,7 +498,7 @@ fn record(root: &Path, w: &mut World, p: &Parsed, o: &mut Out) -> Result<i32, Fa
         let fp = &units[key.as_str()];
         w.index.insert(
             (*key).clone(),
-            json!({"claim": fp["claim"], "code": fp["code"], "research": fp["research"], "pages": fp["pages"], "verdict": verdict, "note": note, "checked": today}),
+            json!({"claim": fp["claim"], "code": fp["code"], "pages": fp["pages"], "verdict": verdict, "note": note, "checked": today}),
         );
     }
     w.save(root, data.get("blocks"), o)?;
@@ -534,4 +575,4 @@ fn report(w: &World, o: &mut Out) {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

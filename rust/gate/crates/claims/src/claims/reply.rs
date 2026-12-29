@@ -5,9 +5,10 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_hooks::guards::house_style_hooks::americanize_record;
 use l7r_text::py_text::strip;
 use serde_json::{json, Map, Value};
+
+pub use l7r_gate_process_claims::reply::{bare, parse_reply, VERDICT};
 
 use super::index::{field, is, Index};
 use crate::record::units::re;
@@ -29,24 +30,11 @@ pub const VERDICTS: [&str; 6] = [
 ];
 pub const OUTSIDE: &str = "[outside the change]";
 
-// A verdict line, read also where a reply sets the verdict off with a dash or closes it with a colon.
-pub static VERDICT: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"\AVERDICT\s+(\S.*?)\s+(?:-\s+)?(IN-STEP|DRIFTED|NEEDS-RESEARCH|MISLABELED|UNCLAIMED|CANNOT-TELL)(?:\s+-\s+|:\s+)(.*)\z",
-    )
-});
-static UNCLAIMED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\AUNCLAIMED\s+(\S+?::\S.*?)\s+-\s+(.*)\z"));
 static RESTS: LazyLock<Regex> = LazyLock::new(|| re(r"\[(§[^\]]*)\]\s*\z"));
 static ELIDED: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(\d{4})-[\w-]*\.\.\.?[\w-]*?((?:\.drawing)?\.html)"));
 // This module's patterns, for the command's start to compile side by side ([`super::warm`]).
-pub(super) static WARM: [&LazyLock<Regex>; 4] = [&VERDICT, &UNCLAIMED, &RESTS, &ELIDED];
-
-// A reply line as the readers take it: stripped of whitespace, then of backticks.
-pub fn bare(raw: &str) -> &str {
-    strip(raw).trim_matches('`')
-}
+pub(super) static WARM: [&LazyLock<Regex>; 2] = [&RESTS, &ELIDED];
 
 // (did the check tag it outside the change, the note without the tag).
 pub fn outside_tag(note: &str) -> (bool, String) {
@@ -55,30 +43,6 @@ pub fn outside_tag(note: &str) -> (bool, String) {
         || (false, note.to_owned()),
         |rest| (true, strip(rest).to_owned()),
     )
-}
-
-// A reply parsed: (verdict, note) by key, and each UNCLAIMED (uid, decision).
-pub type Parsed = (HashMap<String, (String, String)>, Vec<(String, String)>);
-
-// The verdicts by key, and each UNCLAIMED (uid, decision), from a check's reply. The notes are put in the house style a JSON record
-// takes, where a straight-quoted word is corrected too: the delta check does not read the claims index as prose.
-// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
-pub fn parse_reply(text: &str) -> Parsed {
-    let mut verdicts = HashMap::new();
-    let mut unclaimed = Vec::new();
-    for raw in text.split('\n') {
-        let line = bare(raw);
-        if let Some(m) = VERDICT.captures(line).ok().flatten() {
-            let key = m[1].trim_matches('`').to_owned();
-            verdicts.insert(key, (m[2].to_owned(), americanize_record(strip(&m[3]))));
-        } else if let Some(m) = UNCLAIMED.captures(line).ok().flatten() {
-            unclaimed.push((
-                m[1].trim_matches('`').to_owned(),
-                americanize_record(strip(&m[2])),
-            ));
-        }
-    }
-    (verdicts, unclaimed)
 }
 
 // The reply with each pointer a check shortened given its full file name, where one question stem matches.

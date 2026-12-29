@@ -1,15 +1,16 @@
 // The process claims end to end on a scratch repository, each verb through `l7r-gate claims ... --kind process`: a new citation owed; a
 // changed `decision.md` owing its citers a triage, a TOUCHES owing a full check and the rest cleared; a judging bundle holding the
-// ident's files and no question file; a `NEEDS-RESEARCH` reply refused; the research index unchanged by a process round.
+// ident's files and no question file; a `NEEDS-RESEARCH` reply refused; another index unchanged by a process round.
 
 use std::path::Path;
 
-use crate::claims::tests::{claims, fixture_with};
-use crate::record::testkit::put;
+use l7r_gate_core::Reply;
+
+use crate::scratch::{git, git_held, put};
 
 // The marker, written in two parts so this file holds no citation of its own.
 const P: &str = concat!("PROC", "ESS:");
-const RESEARCH_INDEX: &str = "{\"x\": {\"verdict\": \"IN-STEP\"}}\n";
+const OTHER_INDEX: &str = "{\"x\": {\"verdict\": \"IN-STEP\"}}\n";
 const DECISION: &str = "# Slow rule\n\nBuilders wait four minutes.\n\nThe wait is measured.\n";
 
 fn rule_rs() -> String {
@@ -21,6 +22,23 @@ fn has(text: &str, part: &str) {
     assert!(text.contains(part), "{part}: {text}");
 }
 
+// A repository, its commits, refs and index held in memory and its files on disk, with what `more` writes in one commit.
+pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_os::tempdir::TempDir {
+    let root = l7r_gate_core::checks::scratch(tag);
+    git_held(&root);
+    more(&root);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    root
+}
+
+// `l7r-gate claims --root <root> args...`.
+pub fn claims(root: &Path, args: &[&str]) -> Reply {
+    let mut all = vec!["--root".to_owned(), root.to_string_lossy().into_owned()];
+    all.extend(args.iter().map(|a| (*a).to_owned()));
+    super::cli(&all)
+}
+
 fn world(tag: &str) -> l7r_os::tempdir::TempDir {
     fixture_with(tag, &|root: &Path| {
         put(root, "rust/gate/src/rule.rs", &rule_rs());
@@ -30,7 +48,7 @@ fn world(tag: &str) -> l7r_os::tempdir::TempDir {
             "docs/process/SLOW_RULE/ident.json",
             "{\"label\": \"MEASURED\"}\n",
         );
-        put(root, "docs/generated/claims-index.json", RESEARCH_INDEX);
+        put(root, "docs/other/claims-index.json", OTHER_INDEX);
     })
 }
 
@@ -44,7 +62,7 @@ fn run(root: &Path, args: &[&str]) -> (i32, String) {
 const WAIT: &str = "rust/gate/src/rule.rs::WAIT#SLOW_RULE";
 const WAITS: &str = "rust/gate/src/rule.rs::waits#SLOW_RULE";
 
-// Every owed claim judged through a bundle and `reply`: (code, said).
+// Every claim that is owed judged through a bundle and `reply`: (code, said).
 fn judge(root: &Path, reply: &str) -> (i32, String) {
     let out = root.join("b-judge");
     let (code, said) = run(root, &["bundle", "--owed", "--out", &out.to_string_lossy()]);
@@ -68,7 +86,7 @@ fn in_step(root: &Path) {
 }
 
 #[test]
-fn a_new_citation_is_owed_and_a_round_trip_records_it_beside_the_research_index() {
+fn a_new_citation_is_owed_and_a_round_trip_records_it_beside_the_project_s_own() {
     let root = world("process-round");
     let (code, said) = run(&root, &["owed"]);
     assert_eq!(code, 0);
@@ -106,8 +124,8 @@ fn a_new_citation_is_owed_and_a_round_trip_records_it_beside_the_research_index(
     assert_eq!(index[WAIT]["verdict"], "IN-STEP");
     assert_eq!(index[WAITS]["verdict"], "DRIFTED");
     assert_eq!(
-        std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap(),
-        RESEARCH_INDEX
+        std::fs::read_to_string(root.join("docs/other/claims-index.json")).unwrap(),
+        OTHER_INDEX
     );
     assert!(std::fs::read_to_string(root.join(super::BLOCKS))
         .unwrap()
@@ -197,8 +215,8 @@ fn a_changed_decision_owes_a_triage_whose_touches_owe_a_full_check_and_the_rest_
         .1
         .contains("no process claim is owed a triage"));
     assert_eq!(
-        std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap(),
-        RESEARCH_INDEX
+        std::fs::read_to_string(root.join("docs/other/claims-index.json")).unwrap(),
+        OTHER_INDEX
     );
 }
 
@@ -439,18 +457,16 @@ fn a_judging_bundle_names_a_guess_beside_an_ident() {
 }
 
 #[test]
-fn another_kind_is_refused() {
+fn a_call_names_its_kind_and_a_word_that_is_no_command_is_refused() {
+    let words = |w: &[&str]| w.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
+    assert!(super::asked(&words(&["owed", "--kind", "process"])));
+    assert!(super::asked(&words(&["owed", "--kind=process"])));
+    assert!(!super::asked(&words(&["owed", "--kind", "other"])));
+    assert!(!super::asked(&words(&["process", "--kind"])));
     let root = world("process-kind");
-    let got = claims(&root, &["report", "--kind", "pages"]);
-    assert_eq!(got.code, 2);
-    assert!(
-        got.stderr.contains("invalid choice: 'pages'"),
-        "{}",
-        got.stderr
-    );
-    assert!(claims(&root, &["report", "--kind", "research"])
-        .stdout
-        .contains("claim"));
+    let (code, said) = run(&root, &["gate"]);
+    assert_eq!(code, 2);
+    has(&said, "invalid choice: 'gate'");
 }
 
 #[test]
@@ -576,7 +592,7 @@ fn two_trees_default_bundles_never_share_a_directory() {
         "claims-triage",
         "claims-owed",
     ] {
-        let of = |root: &Path| crate::claims::commands::default_out(root, name);
+        let of = |root: &Path| crate::verbs::default_out(root, name);
         assert_ne!(of(&one), of(&two));
         assert!(of(&one)
             .file_name()

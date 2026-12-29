@@ -191,6 +191,25 @@
           "no_command": "a make target for one grep would be longer than the change"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T14",
+      "rule": "marked_stay_behind",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: lines of make split-count TIES=dependencies that name rust/gate/crates/process_claims/ or rust/gate/crates/process_checks/Cargo.toml as the file that holds the tie to rust/gate/crates/claims; 1 on 2026-12-28 before the change and 0 after it, above 0 is a miss",
+          "no_command": "make split-count prints a kind of tie for the whole tree, not for a folder"
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: reports in /diagram/.git/l7r-reports/ since F532.T14 reached develop that say make claims-owed, claims-triage, claims-bundle or claims-checked with KIND=process failed or refused a flag it took before; 0 on 2026-12-28, above 0 is a miss",
+          "no_command": "a failed command of this kind is counted nowhere"
+        },
+        "used": {
+          "by_hand": "the look's reader: rows of docs/process/claims-index.json checked since F532.T14 reached develop, by git log -p of that file; the rows are written by the new crate alone; 0 on 2026-12-28, 0 at the last look is a miss",
+          "no_command": "make claims-report counts the rows by verdict and not by day"
+        }
+      }
     }
   ],
   "enforcement"

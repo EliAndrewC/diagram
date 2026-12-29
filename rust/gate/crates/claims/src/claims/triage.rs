@@ -11,6 +11,10 @@ use fancy_regex::Regex;
 use l7r_text::pyjson::{dumps, sorted};
 use serde_json::{json, Map, Value};
 
+pub use l7r_gate_process_claims::triage::{
+    read_reply, record_triage, refused, stamp_build, FIX_FORM,
+};
+
 use super::bundle::read_pages;
 use super::index::{code_kept, page_blocks, Cur, Index, PageMemo, Store, INDEX, QUESTIONS};
 use super::reply::bare;
@@ -20,6 +24,8 @@ use crate::record::units::{digest, re};
 
 // The page texts a snapshot was taken of, kept as git blobs in the clone: `{findings digest: blob sha}`.
 pub const BLOBS: &str = "claims-page-blobs.json";
+// The fingerprints of a research claim that a clear renews.
+pub const FINGERPRINTS: [&str; 5] = ["research", "pages", "section", "code", "core"];
 // What a claim cleared without a triage records.
 pub const CLEARED: &str =
     "mechanically: a page it cites moved and no block it rests on did (feature 432)";
@@ -27,12 +33,11 @@ pub const CLEARED: &str =
 pub const TOOL_CLEARED: &str =
     "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)";
 
-static TOUCHES: LazyLock<Regex> = LazyLock::new(|| re(r"\ATOUCHES\s+(\S.*?)\s+-\s+(.*)\z"));
 pub static HUNK: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@"));
 static QUESTION_PATH: LazyLock<Regex> = LazyLock::new(|| re(r"research/questions/[\w.-]+?\.html"));
 // This module's patterns, for the command's start to compile side by side ([`super::warm`]).
-pub(super) static WARM: [&LazyLock<Regex>; 3] = [&TOUCHES, &HUNK, &QUESTION_PATH];
+pub(super) static WARM: [&LazyLock<Regex>; 2] = [&HUNK, &QUESTION_PATH];
 
 pub(super) mod kept;
 pub use kept::{
@@ -600,134 +605,10 @@ pub fn triage_bundle(
     Ok(out.join("MANIFEST.md"))
 }
 
-// The form of a triage reply's line, as a refusal names it (the agent file's `## Your reply`).
-const FORM: &str = "`TOUCHES <key> - <which block, a few words>` (plain text: no bullet, no bold, an ASCII ` - `), or the one line `NONE`";
-
-// The key and the reason of a TOUCHES line, `None` for a line not in the form. A claim's heading may itself hold ` - `, so the key is
-// the longest one of `units` that ends at a ` - `; where none is, the text before the first, which the refusal then names.
-fn touches(line: &str, units: &Map<String, Value>) -> Option<(String, String)> {
-    let m = TOUCHES.captures(line).ok().flatten()?;
-    let said = m[0]["TOUCHES".len()..].trim_start();
-    let held = said
-        .match_indices(" - ")
-        .map(|(i, dash)| {
-            let key = said[..i].trim_end().trim_matches('`');
-            (key, said[i + dash.len()..].trim_start())
-        })
-        .filter(|(key, _)| units.contains_key(*key))
-        .last();
-    let (key, why) = held.unwrap_or_else(|| {
-        let first = m.get(1).map_or("", |x| x.as_str());
-        (first.trim_matches('`'), m.get(2).map_or("", |x| x.as_str()))
-    });
-    Some((key.to_owned(), why.to_owned()))
-}
-
-// Why a triage reply is refused, or `None` for a reply every line of which reads. It FAILS CLOSED: a line not blank, not `NONE` and not
-// in the form, a key not of this triage, or `NONE` beside a TOUCHES line refuses the whole reply, each line named with the form, before
-// anything is recorded. Passed over instead, a `- TOUCHES` bullet, `**TOUCHES**` or a non-ASCII dash would clear the very claim it
-// names as triaged, its re-check skipped for good and no one told.
-#[must_use]
-pub fn refused(reply: &str, units: &Map<String, Value>) -> Option<String> {
-    let mut bad: Vec<String> = Vec::new();
-    let (mut none, mut named) = (false, false);
-    for (i, raw) in reply.split('\n').enumerate() {
-        let line = l7r_text::py_text::strip(raw);
-        if line.is_empty() {
-            continue;
-        }
-        if line == "NONE" {
-            none = true;
-            continue;
-        }
-        match touches(bare(raw), units) {
-            None => bad.push(format!("line {}: `{line}` is not in the form", i + 1)),
-            Some((key, _)) if !units.contains_key(&key) => bad.push(format!(
-                "line {}: `{key}` is not a claim of this triage",
-                i + 1
-            )),
-            Some(_) => named = true,
-        }
-    }
-    if none && named {
-        bad.push("`NONE` stands beside TOUCHES lines: say one or the other".to_owned());
-    }
-    (!bad.is_empty()).then(|| {
-        format!(
-            "claims-triaged: refused, nothing recorded - each line of the reply is {FORM} (451 T195):\n  {}\nput each line in the form and run it again",
-            bad.join("\n  ")
-        )
-    })
-}
-
-// Records on a cleared row the build of the gate that cleared it, only where that build held uncommitted code, so that the tracked index
-// moves only then. Every clear does so, the page-move clear too: a row left with the build of an earlier answer would hide that such a
-// build cleared it, or say so of one that a clean build cleared.
-fn stamp_build(row: &mut Map<String, Value>) {
-    match l7r_gate_core::build::current().filter(|b| !l7r_gate_core::build::dirty(b).is_empty()) {
-        Some(b) => row.insert("build".into(), b),
-        None => row.shift_remove("build"),
-    };
-}
-
-// The index with a triage reply applied: a named or forced claim owed `impl-drift`, every other one cleared at the pages as they stand.
-// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped
-pub fn record_triage(
-    index: &Index,
-    units: &Map<String, Value>,
-    reply: &str,
-    today: &str,
-    forced: &[String],
-) -> (Index, Vec<String>) {
-    let mut touched: BTreeMap<String, String> = BTreeMap::new();
-    for raw in reply.split('\n') {
-        if let Some((key, why)) = touches(bare(raw), units) {
-            touched.insert(key, why);
-        }
-    }
-    // a key not of this triage is refused before this, by `refused`
-    let mut msgs: Vec<String> = Vec::new();
-    for k in forced {
-        if units.contains_key(k) && !touched.contains_key(k) {
-            touched.insert(
-                k.clone(),
-                "a removed block the history no longer shows".to_owned(),
-            );
-        }
-    }
-    let mut out = index.clone();
-    let by_key: BTreeMap<&String, &Value> = units.iter().collect();
-    for (key, fp) in by_key {
-        let mut row = out
-            .get(key)
-            .and_then(Value::as_object)
-            .cloned()
-            .unwrap_or_default();
-        if let Some(why) = touched.get(key) {
-            row.insert("triage".into(), json!("touched"));
-            msgs.push(format!("touched: {key} - {why}"));
-        } else {
-            row.insert("research".into(), fp["research"].clone());
-            row.insert("pages".into(), fp["pages"].clone());
-            row.insert("triaged".into(), json!(today));
-            for f in ["section", "code", "core"] {
-                if let Some(v) = fp.get(f) {
-                    row.insert(f.into(), v.clone());
-                }
-            }
-            super::reads::stamp(&mut row, fp.get("reads").and_then(Value::as_str));
-            row.shift_remove("triage");
-            stamp_build(&mut row);
-        }
-        out.insert(key.clone(), Value::Object(row));
-    }
-    (out, msgs)
-}
-
 // The index with the claims the filter cleared (a triage bundle's `cleared`) cleared at the text as it stands, as a triage clears
 // them, each saying why.
 pub fn record_cleared(index: &Index, cleared: &Map<String, Value>, today: &str) -> Index {
-    let (mut out, _) = record_triage(index, cleared, "", today, &[]);
+    let (mut out, _) = record_triage(index, cleared, "", today, &[], &FINGERPRINTS);
     for k in cleared.keys() {
         if let Some(r) = out.get_mut(k).and_then(Value::as_object_mut) {
             r.insert("cleared".into(), json!(TOOL_CLEARED));
@@ -770,10 +651,6 @@ pub fn clear_page_moves(
     }
     Ok((out, memo.snapshots()))
 }
-
-// The form a DRIFTED note names its fix in (`docs/process/feature-work/part-2.md`): the claim restated where the behavior is fine, the
-// code only for a wrong outcome.
-pub const FIX_FORM: &str = "`fix: claim` or `fix: code`, then `effect: <what a reader of the map would see differently, the finding contradicted, the check or tool that answers wrongly, or none>`, before the `[§...]`";
 
 // Does a DRIFTED note say which side moves, the claim or the code?
 fn names_fix(note: &str) -> bool {
@@ -841,24 +718,6 @@ pub fn vet(
         let _ = writeln!(warned, "claims-checked: correct each refused line in the reply file (the claim's path as the bundle names it; a verdict of IN-STEP, DRIFTED, NEEDS-RESEARCH, MISLABELED or CANNOT-TELL; a pointer to a question file that exists; a DRIFTED note's {FIX_FORM}) and run it again - the lines it recorded stay recorded");
     }
     Ok((keep.join("\n"), bad))
-}
-
-// The reply `make <cmd>` is given, a transcript's last reply; with no text, the refusal said and "" returned.
-pub fn read_reply(
-    root: &Path,
-    path: &str,
-    cmd: &str,
-    nothing: &str,
-    warned: &mut String,
-) -> Result<String, Fail> {
-    let reply = crate::record::owed::answers::reply_of(root, path)?;
-    if l7r_text::py_text::strip(&reply).is_empty() {
-        let _ = writeln!(
-            warned,
-            "{cmd}: refused - no reply text in {path}; {nothing}"
-        );
-    }
-    Ok(reply)
 }
 
 #[cfg(test)]

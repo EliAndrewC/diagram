@@ -149,7 +149,7 @@ pub fn refs_shared(root: &Path, work: &Change, moved: &Change) -> bool {
 // hand-in whose work changes one has its lists written by the tree's own build, from the whole tree ([`refreshed_since`]). `tested.rs`,
 // which `refs/` reads too, tells only what a builder's check judges and no list.
 pub const WRITER: [&str; 8] = [
-    "rust/gate/crates/claims/src/claims/process/cite.rs",
+    "rust/gate/crates/process_claims/src/process/cite.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
     "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents.rs",

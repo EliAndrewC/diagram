@@ -12,6 +12,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
+pub use l7r_gate_process_claims::verbs::{default_out, path_text, Out};
+
 use super::bundle::bundle;
 use super::carry::{carry, classified, gate as carry_gate, record_known, Reading};
 use super::index::{
@@ -24,6 +26,7 @@ use super::report::{
 };
 use super::saved::save_live;
 use super::scope::all_units;
+use super::triage::FINGERPRINTS;
 use super::triage::{
     clear_page_moves, keep_sections, keep_texts, read_reply, record_cleared, record_triage,
     triage_bundle,
@@ -37,62 +40,6 @@ use crate::record::repo::{fail, Fail};
 const TRIAGE_SKIP_MAX: usize = 3;
 // Where each skipped triage is recorded.
 const SKIPS: &str = l7r_text::logs_dir::TRIAGE_SKIPS;
-
-// What a command printed: its stdout and its stderr, in order.
-#[derive(Default)]
-pub struct Out {
-    pub out: String,
-    pub err: String,
-}
-
-impl Out {
-    pub fn say(&mut self, line: &str) {
-        let _ = writeln!(self.out, "{line}");
-    }
-
-    pub fn warn(&mut self, line: &str) {
-        let _ = writeln!(self.err, "{line}");
-    }
-}
-
-// A bundle's directory where no `OUT=` names one: `name` under the bundles' root (`/tmp/l7r-check`; a test's own, never the real
-// one), the tree's path in it with `-` for `/`. Each tree has its own because a verb removes its directory whole before it
-// writes: with one for every tree, one session's `make claims-triage` could delete the reply another was about to record.
-pub(super) fn default_out(root: &Path, name: &str) -> PathBuf {
-    let tree = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_owned());
-    let tree = tree.to_string_lossy();
-    let tree = tree.trim_matches('/').replace('/', "-");
-    l7r_gate_core::record::bundle::default_root().join(format!("{name}-{tree}"))
-}
-
-// `text` as a plain path: repeated and trailing slashes and `.` parts dropped, `.` where nothing is left; exactly two leading
-// slashes are kept.
-pub fn path_text(text: &str) -> String {
-    if text.is_empty() {
-        return ".".to_owned();
-    }
-    let abs = text.starts_with('/');
-    let lead = if text.starts_with("//") && !text.starts_with("///") {
-        "//"
-    } else if abs {
-        "/"
-    } else {
-        ""
-    };
-    let parts: Vec<&str> = text
-        .split('/')
-        .filter(|p| !p.is_empty() && *p != ".")
-        .collect();
-    let joined = parts.join("/");
-    if joined.is_empty() {
-        return if lead.is_empty() {
-            ".".to_owned()
-        } else {
-            lead.to_owned()
-        };
-    }
-    format!("{lead}{joined}")
-}
 
 // Each row whose stored code is its claim's code under the old fingerprint, carried to the new one; the keys carried. Two kinds
 // of row are not found by their claim's code: an UNCLAIMED row, keyed by its decision, holds its unit's core and is carried by
@@ -489,7 +436,7 @@ fn triage_cmd(
         .collect();
     let units = data["units"].as_object().cloned().unwrap_or_default();
     if keys.iter().all(|k| forced.contains(k)) {
-        let (new, _msgs) = record_triage(&index, &units, "", &today, &forced);
+        let (new, _msgs) = record_triage(&index, &units, "", &today, &forced, &FINGERPRINTS);
         save_recorded(root, cur, &new, store, &data, o)?;
         keep_texts(&qdir, &units)?;
         o.say(&format!("claims-triage: all {} claim(s) are cx.owed in full (no diff or removed block to show) - no triage to dispatch; they go straight to impl-drift: `make claims-bundle OWED=1`, then `make claims-checked BUNDLE=<dir> REPLY=<file>`", keys.len()));
@@ -595,6 +542,7 @@ fn triaged_cmd(
         &reply,
         &crate::record::bundle::today(),
         &forced,
+        &FINGERPRINTS,
     );
     save_recorded(root, cur, &new, store, &data, o)?;
     keep_texts(&root.join(QUESTIONS), &units)?;

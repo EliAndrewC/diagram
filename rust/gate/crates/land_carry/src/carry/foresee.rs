@@ -19,8 +19,8 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
 use l7r_gate_core::spawn;
+use l7r_gate_process_claims::process::{NEW_LAYOUT, OLD_LAYOUT};
 
 use super::super::unfinished::{git_apart, lines, merge_tree};
 use super::super::{common_dir, index_lock::past_lock, io};

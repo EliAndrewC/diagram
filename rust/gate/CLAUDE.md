@@ -32,6 +32,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | [`rustc`](crates/rustc/CLAUDE.md) | `make rust-test`, `lint-fix`, `format`, coverage, build slots; its own program, `l7r-rust` |
 | [`rustc_base`](crates/rustc_base/CLAUDE.md) | what both the Rust checks and the lane read: a crate's manifest and sources, the critical build's mark |
 | [`claims`](crates/claims/CLAUDE.md) | the research claims in the code: what is owed a check, the bundles, the replies |
+| [`process_claims`](crates/process_claims/CLAUDE.md) | the claims of process decisions, `PROCESS:` comments, and what both kinds of claim share |
 
 **Plans, tasks and reviews**
 

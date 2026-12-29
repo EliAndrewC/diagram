@@ -3,7 +3,7 @@
 // (`check process-idents --cite`) edits by.
 
 use super::P;
-use crate::claims::process::cite::{of, Citation};
+use crate::process::cite::{of, Citation};
 
 fn one(path: &str, text: &str) -> Citation {
     let mut got = of(path, text);

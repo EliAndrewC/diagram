@@ -149,3 +149,15 @@
 - **Rejected**: a page session told to read the page itself: one that did not would work without rules it always had, and no guard stands behind some of them.
 - **Rejected**: a rule that a card holds already written out again: coverage and the freeze of a page under check are pointed to.
 - **Reopens**: a session found to have worked without a rule that moved.
+
+## The claims of process decisions in a crate of the factory's (2026-12-28, F532.T14)
+
+- **Weighed**: a further attempt after F532.T03, F532.T04, F532.T08 and F532.T09, not enough because they placed crates whole, freed one, and listed names that both kinds of claim bear: the crate `claims` read both process decisions and the research record,
+  so four checks of the factory were built on the map project's code. The cause: a crate was placed whole, though two groups of users each took one half.
+- **Taken**: `marked_stay_behind` for code: `process_claims` holds the claims of process decisions and what both kinds share, and `claims`, the map project's, is built on it.
+- **Taken**: a process row keeps no digest of its pages beside them: it said the same twice, under the research record's name.
+- **Taken**: `claims bundle`, `check`, `index`, `owed`, `triage` and `triaged` out of `.settings/split/words.json`: they are the names of the factory's own commands too, so they tie nothing. The record's
+  folders, `claims gate` and `impl drift` still tell a tie.
+- **Rejected**: the shared helpers copied into both crates: two readers of a Rust file's items could come to disagree.
+- **Rejected**: `saving_outweighs_cut` as the ground: this cut is made for the move of the tooling, whatever it saves in compiling.
+- **Reopens**: a factory crate found built on `claims` for something that is not about the research record.

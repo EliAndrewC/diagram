@@ -819,26 +819,6 @@ fn a_small_triage_goes_straight_to_impl_drift_and_a_bare_one_to_its_full_check()
     );
 }
 
-// The path helper's cases, which read no tree.
-#[test]
-fn a_path_reads_as_python_s_normpath_reads_it() {
-    assert_eq!(path_text("a//b/./c/"), "a/b/c");
-    assert_eq!(
-        (
-            path_text(""),
-            path_text("/"),
-            path_text("//x"),
-            path_text(".")
-        ),
-        (
-            ".".to_owned(),
-            "/".to_owned(),
-            "//x".to_owned(),
-            ".".to_owned()
-        )
-    );
-}
-
 mod landing;
 mod noted;
 
@@ -846,8 +826,9 @@ mod noted;
 // added here is moved or added in `rust/gate/crates/comments/src/comment_form/only.rs` too.
 #[test]
 fn a_triage_s_records_are_read_as_documents() {
-    use crate::claims::{index, process, triage::kept};
+    use crate::claims::{index, triage::kept};
     use l7r_gate_comments::comment_form::only::comments_only;
+    use l7r_gate_process_claims::process;
     for path in [
         index::INDEX,
         index::STORE,

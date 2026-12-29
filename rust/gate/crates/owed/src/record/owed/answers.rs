@@ -29,7 +29,7 @@ use crate::Reply;
 
 mod cli;
 mod depiction;
-pub use super::reply::{reply_of, reply_text, unescaped};
+pub use crate::record::reply::{reply_of, reply_text, unescaped};
 pub use cli::{
     file_outside, file_outside_home, file_outside_in, file_outside_with, keep_noted_rows,
     keeps_notes, run_in, Outside,

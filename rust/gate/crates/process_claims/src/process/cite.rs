@@ -13,6 +13,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
+use crate::re;
+
 // Where a citation is read.
 pub const CITED: &[&str] = &[
     "rust/gate",
@@ -24,18 +26,13 @@ pub const CITED: &[&str] = &[
     l7r_text::settings_dir::NEW,
 ];
 
-fn build(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
-}
-
-static SLASHES: LazyLock<Regex> = LazyLock::new(|| build(r"(?:^|\s)(//[/!]?)\s*PROCESS:(.*)$"));
-static HASH: LazyLock<Regex> = LazyLock::new(|| build(r"(?:^|\s)(#+)\s*PROCESS:(.*)$"));
-static HTML: LazyLock<Regex> = LazyLock::new(|| build(r"(<!--)\s*PROCESS:(.*?)-->"));
+static SLASHES: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|\s)(//[/!]?)\s*PROCESS:(.*)$"));
+static HASH: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|\s)(#+)\s*PROCESS:(.*)$"));
+static HTML: LazyLock<Regex> = LazyLock::new(|| re(r"(<!--)\s*PROCESS:(.*?)-->"));
 // An ident, bare or quoted in one pair of backticks, since clippy's `doc_markdown` machine fix (`make lint-fix`) quotes a doc line's
 // ident so. `<IDENT>.<rule>` names one of its decision's rules, and is a citation of the decision.
 const NAME: &str = r"(?:`[A-Za-z][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)?`|[A-Za-z][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)?)";
-static NAMES: LazyLock<Regex> =
-    LazyLock::new(|| build(&format!(r"^\s*({NAME}(?:\s*,\s*{NAME})*)")));
+static NAMES: LazyLock<Regex> = LazyLock::new(|| re(&format!(r"^\s*({NAME}(?:\s*,\s*{NAME})*)")));
 
 // One citation: its file, its line and the idents it names (none: a citation naming nothing).
 pub struct Citation {

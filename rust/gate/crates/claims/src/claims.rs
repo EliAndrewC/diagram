@@ -4,13 +4,15 @@
 // `l7r-gate impl-check` behind `make impl-check` and the closing check. A claim belongs to a unit: a Rust item of the crates the
 // claims walk reads, or a section of a procedure document ([`scope`]).
 
-use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use crate::record::args::{given_root, parse, Spec};
+use l7r_gate_process_claims::verbs::{answer, usage, Verbs};
+use l7r_gate_process_claims::{items as rust, reply as said, triage as triaged};
+
+use crate::record::args::{given_root, parse, Parsed, Spec};
 use crate::Reply;
 
 pub mod backlog;
@@ -30,10 +32,9 @@ mod labels;
 mod landing;
 mod owed_in;
 mod own_units;
-pub use index::{map_of, INDEX as RESEARCH, STORE};
+pub use index::{INDEX as RESEARCH, STORE};
 pub use owed_in::{in_flight_keys, owed_in, Owed};
 mod pager;
-pub mod process;
 mod reads;
 mod reply;
 mod report;
@@ -65,14 +66,6 @@ pub fn rekeys(path: &str) -> bool {
     source
         || REKEYED.contains(&&*l7r_text::settings_dir::named(path))
         || units::PROCEDURES.iter().any(|(doc, _)| part(doc))
-}
-
-// Each Rust item of `source` as the claims walk reads it - (qualname, kind, first line, last line, doc, item text), an `impl`
-// block's items inside it, a `mod` block and a function's body not entered. `check process-idents` reads the tooling crates with
-// it, which the claims walk itself leaves out.
-#[must_use]
-pub fn rust_items(source: &str) -> Vec<units::Item> {
-    units::items(source, 0, "", false)
 }
 
 // Every path the claims tools read at a tree: the engine, the procedures and the questions, and the claims' own records. A test
@@ -165,14 +158,6 @@ pub fn stdin_git(dir: &Path, args: &[&str], input: &str) -> Option<String> {
         .then(|| String::from_utf8_lossy(&done.stdout).into_owned())
 }
 
-fn usage(what: &str, why: &str) -> Reply {
-    Reply {
-        stdout: String::new(),
-        stderr: format!("{what}: {why}\n"),
-        code: 2,
-    }
-}
-
 // The flags each subcommand takes, and those it requires.
 fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
     let v = Spec::value;
@@ -217,51 +202,6 @@ fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
     })
 }
 
-// The top level's `--root` and `--delta-base`, and the subcommand with its own arguments.
-fn split_top(args: &[String]) -> Result<Top<'_>, String> {
-    let mut root = ".".to_owned();
-    let mut base = None;
-    let mut i = 0;
-    while i < args.len() {
-        let a = &args[i];
-        if let Some(value) = a.strip_prefix(DELTA_BASE) {
-            base = Some(value.to_owned());
-            i += 1;
-        } else if let Some(value) = a.strip_prefix("--root=") {
-            value.clone_into(&mut root);
-            i += 1;
-        } else if a.len() > 2 && "--root".starts_with(a.as_str()) {
-            match args.get(i + 1) {
-                Some(value) if !value.starts_with('-') => root.clone_from(value),
-                _ => return Err("argument --root: expected one argument".to_owned()),
-            }
-            i += 2;
-        } else if a.starts_with('-') {
-            return Err(format!("unrecognized arguments: {a}"));
-        } else {
-            return Ok((root, base, a, &args[i + 1..]));
-        }
-    }
-    Err("the following arguments are required: cmd".to_owned())
-}
-
-// `--delta-base=<commit>`: the base a hand-in reads its delta from, given to a call in `make land`'s own process. Such a call
-// does not see `L7R_DELTA_BASE`, which the hand-in hands its child processes alone; without the flag it would read the merge base
-// with `develop` and judge every staged batch. Given, it stands in for the variable for the one call
-// ([`l7r_gate_core::delta_base::with`]); given empty, as a landing gives it, the call reads no base even where the variable is
-// exported. Only the `=` form is read, so that an empty value is a value.
-const DELTA_BASE: &str = "--delta-base=";
-
-// The top level's root, its base given (None: none given), the subcommand and its arguments.
-type Top<'a> = (String, Option<String>, &'a str, &'a [String]);
-
-// The repository `--root` names: its top level, or `--root` as given outside one.
-fn toplevel(root: &str) -> PathBuf {
-    let top = crate::record::repo::git(Path::new(root), &["rev-parse", "--show-toplevel"]);
-    let top = if top.is_empty() { root.to_owned() } else { top };
-    PathBuf::from(l7r_text::py_text::strip(&top))
-}
-
 // The patterns are compiled side by side, once a process: each on a thread of its own while the command asks git for the tree, a
 // pattern the command reaches first waiting on its thread as it would on its own compiling. Compiled one after another as a
 // command reached them, they took 15 ms of its first run, and a test of a command took over the tenth of a second a test may
@@ -270,8 +210,16 @@ fn toplevel(root: &str) -> PathBuf {
 // `owed` and `triage-owed` warm the walk's patterns alone. `triage-owed`, a count asked by hand (`make plan-delta` and
 // `make decide` asked it until 516 T19), reads no others, and compiling the rest was about 4% of its instructions, for nothing. A pattern a command reads that its
 // sets leave out, as `owed` reads those of the labels and the stale figures, is compiled where it is first read.
-static WALK: [&[&LazyLock<Regex>]; 4] = [&context::WARM, grammar::WARM, &index::WARM, &units::WARM];
-static REST: [&[&LazyLock<Regex>]; 11] = [
+static WALK: [&[&LazyLock<Regex>]; 5] = [
+    &rust::WARM,
+    &context::WARM,
+    grammar::WARM,
+    &index::WARM,
+    &units::WARM,
+];
+static REST: [&[&LazyLock<Regex>]; 13] = [
+    &said::WARM,
+    &triaged::WARM,
     &bundle::WARM,
     &carry::WARM,
     &counters::WARM,
@@ -315,82 +263,36 @@ fn warm(cmd: &str) {
     }
 }
 
-// `l7r-gate claims [--root DIR] <command> [...]`.
+// Why a research command refuses the flags it was given: a kind that is not the research claims', or a flag that names a process ident, now
+// or before its conversion, since a research claim cites a page and never an ident. The process claims' commands are the crate
+// `process_claims`', asked before this one ([`l7r_gate_process_claims::process::asked`]).
+// PROCESS: NONE
+fn refused(p: &Parsed) -> Option<String> {
+    let kind = p.text("--kind", "research");
+    if kind != "research" {
+        return Some(format!(
+            "argument --kind: invalid choice: '{kind}' (choose from 'research', 'process')"
+        ));
+    }
+    let flag = ["--ident", "--old"].into_iter().find(|f| p.has(f))?;
+    Some(format!(
+        "argument {flag}: the process claims' alone - KIND=process"
+    ))
+}
+
+// `l7r-gate claims [--root DIR] <command> [...]`, of the research claims.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
-    let (root, base, cmd, rest) = match split_top(args) {
-        Ok(t) => t,
-        Err(why) => return usage("l7r-gate claims", &why),
-    };
-    warm(cmd);
-    let Some((specs, required)) = specs(cmd) else {
-        return usage(
-            "l7r-gate claims",
-            &format!("argument cmd: invalid choice: '{cmd}'"),
-        );
-    };
-    let parsed = match parse(rest, &specs) {
-        Ok(p) => p,
-        Err(why) => return usage(&format!("l7r-gate claims {cmd}"), &why),
-    };
-    let missing: Vec<&str> = required
-        .iter()
-        .copied()
-        .filter(|r| !parsed.has(r))
-        .collect();
-    if !missing.is_empty() {
-        return usage(
-            &format!("l7r-gate claims {cmd}"),
-            &format!(
-                "the following arguments are required: {}",
-                missing.join(", ")
-            ),
-        );
-    }
-    // `--kind process`: the process claims, through the same verbs
-    let kind = match process::asked(&parsed) {
-        Ok(kind) => kind,
-        Err(why) => return usage(&format!("l7r-gate claims {cmd}"), &why),
-    };
-    // these two flags name a process ident, now and before its conversion: a research claim cites a page, never an ident
-    let of_process = ["--ident", "--old"].into_iter().find(|f| parsed.has(f));
-    if let Some(flag) = of_process.filter(|_| !kind) {
-        return usage(
-            &format!("l7r-gate claims {cmd}"),
-            &format!("argument {flag}: the process claims' alone - KIND=process"),
-        );
-    }
-    if let Err(said) = given_root(&root) {
-        return said;
-    }
-    let root = toplevel(&root);
-    let mut out = commands::Out::default();
-    let ran = |out: &mut commands::Out| {
-        if kind {
-            process::run(cmd, &parsed, &root, out)
-        } else {
-            commands::run(cmd, &parsed, &root, out)
-        }
-    };
-    let ran = match base {
-        Some(base) => l7r_gate_core::delta_base::with(&base, || ran(&mut out)),
-        None => ran(&mut out),
-    };
-    let code = match ran {
-        Ok(code) => code,
-        Err(why) => {
-            let _ = write!(
-                out.err,
-                "Traceback (most recent call last):\n  l7r-gate claims {cmd}\n{why}\n"
-            );
-            1
-        }
-    };
-    Reply {
-        stdout: out.out,
-        stderr: out.err,
-        code,
-    }
+    answer(
+        args,
+        &Verbs {
+            start: &warm,
+            specs: &specs,
+            refused: &refused,
+            body: &commands::run,
+        },
+    )
 }
 
 // `l7r-gate tunables [--root DIR] [--path P] [--all] [--count] [--inline]`.

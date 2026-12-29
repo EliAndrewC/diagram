@@ -18,4 +18,4 @@ directory holds and how code cites it is `docs/process/process-idents.md`.
 | `process_self_assessment.rs`, `process_self_assessment/run.rs`, `run/` | `make self-assessment-check`; a run's record and bundles; a dispute (`dispute.rs`); a flaw planted to test the assessor (`seed.rs`) |
 | `decision_quiz.rs`, `decision_quiz/` | `make decision-quiz`: [its own `CLAUDE.md`](src/checks/decision_quiz/CLAUDE.md) |
 
-A citation is read by the `claims` crate's `process/cite.rs`; `process_idents/cite.rs` only names it here.
+A citation is read by the `process_claims` crate's `process/cite.rs`; `process_idents/cite.rs` only names it here.

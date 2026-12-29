@@ -5,10 +5,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{
-    all_rust_units, doc_units, from_json, items, rglob, rust_units, section_blocks, splitlines,
-    splitlines_keep,
-};
+use super::{all_rust_units, doc_units, from_json, items, rglob, rust_units, section_blocks};
 use crate::claims::tests::{fixture, BUILDINGS, LIB};
 use crate::record::testkit::put;
 
@@ -106,16 +103,6 @@ fn a_rust_file_is_read_by_its_items() {
     let (errors, units) = rust_units("// Research:\n//     bad\n\n// Research: x - NONE\nfn a() {}\n// Research: broken\nfn b() {}\n", "x.rs");
     assert_eq!(errors.len(), 1);
     assert!(units[1].claims.is_empty() && !units[1].inherited && units[1].errors.len() == 1);
-}
-
-#[test]
-fn lines_split_as_python_splits_them() {
-    assert_eq!(
-        splitlines_keep("a\r\nb\rc\x0bd\ne"),
-        vec!["a\r\n", "b\r", "c\x0b", "d\n", "e"]
-    );
-    assert_eq!(splitlines("a\r\nb\rc\u{2028}d\n"), vec!["a", "b", "c", "d"]);
-    assert_eq!(splitlines("no end"), vec!["no end"]);
 }
 
 // The JSON form in which the tests write a deleted `.py` unit.
@@ -219,40 +206,6 @@ fn a_plain_comment_form_carries_an_item_s_claim_and_the_module_s() {
         "x.rs",
     );
     assert!(!units[0].inherited && units[1].claims.is_empty());
-}
-
-// A raw literal's inner quotes and backslashes do not end it, so the statics after one keep their own units. Read as a plain
-// string, `r#"\sid="..."#` would close at its first inner quote and the next statics would run into its unit.
-#[test]
-fn a_raw_string_ends_at_its_own_close() {
-    let text = "static A: &str = r#\"\\sid=\"([^\"]+)\"\"#;\nstatic B: &[u8] = br##\"a\"# \"##;\nstatic C: &str = r\"\\\";\nstatic D: u8 = 1;\nfn r#type() {}\nstatic E: &str = r#\"open";
-    let names: Vec<(String, usize, usize)> = items(text, 0, "", false)
-        .into_iter()
-        .map(|(q, _, f, l, _, _)| (q, f, l))
-        .collect();
-    let want = [
-        ("A", 1, 1),
-        ("B", 2, 2),
-        ("C", 3, 3),
-        ("D", 4, 4),
-        ("r", 5, 5),
-        ("E", 6, 6),
-    ];
-    assert_eq!(names, want.map(|(q, f, l)| (q.to_owned(), f, l)).to_vec());
-}
-
-#[test]
-fn only_a_line_that_can_open_an_item_is_asked_the_item_pattern() {
-    // a blank line, a `use`, a comment or an expression line cannot match the pattern's opening words, so it is never asked
-    let source = "use std::path::Path;\n\n// a comment\nuse super::x;\n\npub fn a() {}\n  \u{2003}const B: u8 = 1;\nlet x = 2;\nfnord();\nimpl A {\n    fn m() {}\n}\n";
-    super::ITEM_ASKED.with(|n| n.set(0));
-    let got: Vec<String> = items(source, 0, "", false)
-        .into_iter()
-        .map(|i| i.0)
-        .collect();
-    assert_eq!(got, ["a", "B", "A.m"]);
-    // `pub fn a`, `const B`, `fnord();` (opens with `fn`), `impl A` and `fn m`: five, of twelve lines
-    assert_eq!(super::ITEM_ASKED.with(std::cell::Cell::get), 5);
 }
 
 // A document that is no procedure is read as it stands, the parts beside it never joined to it.

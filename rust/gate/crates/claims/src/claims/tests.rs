@@ -172,6 +172,15 @@ fn the_command_line_is_read_as_argparse_reads_it() {
             "the following arguments are required: --reply",
         ),
         (vec!["bundle", "--nope"], "unrecognized arguments: --nope"),
+        (vec!["report", "--kind", "pages"], "invalid choice: 'pages'"),
+        (
+            vec!["bundle", "--old", "SLOW_RULE"],
+            "argument --old: the process claims' alone",
+        ),
+        (
+            vec!["bundle", "--ident", "SLOW_RULE"],
+            "argument --ident: the process claims' alone",
+        ),
     ] {
         let got = super::cli(&args.iter().map(|a| (*a).to_owned()).collect::<Vec<_>>());
         assert_eq!((got.code, got.stdout.as_str()), (2, ""), "{args:?}");
@@ -191,7 +200,6 @@ fn a_root_that_is_not_there_is_refused_and_not_read_as_clean() {
     let at = ["--root".to_owned(), gone.to_string_lossy().into_owned()];
     for said in [
         claims(gone, &["owed"]),
-        claims(gone, &["owed", "--kind", "process"]),
         super::tunables_cli(&at),
         super::backlog::backlog_cli(&at),
     ] {
@@ -403,16 +411,9 @@ fn every_pattern_of_a_module_that_warms_its_own_is_warmed() {
         .map(|text| text.matches(": LazyLock<Regex> =").count())
         .sum();
     let warmed: usize = super::warm_sets("report").iter().map(|s| s.len()).sum();
-    assert_eq!(warmed, declared);
-}
-
-#[test]
-fn rust_items_reads_a_constant_and_an_impl_s_and_skips_a_mod_s() {
-    let items = super::rust_items(LIB);
-    let names: Vec<(&str, &str)> = items.iter().map(|i| (i.0.as_str(), i.1.as_str())).collect();
-    assert!(names.contains(&("GAP", "constant")), "{names:?}");
-    assert!(names.contains(&("Thing.m", "method")), "{names:?}");
-    assert!(!names.iter().any(|(n, _)| *n == "t"), "{names:?}");
+    // those of the crate below, whose own test holds each module's to its source
+    let below = super::rust::WARM.len() + super::said::WARM.len() + super::triaged::WARM.len();
+    assert_eq!(warmed, declared + below);
 }
 
 // The fixture's procedure document split as a document over the size bar is: a head keeping its path, its section in

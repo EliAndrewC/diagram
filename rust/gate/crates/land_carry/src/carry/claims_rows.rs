@@ -1,12 +1,12 @@
 // The process claims' two files in a conflict: the index (`docs/process/claims-index.json`) merged key by key, and the decision blocks
 // its rows cite (`docs/process/claims-blocks.json`) written after it. Two close-outs in flight add rows at neighboring keys, and git's
 // text merge then stops both files (519 T68, 2026-12-24). What each key becomes is ruled where the files are written
-// (`rust/gate/crates/claims/src/claims/process/merge.rs`); here the sides are read and the blocks file is put beside the index.
+// (`rust/gate/crates/process_claims/src/process/merge.rs`); here the sides are read and the blocks file is put beside the index.
 
 use std::path::Path;
 
-use l7r_gate_claims::claims::process::merge;
-pub(super) use l7r_gate_claims::claims::process::{BLOCKS, INDEX};
+use l7r_gate_process_claims::process::merge;
+pub(super) use l7r_gate_process_claims::process::{BLOCKS, INDEX};
 
 use super::super::unfinished::git;
 

@@ -174,6 +174,7 @@ pub const CLAIMS: &[&str] = &[
     "rust/gate/crates/core",
     "rust/gate/crates/owed",
     "rust/gate/crates/plan",
+    "rust/gate/crates/process_claims",
     "rust/gate/crates/record/src/record/html5_entities.tsv",
     "rust/gate/crates/registry",
     "rust/gate/crates/research",

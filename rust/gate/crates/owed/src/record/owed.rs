@@ -6,7 +6,6 @@
 
 pub mod answers;
 pub mod at_develop;
-pub mod reply;
 pub mod ruled;
 
 use l7r_text::env::Rooted;

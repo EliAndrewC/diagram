@@ -10,6 +10,8 @@
 use std::path::Path;
 
 use super::context::{constant, Tables};
+pub use l7r_gate_process_claims::triage::stamp;
+
 use super::units::{rust_core, sha, tokens};
 
 // `<qualname>=<value fingerprint>` for each crate constant `body` (the item `qual` of `path`) reads, sorted, joined by `\x1e`; empty
@@ -59,20 +61,6 @@ pub fn core(body: &str, values: &str) -> String {
 // [`core`] of a body already tokenized, that reads at least one constant.
 pub fn core_of_tokens(raw: &[u8], values: &str) -> String {
     sha(&format!("{}\x1d{values}", String::from_utf8_lossy(raw)))
-}
-
-// A row's `reads` set to a unit's (`Some`, its code recorded with it), dropped where the unit reads none; left as it is where the code was
-// not (`None`).
-pub fn stamp(row: &mut serde_json::Map<String, serde_json::Value>, reads: Option<&str>) {
-    match reads {
-        Some("") => {
-            row.shift_remove("reads");
-        }
-        Some(r) => {
-            row.insert("reads".into(), serde_json::json!(r));
-        }
-        None => {}
-    }
 }
 
 // Where `claims refingerprint` records each migration it makes, one row a run.

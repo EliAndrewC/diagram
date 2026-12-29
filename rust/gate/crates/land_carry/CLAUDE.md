@@ -41,6 +41,6 @@ And its rules by file:
 | prose, a comment or a help line | `words.rs` |
 | lines both sides added at one place | `added.rs` |
 | a page's checks brief, or a merge with two merge bases | `crossed.rs` |
-| `docs/process/claims-index.json`, `claims-blocks.json` | `claims_rows.rs`; what each key becomes: `../claims/src/claims/process/merge.rs` |
+| `docs/process/claims-index.json`, `claims-blocks.json` | `claims_rows.rs`; what each key becomes: `../process_claims/src/process/merge.rs` |
 | any other file a tool writes as records under keys (`keyed.rs`'s `kind` lists them), and those files in every `git merge` | `keyed.rs`; a new file with no rule: `keyed/tests/tree.rs` |
 | `specs/open/features/*/request.md`, the make-targets page, or an ident's `refs.json` or `ident.json` | `carry.rs` itself |

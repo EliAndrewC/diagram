@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use super::{place, Reach, DIR};
 use crate::checks::process_coverage::ledger::ident_form;
-use l7r_gate_claims::claims::process::{each::each, NEW_LAYOUT, OLD_LAYOUT};
+use l7r_gate_process_claims::process::{each::each, NEW_LAYOUT, OLD_LAYOUT};
 
 // The files an ident's directory must hold in either layout, beside its layout's decision files.
 const REQUIRED: [&str; 2] = ["ident.json", "history.md"];

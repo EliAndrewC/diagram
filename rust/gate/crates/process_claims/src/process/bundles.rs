@@ -1,4 +1,4 @@
-// The process claims' two bundles, written out of the repository as the research bundles are. The TRIAGE bundle is for the
+// The process claims' two bundles, written out of the repository as the project's own claims' are. The TRIAGE bundle is for the
 // `claims-triage` agent: a section for each cited decision whose files (`decision.md`, or `CLAUDE.md` and `why.md`) changed, with its
 // removed blocks as the store kept them, its new ones as they stand, and the claims citing it with their last verdicts. The JUDGING
 // bundle is for `process-drift`: each unit's source and its claims, and under `idents/` a copy of each cited ident's decision files
@@ -12,8 +12,8 @@ use std::path::Path;
 use serde_json::{json, Map, Value};
 
 use super::found::{self, Claim};
-use crate::claims::index::{field, Index};
 use crate::record::repo::{fail, git, git_show, Fail};
+use crate::rows::{field, Index};
 
 // The fingerprints of `claims` a recording keeps, and the blocks of every decision they cite, by digest.
 fn fingerprints(root: &Path, claims: &[&Claim]) -> Value {
@@ -22,7 +22,7 @@ fn fingerprints(root: &Path, claims: &[&Claim]) -> Value {
     for c in claims {
         units.insert(
             c.key.clone(),
-            json!({"code": c.code, "research": c.research, "pages": c.pages, "claim": c.said}),
+            json!({"code": c.code, "pages": c.pages, "claim": c.said}),
         );
         for ident in c.idents() {
             for (d, b) in found::decision_blocks(root, ident) {

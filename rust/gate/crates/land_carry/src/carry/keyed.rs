@@ -5,16 +5,17 @@
 // `make git-settings` sets in the git config every tree shares. Which file is of which kind: [`kind`].
 //
 // A record that only one side added, changed or removed is that side's, and one both changed alike is taken. One both changed differently
-// stops, its key named, but a claims index's row, which has a rule of its own (`rust/gate/crates/claims/src/claims/process/merge.rs`),
+// stops, its key named, but a claims index's row, which has a rule of its own (`rust/gate/crates/process_claims/src/process/merge.rs`),
 // a setting given one value twice, whose later entry is taken ([`settings`]), and a builders' step whose row the two changed in different
 // fields, which takes both ([`row_by_field`]).
 
 use std::collections::{BTreeMap, HashSet};
 use std::process::Command;
 
-use l7r_gate_claims::claims::process::{merge, BLOCKS, INDEX};
-use l7r_gate_claims::claims::{map_of, RESEARCH, STORE};
+use l7r_gate_claims::claims::{RESEARCH, STORE};
 use l7r_gate_core::Reply;
+use l7r_gate_process_claims::process::{merge, BLOCKS, INDEX};
+use l7r_gate_process_claims::rows::map_of;
 use l7r_os::tempdir::TempDir;
 use l7r_records::features::moved::MAP;
 use l7r_records::features::rulings;

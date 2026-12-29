@@ -83,7 +83,7 @@ fn an_ident_owing_nothing_says_so_and_one_cited_nowhere_is_refused() {
 // refused as a misspelled name is.
 #[test]
 fn a_decision_nothing_cites_owes_nothing() {
-    let root = world("process-ident-uncited");
+    let root = world("process-ident-no_citation");
     put(
         &root,
         "docs/process/RETIRED_RULE/ident.json",
@@ -138,17 +138,6 @@ fn a_makefile_citation_is_keyed_by_its_target_alone() {
     let sh =
         super::super::found::of_file(&root, "scripts/a.sh", &format!("# {P} SLOW_RULE\nx: y\n"));
     assert_eq!(sh[0].key, "scripts/a.sh::x: y#SLOW_RULE");
-}
-
-#[test]
-fn an_ident_on_the_research_claims_is_refused() {
-    let root = world("process-ident-research");
-    let got = crate::claims::tests::claims(&root, &["bundle", "--ident", "SLOW_RULE"]);
-    assert_eq!(got.code, 2, "{}", got.stderr);
-    has(
-        &got.stderr,
-        "argument --ident: the process claims' alone - KIND=process",
-    );
 }
 
 // Catches a close-out triaging the claims of a decision another close-out is on, which gave one claim two answers.

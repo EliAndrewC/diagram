@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::{has, put, run, world, DECISION, P, WAIT, WAITS};
-use crate::record::testkit::git;
+use crate::scratch::git;
 
 const OLD: &str = "docs/process/SLOW_RULE/decision.md";
 const HISTORY: &str = "docs/process/SLOW_RULE/history.md";
@@ -121,7 +121,4 @@ fn an_ident_no_commit_held_a_decision_of_is_refused() {
         &said,
         "no commit here ever held docs/process/NEW_RULE/decision.md",
     );
-    let got = crate::claims::tests::claims(&root, &["bundle", "--old", "SLOW_RULE"]);
-    assert_eq!(got.code, 2, "{}", got.stderr);
-    has(&got.stderr, "argument --old: the process claims' alone");
 }

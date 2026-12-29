@@ -19,6 +19,10 @@
     },
     {
       "file": "rust/gate/crates/claims/src/claims.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims.rs",
       "citation": "// PROCESS: `RESEARCH_CLAIMS_CHECKED`"
     },
     {
@@ -138,14 +142,6 @@
       "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides"
     },
     {
-      "file": "rust/gate/crates/claims/src/claims/saved.rs",
-      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/triage.rs",
-      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped"
-    },
-    {
       "file": "rust/gate/crates/claims/src/claims/triage.rs",
       "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped"
     },
@@ -258,7 +254,6 @@
     "rust/gate/crates/claims/src/claims/report.rs",
     "rust/gate/crates/claims/src/claims/report/tests.rs",
     "rust/gate/crates/claims/src/claims/report/tests/e2e.rs",
-    "rust/gate/crates/claims/src/claims/saved.rs",
     "rust/gate/crates/claims/src/claims/saved/tests.rs",
     "rust/gate/crates/claims/src/claims/triage.rs",
     "rust/gate/crates/claims/src/claims/triage/tests.rs",
@@ -646,6 +641,10 @@
       "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
     },
     {
+      "file": "rust/gate/crates/claims/src/claims.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
       "file": "rust/gate/crates/claims/src/claims/carry.rs",
       "rule": "RESEARCH_CLAIMS_CHECKED.carried_filed"
     },
@@ -788,10 +787,6 @@
     {
       "file": "rust/gate/crates/claims/src/claims/report/tests/e2e.rs",
       "rule": "RESEARCH_CLAIMS_CHECKED.introduced_refused"
-    },
-    {
-      "file": "rust/gate/crates/claims/src/claims/saved.rs",
-      "rule": "RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
     },
     {
       "file": "rust/gate/crates/claims/src/claims/saved/tests.rs",
