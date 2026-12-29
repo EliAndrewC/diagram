@@ -4,3 +4,4 @@
   of 2026-12-24T13-48-19Z, the audit's own command.
 - The bound: a line's own task is read before the reader ties it to its run, so the lines naming no task are more than the report
   leaves unbooked; and the run says nothing of the minutes booked to a wrong task, which only a filed bug shows.
+- `2026-12-23/builders-table/` - each task's compile requests, runs and crates of one evening, by hand; `make builders-table` prints it now.

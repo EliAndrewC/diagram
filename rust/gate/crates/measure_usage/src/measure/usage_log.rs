@@ -40,6 +40,7 @@ mod read;
 pub mod report;
 mod rule_block;
 mod sources;
+pub mod totals;
 mod weeks;
 
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};

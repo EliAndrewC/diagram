@@ -7,6 +7,7 @@ use l7r_project::listed::MEASURES;
 
 pub mod audit;
 pub mod bug_origins;
+pub mod builders_table;
 pub mod docs_audit;
 pub mod gatecost;
 pub mod process_changes;
@@ -156,6 +157,8 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("tree-idle") => tree_idle::cli(rest),
         // the builder trees' builds of the gate's tools, and why a kept build did not spare those whose own crates were not edited
         Some("tool-builds") => tool_builds::cli(rest, root, &home(), tool_yield::now()),
+        // each task a pool tree held in the window: its time, tokens and size, its compiles asked and run
+        Some("builders-table") => builders_table::cli(rest, tool_yield::now()),
         // whether each one-crate build or check was given a small build slot or a wide one, and why
         Some("slot-tell") => slot_tell::cli(rest, tool_yield::now()),
         // a transcript's hook-output firings and bytes per window
@@ -182,7 +185,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
     }
 }
 
-const USAGE: &str = "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n";
+const USAGE: &str = "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | builders-table | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n";
 
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 // The report `name` of the project's own list, started with the words `rest`; `usage` where the project lists none of that name either, and
