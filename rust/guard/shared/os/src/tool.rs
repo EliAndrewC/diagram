@@ -160,6 +160,16 @@ fn whole(printed: &[u8]) -> String {
     String::from_utf8_lossy(printed).into_owned()
 }
 
+// `bash`, to run a gate launcher for a hook's query ([`hook_query`]) that its asker waits for: it ends with the asker
+// ([`crate::signal::ends_with_asker`]).
+// PROCESS: GATE_PREFLIGHT_FIRST.write_held_while_gated
+fn gate_command() -> Command {
+    let mut bash = command("bash");
+    hook_query(&mut bash);
+    crate::signal::ends_with_asker(&mut bash);
+    bash
+}
+
 thread_local! {
     // The gate launcher whose call in this process exited 0, and the binary it is taken to run.
     static GATE_FRESH: std::cell::RefCell<Option<(std::path::PathBuf, std::path::PathBuf)>> = const { std::cell::RefCell::new(None) };
@@ -189,8 +199,7 @@ pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
 // until its timeout killed it.
 #[must_use]
 pub fn ask_gate_built(dir: &Path, script: &Path, args: &[&str]) -> Said {
-    let mut bash = command("bash");
-    hook_query(&mut bash);
+    let mut bash = gate_command();
     let s = script.to_string_lossy();
     let all: Vec<&str> = std::iter::once(s.as_ref())
         .chain(args.iter().copied())
@@ -213,8 +222,7 @@ fn gate_asked(script: &Path, args: &[&str], run: impl FnOnce(Command, &[&str]) -
         args.first().copied(),
         Some("rust" | "browser" | "embed" | "building-maps" | "hamlet")
     );
-    let mut bash = command("bash");
-    hook_query(&mut bash);
+    let mut bash = gate_command();
     let exported = !l7r_text::env::opt("L7R_GATE_FRESH")
         .unwrap_or_default()
         .is_empty();
@@ -340,6 +348,9 @@ const GRACE: Duration = Duration::from_millis(500);
 // Whether `program args`, run quiet in `dir`, exits 0 within `limit`. At the limit its own process group is sent TERM, as `timeout`
 // would send it, and KILL where the program still runs [`GRACE`] later, so one that ignores TERM cannot hold the caller. `timeout`
 // itself is not used, since starting it costs about 100 ms a call.
+//
+// Unlike [`ask_within`]'s, the program runs on where the caller is killed: this is asked of a tool that changes the tree (the sync-in's
+// merge), and one ended halfway, its own children running on, would leave the tree between two states.
 #[must_use]
 pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool {
     #[cfg(any(test, feature = "testkit"))]
@@ -388,9 +399,12 @@ fn ended(child: &mut Child, limit: Duration) -> Option<std::process::ExitStatus>
 // [`ask`] with no stdin and a limit, past which the program is killed and what it said so far is its answer, its code -1. `timeout` is
 // not used, for the reason [`within`] gives. A process the program left behind with its output open is waited for to the limit and
 // [`GRACE`] at most, and not killed: the answer is then what was said by that time, under the program's own code where it had ended.
+// A caller killed before the limit takes the program with it ([`crate::signal::ends_with_asker`]).
 #[must_use]
 pub fn ask_within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> Said {
-    said_within(command(program), dir, args, limit)
+    let mut asked = command(program);
+    crate::signal::ends_with_asker(&mut asked);
+    said_within(asked, dir, args, limit)
 }
 
 // [`ask_within`] for a command already made, its environment set.
@@ -959,6 +973,69 @@ mod tests {
             ask_gate_within(d.path(), Path::new("/no/such.sh"), &["plan"], limit).code,
             127
         );
+    }
+
+    // The askers whose child must end with them, by number: each runs `<dir>/a.sh`.
+    fn asked_by(way: &str, dir: &Path) {
+        let a = dir.join("a.sh");
+        let (script, limit) = (a.to_string_lossy(), Duration::from_secs(60));
+        match way {
+            "0" => drop(ask_gate_within(dir, &a, &[], limit)),
+            "1" => drop(ask_gate(dir, &a, &[], "")),
+            "2" => drop(ask_gate_built(dir, &a, &[])),
+            "3" => drop(ask_within(dir, "bash", &[&script], limit)),
+            _ => (),
+        }
+    }
+
+    // The asker that the test below starts as a process of its own, told by its environment how to ask and where: told nothing, as in every
+    // other run, it asks nothing. A test apart, so that no asker can start another.
+    #[test]
+    fn an_asker_asks_as_it_is_told() {
+        let told = |name: &str| std::env::var(name).unwrap_or_default();
+        asked_by(&told("L7R_TEST_ASKS"), Path::new(&told("L7R_TEST_ASKS_IN")));
+    }
+
+    // Catches a limit that only its asker keeps: a guard killed while the gate answered it left the gate's process running, 77 of them
+    // after one replay (S2821). The asker, the test above in a process of its own, is killed by its own pid while its program sleeps, and the
+    // program, which leaves its own pid, must end long before its minute is out.
+    #[test]
+    fn what_a_killed_asker_asked_ends_with_it() {
+        let d = crate::tempdir::TempDir::new("asker-killed");
+        let (pid, nap) = (d.path().join("pid"), d.path().join("nap"));
+        let script = "echo $$ > pid.new; mv pid.new pid; exec sleep \"$(cat nap)\"\n";
+        std::fs::write(d.path().join("a.sh"), script).unwrap();
+        let until = |done: &dyn Fn() -> bool| {
+            let start = std::time::Instant::now();
+            while !done() {
+                assert!(start.elapsed() < Duration::from_secs(30));
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        };
+        for way in ["0", "1", "2", "3"] {
+            // an asker that lives gets its answer
+            std::fs::write(&nap, "0").unwrap();
+            asked_by(way, d.path());
+            std::fs::remove_file(&pid).unwrap();
+            std::fs::write(&nap, "60").unwrap();
+            let mut asker = Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "tool::tests::an_asker_asks_as_it_is_told"])
+                .env("L7R_TEST_ASKS", way)
+                .env("L7R_TEST_ASKS_IN", d.path())
+                .stdout(std::process::Stdio::null())
+                .spawn()
+                .unwrap();
+            until(&|| pid.exists());
+            let asked = std::fs::read_to_string(&pid).unwrap();
+            let stat = format!("/proc/{}/stat", asked.trim());
+            // ended: gone, or a zombie that the process it was left to has not waited for
+            let ended = || std::fs::read_to_string(&stat).map_or(true, |s| s.contains(") Z "));
+            assert!(!ended(), "way {way}");
+            asker.kill().unwrap();
+            asker.wait().unwrap();
+            until(&ended);
+            std::fs::remove_file(&pid).unwrap();
+        }
     }
 
     // The binary named is the launcher's: its `L7R_GATE_PRINT_FRESH` answer under a target, its own text for the default target. None

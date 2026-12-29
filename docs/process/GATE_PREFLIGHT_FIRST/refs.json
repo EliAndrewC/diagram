@@ -130,6 +130,10 @@
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
     },
     {
+      "file": "rust/guard/shared/os/src/tool.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.write_held_while_gated"
+    },
+    {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -235,6 +239,7 @@
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
+    "rust/guard/shared/os/src/tool.rs",
     "scripts/make/builder-checks.mk",
     "scripts/make/gate.mk",
     "tests/hooks/test-gate-write-hooks.sh",
@@ -244,6 +249,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/CLAUDE.md",
       "name": "rust/gate/crates/measure/src/preflight.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "rust/guard/shared/os/src/signal.rs"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -312,6 +321,14 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S2414"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2810"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2821"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -523,6 +540,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "rust/guard/shared/os/src/tool.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "tests/hooks/test-makefile-layout.sh"
     },
     {
@@ -576,6 +597,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S2395"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S2821"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -1013,6 +1038,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.write_held_while_gated"
+    },
+    {
+      "file": "rust/guard/shared/os/src/tool.rs",
       "rule": "GATE_PREFLIGHT_FIRST.write_held_while_gated"
     },
     {

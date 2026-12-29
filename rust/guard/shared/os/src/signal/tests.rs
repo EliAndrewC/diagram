@@ -3,7 +3,7 @@
 
 use std::process::{Command, Stdio};
 
-use super::{arg, first_refusal, send, send_all, Target};
+use super::{arg, first_refusal, send, send_all, tied, Target, GONE};
 
 #[test]
 fn zero_one_and_past_i32_are_refused_and_the_rest_pass() {
@@ -65,4 +65,15 @@ fn an_exec_that_failed_leaves_the_pipe_signal_ignored() {
     let failed = super::exec(&mut Command::new("/no/such/program"));
     assert_eq!(failed.kind(), std::io::ErrorKind::NotFound);
     assert!(pipe_signal_ignored());
+}
+
+// Catches a child whose asker ended before the signal was set, which the kernel would then never send: its start fails. Signal 0 sets
+// none, so this thread is left as it was. The signal's own arrival: `tool`'s `what_a_killed_asker_asked_ends_with_it`.
+#[test]
+fn a_child_whose_asker_is_gone_is_not_started() {
+    assert!(tied(std::os::unix::process::parent_id(), 0).is_ok());
+    assert_eq!(tied(1 << 31, 0).unwrap_err().raw_os_error(), Some(GONE));
+    // no signal has this number: the kernel's own refusal, EINVAL
+    let refused = tied(std::os::unix::process::parent_id(), 4096);
+    assert_eq!(refused.unwrap_err().raw_os_error(), Some(22));
 }

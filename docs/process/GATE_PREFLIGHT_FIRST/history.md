@@ -1,3 +1,15 @@
+## The gate's answer to a guard ends with the guard (2026-12-29, S2821)
+
+- **Weighed**: a first attempt at this trouble. The kernel's own signal at the asker's death; the gate looking for its asker by itself; or
+  `timeout` before the launcher.
+- **Taken**: the first, for each gate query and each program asked with a limit (`ends_with_asker`, `rust/guard/shared/os/src/signal.rs`).
+  S2810's replay killed guards at a limit while the gate answered them, and 77 tree checks, 7 GB, ran on for up to ten minutes: the
+  guard alone kept their limit. `write_held_while_gated` keeps its words.
+- **Rejected**: the gate looking for its asker: each program asked would need it, and git cannot be given it.
+- **Rejected**: `timeout`: about 100 ms a call, and the process still runs to the limit.
+- **Rejected**: the same for the sync-in a guard runs (`within`): a merge ended halfway leaves the tree between two states.
+- **Reopens**: a tree check that runs on with its guard gone, or one ended while its guard still waited.
+
 ## What a run reads before and after its work (2026-12-28, S2286)
 
 - **Weighed**: a further attempt after S156, S2202, S1975 and S2225, not enough because other: each cut or logged a step between the checks, and the test

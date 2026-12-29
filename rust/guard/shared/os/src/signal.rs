@@ -6,8 +6,8 @@
 // The signal is sent by kill(2) itself, never by a started `kill` program: that parses the number once more (procps-ng's
 // `/bin/kill` reads 4294967295 as -1), and at the container's `pids.max` it cannot start, and then fails without a word.
 //
-// The module's uses of `unsafe`: `kill(2)` and `signal(2)` from the C library std already links, there being no safe form of
-// either in std.
+// The module's uses of `unsafe`: `kill(2)`, `signal(2)`, `prctl(2)` and `getppid(2)` from the C library std already links, there being
+// no safe form of them in std.
 
 use std::os::unix::process::CommandExt as _;
 use std::process::Command;
@@ -33,7 +33,16 @@ static SAID: Mutex<Vec<(Target, i32)>> = Mutex::new(Vec::new());
 extern "C" {
     fn kill(pid: i32, sig: i32) -> i32;
     fn signal(signum: i32, handler: usize) -> usize;
+    fn prctl(option: i32, ...) -> i32;
+    fn getppid() -> i32;
 }
+
+// `PR_SET_PDEATHSIG` (Linux's number): the signal the kernel sends the calling process when its parent ends.
+// PROCESS: NONE - Linux's number.
+const PARENT_DEATH: i32 = 1;
+// `ESRCH`: no such process.
+// PROCESS: NONE - Linux's number.
+const GONE: i32 = 3;
 
 // `SIGPIPE` (Linux's number), and `SIG_IGN`, the disposition that ignores a signal.
 // PROCESS: NONE - Linux's number.
@@ -55,6 +64,27 @@ pub fn exec(c: &mut Command) -> std::io::Error {
     // SAFETY: as above
     unsafe { signal(SIGPIPE, before) };
     failed
+}
+
+// `c`'s child, once started, is sent TERM by the kernel where the process that asked it ends first, however it ends: a limit that the asker
+// keeps is lost with a killed asker, and its child then ran on for minutes (S2821). TERM, so that git takes its lock files away.
+//
+// It holds for the child itself through every `exec` it makes, and for none it forks: a build the gate's launcher detaches lives on. The
+// kernel watches the thread that starts the child, not the whole process, so this is only for a caller that waits on that same thread.
+pub fn ends_with_asker(c: &mut Command) -> &mut Command {
+    let asker = std::process::id();
+    // SAFETY: between fork and exec `tied` makes two system calls and allocates nothing
+    unsafe { c.pre_exec(move || tied(asker, SIGTERM)) }
+}
+
+// This process set to get `sig` when its parent ends; an error where `asker` is its parent no more, having ended before this was set.
+fn tied(asker: u32, sig: i32) -> std::io::Result<()> {
+    // SAFETY: prctl(2) sets one attribute of the caller, its argument an unsigned long as it reads it; getppid(2) only answers
+    let (set, parent) = unsafe { (prctl(PARENT_DEATH, i64::from(sig)), getppid()) };
+    let failed = (set != 0).then(std::io::Error::last_os_error);
+    let gone =
+        (u32::try_from(parent) != Ok(asker)).then(|| std::io::Error::from_raw_os_error(GONE));
+    failed.or(gone).map_or(Ok(()), Err)
 }
 
 // kill(2)'s pid argument for `target`: the pid, or its negative for a group; none where it is 0, 1 or past `i32::MAX`.
