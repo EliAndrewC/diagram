@@ -2,7 +2,7 @@
 name: restart-review
 description: Judges whether a run-list task whose builders stopped three times or more should be restarted - CONTINUE, SPLIT or STOP on the evidence of progress in every attempt's report and handoff and the tree's change - started by the lane's runner on the bundle it writes, never dispatched by hand.
 model: opus
-effort: medium
+effort: low
 tools: Read, Grep
 omitClaudeMd: true
 ---
