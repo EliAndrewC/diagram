@@ -126,3 +126,7 @@ Asked whether to remake the container now and not after the move (Q14): "I'll be
 Told that the script leaves some 1,500 names for hand work, the GM: "What map names does the script not handle?  Why do they need to be fixed by hand?  We said we were okay with map names in documentation, unit tests, etc as examples.  It's okay for the karo project to explain that it used to do a lot of map stuff."
 
 The session's answer: names of functions and variables (275) stay as they are; a message (213) is changed only where it would mislead someone on another project; 278 are rows to add to the script's list; what acts on a map folder or name, and the lookups of a task by its number alone, are mended before the Python project; none of it holds up the split. Q15, split the repositories first and make this smaller cleanup afterwards: "yes."
+
+## 2026-12-29, 12 PM ET: go on past 68% (Q17)
+
+Asked whether to go on with the split at 68% of the week, 1 to 1.5 points more, to ask again at 71%. The GM: "And yes, please proceed with the karo work while we do this as well, in the manner you suggested. Thank you."
