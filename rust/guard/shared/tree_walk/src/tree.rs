@@ -70,6 +70,8 @@ fn re(pattern: &str) -> Regex {
 const FILE_TOOLS_ALL: [&str; 12] = [
     "vim", "vi", "nano", "emacs", "tee", "touch", "mkdir", "rmdir", "rm", "mv", "chmod", "chown",
 ];
+// The tools that change a file's mode, times or directory but never its text: a guard file `chmod +x`ed is not rewritten.
+pub const NOT_TEXT: [&str; 5] = ["chmod", "chown", "touch", "mkdir", "rmdir"];
 // The tools that write where they put what they copy, and none of their sources (`options`).
 const FILE_TOOLS_LAST: [&str; 4] = ["cp", "ln", "install", "rsync"];
 
@@ -516,6 +518,17 @@ fn sed_in_place(token: &str) -> bool {
         })
 }
 
+// Whether the program `tool`, handed `args`, writes files it is told of by name: `sed` and `perl` only in place.
+fn writes_files(tool: &str, args: &[&str]) -> bool {
+    match tool {
+        "sed" => args.iter().any(|t| sed_in_place(t)),
+        "perl" => args.iter().any(|t| perl_in_place(t)),
+        _ => {
+            tool == "truncate" || FILE_TOOLS_ALL.contains(&tool) || FILE_TOOLS_LAST.contains(&tool)
+        }
+    }
+}
+
 // Every write in one segment.
 fn writes_in(
     seg: &str,
@@ -551,14 +564,6 @@ fn writes_in(
             let how = if placed.is_some() { "read" } else { how };
             found_writes.push((eff.map(str::to_owned), how, Known::Shell));
             found_writes.extend(placed.into_iter().flatten());
-        } else if (base == "sed" && toks[1..].iter().any(|t| sed_in_place(t)))
-            || (base == "perl" && toks[1..].iter().any(|t| perl_in_place(t)))
-        {
-            found_writes.extend(
-                tool_paths(base, &toks)
-                    .into_iter()
-                    .map(|p| path_write(p, env, home, eff)),
-            );
         } else if base == "dd" {
             // `dd of=F` writes F, named in its operand
             found_writes.extend(
@@ -567,10 +572,7 @@ fn writes_in(
                     .filter_map(|t| t.strip_prefix("of="))
                     .map(|p| path_write(p, env, home, eff)),
             );
-        } else if FILE_TOOLS_ALL.contains(&base)
-            || FILE_TOOLS_LAST.contains(&base)
-            || base == "truncate"
-        {
+        } else if writes_files(base, &toks[1..]) {
             found_writes.extend(
                 tool_paths(base, &toks)
                     .into_iter()

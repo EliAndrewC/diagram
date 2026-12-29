@@ -25,7 +25,7 @@ use l7r_text::regex::Lazy;
 use l7r_text::shape::{
     blank, blank_heredocs, quoted_spans, shell_quoted_spans, strip_heredocs, strip_quotes,
 };
-use l7r_tree_walk::tree::{uncommented, walk_scripts, Target, Walk};
+use l7r_tree_walk::tree::{uncommented, walk_scripts, Target, Walk, NOT_TEXT};
 
 mod edits;
 mod foreign;
@@ -95,8 +95,6 @@ const SOURCE_NAMES: &[&str] = &[
     "l7r-kept.sh",
     "l7r-hook",
 ];
-// The tools that change a file's mode, times or directory but never its text: a guard file `chmod +x`ed is not rewritten.
-const NOT_TEXT: [&str; 5] = ["chmod", "chown", "touch", "mkdir", "rmdir"];
 const SUITE_NAME: &str = "<a-suite>";
 
 fn re(pattern: &str) -> Regex {

@@ -42,6 +42,7 @@ fn the_command_word_stands_past_assignments_and_wrappers() {
     assert_eq!(at("A=1 B=2 git status"), 2);
     assert_eq!(at("sudo /usr/bin/env A=1 command git status"), 4);
     assert_eq!(at("timeout 60 nice git status"), 3);
+    assert_eq!(at("ionice -c 3 stdbuf -oL git status"), 5);
     assert_eq!(at("/usr/bin/timeout 60 git"), 2);
     // a command of wrappers alone has no command word; a word with `=` that is no assignment is one
     assert_eq!(at("env"), 1);
@@ -201,6 +202,10 @@ fn a_wrapper_s_option_and_its_value_are_read_past_by_both_readers() {
         "sudo -ubob git add",
         "env --unset A --split-string B=1 -a n git add",
         "nice --adjustment 5 git add",
+        "stdbuf -oL git add",
+        "stdbuf -o L -e 0 git add",
+        "ionice -c 3 git add",
+        "ionice --class idle -n7 git add",
         "timeout --signal KILL --kill-after 5 60 git add",
         "xargs --max-lines git add",
         "xargs --eof git add",

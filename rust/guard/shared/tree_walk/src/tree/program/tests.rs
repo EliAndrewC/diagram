@@ -751,6 +751,83 @@ fn an_argv_list_bound_to_a_name_and_run_is_a_command_run() {
     }
 }
 
+// Would catch: a file named straight in an argv read as data though the program run writes it, as `sed -i` was (S2797); or a word that is
+// data to what is run - a hook, a copy's source, a `sed` that prints, a git's argument, a mode's - counted as a file written.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn an_argv_whose_program_writes_the_file_it_names_is_a_write() {
+    let named = |body: &str| {
+        let closed = all_program_names(body, Some("/w"), true, false, &hook);
+        !closed.is_empty()
+    };
+    let h = "'/c/scripts/hooks/l7r-guard.sh'";
+    let wrong: Vec<_> = [
+        ("run(['sed', '-i', 's/a/b/', H])", true),
+        ("run(['sed', '-n', '1p', H])", false),
+        ("run(['sed', *flags, 's/a/b/', H])", true),
+        (
+            "run(['/usr/bin/perl', '-pi', '-e', 's/a/b/', H], check=True)",
+            true,
+        ),
+        ("run(['perl', '-ne', 'print', H])", false),
+        ("run(['cp', src, H])", true),
+        ("run(['cp', H, d])", false),
+        ("run(['cp', src, str(H)])", true),
+        ("run(['tee', H if x else 'b'])", true),
+        ("run(['truncate', '-s', '0', H,])", true),
+        ("run(['rm', '-f', H])", true),
+        ("run(['env', 'A=b', 'timeout', '5', 'mv', H, d])", true),
+        ("run(['timeout', '5', H, 'pretool'])", false),
+        ("run(['env', 'A=b', x + 'c', H])", false),
+        ("run(['chmod', '+x', H])", false),
+        ("run(['git', 'add', H])", false),
+        ("run([tool, '-i', H])", false),
+        ("run(['env', H", false),
+        // past a wrapper's own options, as the walk reads them
+        (
+            "run(['timeout', '-k', '5', '10', 'sed', '-i', 's/a/b/', H])",
+            true,
+        ),
+        (
+            "run(['timeout', '--signal=KILL', '5', 'sed', '-i', 's/a/b/', H])",
+            true,
+        ),
+        ("run(['env', '-i', 'sed', '-i', 's/a/b/', H])", true),
+        ("run(['env', '-u', 'X', 'sed', '-i', 's/a/b/', H])", true),
+        ("run(['nice', '-n', '5', 'sed', '-i', 's/a/b/', H])", true),
+        ("run(['sudo', '-E', 'sed', '-i', 's/a/b/', H])", true),
+        ("run(['stdbuf', '-oL', 'sed', '-i', 's/a/b/', H])", true),
+        ("run(['ionice', '-c', '3', 'sed', '-i', 's/a/b/', H])", true),
+        ("run(['nice', '-n', '5', 'cat', H])", false),
+        (
+            "run(['dd', 'if=x', 'of=/c/scripts/hooks/l7r-guard.sh'])",
+            true,
+        ),
+        (
+            "run(['dd', 'if=/c/scripts/hooks/l7r-guard.sh', 'of=/tmp/x'])",
+            false,
+        ),
+        ("run(['dd', H])", false),
+        // the list bound to a name, run and tested
+        ("c = ['sed', '-i', 's/a/b/', H]\nrun(c)", true),
+        ("c = ['cat', H]\nrun(c)", false),
+        ("c = ['rm', H]\nfor g in (c, d):\n    run(g)", true),
+        ("c = ['rm', H]\nif w in c: pass", false),
+        // through a wrapper of the program's own
+        (
+            "f = lambda *a: run(['sed', '-i', *a])\nf('s/a/b/', H)",
+            true,
+        ),
+        ("f = lambda *a: run(['sed', '-n', *a])\nf('1p', H)", false),
+        ("x = 1\nf = lambda *a: run(a)\nf('rm', H)", true),
+        ("f = lambda *a: run(a)\nf('cat', H)", false),
+    ]
+    .iter()
+    .filter(|(body, writes)| named(&body.replace('H', h)) != *writes)
+    .collect();
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
 // Any name with an extension, as gate-write's file test takes a file it does not find.
 fn dotted(p: &str) -> bool {
     p.rsplit('/').next().is_some_and(|n| n.contains('.'))

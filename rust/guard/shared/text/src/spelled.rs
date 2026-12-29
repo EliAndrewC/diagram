@@ -12,7 +12,7 @@
 // options and its lock file; `flock <fd>` and `flock <file> -c <string>` run no command word.
 pub const WRAPPERS: &[&str] = &[
     "sudo", "nohup", "setsid", "env", "command", "exec", "time", "nice", "builtin", "timeout",
-    "xargs", "flock",
+    "xargs", "flock", "stdbuf", "ionice",
 ];
 
 // git's own options that take the next word as their value, `--super-prefix` among them for an older git: the one list, for a guard that
@@ -66,8 +66,8 @@ pub fn wrapper_words() -> String {
 // PROCESS: HISTORY_NEVER_REWRITTEN.git_however_spelled
 // Each wrapper's options that take a value: the wrapper; the letters whose value is the rest of their word or, where they end it,
 // the next word (`-n5`, `-n 5`, `-0I {}`); the letters whose value is only ever the rest of their word (`xargs -i`); and the long
-// options whose value is the next word where no `=` gives it. Read from each one's manual (sudo 1.9, coreutils 9 `env`, `nice` and
-// `timeout`, bash's `exec`, findutils 4.10 `xargs`, util-linux 2.39 `flock`, GNU time 1.9). `xargs`'s `--eof`, `--max-lines` and
+// options whose value is the next word where no `=` gives it. Read from each one's manual (sudo 1.9, coreutils 9 `env`, `nice`, `stdbuf` and
+// `timeout`, bash's `exec`, findutils 4.10 `xargs`, util-linux 2.39 `flock` and `ionice`, GNU time 1.9). `xargs`'s `--eof`, `--max-lines` and
 // `--replace` take a value only after `=`, so they are not here. `flock`'s `-c` is no value: its string is the shell's.
 type Valued = (&'static str, &'static str, &'static str, &'static str);
 const VALUED: &[Valued] = &[
@@ -89,6 +89,8 @@ const VALUED: &[Valued] = &[
     ("exec", "a", "", ""),
     ("flock", "wE", "", "wait timeout conflict-exit-code"),
     ("time", "fo", "", "format output"),
+    ("stdbuf", "ioe", "", "input output error"),
+    ("ionice", "cnpPu", "", "class classdata pid pgid uid"),
 ];
 
 // Whether `wrapper` takes the word after its option word `w` as that option's value.

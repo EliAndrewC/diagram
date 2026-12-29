@@ -806,6 +806,37 @@ fn a_script_that_only_reads_writes_no_guard_file_it_names() {
     }
 }
 
+// Would catch: a held file written by the program a Python program runs passed, since its name was read as data (S2797); or a held file
+// that program only reads or runs refused.
+#[test]
+fn a_held_file_a_subprocess_writes_is_written() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let wrong: Vec<_> = [
+        (
+            "subprocess.run(['sed','-i','s/a/b/','.claude/settings.json'])",
+            true,
+        ),
+        (
+            "c = ['cp', '/tmp/x', 'Makefile']\nsubprocess.run(c, check=True)",
+            true,
+        ),
+        ("subprocess.check_call(['tee', 'Makefile'], stdin=f)", true),
+        ("subprocess.run(['cp', 'Makefile', '/tmp/x'])", false),
+        ("subprocess.run(['make', '-f', 'Makefile', 'help'])", false),
+        (
+            "subprocess.run(['sed', '-i', 's/a/b/', '/tmp/q/Makefile'])",
+            false,
+        ),
+    ]
+    .iter()
+    .filter(|(body, writes)| {
+        let cmd = format!("python3 - <<'EOF'\nimport subprocess\n{body}\nEOF");
+        (v(&cmd) == "guard-write") != *writes
+    })
+    .collect();
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
 // A repository with two make pieces, a guard's source, a folder of no guard file and one git ignores, and beside it in scratch a copy of
 // each kind to put in.
 fn guarded(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {

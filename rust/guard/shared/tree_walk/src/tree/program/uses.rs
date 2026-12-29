@@ -1,17 +1,18 @@
 // How a literal of a Python program is used: read whole (opened, `Path(..).read_text()`, a `/` join read whole), run (an element
-// of a subprocess's argv, or of a list bound to a name that is only run) or tested (`'x' in s`, `.endswith((..))`). The first two
-// name no file the program writes; a tested literal is text, though it may name one (`tested`).
+// of a subprocess's argv, or of a list bound to a name that is only run, whose program writes no file
+// it is handed: `argv`) or tested (`'x' in s`, `.endswith((..))`). The first two name no file the program writes; a tested literal is text, though it may name one (`tested`).
 
 use std::cell::OnceCell;
 
+use super::argv;
 use super::parse::{mask, name, split, word};
 use super::{
     ARGV_BEFORE, OPEN_AFTER, OPEN_BEFORE, PATH_AFTER, PATH_BEFORE, SPEC_BEFORE, VALUE_BEFORE,
 };
 
 // Whether every use of the literal `lit` in `body` is a read: opened to read, read through `Path`, an element of a subprocess's
-// argv (a hook that is run, not written), a value in a dict (a hook payload's `file_path`), a module's file loaded to run, or one
-// of the uses told by `chain_read`, `display_run`, `copy_source`, `wrapper_run`, `name_read` and `loop_read`.
+// argv (a hook that is run, not written; the file a `sed -i` or a `cp` is handed is written, `argv_read`), a
+// value in a dict (a hook payload's `file_path`), a module's file loaded to run, or one of the uses told by `chain_read`, `display_run`, `copy_source`, `wrapper_run`, `name_read` and `loop_read`.
 //
 // Each use is `'lit'` or `"lit"`, found by two plain searches, since a pattern would have to be built anew for each literal. They
 // find what `(['"])lit\1` finds: a literal holds no quote, so no use of the one kind overlaps one of the other. The program's
@@ -30,7 +31,7 @@ pub(super) fn only_read(body: &str, lit: &str, masked: &OnceCell<String>) -> boo
             let (before, after) = (&body[from..start], &body[start + m.len()..]);
             (OPEN_BEFORE.is_match(before) && OPEN_AFTER.is_match(after))
                 || (PATH_BEFORE.is_match(before) && PATH_AFTER.is_match(after))
-                || ARGV_BEFORE.is_match(before)
+                || argv_read(body, masked, (from, start))
                 || VALUE_BEFORE.is_match(before)
                 || SPEC_BEFORE.is_match(before)
                 || chain_read(body, masked, (start, start + m.len()))
@@ -40,6 +41,20 @@ pub(super) fn only_read(body: &str, lit: &str, masked: &OnceCell<String>) -> boo
                 || name_read(body, masked, start)
                 || loop_read(body, masked, start)
         })
+}
+
+// Whether the literal quoted at `at` stands in the argv list a subprocess call opens, one whose program does not write it. `from` is
+// where the text searched for the call begins.
+fn argv_read(body: &str, masked: &OnceCell<String>, (from, at): (usize, usize)) -> bool {
+    let Some(call) = ARGV_BEFORE
+        .captures(&body[from..at])
+        .and_then(|c| c.get(0).map(|m| (m.start(), m.as_str().find('['))))
+    else {
+        return false;
+    };
+    let open = from + call.0 + call.1.unwrap_or(0);
+    let mask = masked.get_or_init(|| mask(body));
+    !argv::writes(body, &argv::elements(mask, open), at)
 }
 
 // Whether the text `before` a literal ends with a name's affix keyword, `prefix=` or `suffix=` (tempfile's and its kin's). Such a
@@ -79,35 +94,38 @@ fn callee(mask: &str, open: usize) -> Option<&str> {
     (name(n) && !head[..start].ends_with('.')).then_some(n)
 }
 
-// Each line of the mask that opens by binding the name `n` (`n = ..`, not `n == ..`): the text after its `=`.
-fn bindings<'m>(mask: &'m str, n: &'m str) -> impl Iterator<Item = &'m str> + 'm {
-    mask.lines().filter_map(move |l| {
+// Each line of the mask that opens by binding the name `n` (`n = ..`, not `n == ..`): where the text after its `=` stands, and that text.
+fn bindings<'m>(mask: &'m str, n: &'m str) -> impl Iterator<Item = (usize, &'m str)> + 'm {
+    let mut end = 0;
+    mask.split_inclusive('\n').filter_map(move |l| {
+        end += l.len();
         let v = l
             .trim_start()
             .strip_prefix(n)?
             .trim_start()
             .strip_prefix('=')?;
-        (!v.starts_with('=')).then_some(v)
+        (!v.starts_with('=')).then_some((end - v.len(), v))
     })
 }
 
 // Whether the literal quoted at `from` is an argument of a call to a local wrapper of a subprocess: a name bound once to a lambda
 // whose body runs one of `RUNS` and writes nothing (`git = lambda *a: subprocess.run(["git", *a])`, then `git("-C", MAIN, "add",
-// ".gitignore")`). It is part of a command's argv, as after `ARGV_BEFORE`, and no file this program writes. A wrapper made by
+// ".gitignore")`). It is part of a command's argv, as after `ARGV_BEFORE`, and no file this program writes, unless the command does: the
+// words the lambda's own list spells, then the call's (`sed = lambda *a: run(["sed", "-i", *a])`). A wrapper made by
 // `def`, bound twice, or whose body opens or writes is not read here, so its literals still count as written.
 fn wrapper_run(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
     if !body.contains("lambda") {
         return false;
     }
     let mask = masked.get_or_init(|| mask(body));
-    let Some(n) = open_at(mask, from)
+    let Some((open, n)) = open_at(mask, from)
         .filter(|&o| mask.as_bytes()[o] == b'(')
-        .and_then(|o| callee(mask, o))
+        .and_then(|o| Some((o, callee(mask, o)?)))
     else {
         return false;
     };
     let mut bound = bindings(mask, n);
-    let (Some(v), None) = (bound.next(), bound.next()) else {
+    let (Some((at, v)), None) = (bound.next(), bound.next()) else {
         return false;
     };
     let run = v
@@ -116,11 +134,24 @@ fn wrapper_run(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
         .filter(|r| !r.starts_with(word))
         .and_then(|r| r.split_once(':'))
         .map_or("", |(_, run)| run);
-    let runs = RUNS.iter().any(|r| {
+    let ran = RUNS.iter().find_map(|r| {
         run.match_indices(&format!("{r}("))
-            .any(|(i, _)| !run[..i].ends_with(word))
+            .find(|(i, _)| !run[..*i].ends_with(word))
+            .map(|(i, call)| i + call.len())
     });
-    runs && !run.contains("open(") && !run.contains(".write")
+    let Some(ran) = ran.filter(|_| !run.contains("open(") && !run.contains(".write")) else {
+        return false;
+    };
+    // the words the lambda's list spells itself; what it takes from its parameters are the call's
+    let list = at + v.len() - run.len() + ran;
+    let mut items = if mask[list..].starts_with('[') {
+        argv::elements(mask, list)
+    } else {
+        Vec::new()
+    };
+    items.retain(|&(s, e)| mask[s..e].contains(['\'', '"']));
+    items.extend(argv::elements(mask, open));
+    !argv::writes(body, &items, from)
 }
 
 // Whether the literal quoted at `from` is bound alone to a name (`FX = 'tests/hooks/fixtures'`, nothing else on its line) whose
@@ -477,14 +508,24 @@ fn display_name(mask: &str, from: usize) -> Option<(&str, usize)> {
 
 // Whether the literal quoted at `from` is an element of a list, tuple or set bound to a name that is only run as a subprocess's
 // argv or, with `tests`, only tested (`only_run`): `old = ['<clone>/scripts/hooks/l7r-guard.sh', '--only', ...]`, then
-// `subprocess.run(old, ...)`. The mask is made only where an `=` and an open bracket stand before the literal on its line.
+// `subprocess.run(old, ...)`. One that is run by a program that writes the file the literal names (`argv`) is none.
+// The mask is made only where an `=` and an open bracket stand before the literal on its line.
 fn display_run(body: &str, masked: &OnceCell<String>, from: usize, tests: bool) -> bool {
     let line = &body[body[..from].rfind('\n').map_or(0, |i| i + 1)..from];
     if !line.contains('=') || !line.contains(['[', '(', '{']) {
         return false;
     }
     let mask = masked.get_or_init(|| mask(body));
-    display_name(mask, from).is_some_and(|bound| only_run(body, mask, bound, tests, false))
+    let Some((n, bind)) = display_name(mask, from) else {
+        return false;
+    };
+    let writes = || {
+        // a list only tested is no command, whatever its first word is
+        let run = uses(mask, n).any(|at| at != bind && !tests_in(&mask[..at]));
+        let open = bind + mask[bind..from].find(['[', '(', '{']).unwrap_or(0);
+        run && argv::writes(body, &argv::elements(mask, open), from)
+    };
+    only_run(body, mask, (n, bind), tests, false) && !writes()
 }
 
 // Whether the literal quoted at `(from, to)` is text the program tests or builds a name from, and not a path:

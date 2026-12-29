@@ -31,6 +31,7 @@ use super::normpath;
 use l7r_text::regex::Lazy;
 use l7r_text::shape::triple_quoted_spans;
 
+mod argv;
 mod joins;
 mod lands;
 mod parse;
@@ -391,7 +392,8 @@ fn each(
         return;
     }
     for (start, lit) in literals(&body) {
-        let at = resolve(lit, base);
+        // `dd` names the file it writes in its operand (`of=Makefile`)
+        let at = resolve(lit.strip_prefix("of=").unwrap_or(lit), base);
         let quoted = (start - 1, start + lit.len() + 1);
         // the caller's test before the two scans, so a literal naming no file reaches neither scan's patterns: `joined_on` asked
         // first reached `TAIL_BEFORE` on nearly every literal of every program (see the module's note on what it builds)
