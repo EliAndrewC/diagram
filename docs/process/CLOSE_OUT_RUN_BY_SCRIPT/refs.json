@@ -2694,6 +2694,10 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
+      "name": "rust/guard/run_state/src/guards/pair_hooks.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
       "name": "449 T238"
     },
     {
@@ -2903,6 +2907,10 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
       "name": "docs/process/reviews/part-1.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+      "name": "rust/guard/run_state/src/guards/pair_hooks.rs"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",

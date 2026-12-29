@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/maps/guards/src/guards/record_edit_hooks.rs re-aims or refuses an edit of a built page"
+      "what": "rust/guard/tree_rules/src/guards/record_edit_hooks.rs re-aims or refuses an edit of a built page"
     },
     {
       "kind": "tool",

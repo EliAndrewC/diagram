@@ -1,4 +1,5 @@
-// The map project's guards, one module each.
+// The map project's guards, one module each. TILL F532.T63's SECOND LANDING THE FILES STAND IN `rust/guard/run_state` AND
+// `rust/guard/tree_rules`, and each here is a link to its own there: `l7r-guard` still judges with them, and there is one text of each.
 
 pub mod archive_first_hooks;
 pub mod blocked_fetch_hooks;

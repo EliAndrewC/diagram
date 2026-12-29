@@ -8,5 +8,3 @@ reviews-owed = "scripts/gates/l7r-gate.sh reviews owed --landing --answered"
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 # A line of the form `scripts/gates/l7r-gate.sh project rust/<folder>/<package>` names a program that develop's refresh builds and keeps.
 switches = "scripts/gates/l7r-gate.sh project rust/maps/checks switches"
-# `dispatch-dropped`: `make dispatch-dropped`, a dispatch a guard refused recorded as no longer wanted, asked with `drop` and its flags (F532.T77).
-dispatch-dropped = "scripts/gates/l7r-gate.sh project rust/maps/guards dropped"

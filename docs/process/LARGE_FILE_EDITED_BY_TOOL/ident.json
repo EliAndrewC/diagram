@@ -20,7 +20,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/maps/guards/src/guards/claims_file_hooks.rs refuses a hand read or write of the claims sheet, naming the make targets"
+      "what": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs refuses a hand read or write of the claims sheet, naming the make targets"
     },
     {
       "kind": "tool",

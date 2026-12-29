@@ -34,6 +34,22 @@
       "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.archive_confirms_only"
     },
     {
+      "file": "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.each_actor_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
+    },
+    {
       "file": "rust/maps/guards/src/guards/archive_first_hooks.rs",
       "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.each_actor_first"
     },
@@ -75,10 +91,10 @@
     "rust/gate/crates/research/src/pages/tests.rs",
     "rust/gate/crates/research/src/verbatim/judge.rs",
     "rust/gate/crates/research/src/verbatim/judge/tests.rs",
-    "rust/maps/guards/src/guards/archive_first_hooks.rs",
-    "rust/maps/guards/src/guards/archive_first_hooks/tests.rs",
-    "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
-    "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
+    "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs",
+    "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs",
+    "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+    "rust/guard/tree_rules/src/guards/archive_first_hooks/tests.rs",
     "tests/hooks/test-archive-first-hooks.sh",
     "tests/hooks/test-blocked-fetch-hooks.sh"
   ],
@@ -161,11 +177,11 @@
     },
     {
       "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
-      "name": "rust/maps/guards/src/guards/archive_first_hooks.rs"
+      "name": "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs"
     },
     {
       "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
-      "name": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs"
+      "name": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs"
     },
     {
       "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
@@ -262,36 +278,36 @@
       "rule": "ARCHIVE_READ_BEFORE_WEB.archive_confirms_only"
     },
     {
-      "file": "rust/maps/guards/src/guards/archive_first_hooks.rs",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.each_actor_first"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/archive_first_hooks.rs",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/archive_first_hooks.rs",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/archive_first_hooks/tests.rs",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.each_actor_first"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/archive_first_hooks/tests.rs",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/archive_first_hooks/tests.rs",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
+      "file": "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs",
       "rule": "ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
     },
     {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
+      "file": "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs",
       "rule": "ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.each_actor_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks/tests.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.each_actor_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks/tests.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/archive_first_hooks/tests.rs",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
     },
     {
       "file": "tests/hooks/test-archive-first-hooks.sh",

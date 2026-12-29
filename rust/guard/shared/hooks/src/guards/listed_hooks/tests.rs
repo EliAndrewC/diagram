@@ -49,25 +49,6 @@ fn said(does: &str) -> Vec<Answer> {
     )
 }
 
-// Catches a tree whose list is older than the guards' move, where every one of them would go unasked and nothing say so.
-// Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said.
-#[test]
-fn a_list_from_before_the_guards_moved_has_its_program_judge_calls_and_turn_ends() {
-    let refused = [Answer::Refuse("no".to_owned())];
-    let ask = |list: &str, event: &str| {
-        let d = project("listed-older", list, "echo no >&2; exit 2");
-        judged(&call(event, &d, &json!({"command": "ls"})), &[d.path()])
-    };
-    let older = "SubagentStart = \"tools/guard\"\n";
-    for event in ["PreToolUse", "Stop", "SubagentStart"] {
-        assert_eq!(ask(older, event), refused, "{event}");
-    }
-    assert_eq!(ask(older, "PostToolUse"), []);
-    // a list that names another event says itself where it is asked
-    let newer = format!("{older}Stop = \"tools/guard\"\n");
-    assert_eq!(ask(&newer, "PreToolUse"), []);
-}
-
 // Catches an answer of the hook protocol that is lost or taken for another.
 #[test]
 fn a_program_answers_as_a_hook_does() {
@@ -272,27 +253,4 @@ fn a_program_is_asked_as_a_hook_s_query_so_nothing_is_built_in_the_call() {
     let told = said(does);
     let skipped = matches!(&told[0], Answer::Notice(t) if t.contains("could not be started"));
     assert!(skipped, "{told:?}");
-}
-
-// Catches a program that judges in its project's folder and not where the call was made, and a suite that tries the guards of another
-// checkout than its own.
-// Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said.
-#[test]
-fn a_program_is_told_the_call_s_folder_and_a_suite_asks_its_own_checkout() {
-    let d = project("listed-told", ASKED, "cat >&2; exit 2");
-    let mut event = call("PreToolUse", &d, &json!({"command": "ls"}));
-    let told = judged(&event, &[d.path()]);
-    let [Answer::Refuse(input)] = &told[..] else {
-        unreachable!("{told:?}")
-    };
-    let input: Value = serde_json::from_str(input).unwrap();
-    assert_eq!(
-        input[super::CALLED_IN],
-        json!(std::env::current_dir().unwrap())
-    );
-    let own = project("listed-own", ASKED, "echo own >&2; exit 2");
-    l7r_text::env::set("L7R_GUARD_TREE", own.path());
-    event.input[super::ONLY] = json!("x-hooks");
-    let said = decide(&event, &Session::from_input(&event.input));
-    assert_eq!(said, [Answer::Refuse("own".to_owned())]);
 }

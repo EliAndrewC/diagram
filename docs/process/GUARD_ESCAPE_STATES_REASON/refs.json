@@ -50,6 +50,22 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted"
     },
     {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
@@ -112,22 +128,6 @@
     {
       "file": "rust/maps/checks/src/question_size.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
       "file": "scripts/hooks/lib/guardlog.sh",
@@ -296,6 +296,8 @@
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/questions/src/guards/escalation_hooks.rs",
     "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
     "rust/guard/shared/base/src/escape.rs",
@@ -307,8 +309,6 @@
     "rust/guard/shared/records/src/records.rs",
     "rust/maps/checks/src/question_size.rs",
     "rust/maps/checks/src/question_size/tests.rs",
-    "rust/maps/guards/src/guards/pair_hooks/review.rs",
-    "rust/maps/guards/src/guards/pair_hooks/tests.rs",
     "scripts/hooks/lib/guardlog.sh",
     "tests/hooks/test-agent-prefix-hooks.sh",
     "tests/hooks/test-escalation-hooks.sh"
@@ -801,6 +801,30 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
     },
     {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
@@ -871,30 +895,6 @@
     {
       "file": "rust/maps/checks/src/question_size/tests.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
       "file": "scripts/hooks/lib/guardlog.sh",

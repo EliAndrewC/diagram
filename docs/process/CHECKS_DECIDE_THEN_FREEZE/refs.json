@@ -50,6 +50,10 @@
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
     },
     {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
     },
@@ -154,15 +158,27 @@
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/checks_hooks.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
     },
     {
-      "file": "rust/maps/guards/src/guards/check_bundle_hooks.rs",
-      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first"
+      "file": "rust/guard/tree_rules/src/guards/record_edit_hooks.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
+      "file": "rust/guard/tree_rules/src/guards/record_edit_hooks.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/record_edit_hooks.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/check_bundle_hooks.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
     {
@@ -228,6 +244,8 @@
     "rust/gate/crates/plan/src/plan/task/tests.rs",
     "rust/gate/crates/record/src/record/apply_edits/frozen.rs",
     "rust/gate/crates/record/src/record/apply_edits/frozen/tests.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/hold_writes.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/side_by_side_tests.rs",
@@ -243,14 +261,12 @@
     "rust/guard/shared/check_rounds/src/checks/rounds/tests/apply.rs",
     "rust/guard/shared/event_log/src/own.rs",
     "rust/guard/shared/event_log/src/own/tests.rs",
+    "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
+    "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/checks_hooks.rs",
     "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
-    "rust/maps/guards/src/guards/check_bundle_hooks.rs",
-    "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs",
-    "rust/maps/guards/src/guards/pair_hooks/review.rs",
-    "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-    "rust/maps/guards/src/guards/record_edit_hooks.rs",
-    "rust/maps/guards/src/guards/record_edit_hooks/tests.rs",
+    "rust/guard/tree_rules/src/guards/record_edit_hooks.rs",
+    "rust/guard/tree_rules/src/guards/record_edit_hooks/tests.rs",
     "scripts/make/tasks.mk",
     "tests/hooks/test-check-bundle-hooks.sh",
     "tests/hooks/test-checks-hooks.sh",
@@ -408,6 +424,10 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "rust/guard/run_state/src/guards/pair_hooks/review.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs"
     },
     {
@@ -432,23 +452,19 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
-      "name": "rust/maps/guards/src/guards/check_bundle_hooks.rs"
-    },
-    {
-      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
-      "name": "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
-      "name": "rust/maps/guards/src/guards/pair_hooks/review.rs"
-    },
-    {
-      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
-      "name": "rust/maps/guards/src/guards/record_edit_hooks/tests.rs"
+      "name": "rust/guard/tree_rules/src/guards/record_edit_hooks/tests.rs"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
@@ -705,6 +721,14 @@
       "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
     },
     {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
     },
@@ -861,6 +885,14 @@
       "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/checks_hooks.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
     },
@@ -869,35 +901,19 @@
       "rule": "CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
     },
     {
-      "file": "rust/maps/guards/src/guards/check_bundle_hooks.rs",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/record_edit_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/record_edit_hooks.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
     },
     {
-      "file": "rust/maps/guards/src/guards/record_edit_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/record_edit_hooks.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
     },
     {
-      "file": "rust/maps/guards/src/guards/record_edit_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/record_edit_hooks.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
     },
     {
-      "file": "rust/maps/guards/src/guards/record_edit_hooks/tests.rs",
+      "file": "rust/guard/tree_rules/src/guards/record_edit_hooks/tests.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
     },
     {

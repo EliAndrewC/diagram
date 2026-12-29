@@ -78,19 +78,23 @@
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
+      "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/dropped.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/dropped.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/dropped.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
       "file": "rust/maps/guards/src/guards/pair_hooks.rs",
-      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/dropped.rs",
-      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/dropped.rs",
-      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/pair_hooks/dropped.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
     {
@@ -347,11 +351,10 @@
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.ours",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
-    "rust/maps/guards/src/guards/pair_hooks.rs",
-    "rust/maps/guards/src/guards/pair_hooks/dropped.rs",
-    "rust/maps/guards/src/guards/pair_hooks/dropped/tests.rs",
-    "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-    "rust/maps/guards/src/tests.rs",
+    "rust/guard/run_state/src/guards/pair_hooks.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/dropped.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "rust/maps/reviews/src/reviews/owed.rs",
     "rust/maps/reviews/src/reviews/owed/declared.rs",
     "rust/maps/reviews/src/reviews/owed/discharged.rs",
@@ -381,6 +384,10 @@
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
       "name": "pool/legacy"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
+      "name": "rust/guard/run_state/src/guards/pair_hooks/dropped.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
@@ -520,15 +527,15 @@
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/maps/guards/src/guards/pair_hooks/dropped.rs"
+      "name": "rust/guard/run_state/src/guards/pair_hooks/dropped.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/maps/guards/src/guards/pair_hooks/dropped/tests.rs"
+      "name": "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/maps/guards/src/guards/pair_hooks/tests.rs"
+      "name": "rust/guard/run_state/src/guards/pair_hooks/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
@@ -773,23 +780,19 @@
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks.rs",
+      "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks/dropped.rs",
+      "file": "rust/guard/run_state/src/guards/pair_hooks/dropped.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks/dropped/tests.rs",
+      "file": "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
-      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
-    },
-    {
-      "file": "rust/maps/guards/src/tests.rs",
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
     {

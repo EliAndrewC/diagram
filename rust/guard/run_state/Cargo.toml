@@ -18,12 +18,16 @@ l7r_base = { path = "../shared/base" }
 l7r_records = { path = "../shared/records" }
 # the walk of a command and its parked stages, out of `l7r_records` (499 T97)
 l7r_tree_walk = { path = "../shared/tree_walk" }
+# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
+l7r_check_rounds = { path = "../shared/check_rounds" }
 l7r_hooks = { path = "../shared/hooks" }
 l7r_lane = { path = "../shared/lane" }
 l7r_lane_facts = { path = "../shared/lane_facts" }
+l7r_queue = { path = "../shared/queue" }
 # the set-down's Stop guard and its transcript readers, out of the queue (499 T90)
 l7r_set_down = { path = "../shared/set_down" }
 l7r_event_log = { path = "../shared/event_log" }
+serde = "1"
 # `float_roundtrip`: the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 fancy-regex = "0.14"

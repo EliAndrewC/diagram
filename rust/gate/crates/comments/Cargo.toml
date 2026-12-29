@@ -9,7 +9,6 @@ publish = false
 
 [dependencies]
 l7r_text = { path = "../../../guard/shared/text" }
-l7r_project = { path = "../../../guard/shared/project" }
 l7r_gate_core = { path = "../core" }
 
 [dev-dependencies]

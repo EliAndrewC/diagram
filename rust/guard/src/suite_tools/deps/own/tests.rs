@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::super::Tree;
-use super::{cli, module_dirs, select};
+use super::{cli, select};
 
 fn put(root: &Path, file: &str, text: &str) {
     let path = root.join(file);
@@ -76,9 +76,6 @@ fn a_guards_module_its_shim_and_its_suite_select_it_alone() {
     ] {
         assert_eq!(ask(&root, &[own]), ["pool-idle-hooks.sh"], "{own}");
     }
-    let project = module_dirs().last().unwrap();
-    let module = format!("{project}pool_idle_hooks.rs");
-    assert_eq!(ask(&root, &[&module]), ["pool-idle-hooks.sh"]);
 }
 
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.

@@ -26,15 +26,19 @@
       "citation": "<!-- PROCESS: GLYPH_CHECK_HOURLY.waiting_named -->"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks.rs",
+      "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
       "citation": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
       "citation": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/pair_hooks.rs",
       "citation": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused"
     },
     {
@@ -153,9 +157,9 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
-    "rust/maps/guards/src/guards/pair_hooks.rs",
-    "rust/maps/guards/src/guards/pair_hooks/review.rs",
-    "rust/maps/guards/src/guards/pair_hooks/tests.rs",
+    "rust/guard/run_state/src/guards/pair_hooks.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "rust/maps/reviews/src/reviews/glyph.rs",
     "rust/maps/reviews/src/reviews/glyph/tests.rs",
     "rust/maps/reviews/src/reviews/owed.rs",
@@ -223,11 +227,11 @@
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
-      "name": "rust/maps/guards/src/guards/pair_hooks/review.rs"
+      "name": "rust/guard/run_state/src/guards/pair_hooks/review.rs"
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
-      "name": "rust/maps/guards/src/guards/pair_hooks/tests.rs"
+      "name": "rust/guard/run_state/src/guards/pair_hooks/tests.rs"
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
@@ -312,19 +316,19 @@
       "rule": "GLYPH_CHECK_HOURLY.waiting_named"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks.rs",
+      "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
       "rule": "GLYPH_CHECK_HOURLY.early_refused"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
       "rule": "GLYPH_CHECK_HOURLY.batch_together"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
       "rule": "GLYPH_CHECK_HOURLY.early_refused"
     },
     {
-      "file": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
       "rule": "GLYPH_CHECK_HOURLY.early_refused"
     },
     {

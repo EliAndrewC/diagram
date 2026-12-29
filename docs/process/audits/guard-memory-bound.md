@@ -10,7 +10,7 @@ threshold: 1 past-bound entry whose guard, read, holds what its input needs, or 
 cost: one atomic addition or subtraction for each piece of memory the guard asks for or gives back; no process, no message
 last-audited: 2026-12-26
 cadence-days: 30
-covers: rust/guard/shared/os/src/bounded.rs
+covers: rust/guard/src/bounded.rs
 covers: rust/guard/shared/text/src/room.rs
 covers: rust/guard/shared/text/src/braces.rs
 covers: rust/guard/shared/event_log/src/guards/event_log_hooks/read.rs

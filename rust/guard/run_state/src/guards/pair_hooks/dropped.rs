@@ -254,7 +254,7 @@ fn drop_one(root: &Path, kind: &str, bundle: &str, why: &str) -> Reply {
     }
 }
 
-// `l7r-maps-guards dropped drop --root <clone> --type <t> --bundle <key> --why "<reason>"`.
+// `l7r-guard dropped drop --root <clone> --type <t> --bundle <key> --why "<reason>"`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let value = |flag: &str| {
@@ -264,7 +264,7 @@ pub fn cli(args: &[String]) -> Reply {
             .map_or("", String::as_str)
     };
     if args.first().map(String::as_str) != Some("drop") {
-        return Reply { stdout: String::new(), stderr: "usage: l7r-maps-guards dropped drop --root <clone> --type <t> --bundle <key> --why \"<reason>\"\n".to_owned(), code: 2 };
+        return Reply { stdout: String::new(), stderr: "usage: l7r-guard dropped drop --root <clone> --type <t> --bundle <key> --why \"<reason>\"\n".to_owned(), code: 2 };
     }
     let root = value("--root");
     drop_one(

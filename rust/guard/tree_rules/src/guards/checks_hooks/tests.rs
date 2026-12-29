@@ -230,8 +230,16 @@ fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     )
     .unwrap();
     let call = |tid: &str| json!({"cwd": root, "tool_name": "Bash", "tool_use_id": tid, "tool_input": {"command": "true"}});
-    // what record-edit-hooks, a guard of the project's own program, does at a call's start
-    let pre = |tid: &str| l7r_check_rounds::checks::handle::handle("edit", &call(tid), None);
+    let pre = |tid: &str| {
+        let input = call(tid);
+        (crate::guards::record_edit_hooks::GUARD.decide)(
+            &Event {
+                name: "PreToolUse".to_owned(),
+                input: input.clone(),
+            },
+            &Session::from_input(&input),
+        )
+    };
     assert!(pre("a").is_empty() && run("PostToolUse", &call("a")).is_empty());
     let kept = std::fs::metadata(&state_file).unwrap().ino();
     assert!(pre("b").is_empty());

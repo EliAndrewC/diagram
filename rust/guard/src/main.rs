@@ -2,7 +2,7 @@
 
 use std::io::{Read, Write};
 
-use l7r_os::bounded::{bound, Bounded, OVER};
+use l7r_guard::bounded::{bound, Bounded, OVER};
 use l7r_os::tempdir::TempDir;
 
 #[global_allocator]

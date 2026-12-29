@@ -8,7 +8,7 @@ use l7r_os::session::Session;
 
 fn asked(words: &[&str], input: &[u8]) -> (i32, String, String) {
     let words: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
-    let r = answer(&words, &mut &*input, &|_| {});
+    let r = answer(&words, &mut &*input);
     (r.code, r.stdout, r.stderr)
 }
 
@@ -28,10 +28,10 @@ fn words_and_input_it_does_not_know_are_no_verdict() {
     }
 }
 
-// Catches a guard this program leaves out, and one that judges an event at which the project's list does not ask the program.
+// Catches a guard this program leaves out, and one asked at the event the list names for now, which would judge a call twice.
 // Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said.
 #[test]
-fn a_call_is_refused_and_every_guard_s_events_are_listed() {
+fn a_call_is_refused_and_a_subagent_s_start_asks_no_guard() {
     l7r_os::log::quiet();
     let input = |event: &str| {
         json!({"hook_event_name": event, "tool_name": "Bash",
@@ -46,9 +46,7 @@ fn a_call_is_refused_and_every_guard_s_events_are_listed() {
         (0, String::new(), String::new())
     );
     assert_eq!(all().len(), 12);
-    let list = include_str!("../../../../.settings/project/guards.toml");
-    let listed = |e: &str| list.lines().any(|l| l.starts_with(&format!("{e} = ")));
-    assert!(all().iter().all(|g| g.events.iter().all(|e| listed(e))));
+    assert!(all().iter().all(|g| !g.events.contains(&"SubagentStart")));
 }
 
 fn keeps(e: &Event, _: &Session) -> Vec<Answer> {
@@ -107,74 +105,4 @@ fn what_was_kept_is_written_when_it_comes_back() {
     assert_eq!(asked(&["judge"], input.as_bytes()).0, 0);
     let passed = &l7r_check_rounds::checks::load(&state)["dispatches"]["t1"]["passed"];
     assert_eq!(passed, &json!(true));
-}
-
-// Catches a suite whose guard is not asked, or is asked beside the others, and a call judged in the project's folder and not its own.
-// Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said.
-#[test]
-fn a_suite_s_call_asks_its_one_guard_in_the_folder_it_was_made_in() {
-    l7r_os::log::quiet();
-    let ask = |guard: &str| {
-        let input = json!({"hook_event_name": "PreToolUse", "tool_name": "Bash", "only_guard": guard,
-            "called_in": "/made/here", "tool_input": {"command": "make budget-change PHASE=web"}});
-        let at = std::cell::RefCell::new(String::new());
-        let stand = |to: &str| to.clone_into(&mut at.borrow_mut());
-        let said = answer(
-            &["judge".to_owned()],
-            &mut input.to_string().as_bytes(),
-            &stand,
-        );
-        assert_eq!(at.into_inner(), "/made/here");
-        (said.code, said.stderr)
-    };
-    assert_eq!(ask("budget-change-hooks").0, 2);
-    assert_eq!(ask("claims-file-hooks").0, 0);
-    let (code, why) = ask("x-hooks");
-    assert_eq!(code, 64);
-    assert!(why.contains("no guard named \"x-hooks\""), "{why}");
-}
-
-// Catches a dropped dispatch that `make dispatch-dropped` can no longer record.
-// Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
-#[test]
-fn a_dropped_dispatch_is_the_program_s_own_command() {
-    let (code, _, said) = asked(&["dropped"], b"");
-    assert_eq!(code, 2);
-    assert!(said.contains("dropped drop --root"), "{said}");
-}
-
-// Each message that grows with a list, at many items, is within its budget (`suite_tools/messages.rs` of `l7r-guard` holds them to it) and
-// shows few of them, but for the pop-ups' batch refusal, whose list is its fix command's argument. The lists they keep in a file go under
-// the git directory that every worktree shares.
-// Asserts GUARD_MESSAGE_TERSE.worst_case_held.
-#[test]
-fn the_longest_messages_are_handed_over_with_their_lists_kept_in_the_common_directory() {
-    let d = l7r_os::tempdir::TempDir::new("maps-guards-worst");
-    let (common, tree) = (d.join("m/.git"), d.join("m/.worktrees/a"));
-    std::fs::create_dir_all(common.join("worktrees/a")).unwrap();
-    std::fs::write(common.join("worktrees/a/commondir"), "../..\n").unwrap();
-    std::fs::create_dir_all(&tree).unwrap();
-    let gitdir = format!("gitdir: {}\n", common.join("worktrees/a").display());
-    std::fs::write(tree.join(".git"), gitdir).unwrap();
-    let input = json!({"hook_event_name": "WorstMessages", "root": tree}).to_string();
-    let (code, out, _) = asked(&["judge"], input.as_bytes());
-    assert_eq!(code, 0);
-    let out: Value = serde_json::from_str(&out).unwrap();
-    let all = out["messages"].as_array().unwrap();
-    let guards: Vec<&str> = all.iter().filter_map(|m| m["guard"].as_str()).collect();
-    let of = [
-        "blocked-fetch-hooks",
-        "pair-hooks",
-        "pair-hooks",
-        "check-bundle-hooks",
-    ];
-    assert_eq!(guards, of);
-    let text = |i: usize| all[i]["text"].as_str().unwrap();
-    let lists = common.canonicalize().unwrap().join("l7r-lists");
-    assert!((0..3).all(|i| text(i).contains(" more: `")));
-    assert!((1..3).all(|i| text(i).contains(&*lists.to_string_lossy())));
-    let batch = text(3);
-    assert!(
-        batch.contains("common40\" FOR=modal-depiction, batched") && batch.contains("BATCH_OK=")
-    );
 }

@@ -7,25 +7,24 @@
 // They were found by comparing each wording's longest and shortest rendering in those transcripts and reading the code of the ones
 // that varied. Three need a word:
 //
-// - Static-runs' refusal is never capped, since the list is the fix command's argument, so it is held whole.
-// - Those of a project's own guards are rendered by the programs that hold them ([`listed`]).
+// - Static-runs' refusal and the pop-ups' batch refusal (`l7r_check_rounds::checks::handle::batch_said`) are never capped, since the
+//   list is the fix command's argument, so each is held whole, the pop-ups' at more than any refusal has named.
 // - Set-down's open-task blocks are not here: each names one task, its title cut at 80 characters, so they grow with no list and the
 //   suite's renderings stand for them.
 
 use std::path::Path;
 
-use serde_json::json;
-
 use super::Message;
-use crate::guards::{discard_hooks, finished_run_hooks, review_round_hooks, static_runs_hooks};
-use l7r_base::listed as lists;
+use crate::guards::{
+    blocked_fetch_hooks, discard_hooks, finished_run_hooks, pair_hooks, review_round_hooks,
+    static_runs_hooks,
+};
+use l7r_base::listed;
 use l7r_check_rounds::checks::{self, git_stdout};
-use l7r_hooks::guards::listed_hooks::{KIND, WORST};
-use l7r_os::listed::start;
-use l7r_project::listed::read;
+use l7r_guard_run_state::guards::pair_hooks::dropped::{self, Call};
 use l7r_text::layout;
 
-// The items each list holds at its worst case: past [`lists::SHOWN`] many times over, a GUESS (the longest list the transcripts showed
+// The items each list holds at its worst case: past [`listed::SHOWN`] many times over, a GUESS (the longest list the transcripts showed
 // held 34).
 // PROCESS: GUARD_MESSAGE_TERSE.worst_case_held
 pub const MANY: usize = 40;
@@ -51,6 +50,21 @@ fn many(f: impl Fn(usize) -> String) -> Vec<String> {
     (1..=MANY).map(f).collect()
 }
 
+const URL: &str = "https://www.city.takayama.lg.jp/s/_res/projects/default_project/_page_/001/005/279/takayama-jinya.pdf";
+
+// blocked-fetch's attempts notice: [`MANY`] earlier attempts at [`URL`].
+fn attempts() -> Vec<String> {
+    let sought = "x".repeat(300);
+    [
+        vec![
+            format!("attempts: {URL} - {MANY} earlier attempt(s):"),
+            "  filter verdict: KEEP (the record's threshold met)".to_owned(),
+        ],
+        many(|i| format!("  2026-11-{:02} Q 0088: not-found - {sought}", i % 28 + 1)),
+    ]
+    .concat()
+}
+
 // review-round's stale-terms list: [`MANY`] candidates, capped as the guard caps it.
 fn stale() -> String {
     let block = |i: usize| {
@@ -63,8 +77,32 @@ characters, the 90th percentile 967 priced and not taken, set from the wordings 
     let blocks = many(block);
     format!(
         "stale-terms: {MANY} candidate(s):\n{}",
-        lists::capped(&blocks, "  ", "make stale-terms F=451")
+        listed::capped(&blocks, "  ", "make stale-terms F=451")
     )
+}
+
+// pair-hooks' prerequisite refusal: [`MANY`] reviews whose findings no record verifies.
+fn problems() -> String {
+    many(|i| {
+        format!("FR-003 building-review--county-magistracy-example-{i:02}: finding(s) N1, N2, C1, C2, C3, C4, C5, E1, Q1, N1, N2, N3, N4, C1, \
+C2, C3, C4, E1, E2, Q1, N1, N3, N4, C1, C2, C3, C4, N1, N2, C1, C2, C3, C4, C5 from its last review have no record verifying them - add a measurements.json entry with \"verifies\", \"subject\": \
+\"building-review--county-magistracy-example\" and \"answers\": \"1e4cd974884d\", or `make review-accept`")
+    })
+    .join("\n")
+}
+
+// pair-hooks' dropped-calls block: [`MANY`] refused size-audit calls.
+fn left() -> Vec<Call> {
+    (1..=MANY)
+        .map(|i| Call {
+            t: String::new(),
+            kind: "size-audit".to_owned(),
+            key: format!("size-audit: family quarters {i:02} (round-trip)"),
+            refused: true,
+            capped: false,
+            why: "round 3 of size-audit--family-quarters for size-audit in this feature - the cap is two (feature 294 FR-009).".to_owned(),
+        })
+        .collect()
 }
 
 // finished-run's Stop block: [`MANY`] runs, the second with no output file, so that its line, waited on by its pid, which no suite
@@ -93,6 +131,7 @@ pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
     });
     let files =
         many(|i| format!("map-data/interactive/assets/modals/sheet/writing-rooms-{i:02}.md"));
+    let kinds = many(|i| format!("choice/byre_form--detached_common{i:02}"));
     vec![
         {
             let (m, _) = message(
@@ -112,10 +151,21 @@ pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
             review_round_hooks::stale_refusal("451-time-retro-and-efficiency", &stale()),
         ),
         message(
+            "blocked-fetch-hooks",
+            "notice",
+            blocked_fetch_hooks::attempts_said(URL, &attempts()),
+        ),
+        message(
             "checks-hooks",
             "refuse",
             checks::arbiter::refusal_unbatched(&triggers, root),
         ),
+        message(
+            "pair-hooks",
+            "refuse",
+            pair_hooks::review::prereq_refusal("glyph-check", &problems(), &git_dir),
+        ),
+        message("pair-hooks", "block", dropped::refusal(&left(), &git_dir)),
         message("discard-hooks", "refuse", discard_hooks::refusal(&files)),
         // a worktree removal's refusal lists one tree's files the same way
         message(
@@ -131,40 +181,10 @@ pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
             "refuse",
             finished_run_hooks::refusal_of(&runs(), &git_dir),
         ),
+        message(
+            "check-bundle-hooks",
+            "refuse",
+            checks::handle::blocked_text(&checks::handle::batch_said("modal-depiction", &kinds)),
+        ),
     ]
-}
-
-// The worst cases of the guards that the project of the tree at `root` lists, each program asked once.
-//
-// # Errors
-// The list cannot be read, or a program of it gave no answer: its messages would go unheld, and `prune` would drop their verdicts.
-pub fn listed(root: &Path) -> Result<Vec<(Message, String)>, String> {
-    let mut asked: Vec<String> = Vec::new();
-    let mut all = Vec::new();
-    for program in read(root, KIND)? {
-        if asked.contains(&program.command) {
-            continue;
-        }
-        asked.push(program.command.clone());
-        let input = json!({"hook_event_name": WORST, "root": root}).to_string();
-        let said = start(root, &program, &input)?;
-        if said.code == 0 && said.out.is_empty() {
-            continue;
-        }
-        let out: serde_json::Value = serde_json::from_str(&said.out).unwrap_or_default();
-        let messages = out["messages"].as_array().filter(|_| said.code == 0);
-        let messages = messages.ok_or_else(|| {
-            let (code, err) = (said.code, &said.err);
-            program.failed(&format!(
-                "its longest messages, asked for: exit {code}: {err}"
-            ))
-        })?;
-        let of = |m: &serde_json::Value, k: &str| m[k].as_str().unwrap_or_default().to_owned();
-        all.extend(
-            messages
-                .iter()
-                .map(|m| message(&of(m, "guard"), &of(m, "kind"), of(m, "text"))),
-        );
-    }
-    Ok(all)
 }

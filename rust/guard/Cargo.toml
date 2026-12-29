@@ -44,8 +44,6 @@ l7r_guard_tree_rules = { path = "tree_rules" }
 # rebuilds no crate of the gate
 l7r_text = { path = "shared/text" }
 l7r_os = { path = "shared/os" }
-# the programs a project lists, whose longest messages are asked for (F532.T77)
-l7r_project = { path = "shared/project" }
 l7r_base = { path = "shared/base" }
 # which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
 l7r_paths = { path = "shared/paths" }

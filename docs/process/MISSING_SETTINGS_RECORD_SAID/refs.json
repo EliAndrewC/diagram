@@ -78,10 +78,6 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
     },
     {
-      "file": "rust/guard/shared/hooks/src/guards/listed_hooks.rs",
-      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
-    },
-    {
       "file": "rust/guard/shared/lane_facts/src/knobs.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
@@ -311,10 +307,6 @@
       "name": "532 T86"
     },
     {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
-      "name": "532 T87"
-    },
-    {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": ".settings/project"
     },
@@ -437,10 +429,6 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "532 T63"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "532 T77"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",

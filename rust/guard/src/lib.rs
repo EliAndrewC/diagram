@@ -1,7 +1,7 @@
 // The guards on Claude Code's tool calls: one process for a hook event, every guard's check in it, their answers merged by the hook
-// protocol (`F449/contracts/guard-protocol.md`). `guards.rs` names the crate that holds each guard; a project's
-// own guards are a program of its own, which `listed-hooks` asks.
+// protocol (`F449/contracts/guard-protocol.md`). `guards.rs` names the crate that holds each guard.
 
+pub mod bounded;
 pub mod guards;
 // The hook protocol and what every guard reads live in the eleven crates under `shared/` (`l7r_base`, `l7r_check_rounds`,
 // `l7r_event_log`, `l7r_hooks`, `l7r_lane`, `l7r_lane_facts`, `l7r_paths`, `l7r_queue`, `l7r_records`, `l7r_set_down`,
@@ -29,6 +29,7 @@ use protocol::{run, Answer, Event, Guard, Reply};
 #[must_use]
 pub fn guards() -> Vec<Guard> {
     vec![
+        guards::pair_hooks::GUARD,
         guards::gate_hooks::GUARD,
         guards::measure_hooks::GUARD,
         guards::no_poll_hooks::GUARD,
@@ -41,6 +42,7 @@ pub fn guards() -> Vec<Guard> {
         guards::stall_watchdog_hooks::GUARD,
         guards::scratch_sweep_hooks::GUARD,
         guards::finished_run_hooks::GUARD,
+        guards::engine_freeze_hooks::GUARD,
         guards::gm_tree_hooks::GUARD,
         guards::batching_hooks::GUARD,
         guards::no_branch_hooks::GUARD,
@@ -49,8 +51,15 @@ pub fn guards() -> Vec<Guard> {
         guards::conflict_marker_hooks::GUARD,
         guards::gate_write_hooks::GUARD,
         guards::feature_approval_hooks::GUARD,
+        guards::budget_change_hooks::GUARD,
         guards::ledger_hooks::GUARD,
+        guards::archive_first_hooks::GUARD,
+        guards::claims_file_hooks::GUARD,
         guards::readme_hooks::GUARD,
+        guards::download_copy_hooks::GUARD,
+        guards::phase_source_hooks::GUARD,
+        guards::new_file_hooks::GUARD,
+        guards::blocked_fetch_hooks::GUARD,
         guards::set_down_hooks::GUARD,
         guards::repo_safety_hooks::GUARD,
         guards::agent_model_hooks::GUARD,
@@ -66,9 +75,12 @@ pub fn guards() -> Vec<Guard> {
         guards::guard_file_hooks::GUARD,
         // the project's own guards, after every guard that refuses what may not be done at all and before those that log or rewrite last
         guards::listed_hooks::GUARD,
+        guards::record_edit_hooks::GUARD,
+        guards::check_bundle_hooks::GUARD,
         guards::checks_hooks::GUARD,
         guards::builder_stop_hooks::GUARD,
         guards::static_runs_hooks::GUARD,
+        guards::research_switch_hooks::GUARD,
         guards::pool_idle_hooks::GUARD,
         guards::coordinator_hooks::GUARD,
         guards::spec_commit_hooks::GUARD,
@@ -101,6 +113,7 @@ pub fn reads_input(first: Option<&str>) -> bool {
                 | "--scratch-sweep"
                 | "--finished-run"
                 | "permit"
+                | "dropped"
                 | "deps"
                 | "trace"
                 | "bench"
@@ -152,20 +165,11 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
             let (Some(name), Some(event)) = (args.get(1), args.get(2)) else {
                 return say("l7r-guard: --only <guard> <event>".to_owned(), 1);
             };
-            let named = |name: &str| -> Vec<Guard> {
-                let one = all.iter().filter(|g| g.name == name);
-                one.map(|g| Guard { matcher: "*", ..*g }).collect()
-            };
-            let mut one = named(name);
-            // one that is not built in here is a listed program's, which is told which of its guards to ask
-            let mut input = None;
-            if one.is_empty() {
-                one = named(guards::listed_hooks::GUARD.name);
-                input = serde_json::from_str::<serde_json::Value>(stdin).ok();
-            }
-            if let Some(input) = input.as_mut().and_then(serde_json::Value::as_object_mut) {
-                input.insert(protocol::ONLY.to_owned(), name.as_str().into());
-            }
+            let one: Vec<Guard> = all
+                .iter()
+                .filter(|g| g.name == name)
+                .map(|g| Guard { matcher: "*", ..*g })
+                .collect();
             if one.is_empty() {
                 return say(format!("l7r-guard: no guard named {name}"), 1);
             }
@@ -173,8 +177,7 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
             if !event.is_empty() && !all.iter().any(|g| g.events.contains(&event.as_str())) {
                 return say(format!("l7r-guard: unknown event {event}"), 1);
             }
-            let input = input.map_or_else(|| stdin.to_owned(), |i| i.to_string());
-            decide(event, &input, &one)
+            decide(event, stdin, &one)
         }
         // the detached timer and the printed stagger: the guard's two entries that are not a hook event
         Some("--idle-tests") => guards::idle_tests_hooks::cli(&args[1..]),
@@ -230,6 +233,7 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
         Some("--finished-run") => guards::finished_run_hooks::cli(&args[1..]),
         // the suites' own tooling, `messages` below included, and the guards' own commands
         Some("permit") => guards::guard_file_hooks::cli(&args[1..]),
+        Some("dropped") => guards::pair_hooks::dropped::cli(&args[1..]),
         Some("deps") => suite_tools::deps::cli(&args[1..]),
         Some("trace") => suite_tools::trace::cli(&args[1..]),
         Some("bench") => suite_tools::bench::cli(&args[1..]),
@@ -453,6 +457,7 @@ mod tests {
 
     // The guards' fixed order, by name: kept outside the test below, which would be longer than its line limit with it.
     const ORDER: &[&str] = &[
+        "pair-hooks",
         "gate-hooks",
         "measure-hooks",
         "no-poll-hooks",
@@ -465,6 +470,7 @@ mod tests {
         "stall-watchdog-hooks",
         "scratch-sweep-hooks",
         "finished-run-hooks",
+        "engine-freeze-hooks",
         "gm-tree-hooks",
         "batching-hooks",
         "no-branch-hooks",
@@ -473,8 +479,15 @@ mod tests {
         "conflict-marker-hooks",
         "gate-write-hooks",
         "feature-approval-hooks",
+        "budget-change-hooks",
         "ledger-hooks",
+        "archive-first-hooks",
+        "claims-file-hooks",
         "readme-hooks",
+        "download-copy-hooks",
+        "phase-source-hooks",
+        "new-file-hooks",
+        "blocked-fetch-hooks",
         "set-down-hooks",
         "repo-safety-hooks",
         "agent-model-hooks",
@@ -489,9 +502,12 @@ mod tests {
         "make-only-hooks",
         "guard-file-hooks",
         "listed-hooks",
+        "record-edit-hooks",
+        "check-bundle-hooks",
         "checks-hooks",
         "builder-stop-hooks",
         "static-runs-hooks",
+        "research-switch-hooks",
         "pool-idle-hooks",
         "coordinator-hooks",
         "spec-commit-hooks",
@@ -551,15 +567,6 @@ mod tests {
             .code,
             2
         );
-        // one that is not built in is asked of the guard that starts the project's programs
-        let listed = [Guard {
-            name: "listed-hooks",
-            decide: |e, _| vec![Answer::Refuse(e.input["only_guard"].to_string())],
-            ..g[0]
-        }];
-        let of = args(&["--only", "y-hooks", "PreToolUse"]);
-        assert_eq!(cli(&of, input, &listed).stderr, "\"y-hooks\"");
-        assert_eq!(cli(&of, "not json", &listed).code, 0);
         let bad = cli(&args(&["PreToolUse"]), "not json", &g);
         assert!(bad.code == 0 && bad.stderr.is_empty() && bad.stdout.is_empty());
         assert!(guards().iter().map(|g| g.name).collect::<Vec<_>>() == ORDER);

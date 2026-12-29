@@ -31,7 +31,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/maps/guards/src/guards/pair_hooks/review.rs refuses a glyph-check dispatch before its unit is due"
+      "what": "rust/guard/run_state/src/guards/pair_hooks/review.rs refuses a glyph-check dispatch before its unit is due"
     },
     {
       "kind": "tool",
@@ -51,7 +51,7 @@
   "untested_by_design": [
     {"tests": "rust/maps/reviews/src/reviews/owed/tests.rs", "why": "which reviews a delta owes and how its occasions are read (REVIEW_OWED_ON_OCCASION's), not when one is due"},
     {"tests": "rust/maps/reviews/src/reviews/owed/tests/", "why": "which reviews a delta owes and how its occasions are read (REVIEW_OWED_ON_OCCASION's), not when one is due"},
-    {"tests": "rust/maps/guards/src/guards/pair_hooks/tests.rs", "why": "the pair guard's other rules on a gate or a review's dispatch (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, ROUND_ARBITER_RULES_AT_TRIPWIRE, CHECKS_DECIDE_THEN_FREEZE), not the glyph check's hour"},
+    {"tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs", "why": "the pair guard's other rules on a gate or a review's dispatch (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, ROUND_ARBITER_RULES_AT_TRIPWIRE, CHECKS_DECIDE_THEN_FREEZE), not the glyph check's hour"},
     {"tests": "tests/hooks/test-pair-hooks.sh", "why": "the pair guard's other rules on a gate or a review's dispatch (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, ROUND_ARBITER_RULES_AT_TRIPWIRE, CHECKS_DECIDE_THEN_FREEZE), not the glyph check's hour"}
   ]
 }

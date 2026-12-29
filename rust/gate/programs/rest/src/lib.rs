@@ -75,7 +75,6 @@ pub const VERBS: &[&str] = &[
     "layout",
     "find",
     "word-origin",
-    "dispatch-dropped",
 ];
 
 // The command line `args` where its verb is this program's.
@@ -131,8 +130,6 @@ fn arm_tree(verb: &str) -> Option<Arm> {
         "find" => |a| find::cli(a, &mut std::io::stdin(), &top()),
         // the commit that brought a word in
         "word-origin" => |a| word_origin::cli(a, &top()),
-        // the project's guards keep what they refused, so the project's program records it
-        "dispatch-dropped" => |a| the_projects((COMMANDS, "dispatch-dropped"), a, &top()),
         _ => return None,
     })
 }
