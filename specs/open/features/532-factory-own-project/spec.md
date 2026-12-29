@@ -90,15 +90,15 @@ decisions naming maps, research or the setting (`request.md`). The program's cou
 - **FR-019**: Factory decisions and documents in force name nothing of the map project's. What a program writes is mended in the program, the rest
   by rewording.
 - **FR-020**: Tests of the factory's use made-up names. The trial F532.T09 finds how many of them a program can change; the tasks for them are
-  planned after it reports, and no number is given before.
+  planned after it reports; until then their number is only the estimate's range, a GUESS.
 - **FR-021**: Every lookup of a task, a path or a branch asks which project it is for. The places that assume there is only one are counted by a
   program and their work estimated first. They are then mended in the same pass as the ties, so that no file is gone through twice.
 
-**Exception proposed, for `spec-fidelity` to rule: records are left as they are.** Read to the letter, SC-004 asks that no tie of the first five
-kinds be left anywhere, and 117,346 of them stand in records of finished work (`make split-count`, 2026-12-28, 299e883e95). About 2,900 more stand
-in histories, audits, saved measurements and open tasks (`stage-3-estimate.md`). The proposal is to rewrite none of these: they say what was done
-or asked at the time, and `karo` does not run or follow them. The GM's words do not speak of records. If it is allowed, SC-004 is read without
-them, and the program shows their number apart. If it is not, rewriting them joins stage 3, and the estimate does not hold.
+**Exception, allowed by `spec-fidelity` on 2026-12-28: records are left as they are.** 117,346 ties of the first five kinds stand in records of
+finished work (`make split-count`, 2026-12-28, 299e883e95), and about 2,900 more in histories, audits, saved measurements, open tasks and open
+features (`stage-3-estimate.md`). None of these is rewritten. The first four say what was done at the time; open tasks and features are work already
+asked for, and close in their turn. SC-004 is read without them, and the program shows their number apart, which for histories, audits, open tasks
+and open features it does not do yet.
 
 ## One container, several projects
 
@@ -108,8 +108,8 @@ inside the karo container, where the karo scheduler can decide which ones it's w
 - **FR-022**: One `karo` container holds several projects, with one scheduler, one set of compile slots and one token budget for all of them.
 - **FR-023**: Each project keeps its own repository, branches, queue, tests, promotion and settings. A broken promotion in one does not stop
   another's.
-- **FR-024**: `karo` is itself one of the projects. The `karo` that runs is its last good build, one that passed its own promotion, never work in
-  progress. All the projects use that one build, and it is replaced by a newer one only when we choose.
+- **FR-024**: `karo` is itself one of the projects. The `karo` that runs is a good build, one that passed its own promotion, never work in
+  progress. All the projects use that one build, and a newer good one takes its place only when we choose.
 - **FR-025**: A fault of `karo`'s found while working on another project is filed as a task in `karo`'s queue. It says which project it was found
   in and on which build.
 - **FR-026**: First step: `karo` and one other project are worked at the same time, and a setting says which other one (the GM, 2026-12-28: "we
@@ -130,8 +130,10 @@ what we're doing, but for a Python code base as well".
 
 - **FR-029**: What is on the factory's side, its process decisions and open tasks with it, moves with its history to
   https://github.com/EliAndrewC/karo/. The map project's side and settings stay here. Nothing is pushed there before this stage.
-- **FR-030**: `l7r` and `diagram` in the factory's own names, 64,484 mentions on 2026-12-28 with records counted, are renamed in the same pause as
-  the move, not before. The exception proposed for records covers those in them too.
+  The history is copied whole, so past commits there hold the maps' files too; its files as they stand after the move do not. The GM is told this
+  before the push, and can turn it down.
+- **FR-030**: `l7r` and `diagram` in the factory's own names, 64,484 mentions (`make split-count`, 2026-12-28, records counted), are renamed in the same pause as
+  the move, not before. The exception for records covers those in them too.
 - **FR-031**: The move, renaming included, is first made on a scratch copy, so that the pause holds only steps already tried.
 
 ## Builders during the split
@@ -146,11 +148,11 @@ what we're doing, but for a Python code base as well".
 - **SC-003** (stage 2; FR-007, FR-009, FR-011, FR-012, FR-013): from the day the check lands, a second run of the count shows no tie of the first three kinds that a later change
   added.
 - **SC-004** (stage 3, the ties removed; FR-002, FR-006, FR-007, FR-016 to FR-020): names and folders stand in each project's settings, and the program
-  counts no tie of the first five kinds. An exception for records is proposed under stage 3.
+  counts no tie of the first five kinds. The records excepted under stage 3 are not counted.
 - **SC-005** (stage 4, proved; FR-002, FR-027, FR-028): on a small sample project in Python that has nothing to do with maps, in the same container
   beside `karo`, `karo` takes a task from filing to landing, with only that project's settings written for it and no change to `karo`'s code.
 - **SC-006** (stage 5, moved; FR-024, FR-029, FR-030, FR-031): `karo` is in a repository of its own with its history. The map project uses a fixed
-  version of it, the running `karo` (its last good build), and moves to a newer one only when we choose. A map task is built and landed on that version.
+  version of it, the running `karo` (a good build, FR-024), and moves to a newer one only when we choose. A map task is built and landed on that version.
 - **SC-007** (spec-wide) (stage 5, the name explained): the new project's page on its name holds all three readings of `karo` with their kanji: 家老
   (*karō*), a chief retainer; 火炉 (*karo*), a furnace; 過労 (*karō*), overwork. It says which vowel is long: the *o* of the first and third,
   not of the second. The GM, 2026-12-28: "we should add this subtlety and the third meaning to our notes and whatnot which explain the
@@ -195,4 +197,6 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - 2026-12-28, after round 3: SC-008 and SC-009 added for FR-010, FR-014 and FR-015, which no criterion tested; no requirement added.
 - 2026-12-28, round 4: FAITHFUL on f6f51d854a, SC-008, SC-009 and the ids on SC-001 to SC-007 covered.
 - 2026-12-28, after round 4: stages 3 to 5 given their requirements (FR-016 to FR-031), SC-004 to SC-006 brought into line with one container for
-  several projects, SC-010 to SC-014 added; an exception for records proposed. Not yet reviewed.
+  several projects, SC-010 to SC-014 added; an exception for records proposed.
+- 2026-12-28, round 1 of that amendment: FAITHFUL on 565991cca0, 8 mended (records exception settled in three places; which build runs; history copied whole, twice;
+  test examples' number; renaming figure's method).

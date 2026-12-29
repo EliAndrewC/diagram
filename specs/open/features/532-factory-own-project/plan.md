@@ -53,8 +53,8 @@ The general part moves to a factory package or page and its callers follow; the 
 ### D11 Documents: programs mended, pages reworded, records left (T27, T28; FR-019)
 
 A page that a program writes lists only what is on its own side. A page written by hand says "the project's" where it named the maps, or takes a
-made-up example. Whether records are left as they are is the exception the spec puts to `spec-fidelity`; refused, their 117,346 mentions need
-tasks of their own, which no figure here holds.
+made-up example. Records are left as they are, by the exception the spec states
+under stage 3.
 
 ### D12 Python is proved by a sample that a command can make again (T12, T34 to T36; FR-027, FR-028)
 
@@ -84,7 +84,7 @@ at 3,845 since T08, 495 of them working (`make split-count`, 2026-12-28).
 `karo`'s repository gets a copy of this one's history as it is, and one commit there removes what is on the map project's side; here one commit
 removes the factory's. No commit gets a new id, so every id that a record names still holds, and nothing is rewritten. The history is 46,474
 commits and about 460 MB packed, measured 2026-12-28 (`git rev-list --count HEAD`, `git count-objects -vH`). Turned down: a history cut down to the
-factory's files, which gives every commit a new id. The maps' history therefore stands in `karo`'s repository too, which the GM is told before T39.
+factory's files, which gives every commit a new id. The maps' history therefore stands in `karo`'s repository too, which the GM is told before T39, and can turn down.
 
 The renaming is done by T37's program, on the copy first, then in the pause. The estimate's 4 to 12 tasks (GUESS) were for doing it by builders;
 if T37 finds that much left by hand, the amendment after it files that. T38 writes how to go back at each step.
@@ -125,7 +125,7 @@ paths. Nothing before the move needs it: the sample is made inside the container
 | T26 the lane and the tick | FR-017, SC-004, SC-014 | `make split-count TIES=dependencies` prints none outside tests | T25 |
 | T27 the files that programs write | FR-019 | they name nothing of the map project's | T26 |
 | T28 the first documents reworded | FR-019 | the hand-written pages in six folders of `docs/process/` name nothing of the map project's; files, ties and tokens recorded | T10 |
-| T29 stage 3 closed by the count | SC-004, SC-010, SC-014 | no tie left but what the spec excepts; no place that assumes one project | T09, T11, T12, T14, T15, T17 to T28, and D13's |
+| T29 stage 3 closed by the count | SC-004, SC-010, SC-014 | no tie left but what the spec excepts; the excepted histories, audits, open tasks and open features shown apart by the program; no place that assumes one project | T09, T11, T12, T14, T15, T17 to T28, and D13's |
 | T30 one scheduler, two queues | FR-022, FR-026, SC-011 | tasks of both projects at work at once; the other one changed by a setting | T11, T26 |
 | T31 a promotion for each project | FR-023, SC-011 | a red in one, and the other lands | T30 |
 | T32 the running build | FR-024, SC-012 | it changes by one command alone, and says which build it is | T31 |
