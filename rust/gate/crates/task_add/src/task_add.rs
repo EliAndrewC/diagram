@@ -308,7 +308,7 @@ fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
 fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (String, String) {
     let (env, need_kind) = asks.who();
     // before the rank, which a bug's severity answers
-    let title = severity::written(title, asks);
+    let (title, raised) = severity::written(title, asks);
     let m = asks.or(regresses(&title, env), &[], || title.clone());
     // a title that carries a kind tag, malformed, is mended there
     let own = l7r_os::change_kind::carried(&m);
@@ -330,7 +330,7 @@ fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (Stri
     let m = asks.or(waits::read(m.clone(), performance), &[], || m.clone());
     let m = if performance { rank::tagged(&m) } else { m };
     let m = asks.or(benefit(&m, performance, env), &["BENEFIT"], || m.clone());
-    (m, note + &also)
+    (m, raised + &note + &also)
 }
 
 // The place in make prioritize's list that the filing of `title` asks for.

@@ -37,7 +37,7 @@ remember them. So the order is written down, every handout reads it, and a depar
   (`POOL_TREES_KEPT_BUSY.run_list`), the set the GM chose being worked as he chose it. Where names were put first on the list, its
   `[blocking]` tasks go before them, as with no list. `make designate`'s
   work keeps this order, since he settled that priorities order it. A `make prioritize` priority puts its task
-  after an owed repair and `[blocking]` work, ahead of `[detection]` too, and leaves the rest in this order: what the GM called out goes
+  after an owed repair, `[blocking]` work and the bugs of the status line, ahead of `[detection]` too, and leaves the rest in this order: what the GM called out goes
   first unless something has stopped all work. Blocking work passes `[detection]` while such a priority stands, and only then.
 - **`perf_by_benefit`: performance work is ranked by what it saves.** A level class lets a sub-minute saving take a builder
   a stall-costing task needs. A task's line carries
@@ -50,6 +50,10 @@ remember them. So the order is written down, every handout reads it, and a depar
   stop word within 3 words (`NEAR_WORDS`) of `lane`, `runner` or `landing` or a batch's name; the lists and the window are
   GUESSes set on one day's 135 bugfix lines (`docs/process/audits/bugfix-stop-reading.md`). A stop said in other words is not
   lifted: file it `make task-add BLOCKING=1`, or tag it `make task-tag`.
+- **`status_line_bug_next`: a fault in the line the GM steers by misleads each decision he takes from it.** It stops no one, so it is no
+  showstopper; at the severity its cost alone gives it, it waited behind other work, and unworked while only designated work was. The line is
+  read and no tag is asked, as with `stopped_bugfix_blocking`. What the status line shares with other readers is left to the title: most
+  bugs of the lane's log never reach it. A bug that only its details tie to the status line is missed: name the line first in its title.
 - **`departure_refused`: a departure is the GM's order broken, so it is refused unless it says why.** Its escape is for a pick that cannot
   be worked yet for a reason the tool cannot see - it waits on another task's landing, a tree its files hold, the GM's word - and the
   ground is logged on the brief's line of the pool's log. The text names the start, the pick and the reason, and serves one brief by hand,

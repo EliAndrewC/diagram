@@ -4,16 +4,19 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   the GM's dated words; absent, measurement, perf then bugfix then
   every feature `share`; malformed, read so and said.
 - `one_ranking`: every offer, brief, start and pick wake asks one ranking.
-- `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; a `<key> first` feature; class measurement; the
+- `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; a bug of the status line; a `<key> first` feature; class measurement; the
   other class lines; the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue
-  lines by task number, then unlisted tasks. A `make prioritize` task comes next after an owed repair and
-  `[blocking]` work, the run list (`POOL_TREES_KEPT_BUSY.run_list`) after an owed repair, its `[blocking]` tasks first
-  where it holds a prioritized one. `make designate`'s work stands in this order, what `LAST=` names behind the rest.
+  lines by task number, then unlisted tasks. A `make prioritize` task comes next after an owed repair,
+  `[blocking]` work and those bugs, the run list (`POOL_TREES_KEPT_BUSY.run_list`) after an owed repair, its `[blocking]` tasks
+  and those bugs first where it holds a prioritized one. `make designate`'s work stands in this order, what `LAST=` names behind the rest.
 - `closing_half_ahead`: a prioritized or run-list task whose build half is in goes ahead of the listed tasks not begun.
 - `perf_by_benefit`: in class perf the larger `[benefit: ...]` first, an unestimated task last, one under 5 min/day after
   class bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a `local` task
   `[blocking]`, `[perf]` or neither. A bug is asked neither: its severity says it (`TASK_IS_ITS_OWN_FILE.severity_said`).
 - `stopped_bugfix_blocking`: a `[bugfix]` line naming a stopped lane, runner or landing ranks `[blocking]`.
+- `status_line_bug_next`: a `[bugfix]` whose title says in its opening clause (up to the first `: `) that it is about the status line, or whose
+  title or `touches` names a file that serves it alone (`rust/guard/shared/lane/src/class_tags/status_line.rs`), ranks right after `[blocking]` work.
+  `make task-add` files it as critical, whatever lesser severity was given, and says so. Filed or tagged while `make designate` stands, it is in that work.
 - `departure_refused`: `make builder-brief` by hand refuses work below the pick, `make task-start` below the class pick, light
   work held to the first light work and Rust work to the first Rust work; a start of the task its own pool tree is held for passes. Each
   refusal names the pick's command and `make prioritize`, the one way to put a task first. `make builders-start` is not ranked: its

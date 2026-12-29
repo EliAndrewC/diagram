@@ -4,6 +4,7 @@
 // reads a task's class does not name the queue and is not recompiled by its edits (519 T26).
 
 pub mod severity;
+pub mod status_line;
 
 // The bugfix class's tag on a task's box, among the bracketed tags after its id.
 pub const BUGFIX_TAG: &str = "[bugfix]";

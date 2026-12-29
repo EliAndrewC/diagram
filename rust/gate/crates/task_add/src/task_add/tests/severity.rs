@@ -64,6 +64,48 @@ fn the_severity_and_the_cause_are_fields_and_a_showstopper_is_blocking() {
     assert!(never.contains("\nseverity: theoretical\n"), "{never}");
 }
 
+// Would catch: a bug of the status line filed under a lesser word, by its title or by FILES=, the day or the cause lost, a showstopper
+// lowered, the filer not told, and any other bug raised.
+// Asserts BUILDER_SCHEDULING_POLICY.status_line_bug_next.
+#[test]
+fn a_bug_of_the_status_line_is_filed_as_critical() {
+    let (_dir, root) = laid("severity-status-line");
+    let file = |given: &str, title: &str, files: &'static str| {
+        let mut env = with(given);
+        env.retain(|(k, _)| *k != "TASK_FILES");
+        env.push(("TASK_FILES", files));
+        let said = by_hand(&root, &["--form", "file", "--bugfix"], title, &env);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        let rel = said.stdout.split(" filed in ").nth(1).unwrap();
+        let text = std::fs::read_to_string(root.join(rel.lines().next().unwrap())).unwrap();
+        (text, said.stderr)
+    };
+    let raised = "a bug of the status line is filed as critical, not ";
+    let by = "minor 2026-12-28 by 468 T63";
+    let (text, told) = file(by, "the status line miscounts", "");
+    let fields = "\nseverity: critical 2026-12-28\nregresses: 468 T63\n";
+    assert!(text.contains(fields), "{text}");
+    assert!(told.contains(&format!("{raised}minor 2026-12-28")));
+    let (text, _) = file(
+        "theoretical",
+        "two words could meet",
+        ".settings/status-line.jinja",
+    );
+    assert!(text.contains("\nseverity: critical\n"), "{text}");
+    let (text, told) = file(
+        "showstopper 2026-12-28",
+        "the status line hides all of it",
+        "",
+    );
+    assert!(
+        text.contains("\nseverity: showstopper 2026-12-28\n"),
+        "{text}"
+    );
+    assert!(!told.contains(raised), "{told}");
+    let (text, told) = file("minor 2026-12-28", "a hook is slow", "");
+    assert!(text.contains("\nseverity: minor 2026-12-28\n") && !told.contains(raised));
+}
+
 // Would catch: of two answers that disagree one taken in silence, and a cause that names nothing.
 // Asserts TASK_IS_ITS_OWN_FILE.severity_said.
 #[test]

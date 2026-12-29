@@ -31,6 +31,7 @@ fn work(key: &str, task: &str, source: Source, perf: bool, bugfix: bool) -> Work
         bugfix,
         blocking: false,
         detection: false,
+        status_line: false,
         measurement: false,
         benefit: None,
     }
@@ -774,6 +775,7 @@ mod moved;
 mod on_main;
 mod single;
 mod sized;
+mod status_line;
 mod unqueued;
 // a task whose line develop lacks, passed over with its wait named
 mod unpromoted;

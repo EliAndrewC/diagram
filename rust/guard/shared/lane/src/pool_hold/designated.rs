@@ -1,6 +1,6 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`
 // THE DESIGNATED WORK (`make designate`): the tasks and features the GM names while usage is short. While it stands the scheduler works
-// only those, what they wait on, the repairs, the new showstoppers and what comes of any of them; the ranking orders them as ever. This
+// only those, what they wait on, the repairs, the new showstoppers, the new bugs of the status line and what comes of any of them; the ranking orders them as ever. This
 // is the record; which tasks are in is worked out from it at each ranking (`l7r_queue::builder_queue::policy::designated`), never stored.
 //
 // It stands in a file of its own beside the hold's: a tree built before it writes `pool-hold.json` whole and drops what it does not
@@ -20,6 +20,7 @@ pub const FILE: &str = "pool-designated.json";
 // Why a task is in on a mark's account.
 pub const OF_REPAIR: &str = "come of a repair";
 pub const SHOWSTOPPER: &str = "a new showstopper";
+pub const STATUS_LINE: &str = "a new bug of the status line";
 
 // What the work is designated for, in words (`make designate GOAL=`), and what the session made of the open tasks that serve it.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -51,7 +52,7 @@ pub struct Designated {
     // Each task filed meanwhile that came of others, with those.
     #[serde(default)]
     pub parents: BTreeMap<String, Vec<String>>,
-    // The tasks in by a mark made as they were filed or tagged ([`OF_REPAIR`], [`SHOWSTOPPER`]).
+    // The tasks in by a mark made as they were filed or tagged ([`OF_REPAIR`], [`SHOWSTOPPER`], [`STATUS_LINE`]).
     #[serde(default)]
     pub marks: BTreeMap<String, String>,
     // The tasks a builder was at when what had them in was taken off: they finish.

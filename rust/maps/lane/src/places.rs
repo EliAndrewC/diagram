@@ -252,6 +252,7 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
                 bugfix: policy::bugfix(title),
                 blocking: policy::ranks_blocking(title),
                 detection: policy::detection(title),
+                status_line: policy::status_line::bug(title),
                 measurement: policy::measurement(title),
                 benefit: None,
             });

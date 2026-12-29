@@ -1,134 +1,3 @@
-## The handout's bundle retired (2026-12-18, 494 T43)
-
-- **Weighed**: the standing bundle of up to three small unlisted tasks of one feature that share a crate, script or suite
-  (461 T225) against one task a handout.
-- **Rejected**: the bundle: replayed over 406 one-task builders it joined 14 tasks in 6 groups, saving 0.5 to 2.9 h of 285 h
-  and 1.8 to 3.8 M input-token equivalents against 8.4 M added, 3 of the 6 past the 300k context cap.
-- **Taken**: one task a handout, no rule of this decision changed. What the GM asked on 2026-11-30, that lint errors and a
-  runner bug found in one batch go to one builder, is the lane's fix-up.
-- **Reopens**: among the last 50 landed tasks, more than half of those of at most 150 lines had an open partner sharing a crate, or more
-  than half of those of at most 50 lines spent over 17 min on fixed steps (GUESSes).
-- **Measurements**: `measurements/2026-12-18/489-t93-fixed-cost/results.md`.
-
-## A start in the task's own held tree is not ranked again (2026-12-19, 494 T46)
-
-- **Weighed**: the runner's dispatch marking its task started, against `make task-start` accepting the task its own pool tree
-  is held for.
-- **Taken**: the start accepts it, in `departure_refused` for the reason why.md gives.
-- **Rejected**: a mark at every dispatch: the last start of any tree is what the session's Stop reads as its work
-  (`SESSION_SET_DOWN_CHECKED`), so every dispatch would turn the Stop to another feature.
-- **Reopens**: a start accepted in a held tree for a task that tree was not briefed for, or a dispatched task's start refused as a
-  departure.
-
-## One pick for all trees, or one for each kind of tree (2026-12-20, 497 T72)
-
-- **Weighed**: every brief held to the ranking's first work, against light work held to the first light work and Rust work to the first Rust
-  work. On 2026-12-20 from 08:13Z to 08:59Z a docs task was refused about once a minute, light1 free, for tasks that only a Rust tree could
-  take (497 T72's line).
-- **Taken**: a pick for each kind of tree, in `departure_refused` for the reason why.md gives.
-- **Rejected**: one pick for all, which left the light tree idle until the session briefed the task by hand on `SCHED_OK`.
-- **Reopens**: a light task refused for a pick that no light tree can take.
-
-## A `first` feature ahead of measurement; a fix's rank asked at filing (2026-12-21, 501 T23)
-
-- **Weighed**: the GM's words of 2026-12-21 in 501's request ('the default order of the builders' work'): an owed repair and a
-  fault blocking all work first, ahead even of his named first; then his named first; then throughput work by its benefit;
-  then other bugfixes - against `rank_order` as 477 T649 left it, class measurement ahead of a `first` feature.
-- **Taken**: a `first` feature's every task, its measurements among them, ahead of class measurement, in `rank_order`;
-  measurement keeps its place ahead of perf and bugfix, his words of 2026-12-16, for the reason why.md gives (the
-  light builders are 497 T07's).
-- **Rejected**: measurement after perf: his words of 2026-12-21 in 501's request rank measurement high, off the Rust
-  builders' trees, and those of 2026-12-16 put it ahead of other work.
-- **Taken**: `make task-add` tags a KIND=speed/ filing `[perf]` (its benefit then asked) and asks it BLOCKING=1 or BLOCKING=0,
-  and asks a KIND=local/ or `[bugfix]` filing BLOCKING=1, PERF=1 or BLOCKING=0, in `perf_by_benefit`; 501 T09, T15 and T16
-  were filed speed/ and ranked as plain work until tagged by hand, and T15 and T16 blocked all work.
-- **Rejected**: a speed filing tagged `[perf]` with no question (the plan review of 2026-12-21): the next fault like T15 would
-  rank behind the `first` feature.
-- **Reopens**: the GM's word that measurement ranks below throughput work.
-
-## An escape that served every later start: any two words, or one start and one pick (2026-12-23, 511 T23)
-
-- **Weighed**: `SCHED_OK` passing on any ground of two words, against a text that names the task it starts and the pick it passes and
-  serves one brief. Of 287 briefs from 2026-12-22T04:00Z to 12-23T13:30Z, 135 passed the pick on it, 132 of them under two standing
-  texts (511 T23's plan section, from the pool's log), while 502 T44, named critical by the GM but on no list, waited. The change is from
-  the GM's words of 2026-12-23 (511 T23's line; RN-239).
-- **Taken**: the second, in `departure_refused` (`rust/guard/shared/queue/src/sched_escape.rs`),
-  for a prioritized pick as for any; the runner's own text is asked no earlier use, since its walk makes it for each pick.
-- **Reopens**: a pick that truly cannot run held a start back, no text of this form serving it.
-
-## Work named critical that waited everywhere but in the ranking (2026-12-23, 511 T22)
-
-- **Weighed**: the list read by the ranking alone, against by every other wait too. 502 T44, filed 2:17 PM ET on 2026-12-22, named critical
-  by the GM but never on `make prioritize`'s list, waited for a promotion of its filing until 4:43 PM, and private scripts then moved its
-  builds and hand-ins ahead by pausing others. In his words in 511's request (RN-239), work he names as critical goes unworked.
-- **Taken**: `first_at_every_wait`: the start's base and the compile places. The hand-in's line, the third wait, had gone (516 T01).
-  Answers RN-030 with `first_at_every_wait`. Answers RN-239 with `first_at_every_wait`.
-- **Rejected**: every name on the list, over a hundred: a class everyone is in puts nobody first; the 8 is a GUESS. A compile class of its
-  own: 30 of 494 waits had another build to pass (`measurements/2026-12-23/511-t22-priority-scripts/results.md`).
-- **Weighed**: a filing whose title alone is tested for his words, against one that must say. 502 T26 was filed from words of his that hoped
-  for it as a high priority (511 request.md), on a line that neither quoted nor named him.
-- **Taken**: `priority_asked`. Answers RN-239 with `priority_asked`.
-- **Reopens**: a prioritized task found behind work off the list that could have waited, or its hand-in losing a swap to another's.
-
-## A wait that `SCHED_OK` passed: the escape's to set aside, or never (2026-12-20, 499 T41; documented 2026-12-25, 528 T73)
-
-- **Weighed**: `make builder-brief` asking the departure from the pick alone, which `SCHED_OK` passes, against refusing on the line's
-  `(waits: ...)` clause whatever the escape. 499 T37 was offered while T32, which its line waited on,
-  still ran: the clause stood at the line's end, where no reader took it for a wait (499 T41's plan section). It was committed at 17:23 ET
-  on 2026-12-20, T32 at 17:44. No source says that `SCHED_OK` passed it.
-- **Taken**: the refusal, `wait_never_passed`, with no escape; a time still ahead is refused alike since 501 T51.
-- **Weighed**: which ident holds it, this one or `POOL_TREES_KEPT_BUSY`, whose `ready_entry` says when an entry waits.
-- **Taken**: this one, weighed together with `departure_refused`: it is the limit of that rule's escape.
-- **Rejected**: `POOL_TREES_KEPT_BUSY`: it decides what is offered to a free tree, not what a brief asked by hand may pass.
-- **Reopens**: a brief refused for a wait that had ended, its line not yet reworded on `staging`.
-
-## Work already ruled high priority: marked when found, or when the GM names it (2026-12-24, RN-256; documented by 528 T73)
-
-- **Weighed**: high-impact work waiting for the GM to call each task a priority, against its taking the rank his rulings already give
-  its kind, from his words of 2026-12-24 in 524's request. 519 T34, T35 and T36, filed at 7:55 PM on 2026-12-23 as kind structural with
-  no `[perf]` and no benefit, had not been started at noon the next day.
-- **Taken**: `ruled_priority_given_unasked`, for the reason why.md gives; weighed together with `rank_order`, whose classes it applies.
-  How it is made to happen he left open; `make task-tag` writing `[perf]` and a benefit is 526 T14's.
-  Answers RN-256 with `ruled_priority_given_unasked`.
-- **Rejected**: `POOL_TREES_KEPT_BUSY`: it fills a free tree by the order and gives no task its rank.
-- **Reopens**: the process review's answer on how it is made to happen.
-
-## A feature's rank and an entry's place kept outside git (2026-12-25, 498 T08)
-
-- **Weighed**: each feature's form a line of `docs/settings/builder-policy.txt`, and an entry ranked by its line's place in `queue.txt`,
-  against both kept where a change commits nothing. 498 T01 counted them among five kinds of status still committed, each change a
-  commit to be promoted that collides with others.
-- **Taken**: the forms in `pool-features.txt` of the git common directory, written by `make feature-rank` (`policy_record`); entries by
-  task number, `make prioritize` or the run list putting one first (`rank_order`).
-- **Rejected**: the class lines moved too: they are rules, not status.
-- **Weighed**: a closing half queued on its own line, against offered from the pool's log, whose `done` line says the build half is in.
-- **Taken**: the log (`rank_order`); an old line that names one still ranks.
-- **Reopens**: a feature's rank lost with the git common directory, its words in `request.md` not restoring it.
-
-## A closing half offered while its build half's branch stands (2026-12-25, 527 T09)
-
-- **Weighed**: the ranking passing over every task a hand-in ref names, against excepting a build half's. Its ref stands until the closing
-  half hands in, so the closing half was offered only where the ref had been lost.
-- **Taken**: the exception (`one_ranking`): the runner takes the closing half as it takes any pick.
-- **Rejected**: the runner starting the closing half itself as the build half ends, a second order beside the ranking.
-- **Reopens**: a closing half briefed while another builder still works its build half.
-
-## The runner's own brief ranked again, or not (2026-12-25, S1550)
-
-- **Weighed**: the departure test asked of every brief, against of one by hand alone.
-- **Rejected**: of every one: the runner's walk had just made the pick, and the second walk took 19 of the 30 s before S1013's tree was
-  taken (S1550's plan section).
-- **Taken**: `departure_refused`, of a brief by hand; a rank that moves between the two starts one task a place early at worst.
-- **Reopens**: the runner found starting a task below one ranked first before its walk.
-
-## A category on hold (2026-12-25, S1565)
-
-- **Weighed**: the GM's question whether a whole category can be held: a hold a task, which misses one filed later, against a type, a
-  domain or a feature held by one line.
-- **Taken**: `category_held`, read as the holds are.
-- **Rejected**: a category written to `pool-hold.json`: an older build's write would drop it.
-- **Reopens**: a task held by a category nobody meant it to take.
-
 ## The closing half of a task put first (2026-12-25, S1717)
 
 - **Weighed**: a listed task's closing half at the task's place in the list, against ahead of every listed task not begun.
@@ -227,3 +96,14 @@
   them, and `stopped_bugfix_blocking` still lifts one that names a stopped lane, runner or landing (461 T228, T248).
 - **Rejected**: both asked: two answers to one question, which could disagree.
 - **Reopens**: a bug that stopped the lane or a runner found filed as less than a showstopper and ranked behind other work.
+
+## A bug of the status line comes right after the showstoppers (2026-12-29, S2852, `status_line_bug_next`)
+
+- **Weighed**: the GM, 2026-12-29: "the status line is a key part of how I interact with the system. So, bugs in that should be treated as ...
+  not showstopper, but they are right below that, and always worked even when the scheduler is being run in restricted mode". A first attempt: a tag the filer gives, or the task's line read; the files, or the title too.
+- **Taken**: the line read at each ranking, so a task that stands already is ranked by it too. Of the 12 `[bugfix]` tasks that named the status
+  line or its files on 2026-12-29, open and closed, it takes 9, all the line's own bugs (7 by the opening clause, 2 by a file), and leaves 3 of
+  other things.
+- **Rejected**: every file the status line reads: the lane's log and the pool's record serve many others. The bugs already open when a
+  designation is set are named by `make designate` and not taken in, as showstoppers are.
+- **Reopens**: a bug of the status line found ranked behind other work, or work on another thing found ranked as one.

@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use l7r_queue::builder_queue::policy::{BLOCKING_TAG, BUGFIX_TAG};
+use l7r_queue::builder_queue::policy::{ranks_blocking, status_line, BLOCKING_TAG, BUGFIX_TAG};
 use l7r_records::features::{task_file, task_view};
 use l7r_text::py_text::strip;
 
@@ -40,8 +40,8 @@ fn with_tag(text: &str, task: &str, mark: &str, open: bool) -> Result<Option<Str
         .map_err(faults)
 }
 
-// The task `task` of the feature at `d` just tagged `mark`: where that makes it a showstopper while designated work stands, it is in
-// (`make designate`), said.
+// The task `task` of the feature at `d` just tagged `mark`: where that makes it a showstopper, or a bug of the status line, while
+// designated work stands, it is in (`make designate`), said.
 fn designated(root: &Path, d: &Path, task: &str, mark: &str) -> String {
     let key = l7r_text::names::key_of(&d.file_name().unwrap_or_default().to_string_lossy());
     let lines = l7r_gate_core::change_kind::lines(root, &key);
@@ -50,7 +50,7 @@ fn designated(root: &Path, d: &Path, task: &str, mark: &str) -> String {
         .and_then(|l| l.split_once(task))
         .map_or(mark, |(_, t)| t.trim_start());
     let common = l7r_text::layout::common_dir(root)
-        .filter(|_| l7r_queue::builder_queue::policy::ranks_blocking(words));
+        .filter(|_| ranks_blocking(words) || status_line::bug(words));
     let said = common.map_or(Ok(String::new()), |c| {
         marked(&c, root, (&format!("{key} {task}"), words), &[])
     });

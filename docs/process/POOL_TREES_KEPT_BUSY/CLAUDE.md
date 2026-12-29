@@ -28,7 +28,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   Each change of the priority's names first logs the list before it; every change of a pool list holds one lock from its read to its write;
   and a task said to be put first is read back, refused where the list lacks it. It never stands beside `make designate`.
 - `designated_only`: while `make designate` stands, the only picks are the work it names (tasks, whole features), what that waits on or needs
-  (`make task-add OF=`), every repair, each new showstopper and the follow-ups of these. No other work is held, only passed over; its
+  (`make task-add OF=`), every repair, each new showstopper, each new bug of the status line and the follow-ups of these. No other work is held, only passed over; its
   stopped builder is not started again, and its tree keeps no member waiting. `LAST=` waits for the rest; the week's usage reset or `CLEAR=1` ends it.
   A task under way as its work is taken off finishes, started again where it stops short, until `DROP=` names it once more.
 - `designated_for_a_goal`: `make designate GOAL=` prints every open task whose type, title or token line serves the goal, with whether it can

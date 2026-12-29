@@ -42,7 +42,8 @@ A new task is a file of its own, named by its id alone, with a header that tools
   day it last happened and, where known, the task or commit that brought it in. The word is the first that is true: showstopper (everyone is
   stopped or much slowed), critical (work was lost, or a wrong result passed unseen), major (it costs time or tokens again and again, or
   needs working round), minor (it cost little), theoretical (it never happened to us, so no day). A filing by hand with none is refused:
-  give it one. A showstopper is `blocking` by itself. It is a fact of the bug, and no priority. A count of bugs gives each
+  give it one. A showstopper is `blocking` by itself, and a bug of the status line is filed as
+  critical at the least (`BUILDER_SCHEDULING_POLICY.status_line_bug_next`). For any other it is a fact of the bug, and no priority. A count of bugs gives each
   word its own number and never their sum. Bugs filed before it, or tagged by `make task-tag`, are not gone through.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The
   filing writes none: one that would be malformed is refused.

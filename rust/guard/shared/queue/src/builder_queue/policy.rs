@@ -38,6 +38,9 @@
 // the tools that a session found by hand - ranks above blocking, first after an owed repair; `make prioritize`'s names stand before it, and
 // where any stand so does blocking work, which those names stay behind ([`run::prioritized`]).
 //
+// A BUG OF THE STATUS LINE, no record's line either: a `[bugfix]` that [`status_line::bug`] tells by its files or its title ranks right
+// after blocking, before the names of `make prioritize` too, since the GM works by that line.
+//
 // THE MEASUREMENT CLASS, a record line: where the record names `class measurement`, a measurement - a box tagged
 // [`l7r_text::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane_facts::builder_brief::measurement`] reads as one
 // ([`measurement`]) - ranks right after a feature `first`, ahead of every other class the record names. Its
@@ -46,14 +49,14 @@
 // THE RANK, the first difference decides ([`Ranked::key`]):
 // 0. AN OWED REPAIR OR FIX-UP of the lane: first of all, whatever its task's class ([`Ranked::class`] keeps it), since an open batch
 //    cannot land without it;
-// 1. THE CLASS: detection work first, then blocking, then a feature `first` (1d), then measurement; then a class line's work before
+// 1. THE CLASS: detection work first, then blocking, then a bug of the status line, then a feature `first` (1d), then measurement; then a class line's work before
 //    any other, in the record's order of class lines, so a class outranks every form but `first`;
 //    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT, within the perf class: its line's `[benefit: <n> min/day|turns/day, <source>]`
 //    ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below;
 //    1c. A BUGFIX OVER SMALL PERFORMANCE WORK: a perf estimate under [`benefit::PERF_OVER_BUGFIX_MIN`] ranks just after the bugfix
 //    class (where the record puts bugfix after perf), and a `[bugfix]` whose line names a stopped lane, runner or landing
 //    ([`stopped`]) ranks as blocking ([`ranks_blocking`]);
-//    1d. A FEATURE `first`: its every task ranks after the showstoppers (step 0, detection, blocking) and ahead of the measurement
+//    1d. A FEATURE `first`: its every task ranks after the showstoppers (step 0, detection, blocking) and the status line's bugs and ahead of the measurement
 //    class, every other class the record names and every other form, in [`Class::First`], its own tasks in class perf's order (benefit,
 //    the larger first; PERF_OVER_BUGFIX_MIN unread);
 // 2. THE FEATURE'S FORM: a floor not yet met (`floor <n>` holding fewer than `<n>` trees), then `all`, then `share`, then a floor met.
@@ -118,7 +121,7 @@ pub mod sweep;
 pub mod unpromoted;
 // the class tags' reading, the lane crate's
 pub use l7r_lane::class_tags::{
-    blocking, bugfix, detection, measurement, BLOCKING_TAG, BUGFIX_TAG, DETECTION_TAG,
+    blocking, bugfix, detection, measurement, status_line, BLOCKING_TAG, BUGFIX_TAG, DETECTION_TAG,
 };
 
 // The record, relative to the clone's top.
@@ -134,7 +137,9 @@ pub enum Class {
     Blocking,
     // A `[detection]` box: above blocking, first after an owed repair, never a record line.
     Detection,
-    // A task of a feature whose form is `first`: after blocking, above every class the record names; a form, no class line.
+    // A bug of the status line ([`status_line::bug`]): right after blocking, never a record line.
+    StatusLine,
+    // A task of a feature whose form is `first`: after those, above every class the record names; a form, no class line.
     First,
     // A measurement, where the record names the class: after a feature `first`, ahead of perf.
     Measurement,
@@ -148,6 +153,7 @@ impl Class {
             Self::Bugfix => "bugfix",
             Self::Blocking => "blocking",
             Self::Detection => "detection",
+            Self::StatusLine => "status line",
             Self::First => "first",
         }
     }
@@ -356,7 +362,7 @@ impl PartialOrd for Source {
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "five independent class marks a task line carries (perf, bugfix, blocking, detection, measurement), each read alone by the policy"
+    reason = "six independent class marks a task line carries (perf, bugfix, blocking, detection, status line, measurement), each read alone by the policy"
 )]
 pub struct Work {
     // The feature's key, which orders features as their directories' names do (`45-` before `451-`, `451-` before `9-`).
@@ -373,6 +379,9 @@ pub struct Work {
     // A `[detection]` task among them: first after an owed repair, above blocking.
     #[serde(default)]
     pub detection: bool,
+    // A bug of the status line among them ([`status_line::bug`]): right after blocking.
+    #[serde(default)]
+    pub status_line: bool,
     // A measurement among them ([`measurement`]): after a feature `first`, where the record
     // names the class.
     #[serde(default)]
@@ -449,17 +458,19 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             .as_ref()
             .is_some_and(|(m, _)| benefit::under_line(*m));
     let at = |c: Class| p.classes.iter().position(|x| *x == c);
-    // the slots: detection 0, blocking 1, a feature `first` 2 (its measurements among its tasks), a measurement 3 where the record names
-    // the class; the record's classes at 2i + 4 for its i-th, so every other slot stands empty and the one after bugfix's can hold a
+    // the slots: detection 0, blocking 1, a bug of the status line 2, a feature `first` 3 (its measurements among its tasks), a measurement 4
+    // where the record names the class; the record's classes at 2i + 5 for its i-th, so every other slot stands empty and the one after bugfix's can hold a
     // perf task under the line
     let class = if w.detection {
         Some((0, Class::Detection))
     } else if w.blocking {
         Some((1, Class::Blocking))
+    } else if w.status_line {
+        Some((2, Class::StatusLine))
     } else if first {
-        Some((2, Class::First))
+        Some((3, Class::First))
     } else if w.measurement && at(Class::Measurement).is_some() {
-        Some((3, Class::Measurement))
+        Some((4, Class::Measurement))
     } else {
         p.classes
             .iter()
@@ -467,12 +478,12 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             .position(|c| {
                 (*c == Class::Perf && w.perf && !small) || (*c == Class::Bugfix && w.bugfix)
             })
-            .map(|i| (2 * i + 4, p.classes[i]))
+            .map(|i| (2 * i + 5, p.classes[i]))
             .or_else(|| {
                 let perf = at(Class::Perf).filter(|_| small)?;
                 Some(match at(Class::Bugfix).filter(|b| *b > perf) {
-                    Some(b) => (2 * b + 5, Class::Perf),
-                    None => (2 * perf + 4, Class::Perf),
+                    Some(b) => (2 * b + 6, Class::Perf),
+                    None => (2 * perf + 5, Class::Perf),
                 })
             })
     };
@@ -531,7 +542,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             if owed.is_some() {
                 0
             } else {
-                class.map_or(2 * p.classes.len() + 4, |(i, _)| i) + 1
+                class.map_or(2 * p.classes.len() + 5, |(i, _)| i) + 1
             },
             std::cmp::Reverse(benefit.map(|(m, _)| *m)),
             tier,
@@ -734,6 +745,7 @@ fn unlisted_work(
         bugfix: bugfix(title),
         blocking: ranks_blocking(title),
         detection: detection(title),
+        status_line: status_line::bug(title),
         measurement: measures.is_some(),
         benefit: benefit_of(&mut std::iter::once(title.as_str())),
     }
@@ -765,6 +777,7 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             bugfix: ours(&|_, x| bugfix(x)),
             blocking: ours(&|_, x| ranks_blocking(x)),
             detection: ours(&|_, x| detection(x)),
+            status_line: ours(&|_, x| status_line::bug(x)),
             measurement: ours(&|_, x| measurement(x)),
             benefit: benefit_of(&mut r.tasks.iter().filter_map(title)),
         });

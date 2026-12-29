@@ -3,7 +3,7 @@
 // ranking and never stored, since a wait changes and `make designate DROP=` takes a cause away. The ranking, `make designate`'s listing,
 // the research places and the briefs all ask this one reading.
 //
-// WHAT IS IN: what was named, a feature with each of its open tasks; what the record marks as come of a repair or a new showstopper;
+// WHAT IS IN: what was named, a feature with each of its open tasks; what the record marks as come of a repair, a new showstopper or a new bug of the status line;
 // whatever an open member waits on ([`Walk::on`]); and each task the record says came of a member, open or done. An owed repair is work
 // of the ranking's own and always offered. A task met twice is walked once, so a ring of waits ends.
 //

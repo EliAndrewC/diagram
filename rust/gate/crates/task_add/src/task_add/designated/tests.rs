@@ -11,7 +11,7 @@ const UTC: &str = "2026-12-27T15:00:00Z";
 // Would catch: a filing taken in with nothing to take it in, a follow-up or a showstopper passed over, a stopped runner's fault left out
 // for want of its tag, a detection task or any other held, and a filing from a fix-up's tree not known for one.
 //
-// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only, BUILDER_SCHEDULING_POLICY.status_line_bug_next.
 #[test]
 fn what_puts_a_filing_in_is_written_down_and_said() {
     let (_dir, root) = quick_repo("task-add-designated");
@@ -47,8 +47,12 @@ fn what_puts_a_filing_in_is_written_down_and_said() {
     assert!(blocking.contains("in the designated work, a new showstopper"));
     let stopped = file(&["--bugfix"], "the lane's runner stopped", &[]);
     assert!(stopped.contains("a new showstopper"), "{stopped}");
+    let line = file(&["--bugfix"], "the status line miscounts", &[]);
+    assert!(line.contains("in the designated work, a new bug of the status line"));
+    let wish = file(&[], "the status line names the day", &[]);
+    assert!(wish.contains(outside), "{wish}");
     assert!(pool_hold::read(&common).is_empty());
-    assert_eq!(designated::read(&common).unwrap().marks.len(), 2);
+    assert_eq!(designated::read(&common).unwrap().marks.len(), 3);
     // from the tree of a lane repair
     let b7 = root.join("b7");
     std::fs::create_dir_all(&b7).unwrap();

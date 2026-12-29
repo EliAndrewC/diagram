@@ -21,8 +21,22 @@ pub fn value<'t>(title: &'t str, name: &str) -> Option<&'t str> {
     of(found(title, |own| of(own).is_some())?)
 }
 
+// `title` without the tags it opens with, and a moved task's old reference among them: what the task says in words.
+#[must_use]
+pub fn words(title: &str) -> &str {
+    let mut rest = title;
+    found(title, |own| {
+        rest = rest
+            .strip_prefix(own)
+            .unwrap_or(rest)
+            .trim_start_matches(' ');
+        false
+    });
+    rest
+}
+
 // The first of the tags `title` opens with that `is` takes.
-fn found<'t>(title: &'t str, is: impl Fn(&'t str) -> bool) -> Option<&'t str> {
+fn found<'t>(title: &'t str, mut is: impl FnMut(&'t str) -> bool) -> Option<&'t str> {
     let mut rest = title;
     loop {
         let bracket = rest.strip_prefix('[').and_then(|r| r.split_once(']'));
@@ -73,6 +87,21 @@ mod tests {
             "[perf-ish] x",
         ] {
             assert!(!tagged(title, "[perf]"), "{title}");
+        }
+    }
+
+    // Would catch a tag, a reference or a run of spaces left before the words, and words cut that only look like a tag.
+    // Asserts BUILDER_SCHEDULING_POLICY.status_line_bug_next.
+    #[test]
+    fn a_title_s_words_are_what_follows_its_tags() {
+        for (title, want) in [
+            ("[bugfix] [severity: minor 2026-12-28]  a slip", "a slip"),
+            ("(moved from 477 T632) [perf] a [slip]", "a [slip]"),
+            ("[perf]x", "[perf]x"),
+            ("[perf]", ""),
+            ("a slip", "a slip"),
+        ] {
+            assert_eq!(words(title), want, "{title}");
         }
     }
 

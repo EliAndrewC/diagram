@@ -439,7 +439,7 @@ fn served(p: &Pool, set: &Set, g: &designated::Goal, asked: bool, out: &mut Stri
     let _ = designated::said_of_goal(&p.common, &names);
 }
 
-// The lines of the members of `set`, and of the showstoppers outside it.
+// The lines of the members of `set`, and of the showstoppers and the status line's bugs outside it.
 fn members(p: &Pool, set: &Set, out: &mut String) {
     let held = holds(&p.clone, &p.common);
     if set.members.is_empty() {
@@ -458,12 +458,12 @@ fn members(p: &Pool, set: &Set, out: &mut String) {
     let open = readings::open_bugfix(&p.clone, &p.common, "").unwrap_or_default();
     let stood: Vec<String> = open
         .iter()
-        .filter(|t| policy::ranks_blocking(&t.title))
+        .filter(|t| policy::ranks_blocking(&t.title) || policy::status_line::bug(&t.title))
         .map(|t| format!("{} {}", l7r_text::names::key_of(&t.feature), t.id))
         .filter(|n| set.member(n).is_none())
         .collect();
     if !stood.is_empty() {
-        let _ = writeln!(out, "designate: open [blocking] tasks outside it, which stood before: {} - make designate ADD= takes one in", stood.join(", "));
+        let _ = writeln!(out, "designate: open [blocking] tasks and bugs of the status line outside it, which stood before: {} - make designate ADD= takes one in", stood.join(", "));
     }
 }
 

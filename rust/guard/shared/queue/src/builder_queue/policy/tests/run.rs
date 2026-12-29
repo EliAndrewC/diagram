@@ -441,7 +441,7 @@ fn a_priority_with_no_run_standing_ranks_first_after_an_owed_repair() {
     assert_eq!(at, 1, "{after:?}");
     assert_eq!(
         r.work[at].why,
-        "place 1 of the priority, make prioritize - first after an owed repair and [blocking] work"
+        "place 1 of the priority, make prioritize - first after an owed repair, [blocking] work and the status line's bugs"
     );
     // the rest keep the policy's order, nothing passed over
     let rest: Vec<&String> = after.iter().filter(|n| *n != "462 T533").collect();

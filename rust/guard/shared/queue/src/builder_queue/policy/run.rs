@@ -572,10 +572,18 @@ pub fn priority_of(clone: &Path) -> Vec<String> {
     l7r_lane::pool_hold::run::standing_priority(&super::super::common_of(clone))
 }
 
+// The rank of the names put first, and of the work that goes before them.
+// PROCESS: BUILDER_SCHEDULING_POLICY.status_line_bug_next
+const NAMES: usize = 3;
+fn ahead_of_names(w: &super::Work) -> Option<usize> {
+    let of = [w.blocking, w.status_line];
+    of.iter().position(|is| *is).map(|n| n + 1)
+}
+
 // THE PRIORITY WITH NO RUN STANDING: what the GM asks to be done first is ranked first by the tooling, so no session has to
-// remember it. Each of `ranked` holding a name of `first` ranks after the owed repairs and the blocking work, which stops everything,
-// and before all other work, in `first`'s order; every other piece keeps the policy's order behind them. Of the blocking work a name of
-// `first` goes first. Nothing is passed over: the pool still hands out by policy once
+// remember it. Each of `ranked` holding a name of `first` ranks after the owed repairs the blocking work, which stops everything, and the bugs of the status line,
+// and before all other work, in `first`'s order; every other piece keeps the policy's order behind them. Of the blocking work, and of
+// those bugs, a name of `first` goes first. Nothing is passed over: the pool still hands out by policy once
 // the priority is worked.
 // PROCESS: BUILDER_SCHEDULING_POLICY.rank_order
 pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
@@ -596,21 +604,22 @@ pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
                     .position(|f| *f == format!("{} {t}", r.work.key))
             })
             .min();
+        let ahead = ahead_of_names(&r.work);
         let Some(n) = at else {
-            if r.work.blocking {
-                r.key.0 = 1;
+            if let Some(slot) = ahead {
+                r.key.0 = slot;
                 r.key.2 += 2 * first.len();
             } else {
-                r.key.0 += 2;
+                r.key.0 += NAMES;
             }
             continue;
         };
-        r.key.0 = if r.work.blocking { 1 } else { 2 };
+        r.key.0 = ahead.unwrap_or(NAMES);
         r.key.1 = std::cmp::Reverse(None);
         let closes = super::half::closes(&r.work);
         r.key.2 = n + if closes { 0 } else { first.len() };
         r.why = format!(
-            "place {} of the priority, make prioritize - first after an owed repair and [blocking] work{}",
+            "place {} of the priority, make prioritize - first after an owed repair, [blocking] work and the status line's bugs{}",
             n + 1,
             if closes { super::half::AHEAD } else { "" }
         );
@@ -621,7 +630,7 @@ pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
 
 // THE RUN LIST'S ORDER: each of `ranked` given its rank under the run - an owed repair first as the policy ranks it (0), then the
 // list's order, work off the list last - and sorted by it. Where the list has prioritized names, what the GM called out among them, its
-// blocking work goes before them all (1), as it does with no list ([`prioritized`]); a list with none keeps its order whole.
+// blocking work and then its bugs of the status line go before them all, as they do with no list ([`prioritized`]); a list with none keeps its order whole.
 // PROCESS: BUILDER_SCHEDULING_POLICY.rank_order
 pub fn order(ranked: &mut [Ranked], run: &Run) {
     for r in ranked.iter_mut() {
@@ -631,10 +640,10 @@ pub fn order(ranked: &mut [Ranked], run: &Run) {
         let at = place(run, &r.work);
         let closes = super::half::closes(&r.work);
         let begun = if closes { 0 } else { run.tasks.len() };
-        let stops = r.work.blocking && !run.priority.is_empty();
-        r.key.0 = at.map_or(usize::MAX, |n| if stops { 1 } else { n + 2 + begun });
+        let ahead = ahead_of_names(&r.work).filter(|_| !run.priority.is_empty());
+        r.key.0 = at.map_or(usize::MAX, |n| ahead.unwrap_or(n + NAMES + begun));
         r.key.1 = std::cmp::Reverse(None);
-        r.key.2 = at.filter(|_| stops).unwrap_or(0);
+        r.key.2 = at.filter(|_| ahead.is_some()).unwrap_or(0);
         if let Some(n) = at {
             let ahead = if closes { super::half::AHEAD } else { "" };
             r.why = format!("place {} of the run list, make pool-run{ahead}", n + 1);

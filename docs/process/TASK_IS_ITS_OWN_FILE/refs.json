@@ -87,7 +87,7 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/severity.rs",
-      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.severity_said, BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.severity_said, BUILDER_SCHEDULING_POLICY.status_line_bug_next, BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/speed_up.rs",

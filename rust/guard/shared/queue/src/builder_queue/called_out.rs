@@ -75,7 +75,7 @@ pub fn fresh(title: &str, now: f64) -> Option<&str> {
 
 // The tasks of the ranking `r` over `clone` that hold what he called out lately and stand behind other work, each its place (from 1), its
 // feature's key and its id. One given a place on the priority's or the run list has been answered for and is not said; nor is one with
-// nothing ahead of it but owed repairs, blocking work, those lists' tasks and others he called out.
+// nothing ahead of it but owed repairs, blocking work, the status line's bugs, those lists' tasks and others he called out.
 #[must_use]
 pub fn behind(clone: &Path, r: &Ranking, now: f64) -> Vec<(usize, String, String)> {
     let mut placed = run::priority_of(clone);
@@ -88,6 +88,7 @@ pub fn behind(clone: &Path, r: &Ranking, now: f64) -> Vec<(usize, String, String
         let names = || w.tasks.iter().map(|t| format!("{} {t}", w.key));
         if matches!(w.source, Source::Repair(_))
             || w.blocking
+            || w.status_line
             || names().any(|x| placed.contains(&x))
         {
             continue;

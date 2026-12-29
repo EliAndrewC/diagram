@@ -22,12 +22,12 @@ fn work(names: &str) -> Words {
     }
 }
 
-// A checkout whose feature 9001 has six open tasks, one of them a showstopper.
+// A checkout whose feature 9001 has seven open tasks, one of them a showstopper and one a bug of the status line.
 fn world(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
     let (dir, root) = layout_world(tag);
     task_files(
         &root.join("specs/open/features/9001-x"),
-        "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 after T02\n- [ ] T04 [blocking] stood before\n- [ ] T05 five\n- [ ] T06 six\n- [x] T09 done\n",
+        "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 after T02\n- [ ] T04 [blocking] stood before\n- [ ] T05 five\n- [ ] T06 six\n- [ ] T07 [bugfix] the status line miscounts\n- [x] T09 done\n",
     );
     put(
         &root,
@@ -75,7 +75,7 @@ fn work_is_set_changed_listed_and_ended() {
     ));
     assert!(set.contains("  9001 T01 (designated) - HELD: wait for the go"));
     assert!(set.contains("  9001 T02 (9001 T03 waits on it) - HELD: wait for the go"));
-    assert!(set.contains("outside it, which stood before: 9001 T04"));
+    assert!(set.contains("outside it, which stood before: 9001 T04, 9001 T07 - "));
     assert!(set.contains("which the first usage reading gives"), "{set}");
     assert!(!set.contains("9001 T06"), "{set}");
     // his words lift what he names, by ADD= and by LAST= alike, and nothing else
