@@ -182,6 +182,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
     "rust/gate/crates/task_brief/src/builder_brief/red_beside.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
     "scripts/gates/builder-green.sh",
     "scripts/make/builder-checks.mk",
     "scripts/make/hooks.mk",
@@ -1285,6 +1286,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/red_beside.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
     },
     {
       "file": "scripts/gates/builder-green.sh",

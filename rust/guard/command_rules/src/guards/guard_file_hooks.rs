@@ -423,7 +423,8 @@ pub(crate) fn main_checkout() -> String {
 // links resolved so that a scratch link into a project tree is that tree's, lies under `/tmp` or `$TMPDIR` and in no
 // project tree. A `$TMPDIR` of `/`, the home directory or a place holding it is no scratch of its own. A git worktree
 // in scratch of a project repository is a project tree (`project_worktree`). The folder of scratch the sweep keeps in the
-// repository's git directory is scratch too, since `/tmp/l7r-check` and `/tmp/l7r-pass` are links into it.
+// repository's git directory is scratch too, since `/tmp/l7r-check` and `/tmp/l7r-pass` are links into it, and so is the external
+// drive's, where a builder's copies of the repository stand.
 //
 // Every other place keeps the reading by name: `/Makefile`, where the walk puts a path it cannot place
 // (`$UNSET/Makefile`), and `~/.claude/settings.json`, which registers the user's own hooks.
@@ -444,7 +445,8 @@ pub(crate) fn scratch(file: &str) -> bool {
         .chain(l7r_text::env::opt("CLONE_MAIN").filter(|t| t.starts_with('/')))
         .map(|t| realpath(Path::new(&t)))
         .collect();
-    if let Some(root) = real.ancestors().find(|a| a.ends_with(".git/l7r-tmp-kept")) {
+    let kept = real.ancestors().find(|a| a.ends_with(".git/l7r-tmp-kept"));
+    if let Some(root) = kept.or_else(|| l7r_lane_facts::builds_outside::scratch_over(&real)) {
         return !project_worktree(&real, root, &trees);
     }
     let mut roots = std::iter::once(realpath(Path::new("/tmp"))).chain(temp);

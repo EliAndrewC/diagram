@@ -266,7 +266,7 @@ fn holder_of(
 // The block's line naming the plan read: `make plan-section` prints a task's sections, where builders otherwise read megabytes of
 // plan text by grep and sed. It stands in the block because a builder reads the rules file's line on it only if it opens that file.
 fn plan_read(task: &str) -> String {
-    format!("Read plan sections by `make plan-section T={task}` only, never grep, sed or Read plan.md or plan-done.md.\n")
+    format!("Read plan sections by `make plan-section T={task}` only.\n")
 }
 
 // The branch a staged integrate repair's handout stands at.
@@ -401,9 +401,9 @@ fn block(
         // what only some builders need stands in a page only their brief names
         if builder_pool::is_light(tree) { ", light.md" } else { "" },
         scratch,
-        // a replay's trees are a measurement's: `/tmp` is on the smaller disk
+        // `/tmp` is on the smaller disk, which any kind's builder fills by a build there
         // PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
-        if a.kind == "measurement" { format!("; 1 GB+: `{}*`", large_scratch(common, key, first)) } else { String::new() },
+        format!("; builds, repo copies: `{}*`", large_scratch(common, key, first)),
         // a fix-up writes no plan section, nor does a `why` `main` repair: none to read; a procedure task's is its procedure;
         // and `common.md` tells a repair's builder how a section is read
         match a.procedure {
@@ -499,7 +499,7 @@ fn block(
     // PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
     // the full report goes to a file beside the handoffs and the final message is a three-line headline, so that the coordinating
     // session, which is for orchestration, is not filled with reports
-    let _ = writeln!(out, "REPORT to <git common dir>/l7r-reports/{}.md, form printed by green checks; final message its 3-line headline. Never land or push; never rewrite history.", report_name(key, first, a.repair));
+    let _ = writeln!(out, "REPORT to <git common dir>/l7r-reports/{}.md, form printed by green checks; final message its 3-line headline. Never land, push or rewrite history.", report_name(key, first, a.repair));
     match fixing {
         Some(r) => repair_fit::fitted(out, r),
         None => out,

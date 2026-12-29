@@ -177,7 +177,9 @@ fn waits(text: &str, path: &str) -> bool {
 
 // Whether `file` lies in a builder's scratch.
 fn scratch(file: &Path) -> bool {
-    file.starts_with("/tmp") || file.iter().any(|d| d == "l7r-tmp-kept")
+    file.starts_with("/tmp")
+        || file.iter().any(|d| d == "l7r-tmp-kept")
+        || l7r_lane_facts::builds_outside::scratch_over(file).is_some()
 }
 
 // What `cmd` does to the manifest it names from `from` to `to`: `sets`, whether the setting it holds is given and not taken out, where it

@@ -102,6 +102,14 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/builder_brief/scratch.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/builds_outside.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/git.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
@@ -124,6 +132,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.agent_edits_not_swept"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
       "file": "scripts/make/trees.mk",
@@ -208,6 +220,7 @@
     "rust/gate/crates/task_base/src/paperwork_tree/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
     "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/stray.rs",
@@ -217,6 +230,7 @@
     "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
     "rust/guard/session/src/guards/coordinator_hooks.rs",
     "rust/guard/shared/lane_facts/src/builder_brief/scratch.rs",
+    "rust/guard/shared/lane_facts/src/builds_outside.rs",
     "rust/guard/shared/tree_walk/src/tree/git.rs",
     "rust/guard/shared/tree_walk/src/tree/last_word.rs",
     "rust/guard/shared/tree_walk/src/tree/program/lands/tests.rs",
@@ -225,10 +239,12 @@
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept/tests.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
+    "scripts/gates/l7r-gate.sh",
     "scripts/make/trees.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-builder-pool-hooks.sh",
+    "tests/hooks/test-l7r-gate.22.sh",
     "tests/hooks/test-spec-commit-hooks.sh"
   ],
   "names": [
@@ -242,7 +258,15 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
       "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "scripts/gates/l7r-gate.sh"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -290,23 +314,7 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "464 T89"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "467 T32"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "467 T42"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "468 T92"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "470 T06"
+      "name": "S2817"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -314,59 +322,7 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "477 T232"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "477 T656"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "481 T02"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "481 T06"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "481 T16"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "481 T20"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "485 T50"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "485 T140"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "490 T66"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "490 T73"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "490 T75"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "494 T88"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "495 T68"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "495 T72"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -375,6 +331,82 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "528 T54"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "464 T89"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "467 T32"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "467 T42"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "468 T92"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "470 T06"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "477 T232"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "481 T02"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "481 T06"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "481 T16"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "481 T20"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "485 T50"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "485 T140"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "490 T66"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "490 T73"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "490 T75"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "494 T88"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "495 T68"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "495 T72"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history/01.md",
+      "name": "497 T81"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -499,6 +531,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "S2656"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "S2817"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -715,6 +751,10 @@
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
@@ -752,6 +792,10 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/builder_brief/scratch.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/builds_outside.rs",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
@@ -795,6 +839,10 @@
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     },
     {
+      "file": "scripts/gates/l7r-gate.sh",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
       "file": "scripts/make/trees.mk",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
@@ -809,6 +857,10 @@
     {
       "file": "tests/hooks/test-builder-pool-hooks.sh",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.22.sh",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
       "file": "tests/hooks/test-spec-commit-hooks.sh",

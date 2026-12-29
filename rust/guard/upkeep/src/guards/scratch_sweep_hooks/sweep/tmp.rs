@@ -18,6 +18,7 @@ use std::os::unix::fs::{FileTypeExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
+use l7r_lane_facts::builder_brief::large_scratch_homes;
 use l7r_text::names::STANDALONE;
 
 use super::leftovers::feature_named;
@@ -146,7 +147,8 @@ pub(super) fn outputs(root: &Path, cutoff: SystemTime) -> Vec<(PathBuf, &'static
 // The landed tasks' own scratch (`numbers`), but for a number another feature than `feature` started within the day, from the clone's
 // `task-starts.jsonl` (`starts`): the entries to remove, and the numbers left to the age rule. An entry that names its feature
 // (`497-t81-x`) is judged by that name alone, as the scratchpad's is ([`super::leftovers::scratchpad`]). A standalone
-// task's (`feature` [`STANDALONE`]) are those alone: a bare `t2` is a feature's T2, never S2's.
+// task's (`feature` [`STANDALONE`]) are those alone: a bare `t2` is a feature's T2, never S2's. Their large scratch, whose names all say
+// the feature, goes with them, from each folder it may stand in, a copy there that is a registered worktree too.
 // PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(super) fn landed(
     c: &Config,
@@ -186,6 +188,8 @@ pub(super) fn landed(
         let name = p.file_name().unwrap_or_default().to_string_lossy();
         feature_named(&name).is_some_and(|(f, n)| f == id && numbers.contains(&n))
     };
+    let homes = large_scratch_homes(starts.parent().unwrap_or(Path::new("")));
+    let large = homes.iter().flat_map(|h| children(h)).map(|(p, _, _)| p);
     let gone = scratch(c)
         .into_iter()
         .filter(|(p, n)| {
@@ -193,7 +197,9 @@ pub(super) fn landed(
                 .is_some_and(|n| bare.contains(&n) && !shared.contains(&n))
                 || ours(p)
         })
-        .map(|(p, _)| (p, "its task landed"))
+        .map(|(p, _)| p)
+        .chain(large.filter(|p| ours(p)))
+        .map(|p| (p, "its task landed"))
         .collect();
     (gone, shared)
 }

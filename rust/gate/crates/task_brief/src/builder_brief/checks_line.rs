@@ -6,7 +6,7 @@ use l7r_queue::builder_queue::repairs::Repair;
 
 // The wait for a check `scripts/gates/last-run.sh` keeps, in a brief with no plan review.
 pub(super) const CHECK_WAIT: &str =
-    " Long runs: repeat `timeout 170 make ...` till it ends, not ending your turn.";
+    " Long runs: repeat `timeout 170 make ...` till done, no turn end.";
 
 // The first tier's CHECKS line for a block of `kind` over `crates` in a tree that is `light` or not, its review tier the builder's
 // where `at_builder`, the repair it mends `fixing`; and the wait for a run the last-run stand-in does not keep, which a lint-only fix-up's CHECKS line ends with.

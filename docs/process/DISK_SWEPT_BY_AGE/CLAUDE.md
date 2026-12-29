@@ -8,7 +8,7 @@ or `make disk-sweep DRY=0` (without it, a list). A build holds up only its own b
 - `swept_at_prompt`: a prompt starts one detached sweep a day, and a session's first prompt one of its own.
 - `scratch_by_age`: scratch goes idle 24 h (`/tmp/t<N>`, `/tmp/tmp.*`, task outputs, clean worktrees) or 3 days (the rest); loose cache files, 12 h.
 - `snapshots_by_age`: a review snapshot goes idle 7 days, unless it carries the verdict of a unit some tree but the main checkout still owes.
-- `landed_scratch`: `make land` takes the scratch of the tasks it lands, never a note or a log.
+- `landed_scratch`: `make land` takes the scratch of the tasks it lands, the large too, never a note or a log.
 - `dead_directory`: a build directory goes whole once no tree it was built from is left; in the hourly sweep one naming none too, idle 24 h.
 - `dead_builds`: a build its tree's `Cargo.lock` or `Cargo.toml` files prove unusable goes at once, whatever its age.
 - `incremental_by_age`: an incremental directory goes 48 h unwritten before its profile's last build; a build unit never goes by age alone.
@@ -23,7 +23,7 @@ or `make disk-sweep DRY=0` (without it, a list). A build holds up only its own b
 - `old_versions`: there, a unit goes 24 h after its build, once a later build of the same stands and nothing kept was built on it.
 - `builder_tools`: there, a builder tree's `tool/` build state goes 6 h unwritten; its programs stay.
 - `scratch_moved`: there, `/tmp` scratch idle 6 h is moved to `.git/l7r-tmp-kept`, and deleted after 3 days in it, as is a
-  builder's large scratch, written there from the start.
+  builder's large scratch, written there or in the external drive's `scratch/` from the start.
 - `bundles_on_image`: `/tmp/l7r-check` and `/tmp/l7r-pass` are links into `.git/l7r-tmp-kept`, made by the hourly sweep.
 - `only_under_root`: there, nothing goes but by a path strictly under its fixed root, through no symbolic link.
 - `outside_swept_too`: a build directory on the external drive, reached by its link in the cache, goes by the same rules under its real path:

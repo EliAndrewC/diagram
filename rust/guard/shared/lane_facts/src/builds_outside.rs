@@ -22,6 +22,8 @@ pub const TREES: &str = "builds-outside";
 pub const AT: &str = "builds-outside-at";
 // The file that says the drive is mounted.
 pub const MARKER: &str = ".l7r-drive-present";
+// The folder beside the trees' in which builders' large scratch stands (`builder_brief/scratch.rs`).
+pub const SCRATCH: &str = "scratch";
 // The file written, synced and read back beside it.
 const TRIED: &str = ".l7r-drive-tried";
 // The folder every build cache stands in.
@@ -84,6 +86,23 @@ pub fn there(at: &Path) -> Result<(), String> {
         Ok(false) => Err(format!("{} gave back other bytes", at.display())),
         Err(e) => Err(format!("{}: {e}", at.display())),
     }
+}
+
+// The folder of large scratch on the drive of the clone whose git common directory is `common`, None while the marker is not there. The
+// marker alone is read, since the builder guard asks this at each write.
+// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
+#[must_use]
+pub fn scratch(common: &Path) -> Option<PathBuf> {
+    let at = Share::of(common)?.at;
+    at.join(MARKER).is_file().then(|| at.join(SCRATCH))
+}
+
+// The same folder where `path` lies in it, told by the marker beside it and no setting.
+#[must_use]
+pub fn scratch_over(path: &Path) -> Option<&Path> {
+    path.ancestors()
+        .filter(|a| a.ends_with(SCRATCH))
+        .find(|a| a.with_file_name(MARKER).is_file())
 }
 
 // Where the build folder `cache` leads, if it is a link.

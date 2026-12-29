@@ -6,9 +6,10 @@ reset shell needs:
 <!-- PROCESS: GUARD_FIRINGS_LOGGED.refusals_budgeted -->
 - `builder_confined`: a pool builder's Edit, Write, `NotebookEdit` or shell write outside the tree the pool's registry holds for
   its task, any path opening `/tmp/claude-`, its own tasks' scratch `/tmp/<feature>-t<n>-*`, the large
-  kept by the same name in the common git directory's `l7r-tmp-kept/builders/` (a copy's build folder, `~/.cache/l7r-cargo-target/<that name>`, too), `/tmp/l7r-check`, `/dev`, a fresh
+  (a build, a repository copy, 1 GB or more) by the same name in the external drive's `/ext/builds/scratch/` while its marker is there, or the common git directory's `l7r-tmp-kept/builders/` (a copy's build folder, `~/.cache/l7r-cargo-target/<that name>`, too), `/tmp/l7r-check`, `/dev`, a fresh
   `mktemp` place in no git tree and the common git directory's `l7r-handoffs/` and `l7r-reports/`. Its refusals and those of the next rule have a budget of their
-  own, not the 10 a day of `GUARD_FIRINGS_LOGGED.refusals_budgeted`: at most 0.1 a builder at work (a GUESS);
+  own, not the 10 a day of `GUARD_FIRINGS_LOGGED.refusals_budgeted`: at most 0.1 a builder at work (a GUESS).
+  `scripts/gates/l7r-gate.sh` refuses a make in a copy, or with a target folder, under such a `/tmp` name, naming the large place;
 - `git_writes_placed`: a builder's git write judged where git runs, and a write after a `cd` the command does not stop on
   failure judged where the shell stood too: in a tree, or anywhere for a removal, unless the directory stands, so that the `cd` cannot fail.
 

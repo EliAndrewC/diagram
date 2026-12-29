@@ -13,8 +13,12 @@ guard holding it there. The three pointer rules name the narrower decisions that
   ones a builder's work needs outside its tree: the scratchpad, its own scratch files, `/tmp/l7r-check`, `/dev`, and the handoff
   and report directories its brief names. Its scratch files are `/tmp/<feature>-t<n>-*` for each task of its brief, the place the
   brief prints: the name says whose a file is, so another task's is refused and the landing of its own task sweeps it. Large scratch
-  has a second place, `l7r-tmp-kept/builders/` in the common git directory, because `/tmp` is on the smaller disk; it is that folder
-  because the hourly sweep already empties it (`DISK_SWEPT_BY_AGE.scratch_moved`); no landing sweeps it. A copy of the tree made there builds in `~/.cache/l7r-cargo-target/` under
+  (a build, a copy of the repository, 1 GB or more) has its own place, because `/tmp` is on the smaller disk: the `scratch/` folder
+  of the external drive, by the setting `builds-outside-at`, while its marker is there, else `l7r-tmp-kept/builders/` in the common git
+  directory. The landing of its task clears both, and the hourly sweep what is left after three days (`DISK_SWEPT_BY_AGE.scratch_moved`).
+  Every brief names the place, and the launcher refuses a make in a copy or with a target folder under a task's `/tmp` name, since a place only
+  named was not used; a hook's query there is let pass, and cargo started by a script of the builder's own is not seen. A copy in the
+  large place builds beside itself, by a link in the cache. A copy of the tree made there builds in `~/.cache/l7r-cargo-target/` under
   the copy's own name, so that folder is the builder's to remove; making the folder the large scratch stands in is no write of
   anyone's. The budget is counted a builder because a count a day grows with the builders at work: what is left to refuse is a file in
   `/tmp` whose name says no task, which two builders may share and no landing sweeps, and state that is the lane's or another's. A scratch file is

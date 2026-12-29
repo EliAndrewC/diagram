@@ -7,7 +7,8 @@
 // - from each build directory ([`Round::tree`]): all of it, where its tree is gone; else the cargo stores of a builder's `tool/`, where no
 //   tool was built in it lately; each incremental directory unwritten for `L7R_SWEEP_INCREMENTAL_HOURS`; and the artifacts older than
 //   `L7R_SWEEP_OLD_HOURS` that a later build has replaced (`old.rs`);
-// - from `<main checkout>/.git/l7r-tmp-kept`, each entry that has stood there `L7R_SWEEP_KEPT_DAYS`, deleted ([`Round::kept`]);
+// - from `<main checkout>/.git/l7r-tmp-kept`, each entry that has stood there `L7R_SWEEP_KEPT_DAYS`, deleted ([`Round::kept`]), and the same
+//   from the external drive's folder of builders' large scratch;
 // - the check bundles' folder and the search passes', whose place in `/tmp` is made a link into the kept folder (`homed.rs`);
 // - from `/tmp`, our scratch idle for `L7R_SWEEP_SCRATCH_HOURS`, moved to the kept folder and never deleted where it stands
 //   ([`Round::scratch`]).
@@ -268,6 +269,19 @@ impl<'a> Round<'a> {
             ));
             freed.insert(o.cargo.display().to_string(), json!(there.freed()));
         }
+        // PROCESS: DISK_SWEPT_BY_AGE.scratch_moved
+        if let Some(home) = l7r_lane_facts::builds_outside::scratch(&self.c.mirror.join(".git")) {
+            let mut there = Round {
+                began: self.began,
+                ..Round::new(self.c, self.now, self.act)
+            };
+            let entries = children(&home).into_iter().map(|(p, _, _)| p).collect();
+            let live = live_paths(&self.c.proc);
+            there.aged(&home, entries, live.as_deref());
+            self.lines
+                .push(format!("  {:>9}  in {}", gb(there.freed()), home.display()));
+            freed.insert(home.display().to_string(), json!(there.freed()));
+        }
         freed.into()
     }
 
@@ -348,22 +362,32 @@ impl<'a> Round<'a> {
     // PROCESS: DISK_SWEPT_BY_AGE.scratch_moved
     fn kept(&mut self, live: &[PathBuf]) {
         let root = kept_root(self.c);
-        let cutoff = self.before(self.c.hourly.kept);
         for (group, _, meta) in children(&root) {
             let entries = if meta.is_dir() {
                 children(&group).into_iter().map(|(p, _, _)| p).collect()
             } else {
                 vec![group]
             };
-            for entry in entries {
-                if self.late(5.0 / 6.0) {
-                    return;
-                }
-                if stood(&entry, cutoff) && !held(live, &entry) {
-                    self.remove(Part::Kept, &root, &entry);
-                }
+            if !self.aged(&root, entries, Some(live)) {
+                return;
             }
         }
+    }
+
+    // Those of `entries` under `root` that have stood their days and no process holds, removed: false once the time is out. None goes where
+    // the live processes could not be read.
+    // PROCESS: DISK_SWEPT_BY_AGE.scratch_moved
+    fn aged(&mut self, root: &Path, entries: Vec<PathBuf>, live: Option<&[PathBuf]>) -> bool {
+        let cutoff = self.before(self.c.hourly.kept);
+        for entry in entries {
+            if self.late(5.0 / 6.0) {
+                return false;
+            }
+            if stood(&entry, cutoff) && live.is_some_and(|l| !held(l, &entry)) {
+                self.remove(Part::Kept, root, &entry);
+            }
+        }
+        true
     }
 
     // The build directories, each by itself, beginning after the last one the sweep before this one finished.

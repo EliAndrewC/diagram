@@ -174,7 +174,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     put(&root, "docs/process/procedures/research.md", "# r\n\n## Opening check\n\nreplaces: nothing\n\n- the question\n\n## Working checklist\n\n- a pass\n- a note\n\n## Close-out\n\n- the checks\n");
     let kept = past(&words(&["T25", "9001", "fix"]), &root, &e, "");
     assert_eq!(kept.code, 0, "{}", kept.stderr);
-    assert!(kept.stdout.contains("Read plan sections by `make plan-section T=T25` only, never grep, sed or Read plan.md or plan-done.md.\nPROCEDURE research (docs/process/procedures/research.md, read it whole first): it keeps the plan review as its opening check; its Working checklist (2 steps) is yours; its Close-out (1 step) is the session's.\n"), "{}", kept.stdout);
+    assert!(kept.stdout.contains("Read plan sections by `make plan-section T=T25` only.\nPROCEDURE research (docs/process/procedures/research.md, read it whole first): it keeps the plan review as its opening check; its Working checklist (2 steps) is yours; its Close-out (1 step) is the session's.\n"), "{}", kept.stdout);
     assert!(
         kept.stdout
             .contains("the approach known, the plan section, `make decide`, the plan review"),

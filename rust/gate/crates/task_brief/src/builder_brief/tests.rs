@@ -216,7 +216,7 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
     assert!(r.stdout.contains("\nMake no advisor call.\n"));
     assert!(!r.stdout.contains("as if coverage ran"));
     // every kind hands in itself, through `make builder-done` alone, after what its stop point ends at
-    let end = "final message its 3-line headline. Never land or push; never rewrite history.\n";
+    let end = "final message its 3-line headline. Never land, push or rewrite history.\n";
     assert!(r.stdout.ends_with(end), "{}", r.stdout);
     let after = match a[2] {
         "build-half" => "the handoff written",
@@ -265,9 +265,9 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     for words in [
         "\nBlocks: none\n".to_owned(),
         format!("Tree (held for T01): {t} - `cd` there each command, work ONLY there, make/remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/9001-x`\n"),
-        "Read first: docs/instructions/builder/common.md, fix.md. Scratch: `/tmp/9001-t01-*`.\n".to_owned(),
+        "Read first: docs/instructions/builder/common.md, fix.md. Scratch: `/tmp/9001-t01-*`; builds, repo copies: `".to_owned(),
         // the block names the plan read, so a builder takes it without opening the rules file
-        "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
+        "Read plan sections by `make plan-section T=T01` only.\n".to_owned(),
         "STOP POINT (fix): the approach known, the plan section, `make decide`, the plan review it dispatches (no `make plan-delta`); beside it, the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen. Small change: fix.md. No claims step. Review tier: builder.\n".to_owned(),
         "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end.\n".to_owned(),
         format!("{SHAPE}Make no advisor call.\n"),
@@ -403,7 +403,7 @@ fn a_measurement_s_block_changes_no_source_and_names_earlier_scripts() {
     // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
     assert!(
         measured.stdout.contains(
-            "Read first: docs/instructions/builder/common.md. Scratch: `/tmp/9001-t01-*`; 1 GB+: `"
+            "Read first: docs/instructions/builder/common.md. Scratch: `/tmp/9001-t01-*`; builds, repo copies: `"
         ),
         "{}",
         measured.stdout
@@ -487,7 +487,7 @@ fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
     for words in [
         "Tree (held for T01,T03): ".to_owned(),
         // the feature too, so two features' builders of one task number never share a file
-        "Scratch: `/tmp/9001-t01-*`.\n".to_owned(),
+        "Scratch: `/tmp/9001-t01-*`; builds, repo copies: `".to_owned(),
         format!("END by about 200k at a handoff, {}:", handoff.display()),
     ] {
         assert!(both.stdout.contains(&words), "{words}\n{}", both.stdout);

@@ -203,6 +203,34 @@ fn its_own_tasks_large_scratch_on_the_repository_s_disk_passes_and_another_s_is_
     }
 }
 
+// Catches a builder refused the external drive's place its brief names, or let into another task's there; and the refusal naming the other.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+#[test]
+fn its_large_scratch_on_the_external_drive_passes_while_the_drive_is_there() {
+    let w = world("drive-scratch", &["T06"], "");
+    let drive = w.clone.with_file_name("drive");
+    std::fs::create_dir_all(&drive).unwrap();
+    // the settings are read in the coordinator's tree, as the registry names it
+    let home = l7r_lane_facts::knobs::clone_of(&w.clone.join(".git")).join(".settings");
+    std::fs::create_dir_all(&home).unwrap();
+    let list = serde_json::json!({
+        "builds-outside": {"takes": "trees", "default": ""},
+        "builds-outside-at": {"takes": "folder", "default": drive}
+    });
+    std::fs::write(home.join("knobs.json"), list.to_string()).unwrap();
+    let own = drive.join("scratch/470-t06-copy/a.txt");
+    assert!(refusal(&w.write(&own)).is_some());
+    std::fs::write(drive.join(".l7r-drive-present"), "").unwrap();
+    assert!(w.write(&own).is_empty());
+    let kept = w
+        .clone
+        .join(".git/l7r-tmp-kept/builders/470-t06-copy/a.txt");
+    assert!(w.write(&kept).is_empty());
+    let said = w.write(&drive.join("scratch/470-t07-copy/a.txt"));
+    let text = refusal(&said).unwrap();
+    assert!(text.contains("/drive/scratch/470-t06-*`"), "{text}");
+}
+
 // The folder its large scratch stands in is made beside the copy, and a copy's build folder is its own. Catches either refused (S2621), and
 // that folder or another task's build removed.
 // Asserts WHO_MAY_WRITE_WHERE.builder_confined.

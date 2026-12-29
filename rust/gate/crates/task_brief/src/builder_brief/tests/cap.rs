@@ -181,7 +181,7 @@ fn a_reading_too_long_for_the_block_is_cut_and_says_how_to_read_it_whole() {
     assert!(out.contains(&start), "{out}");
     let whole = " ... (cut; whole: `grep '\"r686\"' <git common dir>/l7r-lane/repairs.jsonl`)\nSTOP POINT (fix): the REPAIR line's work, its tests with it - then ";
     assert!(out.contains(whole), "{out}");
-    assert!(out.ends_with("never rewrite history.\n"), "{out}");
+    assert!(out.ends_with("push or rewrite history.\n"), "{out}");
 }
 
 // Catches a reading cut in a block that fits, one cut where the pointer is longer than what it saves, and one cut below its least.

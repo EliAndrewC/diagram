@@ -26,6 +26,41 @@ TREE=${HERE%/scripts/gates}
 real=
 while IFS=: read -r _ _ uid _ _ home _; do [ "$uid" = "$UID" ] && { real=$home; break; }; done < /etc/passwd
 [ -n "$real" ] || real=$(getent passwd "$UID" | cut -d: -f6)
+# PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
+# A BUILDER'S COPY OR BUILD IN /tmp IS REFUSED, and a copy in the large scratch builds beside itself (S2817): five builders' copies and target
+# folders under /tmp took 11 GB of the laptop's disk in 26 minutes. Known by a task's scratch name (`/tmp/532-t92-copy`), so a fixture's
+# `mktemp` place passes. The place named is the brief's (`large_scratch_home`, rust/guard/shared/lane_facts), read from the same setting.
+# A hook's query, and `layout`, which only reads, are never refused.
+if [ -z "$HOOK" ] && [ "${1:-}" != layout ]; then
+  own='^/tmp/([0-9]+-t|standalone-s|main-r)[0-9]+[^0-9]'
+  for at in "$TREE/" "${L7R_GATE_TARGET:-}/" "${CARGO_TARGET_DIR:-}/"; do
+    [[ $at =~ $own ]] || continue
+    at=${at%/} home= common=
+    [[ $(cat "$TREE/.settings/knobs.json" 2>/dev/null) =~ \"builds-outside-at\":[^}]*\"default\":\ *\"([^\"]+)\" ]] && home=${BASH_REMATCH[1]}
+    if [ -n "$home" ] && [ -f "$home/.l7r-drive-present" ]; then home=$home/scratch
+    else
+      # a clone made with --shared names the repository it came of
+      common=$(git -C "$TREE" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+      [ -r "$common/objects/info/alternates" ] && read -r common < "$common/objects/info/alternates" && common=${common%/objects}
+      home=$common/l7r-tmp-kept/builders
+    fi
+    echo "l7r-gate: refused - $at is a copy of the repository or a build in /tmp, the laptop's small disk: make it as $home/${at#/tmp/} (your brief's Scratch line) and run this there" >&2
+    exit 1
+  done
+  # its build folder, looked for in the cache under its name, is a link to one in the same scratch, which its task's landing clears
+  place=
+  case $TREE in
+    */l7r-tmp-kept/builders/*) place=${TREE%%/l7r-tmp-kept/builders/*}/l7r-tmp-kept/builders ;;
+    */scratch/*) [ ! -f "${TREE%%/scratch/*}/.l7r-drive-present" ] || place=${TREE%%/scratch/*}/scratch ;;
+  esac
+  cache=$real/.cache/l7r-cargo-target
+  if [ -n "$place" ] && [ -z "${L7R_GATE_TARGET:-}" ] && [ ! -e "$cache/${TREE##*/}" ]; then
+    # the copy's own name opens the folder's, a worktree inside the copy too
+    copy=${TREE#"$place"/}; to=$place/${copy%%/*}-target/${TREE##*/}-build
+    find "$cache" -maxdepth 1 -xtype l \( -lname '*/scratch/*' -o -lname '*/l7r-tmp-kept/builders/*' \) -delete 2>/dev/null
+    mkdir -p "$to" "$cache" && ln -sfn "$to" "$cache/${TREE##*/}"
+  fi
+fi
 TARGET=${L7R_GATE_TARGET:-$real/.cache/l7r-cargo-target/${TREE##*/}}
 # THE TOOL PROFILE (T95): incremental release, `[profile.tool]` in rust/Cargo.toml, shared with l7r-rust and l7r-guard, into `tool/`
 BIN="$TARGET/tool/l7r-gate"

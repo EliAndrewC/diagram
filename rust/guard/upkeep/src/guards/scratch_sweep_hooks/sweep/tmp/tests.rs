@@ -274,6 +274,26 @@ fn a_landed_task_s_scratch_naming_its_feature_goes_whatever_another_feature_star
     }
 }
 
+// Catches a landed task's builds and copies left in the large scratch until the age rule comes, or another task's taken with them.
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
+#[test]
+fn a_landed_task_s_large_scratch_goes_with_the_rest() {
+    let (_base, c) = world();
+    let git = c.mirror.join(".git");
+    let kept = git.join("l7r-tmp-kept/builders");
+    for n in [
+        "532-t92-target/x",
+        "532-t92-copy/x",
+        "532-t9-x",
+        "standalone-s92-x",
+    ] {
+        put(&kept.join(n), 0);
+    }
+    let starts = git.join("task-starts.jsonl");
+    let (gone, _) = landed(&c, "532", &[92], &starts, SystemTime::now());
+    assert_eq!(names(&gone, &kept), ["532-t92-copy", "532-t92-target"]);
+}
+
 // Catches a standalone task's scratch left at its landing, and a feature's task of the same number taken for it, or the other way round.
 // Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]

@@ -24,6 +24,7 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use l7r_lane_facts::builds_outside::SCRATCH;
 use l7r_text::layout;
 
 use super::{children, Config};
@@ -34,8 +35,9 @@ pub(super) const STORES: [&str; 4] = ["deps", "incremental", ".fingerprint", "bu
 // real wrapper. `land-head` is the tree in which the landing lane runs `make lint-fix` on a batch's red crates while the batch's
 // review still runs, its head start (`SIDE` in the lane crate's `lane_batch/src/run/fixup/head.rs`). Its worktree is made anew and
 // removed at each head start, so between them its directory would read as dead, and the next head start would build `l7r-gate` from
-// nothing, which takes minutes. Kept, the binary there is run, and a build it owes starts warm.
-pub(crate) const BUILT_INTO: [&str; 2] = ["clone", "land-head"];
+// nothing, which takes minutes. Kept, the binary there is run, and a build it owes starts warm. The last is no build directory but the
+// external drive's folder of builders' large scratch, which goes entry by entry (`hourly.rs`) and at its tasks' landing.
+pub(crate) const BUILT_INTO: [&str; 3] = ["clone", "land-head", SCRATCH];
 // A clone's landing trees beside it: the landing's worktree, the tooling landing's worktree and that landing's guard build.
 const LANDING: [&str; 3] = ["-land", "-tooling", "-land-tooling"];
 // What the cache's sweep removes, each with why.

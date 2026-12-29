@@ -19,7 +19,8 @@
 // - its tree;
 // - Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad), `/tmp/l7r-check` and `/dev` (`/dev/null`);
 // - its own tasks' scratch files, `/tmp/<feature>-t<n>-*`, which its brief names, `/tmp/<feature>-t<n>.*` too, and no other task's;
-// - their large scratch, by the same name on the repository's own disk, `<common git directory>/l7r-tmp-kept/builders/<feature>-t<n>-*`;
+// - their large scratch, by the same name on the external drive, `/ext/builds/scratch/<feature>-t<n>-*`, and on the repository's own disk,
+//   `<common git directory>/l7r-tmp-kept/builders/<feature>-t<n>-*` (`builder_brief::large_scratch_homes`);
 // - the build folder of a copy of the tree it made there, `~/.cache/l7r-cargo-target/<feature>-t<n>-*`, named for the copy;
 // - a directory `mktemp` makes, where no git tree holds it;
 // - its handoff and report directories in the common git directory (`l7r-handoffs/`, `l7r-reports/`), which its brief names.
@@ -184,7 +185,7 @@ impl Builder {
                 .any(|d| real.starts_with(self.common.join(d)))
             || fresh_mktemp(&real)
             // the folder of the large scratch, made where the sweep left none; one that stands holds other tasks' too
-            || (real == builder_brief::large_scratch_home(&self.common) && !real.exists())
+            || (builder_brief::large_scratch_homes(&self.common).contains(&real) && !real.exists())
             || self
                 .scratch()
                 .chain(self.large_scratch())
@@ -200,11 +201,13 @@ impl Builder {
             .map(|t| builder_brief::scratch(&self.feature, t))
     }
 
-    // The places of their large scratch, on the repository's own disk.
+    // The places of their large scratch, the one a new file goes to first.
     fn large_scratch(&self) -> impl Iterator<Item = String> + '_ {
-        self.task
-            .split(',')
-            .map(|t| builder_brief::large_scratch(&self.common, &self.feature, t))
+        let homes = builder_brief::large_scratch_homes(&self.common);
+        homes.into_iter().flat_map(move |home| {
+            self.scratch()
+                .map(move |own| own.replacen("/tmp", &home.to_string_lossy(), 1))
+        })
     }
 
     // The build folders of the copies of its tree, under the account's `home`.
