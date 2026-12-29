@@ -2,7 +2,7 @@
 // `CLAUDE.md` above that file, about 28,000 tokens a check. A dispatch of a record check whose prompt names a repository file and no
 // bundle is refused with the `make check-bundle` command for what it names; one whose bundle does not owe that check is refused too; and
 // each first waits on its task's decisions. Every Agent dispatch let through is then put to the check state, which counts the checks it
-// knows and may refuse one.
+// knows and may refuse one; a `work-budget` or `quote-check` goes past a count of this project's own first (`budget`, `fixloop`).
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -15,10 +15,14 @@ use l7r_base::state::field;
 use l7r_check_rounds::checks::handle;
 use l7r_event_log::own;
 use l7r_hooks::protocol::{timing, Answer, Event, Guard, OnPass};
+use l7r_os::iso::now;
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::{ask, ask_gate};
 use l7r_text::layout;
+
+mod budget;
+mod fixloop;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -334,6 +338,26 @@ fn bundle_verdict(event: &Event, session: &Session, atype: &str, prompt: &str) -
     repository_refusal(event, session, atype, &paths)
 }
 
+// The check state's ruling on a dispatch, after the two of this project's own that go before it: a stage's `work-budget` rounds, and a
+// footnote whose fix keeps failing its `quote-check`.
+// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+fn counted(input: &Value, atype: &str, prompt: &str) -> String {
+    let t = now();
+    let own = match atype {
+        "work-budget" => budget::refused(input, prompt),
+        "quote-check" => fixloop::refused(input, prompt, t),
+        _ => String::new(),
+    };
+    if !own.is_empty() {
+        return own;
+    }
+    let held = handle::handle("dispatch", input, Some(t));
+    if held.is_empty() && atype == "quote-check" {
+        fixloop::sent(input, prompt, t);
+    }
+    held
+}
+
 // A record check's two gates, decide first and its bundle, then the check state's own ruling: that one reads every dispatch, counts those
 // of the checks it knows, and may refuse one. It comes last because it counts what it lets through, and a check refused here never ran.
 fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answer> {
@@ -354,7 +378,7 @@ fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answ
             return ruled;
         }
     }
-    let held = timing::part("state", || handle::handle("dispatch", &event.input, None));
+    let held = timing::part("state", || counted(&event.input, atype, prompt));
     if !held.is_empty() {
         let text = handle::blocked_text(&held);
         fire(

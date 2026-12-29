@@ -3,8 +3,6 @@
 // guards call it directly; `l7r-gate arbiter` and `l7r-gate checks` serve it to the shell.
 
 pub mod arbiter;
-pub mod budget;
-pub mod fixloop;
 pub mod handle;
 pub mod pages;
 pub mod passes;
@@ -169,7 +167,7 @@ pub fn text<'a>(value: &'a Value, key: &str) -> &'a str {
 }
 
 // The object at `key`, made where it is missing; `state` or the value at `key` is replaced by an empty object where it is not one.
-pub(crate) fn map_mut<'a>(state: &'a mut Value, key: &str) -> &'a mut Map<String, Value> {
+pub fn map_mut<'a>(state: &'a mut Value, key: &str) -> &'a mut Map<String, Value> {
     if !state.is_object() {
         *state = empty();
     }
@@ -212,7 +210,8 @@ pub fn git_stdout(root: &Path, args: &[&str]) -> String {
 }
 
 // The last component of `path`, or "" where it has none.
-pub(crate) fn name_of(path: &Path) -> String {
+#[must_use]
+pub fn name_of(path: &Path) -> String {
     path.file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
 }

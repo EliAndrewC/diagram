@@ -8,12 +8,11 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use super::arbiter;
-use super::budget;
 use super::pages::subject_blocks;
 use super::passes;
 use super::planhold;
 use super::rounds::{self, Dispatch, PAGE_CHECKS};
-use super::store::page_lists::{take_lists, taken};
+use super::store::page_lists::take_lists;
 use super::store::{self, holds_path, readings::take_readings, save_state};
 use super::{clone_root, common_dir, load, locked, map_mut, name_of, save, state_path, text};
 use l7r_base::escape;
@@ -50,7 +49,9 @@ static MANIFEST_PATH: LazyLock<Regex> = LazyLock::new(|| re(r#"(/[^\s`"'<>)]*MAN
 static TRIGGER_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^trigger: (.+)$"));
 static UNIT_UID: LazyLock<Regex> = LazyLock::new(|| re(r"^unit: (\S+)"));
 
-fn manifest_of(prompt: &str) -> (String, String) {
+// The bundle that `prompt` names, its `MANIFEST.md`'s path and text; both empty where it names none.
+#[must_use]
+pub fn manifest_of(prompt: &str) -> (String, String) {
     let Some(path) = MANIFEST_PATH
         .captures(prompt)
         .ok()
@@ -296,6 +297,16 @@ fn launched_at(payload: &Value, agent_id: &str) -> String {
         })
 }
 
+// The check state of the clone the call `payload` was made in, with its path, as a dispatch made now counts it: under the feature now
+// active. It is read with no lock, for a guard of the project's own that judges a dispatch by it and changes nothing of it.
+#[must_use]
+pub fn state_now(payload: &Value) -> Option<(PathBuf, Value)> {
+    let path = state_path(&cwd_of(payload))?;
+    let mut state = load(&path);
+    switch_feature(&mut state, &current_feature(&path, payload));
+    Some((path, state))
+}
+
 // A launch's or a return's bookkeeping, the state saved by the caller.
 fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &Path, t: f64) {
     match (mode, tool) {
@@ -311,7 +322,7 @@ fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &
                 aid,
                 background,
                 &reply_text,
-                Some(&parent_of(path).join("check-replies")),
+                Some(&rounds::replies(path)),
             );
             rounds::placed(state, aid, &launched_at(payload, aid));
         }
@@ -343,7 +354,7 @@ fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &
                 state,
                 text(payload, "agent_id"),
                 &reply_text,
-                Some(&parent_of(path).join("check-replies")),
+                Some(&rounds::replies(path)),
             );
             rounds::placed(
                 state,
@@ -396,22 +407,6 @@ fn concerns(
         .any(|d| d.aid == aid || (d.wave && rounds::wave_waits(&d.state, d.reply, d.t, now)))
 }
 
-// A refused dispatch saves nothing of what it counted, but the footnote hold's own record must outlive the refusal: the trigger it tripped
-// (`flag_trips`) and the flags a ruling reset (`flags`), written onto the state as it stands on disk. Left unsaved, a ruled trigger would
-// never be matched to its footnote, and the same footnote would trip a new round number at every dispatch.
-fn keep_trips(path: &Path, state: &Value, now: f64) {
-    let trips = state.get("flag_trips").cloned().unwrap_or(Value::Null);
-    let mut kept = load(path);
-    // the same pages' flags, to tell whether any moved
-    take_lists(path, &mut kept, &taken(state));
-    let moved = kept.get("flag_trips") != Some(&trips) || kept.get("flags") != state.get("flags");
-    if trips.is_object() && kept.is_object() && moved {
-        kept["flag_trips"] = trips;
-        kept["flags"] = state.get("flags").cloned().unwrap_or(Value::Null);
-        let _ = save_state(path, &mut kept, now);
-    }
-}
-
 // An Agent call before it runs: a check's dispatch put in the state, or its refusal. The state and its lock are for a check alone. The
 // cascade counts it only once every guard has let it through ([`passed_call`]).
 fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
@@ -446,17 +441,6 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
         change_holds(&holds_path(path), &|holds| {
             planhold::hold(holds, &id, &prompt, t, root.as_deref());
         });
-    }
-    if check == "work-budget" && root.is_some() && !escaped("ARBITER_OK", &prompt) {
-        let r = root.as_deref().map_or(Path::new("."), |d| d);
-        let why = budget::refusal(
-            arbiter::feature_dir(r, "").as_deref(),
-            &arbiter::rulings(r, ""),
-            &prompt,
-        );
-        if !why.is_empty() {
-            return why;
-        }
     }
     if !is_check_kind(&check) {
         return String::new();
@@ -532,7 +516,6 @@ fn count_dispatch(state: &mut Value, ask: &Dispatch, prompt: &str, path: &Path) 
     }
     let out = rounds::dispatch(state, ask);
     if !out.is_empty() {
-        keep_trips(path, state, ask.now);
         return out;
     }
     if ask.tid.starts_with("wave:") {

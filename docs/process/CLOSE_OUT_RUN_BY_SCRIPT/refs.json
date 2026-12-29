@@ -2762,10 +2762,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
-      "name": "rust/guard/shared/check_rounds/src/checks/fixloop.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
       "name": "523 T86"
     },
     {

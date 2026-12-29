@@ -108,7 +108,6 @@ fn a_dispatch_is_recorded_pending_and_counted_at_launch() {
     assert_eq!(d["subjects"], json!(["q:0105"]));
     assert_eq!(d["state"], json!("pending"));
     assert_eq!(d["owed"], json!(["a reason"]));
-    assert_eq!(d["quote_notes"], json!({"0105.drawing#bath": "abc"}));
     assert_eq!(d["counted"], json!(["quote-check|q:0105"]));
     assert_eq!(d["prewrite"], json!(false));
     assert_eq!(d["marks"]["read"]["quote-check|q:0105"], json!(["*"]));
@@ -120,7 +119,6 @@ fn a_dispatch_is_recorded_pending_and_counted_at_launch() {
         ""
     );
     assert_eq!(other["dispatches"]["s"]["prewrite"], json!(true));
-    assert_eq!(other["dispatches"]["s"]["quote_notes"], json!({}));
     assert_eq!(
         dispatch(&mut other, &req("q", "impl-drift", MANIFEST, None)),
         ""
@@ -346,19 +344,8 @@ fn the_cap_refuses_a_repeat_and_an_arbiter_lifts_it() {
 }
 
 #[test]
-fn a_footnotes_failing_fix_holds_a_dispatch_and_the_store_is_found_two_ways() {
+fn the_answers_store_is_found_two_ways() {
     let root = clone_at("loop");
-    let mut s = json!({"flags": {"0105#bath": {"n": 2, "fp": "old", "lines": []}}});
-    let msg = dispatch(
-        &mut s,
-        &req(
-            "n",
-            "quote-check",
-            "unit: quote-check:0105#bath new\n",
-            Some(&root),
-        ),
-    );
-    assert!(msg.contains("@3"));
     assert_eq!(
         super::record_store(&root, Some("/given")),
         std::path::PathBuf::from("/given")

@@ -10,4 +10,5 @@ It is asked at `PreToolUse` and `Stop`. A suite's call of one guard (`l7r-guard 
 |---|---|
 | `lib.rs` | which guards it asks and in what order, and how a write kept till the call has passed is handed back (`onPass`) |
 | `guards/` | a guard; what each does is a row of [`rust/guard/guide/`](../../guard/CLAUDE.md) |
+| `guards/check_bundle_hooks/` | what a check's dispatch is held by before the check state is asked: a stage's work-budget rounds (`budget.rs`), and a footnote whose fix keeps failing (`fixloop.rs`, its counts in `quote-flags.json` of the git common directory) |
 | `worst.rs` | the messages that grow with a list, at their longest, which `make guard-messages` holds to a budget |

@@ -1,6 +1,6 @@
 // Where the check state is kept: the open checks in `checks-open.json`, and beside it what no open check needs - the plan reviews' holds
 // in [`HOLDS`], each page's earlier texts in a file of its own under [`VERSIONS`], what the checks read of it in another
-// ([`readings`]) and its round's edits and flags in a third ([`page_lists`]), what each dispatch answered for in [`OWED_BY`], the ended checks' records in [`ENDED`].
+// ([`readings`]) and its round's edits in a third ([`page_lists`]), what each dispatch answered for in [`OWED_BY`], the ended checks' records in [`ENDED`].
 //
 // They are kept apart because the calls of every tree read this state, and one that changes it takes its file's lock. In one file, the
 // texts, the readings and the ended checks would make up nearly the whole of it, and calls in a few trees at once would wait many seconds on

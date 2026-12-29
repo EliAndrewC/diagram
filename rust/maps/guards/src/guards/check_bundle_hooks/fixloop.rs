@@ -1,21 +1,32 @@
 // Sends a quote-check fix that keeps failing to the round arbiter. It counts, per footnote, the rounds in a row that flagged it with its
 // text changed between them, beside the round counter, which counts a page's rounds.
+//
+// What it counts is kept in [`STORE`], a file and a lock of its own: `flags`, by footnote; `flag_trips`, the trigger each held footnote
+// waits on; and `sent`, the footnotes each dispatch carried, by its call's id. A dispatch's reply is counted at the next quote-check sent,
+// from where the check state keeps it (`rounds::reply_kept`): only a dispatch reads the counts, so no program has to start as an agent
+// returns.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use super::arbiter;
-use super::rounds::{home_rulings, unit_rulings};
-use super::{map_mut, text};
+use l7r_base::escape;
+use l7r_check_rounds::checks::rounds::{self, home_rulings, unit_rulings};
+use l7r_check_rounds::checks::store::UNHEARD_S;
+use l7r_check_rounds::checks::{arbiter, clone_root, handle, load, locked, map_mut, save, text};
 
 // A footnote flagged in this many rounds in a row, changed between them, is held at its next, as the round cap holds a page at its third
 // round.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held
 const HOLD_AT: u64 = 2;
+
+// The counts' file, beside the check state.
+const STORE: &str = "quote-flags.json";
+// Where the check state kept them before F532.T89, a file a page, each with its own `flags`; its `flag_trips` stood in the state itself.
+const OLD_LISTS: &str = "check-rounds";
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -26,12 +37,12 @@ static FLAG: LazyLock<Regex> = LazyLock::new(|| {
 });
 static OUTSIDE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^#*\s*\**OUTSIDE THE CHANGE\**\s*:?\s*$"));
+static ARBITER_OK: LazyLock<Regex> = LazyLock::new(|| re(r#"\bARBITER_OK="([^"]*)""#));
 static NOTE_UNIT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^unit: quote-check:(\S+#\S+) (\S+)$"));
 
 // `{<stem>#<key>: fingerprint}` of the quote-check footnotes a bundle carries.
-#[must_use]
-pub fn notes_of(manifest: &str) -> BTreeMap<String, String> {
+fn notes_of(manifest: &str) -> BTreeMap<String, String> {
     NOTE_UNIT
         .captures_iter(manifest)
         .map_while(Result::ok)
@@ -46,8 +57,7 @@ fn key_pattern(note: &str) -> Regex {
 }
 
 // `({flagged footnote: its first flagged line}, the footnotes named and never flagged)`.
-#[must_use]
-pub fn read_reply(reply: &str, notes: &[String]) -> (BTreeMap<String, String>, BTreeSet<String>) {
+fn read_reply(reply: &str, notes: &[String]) -> (BTreeMap<String, String>, BTreeSet<String>) {
     let body = OUTSIDE
         .find(reply)
         .ok()
@@ -88,10 +98,89 @@ pub fn read_reply(reply: &str, notes: &[String]) -> (BTreeMap<String, String>, B
     (flagged, passed)
 }
 
-// Count a returned quote-check reading's flags, once (the caller's `rounded` guard).
-pub fn returned(state: &mut Value, d: &Value, reply: &str) {
+// The counts as they stand at `file`; where it is not there yet, those the check state at `path` kept, so that no hold is lost as this
+// takes over.
+fn opened(file: &Path, path: &Path) -> Value {
+    if file.is_file() {
+        return load(file);
+    }
+    let mut state = json!({ "flag_trips": load(path).get("flag_trips") });
+    let pages = std::fs::read_dir(path.with_file_name(OLD_LISTS));
+    for page in pages.into_iter().flatten().flatten() {
+        map_mut(&mut state, "flags").append(map_mut(&mut load(&page.path()), "flags"));
+    }
+    state
+}
+
+// The counts beside the check state at `path` put through `change` under their lock, and saved.
+fn changed(path: &Path, change: impl FnOnce(&mut Value) -> String) -> String {
+    let file = path.with_file_name(STORE);
+    let held = locked(&file);
+    let mut state = opened(&file, path);
+    let said = change(&mut state);
+    let _ = save(&file, &state);
+    drop(held);
+    said
+}
+
+// The refusal of the quote-check dispatch `payload`, or "". It takes in what earlier ones replied, then asks [`hold`]. A dispatch that some
+// other trigger holds is left to the check state, which names that one.
+pub fn refused(payload: &Value, prompt: &str, now: f64) -> String {
+    let passed = escape::given(&ARBITER_OK, prompt).is_some_and(|why| escape::enough(&why));
+    let root = clone_root(&handle::cwd_of(payload)).filter(|_| !passed);
+    let (Some(root), Some((path, checks))) = (root, handle::state_now(payload)) else {
+        return String::new();
+    };
+    let who = arbiter::Who {
+        sid: text(payload, "session_id"),
+        by: text(payload, "agent_id"),
+    };
+    if !arbiter::blocking_for(&root, "", who).is_empty() {
+        return String::new();
+    }
+    let (_, manifest) = handle::manifest_of(prompt);
+    changed(&path, |state| {
+        take_replies(state, &rounds::replies(&path), now);
+        hold(state, &checks, &root, &manifest, now)
+    })
+}
+
+// The footnotes of a dispatch that the check state let through kept, for its reply to be counted by.
+pub fn sent(payload: &Value, prompt: &str, now: f64) {
+    let notes = notes_of(&handle::manifest_of(prompt).1);
+    let tid = text(payload, "tool_use_id");
+    let kept = !notes.is_empty() && !tid.is_empty();
+    if let Some((path, _)) = handle::state_now(payload).filter(|_| kept) {
+        changed(&path, |state| {
+            map_mut(state, "sent").insert(tid.to_owned(), json!({"t": now, "notes": notes}));
+            String::new()
+        });
+    }
+}
+
+// Each kept dispatch whose reply is in `replies` counted, in the order they came, and let go; one not heard from for as long as the check
+// state waits is let go too.
+fn take_replies(state: &mut Value, replies: &Path, now: f64) {
+    let file = |tid: &str| -> PathBuf { rounds::reply_kept(replies, tid) };
+    let came = |tid: &str| file(tid).metadata().and_then(|m| m.modified()).ok();
+    let waiting = std::mem::take(map_mut(state, "sent"));
+    let (mut back, mut out): (Vec<_>, Vec<_>) = waiting
+        .into_iter()
+        .map(|(tid, sent)| (came(&tid), tid, sent))
+        .partition(|(at, _, _)| at.is_some());
+    back.sort_by_key(|(at, _, _)| *at);
+    for (_, tid, sent) in back {
+        let reply = std::fs::read(file(&tid)).unwrap_or_default();
+        returned(state, &sent, &String::from_utf8_lossy(&reply));
+    }
+    out.retain(|(_, _, sent)| now - sent["t"].as_f64().unwrap_or(0.0) <= UNHEARD_S);
+    map_mut(state, "sent").extend(out.into_iter().map(|(_, tid, sent)| (tid, sent)));
+}
+
+// Count the flags of `reply`, which answers the dispatch `d`, once (its caller lets the dispatch go).
+fn returned(state: &mut Value, d: &Value, reply: &str) {
     let notes: BTreeMap<String, String> = d
-        .get("quote_notes")
+        .get("notes")
         .and_then(Value::as_object)
         .map(|m| {
             m.iter()
@@ -99,7 +188,7 @@ pub fn returned(state: &mut Value, d: &Value, reply: &str) {
                 .collect()
         })
         .unwrap_or_default();
-    if text(d, "check") != "quote-check" || notes.is_empty() || reply.trim().is_empty() {
+    if reply.trim().is_empty() {
         return;
     }
     let names: Vec<String> = notes.keys().cloned().collect();
@@ -149,7 +238,7 @@ fn next_round(root: &Path, rulings: &Map<String, Value>, unit: &str, counted: u6
 }
 
 // The page a footnote stands on: `0105.drawing#bath` -> `q:0105`.
-pub(crate) fn note_page(n: &str) -> String {
+fn note_page(n: &str) -> String {
     let stem = n.split('#').next().unwrap_or(n);
     format!("q:{}", stem.split('.').next().unwrap_or(stem))
 }
@@ -213,6 +302,7 @@ fn detail_of(held: &BTreeMap<String, Value>) -> String {
 // due. None where the bundle carries no footnote that is due.
 fn owed_by(
     state: &mut Value,
+    checks: &Value,
     root: &Path,
     unit: &str,
     carried: &BTreeMap<String, String>,
@@ -226,7 +316,7 @@ fn owed_by(
     if !tripped && !holds(&due(state, unit, carried)) {
         return BTreeSet::new();
     }
-    let rulings = unit_rulings(state, root, unit, &l7r_text::env::opt);
+    let rulings = unit_rulings(checks, root, unit, &l7r_text::env::opt);
     clear_ruled(state, unit, &rulings);
     let held = due(state, unit, carried);
     if !holds(&held) {
@@ -239,7 +329,7 @@ fn owed_by(
     if !open.is_empty() {
         return open;
     }
-    let counted = state
+    let counted = checks
         .get("rounds")
         .and_then(|r| r.get(unit))
         .and_then(Value::as_u64)
@@ -247,7 +337,7 @@ fn owed_by(
     let trig = format!("round:{unit}@{}", next_round(root, &rulings, unit, counted));
     let detail = detail_of(&held);
     // Filed under the unit's home, where the round cap reads its ruling.
-    let _ = match home_rulings(state, root, unit) {
+    let _ = match home_rulings(checks, root, unit) {
         Some((h, _)) => arbiter::trip_under(root, &h, &trig, ("round", unit, &detail), &json!(now)),
         None => arbiter::trip(root, &trig, "round", unit, &detail, &json!(now), ""),
     };
@@ -258,16 +348,13 @@ fn owed_by(
 }
 
 // The refusal for a quote-check bundle carrying a footnote whose fix keeps failing, or "": one trigger a unit and round, its ruling
-// clearing every footnote it was opened for.
-pub fn hold(state: &mut Value, root: &Path, check: &str, manifest: &str, now: f64) -> String {
-    if check != "quote-check" {
-        return String::new();
-    }
+// clearing every footnote it was opened for. `checks` is the check state, whose count of the unit's rounds numbers the trigger.
+fn hold(state: &mut Value, checks: &Value, root: &Path, manifest: &str, now: f64) -> String {
     let carried = notes_of(manifest);
     let units: BTreeSet<String> = carried.keys().map(|n| note_unit(n)).collect();
     let owed: Vec<String> = units
         .iter()
-        .flat_map(|u| owed_by(state, root, u, &carried, now))
+        .flat_map(|u| owed_by(state, checks, root, u, &carried, now))
         .collect();
     arbiter::refusal(&owed, Some(root))
 }

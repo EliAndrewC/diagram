@@ -298,31 +298,6 @@ fn the_round_arbiter_and_budget_and_plan_holds_are_handled() {
         ),
         ""
     );
-    let phases = root.join("specs/open/features/999-x/phases");
-    std::fs::create_dir_all(&phases).unwrap();
-    for v in 1..=2 {
-        std::fs::write(phases.join(format!("field.verdict-{v}.txt")), "x").unwrap();
-    }
-    let budget = "Read /tmp/l7r-check/work-budget-budget-field/MANIFEST.md";
-    assert!(handle(
-        "dispatch",
-        &agent(&root, "work-budget", budget, "w"),
-        Some(1.0)
-    )
-    .contains("passes its cap"));
-    assert_eq!(
-        handle(
-            "dispatch",
-            &agent(
-                &root,
-                "work-budget",
-                &format!("{budget} ARBITER_OK=\"the arbiter ruled it\""),
-                "w"
-            ),
-            Some(1.0)
-        ),
-        ""
-    );
     let plan_bundle = root.join("plan-900-a-T01");
     std::fs::create_dir_all(&plan_bundle).unwrap();
     let prompt = format!("Review {}/MANIFEST.md", plan_bundle.display());
@@ -586,45 +561,6 @@ fn a_dispatch_records_the_tree_its_hold_is_taken_in() {
     let recorded = holds(&root)["plan_holds"]["d"]["root"].clone();
     let rooted = said.is_empty() && recorded == json!(root.to_string_lossy());
     assert!(rooted, "{said} {recorded}");
-}
-
-// The footnote hold's trip outlives the refusal that made it: a refused dispatch saves the trigger, so the next dispatch names the same
-// trigger, and once that trigger is ruled the dispatch goes through.
-#[test]
-fn a_refused_dispatch_keeps_the_footnote_holds_trip() {
-    let (root, manifest) = setup("fixloop-kept");
-    std::fs::write(&manifest, "unit: quote-check:0105#bath newfp\n").unwrap();
-    let path = root.join(".git/checks-open.json");
-    let flagged = json!({"feature": "999-x", "rounds": {}, "flags": {"0105#bath": {"n": 2, "fp": "old", "lines": ["L1", "L2"]}}});
-    save(&path, &flagged).unwrap();
-    let ask = |tid: &str| {
-        handle(
-            "dispatch",
-            &agent(
-                &root,
-                "quote-check",
-                &format!("Read {}", manifest.display()),
-                tid,
-            ),
-            Some(1.0),
-        )
-    };
-    let first = ask("q1");
-    assert!(first.contains("round:quote-check|q:0105@3"), "{first}");
-    assert_eq!(
-        state(&root)["flag_trips"]["0105#bath"],
-        json!("round:quote-check|q:0105@3")
-    );
-    let second = ask("q2");
-    assert!(second.contains("round:quote-check|q:0105@3"));
-    assert!(!second.contains("@4"));
-    std::fs::write(
-        root.join("specs/open/features/999-x/arbiter.jsonl"),
-        "{\"trigger\": \"round:quote-check|q:0105@3\", \"ruling\": \"continue\"}\n",
-    )
-    .unwrap();
-    assert_eq!(ask("q3"), "");
-    assert!(state(&root)["flag_trips"].get("0105#bath").is_none());
 }
 
 // One record-format round on 0097 through the hook's three events, its reply `reply`.

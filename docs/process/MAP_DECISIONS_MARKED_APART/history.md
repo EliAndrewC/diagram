@@ -1,3 +1,11 @@
+## 2026-12-29: The work budget's rounds and the footnotes' failing fixes leave the check rounds (F532.T89)
+
+- **Weighed**: a further attempt after F532.T65, not enough because it left this part for its size, and after those it names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code stood in their library.
+- **Taken**: `marked_stay_behind` for code: both counts are asked by `check-bundle-hooks` of `rust/maps/guards`, before the check state. The footnotes' counts have a file of their own, `quote-flags.json`, which took over what the check state held.
+- **Taken**: a reply is counted at the next quote-check sent, from the file it is kept in: only a dispatch reads the counts.
+- **Rejected**: a listed program given that part of the check state: it would start under the lock that every tree waits on, at each check's return too.
+- **Reopens**: a count of the map project's found in `check_rounds` at a look, or a reply kept and never counted.
+
 ## 2026-12-29: The record's blocked sites, sources consulted and attempts leave the guards' shared libraries (F532.T65)
 
 - **Weighed**: a further attempt after F532.T09 to F532.T26, F532.T64, F532.T66, F532.T68, F532.T71, F532.T75, F532.T77, F532.T79 and F532.T82, not enough because each moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.

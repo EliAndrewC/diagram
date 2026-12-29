@@ -11,6 +11,7 @@ fn rulings(rows: &[(&str, &str, &str)]) -> Map<String, Value> {
 
 const PROMPT: &str = "Read /tmp/l7r-check/work-budget-budget-field/MANIFEST.md";
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
 #[test]
 fn a_stages_rounds_are_its_verdicts() {
     let d = dir("budget");

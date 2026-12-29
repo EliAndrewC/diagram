@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{judge, GUARD};
+use super::{counted, judge, GUARD};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::tempdir::Held;
@@ -400,4 +400,36 @@ fn a_check_refused_for_its_bundle_is_not_counted() {
     assert!(passed().is_null());
     (write.apply)(&write.with);
     assert_eq!(passed(), serde_json::json!(true));
+}
+
+// Would catch the work budget's cap or the footnote hold no longer asked of a dispatch, the escape refused, and a quote-check let through
+// whose footnotes are not kept.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held.
+#[test]
+fn a_capped_stage_and_a_failing_footnote_are_refused_before_the_check_state() {
+    l7r_os::log::quiet();
+    let root = l7r_os::testkit::memory_clone_at("bundle-own-counts");
+    let ask = |sub: &str, prompt: &str| {
+        counted(&event("Agent", Some(&root), sub, prompt).input, sub, prompt)
+    };
+    let phases = root.join("specs/open/features/999-x/phases");
+    std::fs::create_dir_all(&phases).unwrap();
+    for v in 1..=2 {
+        std::fs::write(phases.join(format!("field.verdict-{v}.txt")), "x").unwrap();
+    }
+    let stage = "Read /tmp/l7r-check/work-budget-budget-field/MANIFEST.md";
+    assert!(ask("work-budget", stage).contains("passes its cap"));
+    let escaped = format!("{stage} ARBITER_OK=\"the arbiter ruled it\"");
+    assert_eq!(ask("work-budget", &escaped), "");
+    let bundle = root.join("MANIFEST.md");
+    std::fs::write(&bundle, "unit: quote-check:0105#bath new\n").unwrap();
+    let prompt = format!("Read {}", bundle.display());
+    let counts = root.join(".git/quote-flags.json");
+    assert_eq!(ask("quote-check", &prompt), "");
+    let mut kept = l7r_check_rounds::checks::load(&counts);
+    assert_eq!(kept["sent"]["t1"]["notes"], json!({"0105#bath": "new"}));
+    kept["flags"] = json!({"0105#bath": {"n": 2, "fp": "old", "lines": ["L"]}});
+    std::fs::write(&counts, kept.to_string()).unwrap();
+    assert!(ask("quote-check", &prompt).contains("round:quote-check|q:0105@3"));
 }

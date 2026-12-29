@@ -2,14 +2,13 @@
 // its checks run, refused.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use super::arbiter;
-use super::fixloop;
 use super::pages::subject_blocks;
 use super::reply;
 use super::{array_mut, git_stdout, map_mut, name_of, text};
@@ -634,10 +633,6 @@ pub fn dispatch(state: &mut Value, ask: &Dispatch) -> String {
         if !held.is_empty() {
             return arbiter::refusal_unbatched(&held, root);
         }
-        let loop_held = fixloop::hold(state, root, ask.check, ask.text, ask.now);
-        if !loop_held.is_empty() {
-            return loop_held;
-        }
     }
     let v = view(state, ask, &subjects, &notes);
     for s in &subjects {
@@ -691,12 +686,6 @@ pub fn dispatch(state: &mut Value, ask: &Dispatch) -> String {
         .collect();
     row.insert("owed".to_owned(), json!(owed));
     row.insert("notes".to_owned(), json!(notes.iter().collect::<Vec<_>>()));
-    let quote_notes = if ask.check == "quote-check" {
-        json!(fixloop::notes_of(ask.text))
-    } else {
-        json!({})
-    };
-    row.insert("quote_notes".to_owned(), quote_notes);
     row.insert(
         "prewrite".to_owned(),
         json!(ask.check == "source-reader" && !UNIT_LINE.is_match(ask.text).unwrap_or(false)),
@@ -853,9 +842,22 @@ fn safe_tid(tid: &str) -> String {
     SAFE_NAME.replace_all(tid, "_").into_owned()
 }
 
+// The directory of the checks' kept replies, beside the state at `path`.
+#[must_use]
+pub fn replies(path: &Path) -> PathBuf {
+    path.with_file_name("check-replies")
+}
+
+// The file in `replies` that the reply of the dispatch `tid` is kept in, the first that held any text; it is there once the check has
+// returned.
+#[must_use]
+pub fn reply_kept(replies: &Path, tid: &str) -> PathBuf {
+    replies.join(format!("{}.md", safe_tid(tid)))
+}
+
 fn keep_reply(keep: &Path, tid: &str, reply_text: &str) -> Option<String> {
     let _ = std::fs::create_dir_all(keep);
-    let file = keep.join(format!("{}.md", safe_tid(tid)));
+    let file = reply_kept(keep, tid);
     std::fs::write(&file, reply_text).ok()?;
     Some(file.to_string_lossy().into_owned())
 }
@@ -897,7 +899,6 @@ pub fn returned(state: &mut Value, agent_id: &str, reply_text: &str, keep: Optio
                 let n = rounds.get(&unit).and_then(Value::as_u64).unwrap_or(0);
                 rounds.insert(unit, json!(n + 1));
             }
-            fixloop::returned(state, &d, reply_text);
             d["rounded"] = json!(true);
         }
         if mine && text(&d, "state") == "running" {
@@ -916,11 +917,10 @@ pub fn returned(state: &mut Value, agent_id: &str, reply_text: &str, keep: Optio
                 }
             }
         }
-        // Nothing reads a rounded dispatch's `counted` and `quote_notes` after this, so they are pruned to keep the state small. Its
+        // Nothing reads a rounded dispatch's `counted` after this, so it is pruned to keep the state small. Its
         // `marks` were applied by its launch or its wave's pairing; any still here are stale and must never be applied.
         if let Some(m) = d.as_object_mut().filter(|m| !falsy(m.get("rounded"))) {
             m.shift_remove("counted");
-            m.shift_remove("quote_notes");
             m.shift_remove("marks");
         }
         state["dispatches"][&tid] = d;
@@ -978,10 +978,9 @@ pub fn record_answer(root: &Path, check: &str, slugs: &[String]) {
 
 mod cap;
 use cap::cap_refusal;
-pub(super) use cap::home_rulings;
 #[cfg(test)]
 use cap::record_store;
-pub use cap::{batch_of, unit_rulings};
+pub use cap::{batch_of, home_rulings, unit_rulings};
 mod freeze;
 #[cfg(test)]
 pub(crate) use freeze::counted;

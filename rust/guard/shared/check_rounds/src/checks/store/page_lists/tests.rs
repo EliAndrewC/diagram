@@ -1,4 +1,4 @@
-// A page's edits and flags kept in its own file: what a call on the page is given, and what a round's reset leaves there.
+// A page's edits kept in its own file: what a call on the page is given, and what a round's reset leaves there.
 
 use std::path::{Path, PathBuf};
 
@@ -10,52 +10,45 @@ use crate::checks::store::save_state;
 use crate::checks::{load, save};
 use l7r_os::tempdir::{Held, TempDir};
 
-const NOTE: &str = "0105.drawing#bath";
 const PAGE: &str = "research/questions/0105-x.html";
 
 fn pages(names: &[&str]) -> Vec<String> {
     names.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// Would catch a list left in the state, a page given another's, a reset or a passed footnote that the file brings back, and what an
-// earlier build's state still holds taking the place of all its page's file says.
+// Would catch a list left in the state, a page given another's, a reset that the file brings back, what an earlier build's
+// state still holds left there, and what another program keeps in that file lost.
 #[test]
 fn a_pages_lists_stand_in_its_own_file_and_are_replaced_whole() {
     let held = TempDir::new("lists-moved");
     let path = held.path().join("checks-open.json");
     let old = json!({"rounds": {"u": 1}, "edits": {"q:0105": [["p", "a", "b"]], "q:0106": []},
-        "flags": {NOTE: {"n": 1}, "0105#sauna": {"n": 2}, "0107#x": {"n": 1}}, "dispatches": {}});
+        "dispatches": {}});
     save_state(&path, &mut old.clone(), 0.0).unwrap();
     assert_eq!(load(&path), json!({"rounds": {"u": 1}, "dispatches": {}}));
     let file = lists_path(&path, "q:0105");
-    let whole = json!({"edits": {"q:0105": [["p", "a", "b"]]}, "flags": {NOTE: {"n": 1}, "0105#sauna": {"n": 2}}});
+    let whole = json!({"edits": {"q:0105": [["p", "a", "b"]]}});
     assert_eq!(load(&file), whole);
-    assert_eq!(
-        load(&lists_path(&path, "q:0107")),
-        json!({"flags": {"0107#x": {"n": 1}}})
-    );
-    // a call on the page resets its edits and drops a flag; asking for the page again does not bring them back
+    // what another program keeps in the page's file stays there
+    let mut beside = whole.clone();
+    beside["kept"] = json!({"n": 1});
+    save(&file, &beside).unwrap();
+    // a call on the page resets its edits; asking for the page again does not bring them back
     let mut state = load(&path);
     take_lists(&path, &mut state, &pages(&["q:0105", "q:none"]));
-    assert_eq!(state["flags"], whole["flags"]);
+    assert_eq!(state["edits"], whole["edits"]);
     state["edits"]["q:0105"] = json!([]);
-    state["flags"].as_object_mut().unwrap().shift_remove(NOTE);
     take_lists(&path, &mut state, &pages(&["q:0105"]));
     save_state(&path, &mut state, 0.0).unwrap();
     assert_eq!(load(&path), json!({"rounds": {"u": 1}, "dispatches": {}}));
-    let left = json!({"edits": {"q:0105": []}, "flags": {"0105#sauna": {"n": 2}}});
+    let left = json!({"edits": {"q:0105": []}, "kept": {"n": 1}});
     assert_eq!(load(&file), left);
     assert!(!lists_path(&path, "q:none").exists());
-    // an older guard, which sees no lists, adds a flag of its own
-    let mut older = json!({"flags": {NOTE: {"n": 1}}});
+    // an older guard, which sees no lists, adds an edit of its own
+    let mut older = json!({"edits": {"q:0105": [["p", "c", "d"]]}});
     save_state(&path, &mut older, 0.0).unwrap();
-    assert_eq!(load(&file), whole_with(&left, NOTE));
-}
-
-fn whole_with(lists: &Value, note: &str) -> Value {
-    let mut all = lists.clone();
-    all["flags"][note] = json!({"n": 1});
-    all
+    let newer = json!({"edits": {"q:0105": [["p", "c", "d"]]}, "kept": {"n": 1}});
+    assert_eq!(load(&file), newer);
 }
 
 // Would catch a page's file written again by a call that changed nothing of it: an exchanged file is a new one.
@@ -64,7 +57,7 @@ fn a_page_whose_lists_stand_is_not_written() {
     use std::os::unix::fs::MetadataExt as _;
     let held = TempDir::new("lists-same");
     let path = held.path().join("checks-open.json");
-    save_state(&path, &mut json!({"flags": {NOTE: {"n": 1}}}), 0.0).unwrap();
+    save_state(&path, &mut json!({"edits": {"q:0105": []}}), 0.0).unwrap();
     let file = lists_path(&path, "q:0105");
     // held open, so that its inode is not given to a new file
     let kept = std::fs::File::open(&file).unwrap();
@@ -143,8 +136,8 @@ fn block(old: &str, new: &str) -> String {
     format!("Findings\nbath: DIFFERS\nEDIT {PAGE}\n<<<\n{old}\n===\n{new}\n>>>\n")
 }
 
-// Would catch a return that files no edit or flag, an Edit or `make apply-edits` judged without the page's file, a launch that leaves the
-// round before in it, and a refused dispatch that saves flags nothing moved.
+// Would catch a return that files no edit, an Edit or `make apply-edits` judged without the page's file, and a launch that leaves
+// the round before in it.
 #[test]
 fn a_round_is_judged_by_its_pages_file() {
     let w = World::new("lists-round");
@@ -156,9 +149,7 @@ fn a_round_is_judged_by_its_pages_file() {
         w.lists()["edits"],
         json!({"q:0105": [[PAGE, "one", "two"]]})
     );
-    assert_eq!(w.lists()["flags"][NOTE]["n"], json!(1));
-    let state = load(&w.state());
-    assert!(state.get("edits").is_none() && state.get("flags").is_none());
+    assert!(load(&w.state()).get("edits").is_none());
     assert_eq!(w.edit("one", "two"), "");
     assert!(w.edit("one", "three").contains("none of the 1 edit(s)"));
     let from = w.root.join("reply.md");
@@ -179,7 +170,7 @@ fn a_round_is_judged_by_its_pages_file() {
     std::fs::write(&file, "").unwrap();
     assert!(w.edit("one", "two").contains("returned no edit to apply"));
     save(&file, &kept).unwrap();
-    // the round answered, the next one's launch resets its edits and keeps its flags
+    // the round answered, the next one's launch resets its edits
     crate::checks::rounds::record_answer(
         &w.root,
         "quote-check",
@@ -188,9 +179,6 @@ fn a_round_is_judged_by_its_pages_file() {
     w.send("t2");
     w.launch("t2");
     assert_eq!(w.lists()["edits"], json!({"q:0105": []}));
-    assert_eq!(w.lists()["flags"][NOTE]["n"], json!(1));
-    w.end("ag-t2", Path::new(""), "Findings\nbath: all HOLD");
-    assert!(w.lists().get("flags").is_none());
 }
 
 // Would catch a wave's agent, which no launch names, returning without its page's lists: its fresh round's reset would then join the
@@ -199,7 +187,7 @@ fn a_round_is_judged_by_its_pages_file() {
 fn a_waves_return_takes_its_rows_pages() {
     let w = World::new("lists-wave");
     let file = lists_path(&w.state(), "q:0105");
-    save(&file, &json!({"edits": {"q:0105": [[PAGE, "stale", "x"]]}, "flags": {NOTE: {"n": 1, "fp": "old", "lines": ["l"]}}})).unwrap();
+    save(&file, &json!({"edits": {"q:0105": [[PAGE, "stale", "x"]]}})).unwrap();
     w.send("wave:r1:a");
     let transcript = w.root.join("agent.jsonl");
     let said = json!({"message": {"role": "user", "content": w.prompt}});
@@ -209,5 +197,4 @@ fn a_waves_return_takes_its_rows_pages() {
         w.lists()["edits"],
         json!({"q:0105": [[PAGE, "one", "two"]]})
     );
-    assert_eq!(w.lists()["flags"][NOTE]["n"], json!(2));
 }

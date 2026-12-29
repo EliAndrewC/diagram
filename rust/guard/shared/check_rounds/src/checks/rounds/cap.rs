@@ -25,7 +25,8 @@ fn home_dir(state: &Value, root: &Path, unit: &str) -> Option<PathBuf> {
 }
 
 // A unit's home directory ([`home_dir`]) and the rulings recorded there; None where no tree has the directory.
-pub(in crate::checks) fn home_rulings(
+#[must_use]
+pub fn home_rulings(
     state: &Value,
     root: &Path,
     unit: &str,

@@ -7,8 +7,8 @@ use std::time::UNIX_EPOCH;
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-use super::arbiter::epoch_iso;
-use super::{name_of, text};
+use l7r_check_rounds::checks::arbiter::{self, epoch_iso};
+use l7r_check_rounds::checks::{clone_root, handle, name_of, text};
 
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 const ROUND_CAP: usize = 2;
@@ -46,9 +46,20 @@ fn mtime(path: &Path) -> f64 {
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
+// [`refusal`] of the `work-budget` dispatch `payload`, by the rulings of its tree's active feature; "" where `ARBITER_OK` passes it.
+pub fn refused(payload: &Value, prompt: &str) -> String {
+    match clone_root(&handle::cwd_of(payload)) {
+        Some(root) if !handle::escaped("ARBITER_OK", prompt) => refusal(
+            arbiter::feature_dir(&root, "").as_deref(),
+            &arbiter::rulings(&root, ""),
+            prompt,
+        ),
+        _ => String::new(),
+    }
+}
+
 // "" when a `work-budget` dispatch may go, else why not.
-#[must_use]
-pub fn refusal(feature_dir: Option<&Path>, rulings: &Map<String, Value>, prompt: &str) -> String {
+fn refusal(feature_dir: Option<&Path>, rulings: &Map<String, Value>, prompt: &str) -> String {
     let Ok(Some(caps)) = STAGE.captures(prompt) else {
         return String::new();
     };
