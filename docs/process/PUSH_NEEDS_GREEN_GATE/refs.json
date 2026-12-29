@@ -409,6 +409,18 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
+      "name": "rust/maps/guards"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
+      "name": "rust/maps/record"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
+      "name": "rust/maps/shared"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
       "name": "scripts/gates/l7r-gate.sh"
     },
     {
