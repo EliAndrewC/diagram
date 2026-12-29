@@ -38,6 +38,14 @@
       "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
     },
     {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/red.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/red.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
       "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded"
     },
@@ -92,6 +100,10 @@
     {
       "file": "scripts/gates/last-run.sh",
       "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
+      "file": "scripts/gates/last-run.sh",
+      "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole"
     },
     {
       "file": "scripts/make/gate.mk",
@@ -149,6 +161,8 @@
     "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
     "rust/gate/crates/lane_batch/src/run/repeat/tests/e2e.rs",
     "rust/guard/builders/src/guards/last_run_hooks.rs",
+    "rust/guard/builders/src/guards/last_run_hooks/red.rs",
+    "rust/guard/builders/src/guards/last_run_hooks/red/tests.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
     "rust/guard/run_state/src/guards/measure_hooks.rs",
@@ -190,6 +204,10 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "S2361"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "S2899"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
@@ -321,6 +339,10 @@
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "rust/guard/builders/src/guards/last_run_hooks/red.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
       "name": "rust/guard/builders/src/guards/last_run_hooks/tests.rs"
     },
     {
@@ -350,6 +372,10 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
       "name": "S2361"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "S2899"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-18/489-t86-no-edit-reruns/results.md",
@@ -382,6 +408,10 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-28/s2361-around-make/results.md",
       "name": "S2361"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-29/s2899-red-outputs/results.md",
+      "name": "S2899"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/looks.jsonl",
@@ -482,12 +512,28 @@
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
     },
     {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/red.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/red/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole"
+    },
+    {
       "file": "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
     },
     {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole"
+    },
+    {
       "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole"
     },
     {
       "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
@@ -550,6 +596,10 @@
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
     },
     {
+      "file": "scripts/gates/last-run.sh",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole"
+    },
+    {
       "file": "scripts/make/gate.mk",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
     },
@@ -560,6 +610,10 @@
     {
       "file": "tests/hooks/test-last-run-hooks.sh",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
+      "file": "tests/hooks/test-last-run-hooks.sh",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole"
     },
     {
       "file": "tests/hooks/test-measure-hooks.sh",

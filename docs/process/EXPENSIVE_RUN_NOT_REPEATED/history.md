@@ -221,3 +221,20 @@
 - **Measurements**: 2026-12-28, five runs of a make that does nothing, old and new by turns, load 55 to 65 on 22 cores: 3.2 and 4.2 processor
   seconds a run before, 0.6 and 0.8 after; 13.4 and 8.4 s of clock before, 2.7 and 1.9 after:
   `docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-28/s2361-around-make/results.md`, its scripts beside it.
+
+## A red's whole output comes with its call (2026-12-29, S2899)
+
+- **Weighed**: how a builder that piped a red check through `tail`, `head` or `grep` gets the rest. Of 184 answers told to builders on
+  2026-12-29 before 18:00Z, 32 were a red asked again on unmoved code (17%), the kept output given each time. The GM, that day: "just by
+  giving the whole output and then maybe passing a little bit of context to the session explaining what we did".
+- **Taken**: `red_output_given_whole`: the stand-in names each red to its guard, which puts the output in the context after the call. It holds
+  for every check the stand-in runs and the hand-in, since each loses its reason to a pipe alike.
+- **Rejected**: the pipe taken off the command before it runs: the guard would have to rewrite a shell line it cannot always read, and a
+  green would come whole too.
+- **Rejected**: refusing a piped check: a turn spent to save one.
+- **Reopens**: `red-read-again` above 8 for each 100 answers (a GUESS, half of what it was), or a red that a builder was given cut by the harness.
+- **Measurements**: the answers were counted by the guard's own notice in the session transcripts written in the 17 hours before, each run
+  once, by the time it says it ran; the sizes from the 189 red outputs kept in the pool trees: the middle one
+  1,145 bytes, nine in ten under 3,582, the longest 8,934. 83 of them were of the last 24 hours. By the new
+  rule 4 of 4 asked again would have come with their first call, and 31 of 66 not asked again too, some 420 tokens each:
+  `docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-29/s2899-red-outputs/results.md`.
