@@ -13,12 +13,12 @@ never taken as passed. The map project's own go to `rust/maps/`, a package for e
 Turned down: code that `karo` is compiled with, since a Python project would then need Rust, and each project a `karo` of its own. The cost is one
 more program started where a guard of the project's is asked; T21 measures it.
 
-Each task frees packages of its own, tests included; what each waits for is its own `waits-on`:
+Each task frees packages of its own, tests included, so T21 to T27 and T60 go side by side once T19 and T20 are done:
 
 | task | packages under `rust/` |
 |---|---|
 | T21 | `guard/src`, `guard/tree_rules`, `guard/run_state`; `check_rounds`, `set_down`, `records` and `os` of `guard/shared` |
-| T22 | `rustc`; `checks` and `ci` went on to T64, T66 and T67 |
+| T22 | `checks`, `ci`, `rustc` |
 | T23 | `measure`, `measure_session`, `trials`, `programs/measure` |
 | T24 | `review_worlds`, `review_ledger`, `programs/reviews` |
 | T25 | `arbiter`, `bundle`, `owed` |
