@@ -4,6 +4,7 @@
 // it too. The gate records and times each run (`checks.rs` of its `checks` crate).
 
 mod citation_inventory;
+mod map_work;
 mod modal_split_pointer;
 mod partial_citations;
 mod question_size;

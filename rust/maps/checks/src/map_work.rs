@@ -1,5 +1,5 @@
 // The map-work switch: the map code left out of the checks while only the process tooling is worked. The tiers' knob `map-work`
-// ([`crate::tiers::MAP_WORK`]), read from the switch record's home as every knob is: `on`, the default, leaves every check whole;
+// ([`tiers::MAP_WORK`]), read from the switch record's home as every knob is: `on`, the default, leaves every check whole;
 // `off` leaves the map-only crates, which the project's list `held-crates` names (`rust/gate/crates/rustc/src/rustc/held_crates.rs`),
 // out of the Rust checks (the crates a run takes, builder-checks' built-on compile, the lane's tiers) and skips the process paths that build or run them (make
 // quick's `building-maps building-programs --check`, the landing's and the push's work-budget review, render-sync's maps), each skip
@@ -11,7 +11,7 @@
 
 use std::path::Path;
 
-use crate::tiers;
+use l7r_lane::tiers;
 use l7r_lane_facts::knobs;
 
 // Is the map work switched off for the tree holding `path`: its clone's record reads `map-work` `off`. No git directory, or a

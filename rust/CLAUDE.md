@@ -6,7 +6,7 @@
 | `guard/` | the guards on Claude Code's tool calls (its own `CLAUDE.md`); `guard/shared/` holds the crates the guard and the gate both read |
 | `building_maps/` | the engine for building and compound maps (its own `CLAUDE.md`): [`gate/guide/01-building-maps.md`](gate/guide/01-building-maps.md) |
 | `phases/` | the settlement map stages, `src/driver/` rolling a hamlet through them (its own `CLAUDE.md`) |
-| `maps/` | the map project's own programs, a package each, which the tools start by its lists in `.settings/project/` and are not built on: `reviews/`, `checks/`, `tasks/`, `guards/` and `measures/`, its reports (each its own `CLAUDE.md`), and `agent_sync/`, the agent files' copies, which `reviews/` answers for, and `record/`, the library of the research record's own files that `guards/` and the research crates of the gate are built on |
+| `maps/` | the map project's own programs, a package each, which the tools start by its lists in `.settings/project/` and are not built on: `reviews/`, `checks/`, `tasks/`, `guards/`, `lane/`, the research sessions beside the builders, and `measures/`, its reports (each its own `CLAUDE.md`), and `agent_sync/`, the agent files' copies, which `reviews/` answers for, and `record/`, the library of the research record's own files that `guards/` and the research crates of the gate are built on |
 | `browser/`, `embed/` | headless Chromium, and the research search's vectors: [`gate/guide/02-browser-embedder.md`](gate/guide/02-browser-embedder.md) |
 | `parked/` | later settlement stages that nothing compiles; not to be resumed without the GM (its own `CLAUDE.md`) |
 

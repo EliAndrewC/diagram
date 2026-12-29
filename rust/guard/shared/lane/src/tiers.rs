@@ -74,7 +74,7 @@ pub const RESTART_MAX: &str = "restart-max";
 pub const RESTART_WINDOW_S: &str = "restart-window-s";
 
 // Whether the process checks build, test and run the map code, `rust/building_maps` and `rust/phases`, which can be switched off while
-// only process work runs: [`crate::map_work`].
+// only process work runs: `rust/maps/checks/src/map_work.rs`.
 //
 // PROCESS: HELD_CODE_LEFT_UNCHECKED.held_code_left_out
 pub const MAP_WORK: &str = "map-work";

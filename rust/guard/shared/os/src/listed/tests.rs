@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_project::listed::Listed;
 
-use super::{by_name, each, named, start, start_in_hook, told, told_in_hook};
+use super::{by_name, each, named, start, start_in_hook, told, told_in_hook, told_within};
 use crate::tempdir::TempDir;
 
 fn project(name: &str, checks: &str) -> TempDir {
@@ -51,6 +51,33 @@ fn what_one_prints_is_told_and_any_other_exit_is_an_error() {
     assert!(why.ends_with("failed: broke"), "{why}");
     let in_hook = told_in_hook(dir.path(), ("checks", "echo"), "a.rs\n");
     assert_eq!(in_hook, Ok(Some("a.rs".to_owned())));
+}
+
+// Catches a program that hangs holding its asker for good, and the environment it is started with lost on the way.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn one_that_gives_no_answer_in_its_time_is_ended_and_said() {
+    let dir = project("listed-within", "echo = \"cat\"\nhangs = \"sleep 600\"\n");
+    let asked = |name, limit| told_within(dir.path(), ("checks", name), "a.rs\n", limit);
+    assert_eq!(asked("echo", 60), Ok(Some("a.rs".to_owned())));
+    let why = asked("hangs", 1).unwrap_err();
+    let held = why.ends_with("it gave no answer in 1 s and was ended");
+    assert!(held, "{why}");
+    let bare = project("listed-within-none", "");
+    std::fs::remove_file(bare.path().join(l7r_project::listed::file("checks"))).unwrap();
+    assert_eq!(
+        told_within(bare.path(), ("checks", "echo"), "", 60),
+        Ok(None)
+    );
+    let mut one = std::process::Command::new("sh");
+    one.args(["-c", "echo $A${B-none}"])
+        .env("A", "a")
+        .env_remove("B");
+    let mut bounded = super::ended_after(&one, 60);
+    // given before the program's own, which takes it off
+    assert!(bounded.get_envs().any(|(k, v)| k == "B" && v.is_none()));
+    let said = bounded.output().unwrap();
+    assert_eq!(String::from_utf8_lossy(&said.stdout), "anone\n");
 }
 
 // Catches a program that never ran taken as one that passed, and those after it left unasked.

@@ -342,8 +342,8 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> Reply {
         // a map path's skip: its line said and 0 where the map work is off; 1, silent, where it runs
         // PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped
         // PROCESS: HELD_CODE_LEFT_UNCHECKED.held_steps_skipped
-        ["map-skip", what] if l7r_lane::map_work::off_at(root) => say(
-            format!("{}\n", l7r_lane::map_work::skipped(what)),
+        ["map-skip", what] if crate::map_work::off_at(root) => say(
+            format!("{}\n", crate::map_work::skipped(what)),
             String::new(),
             0,
         ),

@@ -1,0 +1,8 @@
+# What this project runs beside the lane's builders, `<name> = "<program and its words>"` (F532.T95); what each does is `rust/maps/lane/`. Each
+# is told the repository's common directory and the process table as JSON on its input, and prints one JSON object a line.
+# `sweep` is asked by the lane's runner about once a minute: it reads the ends of the project's own sessions and starts at most one, by the
+# `shell` it is given, none where that is null. `idle` is asked by the watchdog at each look: what stands empty with work waiting, its `name`,
+# its `line` (`{minutes}` is put in as it is said) and its `evidence`.
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+sweep = "scripts/gates/l7r-gate.sh project rust/maps/lane lane sweep"
+idle = "scripts/gates/l7r-gate.sh project rust/maps/lane lane idle"

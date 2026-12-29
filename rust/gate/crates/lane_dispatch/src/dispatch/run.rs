@@ -6,7 +6,7 @@
 //
 // WHICH TASKS: the run list's where one stands (`make pool-run`). With none, every pick of the policy's
 // ranking, under a stand-in for a list (`l7r_lane::pool_hold::run::dispatching`), save a research task, whose session is started in a
-// pages tree (`crate::research::start`). "The run list" below is either.
+// pages tree by the project's own program ([`crate::project_work`]). "The run list" below is either.
 //
 // WHICH RUNNER: promotion's ([`with_beside_as`]).
 // Validation can be held or switched off for days, and starting builders is no part of putting work on main.
@@ -859,15 +859,15 @@ pub fn handouts(common: &Path, env: Env<'_>, now: &str) -> Vec<Value> {
     made
 }
 
-// What no builder's start waits for, on a thread of its own ([`with_beside`]): the landing said, and a session started in each free
-// research place. Ahead of the picks these two held every free builder's place for 21 s a pass, research switched off (S2641, 2026-12-28).
+// What no builder's start waits for, on a thread of its own ([`with_beside`]): the landing said, and what the project runs
+// beside the builders swept. Ahead of the picks these two held every free builder's place for 21 s a pass, research switched off (S2641, 2026-12-28).
 #[must_use]
 pub fn tells(common: &Path, env: Env<'_>, now: &str, stopping: &dyn Fn() -> bool) -> Vec<Value> {
     if !l7r_lane::tiers::run_dispatches(common) {
         return Vec::new();
     }
     let mut made = landed(common, now);
-    made.extend(crate::research::start::sweep(common, env, now, stopping));
+    made.extend(crate::project_work::sweep(common, env, now, stopping));
     made
 }
 

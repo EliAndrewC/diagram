@@ -1,6 +1,6 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 // THE RESEARCH PLACES KEPT FULL BY THE RUNNER. Beside its handouts of the pool's builders, where the `run-dispatch` knob is `runner`,
-// the runner gives a free research place what [`super::look`] names first - unfiled work, then the priority's names, then a
+// the runner asks for this sweep (`sweep` of `.settings/project/lane.toml`), which gives a free research place what [`super::look`] names first - unfiled work, then the priority's names, then a
 // reply on an issue, then the rest: one start a sweep, so the next look sees the last one's tree.
 //
 // - The start is `make page-session` in the coordinator's tree, on the general brief ([`super::BRIEF`]) with a last line that names the
@@ -8,8 +8,8 @@
 //   takes it too.
 // - It runs on the logged-in account alone: an API key in the runner's environment is taken off (the GM, 2026-12-22: "we should never run
 //   research tasks on API keys").
-// - None starts without room in memory (`dispatch::run::room`), as no builder does, nor under a wind-down. It takes no builder tree and
-//   no compile place.
+// - None starts where the runner names no shell to start it by: without room in memory, as no builder does, or under a wind-down. It takes
+//   no builder tree and no compile place.
 // - The same work is started [`TRIES`] times, an unfiled tree's counted whatever commit it stands at, since each session makes one; past that
 //   the session is told once and the next work is taken.
 // - The end is read from the tree: once nobody is in it, its report is. The session is woken only where the report holds a reply for GitHub,
@@ -20,15 +20,14 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use l7r_gate_core::page_queue::occupied;
+use l7r_gate_lane_base::{ask, git, log};
+use l7r_gate_lane_dispatch::dispatch::account::{HEADERS_VAR, KEY_VAR};
+use l7r_gate_lane_dispatch::moves;
 use l7r_lane::lane_wake::INFO;
 use l7r_text::layout::Layout;
 use serde_json::{json, Value};
 
 use super::{look, name, waited, Work, BRIEF};
-use crate::dispatch::account::{HEADERS_VAR, KEY_VAR};
-use crate::dispatch::builder::SHELL;
-use crate::dispatch::run::room;
-use crate::{log, moves};
 
 // The moves of the lane's log: a session started, a start refused, a session's end read, work given up after its tries.
 pub const STARTED: &str = "research-started";
@@ -44,33 +43,13 @@ pub const TRIES: usize = 2;
 // PROCESS: GUESS
 pub const RETRY_S: f64 = 600.0;
 
-type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
-
-// The sweep at `now`: the ends read, then at most one start; the lines written.
+// The sweep at `now` by the processes under `proc`: the ends read, then at most one start, by `shell`; none where that is none. The lines
+// written.
 #[must_use]
-pub fn sweep(common: &Path, env: Env<'_>, now: &str, stopping: &dyn Fn() -> bool) -> Vec<Value> {
-    swept(common, env, now, stopping, &crate::dispatch::proc())
-}
-
-// [`sweep`] by the processes under `proc`.
-fn swept(
-    common: &Path,
-    env: Env<'_>,
-    now: &str,
-    stopping: &dyn Fn() -> bool,
-    proc: &Path,
-) -> Vec<Value> {
+pub fn sweep(common: &Path, shell: Option<&str>, now: &str, proc: &Path) -> Vec<Value> {
     let mut made = ended(common, now, proc);
-    // a test that names no shell starts nothing
-    let shell = env(SHELL).or_else(|| crate::gate::exe().map(|_| "sh".to_owned()));
-    let held = || {
-        l7r_lane::lane_hold::winding(common).is_some()
-            || stopping()
-            || refused_lately(&log::read(common), now)
-            || !room(common, env)
-    };
-    if let Some(shell) = shell.filter(|_| !held()) {
-        made.extend(start(common, &shell, now, proc));
+    if let Some(shell) = shell.filter(|_| !refused_lately(&log::read(common), now)) {
+        made.extend(start(common, shell, now, proc));
     }
     made
 }
@@ -160,7 +139,7 @@ fn key(work: &Work) -> String {
     match work {
         Work::Task(t) => t.clone(),
         Work::Unfiled(tree) => {
-            let head = crate::git::git(tree, &["rev-parse", "--short", "HEAD"]);
+            let head = git::git(tree, &["rev-parse", "--short", "HEAD"]);
             format!("{} at {}", name(tree), head.unwrap_or_default().trim())
         }
     }
@@ -249,9 +228,13 @@ fn run(
         .stdin(Stdio::null())
         .env_remove(l7r_lane_facts::agent::ENV)
         .process_group(0);
-    crate::ask::no_caller_words(&mut c);
+    ask::no_caller_words(&mut c);
     c.env_remove(KEY_VAR)
         .env_remove(HEADERS_VAR)
+        // what this program was itself started with, as a hook's query is, is not the session's
+        .env_remove("L7R_GATE_HOOK")
+        .env_remove("L7R_GATE_NO_BUILD")
+        .env_remove("GIT_OPTIONAL_LOCKS")
         // the start runs the tools as last built and waits on no build of them
         .env("L7R_GATE_STALE_OK", "1");
     let out = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;

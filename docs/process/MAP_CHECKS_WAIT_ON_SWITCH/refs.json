@@ -26,7 +26,7 @@
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
     "docs/process/audits/map-work-switch.md",
-    "rust/guard/shared/lane/src/map_work/tests.rs",
+    "rust/maps/checks/src/map_work/tests.rs",
     "rust/maps/checks/src/switches.rs",
     "rust/maps/checks/src/switches/tests.rs",
     "scripts/make/budgets.mk",
@@ -201,7 +201,7 @@
   ],
   "rules": [
     {
-      "file": "rust/guard/shared/lane/src/map_work/tests.rs",
+      "file": "rust/maps/checks/src/map_work/tests.rs",
       "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
     },
     {

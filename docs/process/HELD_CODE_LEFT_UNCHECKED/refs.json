@@ -10,20 +10,20 @@
       "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.no_record_is_on"
     },
     {
-      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.held_code_left_out"
+    },
+    {
+      "file": "rust/maps/checks/src/map_work.rs",
       "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.no_record_is_on"
     },
     {
-      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "file": "rust/maps/checks/src/map_work.rs",
       "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.skip_named"
     },
     {
-      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "file": "rust/maps/checks/src/map_work.rs",
       "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.text_still_checked"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/tiers.rs",
-      "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.held_code_left_out"
     },
     {
       "file": "rust/maps/checks/src/switches.rs",
@@ -48,9 +48,9 @@
     "docs/process/VALIDATION_STOPS_APART/refs.json",
     "rust/gate/crates/rustc/src/rustc/held_crates.rs",
     "rust/gate/crates/rustc/src/rustc/tests/held_crates.rs",
-    "rust/guard/shared/lane/src/map_work.rs",
-    "rust/guard/shared/lane/src/map_work/tests.rs",
     "rust/guard/shared/lane/src/tiers.rs",
+    "rust/maps/checks/src/map_work.rs",
+    "rust/maps/checks/src/map_work/tests.rs",
     "rust/maps/checks/src/switches.rs",
     "rust/maps/checks/src/switches/tests.rs",
     "scripts/make/gate.mk"
@@ -107,28 +107,28 @@
       "rule": "HELD_CODE_LEFT_UNCHECKED.no_record_is_on"
     },
     {
-      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "HELD_CODE_LEFT_UNCHECKED.held_code_left_out"
+    },
+    {
+      "file": "rust/maps/checks/src/map_work.rs",
       "rule": "HELD_CODE_LEFT_UNCHECKED.no_record_is_on"
     },
     {
-      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "file": "rust/maps/checks/src/map_work.rs",
       "rule": "HELD_CODE_LEFT_UNCHECKED.skip_named"
     },
     {
-      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "file": "rust/maps/checks/src/map_work.rs",
       "rule": "HELD_CODE_LEFT_UNCHECKED.text_still_checked"
     },
     {
-      "file": "rust/guard/shared/lane/src/map_work/tests.rs",
+      "file": "rust/maps/checks/src/map_work/tests.rs",
       "rule": "HELD_CODE_LEFT_UNCHECKED.no_record_is_on"
     },
     {
-      "file": "rust/guard/shared/lane/src/map_work/tests.rs",
+      "file": "rust/maps/checks/src/map_work/tests.rs",
       "rule": "HELD_CODE_LEFT_UNCHECKED.skip_named"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/tiers.rs",
-      "rule": "HELD_CODE_LEFT_UNCHECKED.held_code_left_out"
     },
     {
       "file": "rust/maps/checks/src/switches.rs",

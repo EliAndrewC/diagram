@@ -1,7 +1,7 @@
 // The research places under `make designate`.
 
 use super::{commit, Site, DUES};
-use crate::research::Work;
+use crate::places::Work;
 
 // Would catch: a research place filled, or the session woken over it, with work outside the designated set.
 // Asserts POOL_TREES_KEPT_BUSY.designated_only.

@@ -174,8 +174,6 @@
     "rust/gate/crates/trials/work-budget.json",
     "rust/gate/crates/uncited/",
     "rust/gate/guide/",
-    "rust/guard/shared/lane/src/map_work.rs",
-    "rust/guard/shared/lane/src/map_work/",
     "rust/maps/",
     "rust/parked/",
     "rust/phases/",

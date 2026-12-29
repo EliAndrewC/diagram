@@ -14,6 +14,10 @@
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": ".settings/project/lane.toml",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": ".settings/project/reviews.toml",
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -134,6 +138,10 @@
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": "rust/maps/lane/Cargo.toml",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "rust/maps/record/Cargo.toml",
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -162,6 +170,7 @@
     ".settings/project/checks.toml",
     ".settings/project/commands.toml",
     ".settings/project/landing.toml",
+    ".settings/project/lane.toml",
     ".settings/project/reviews.toml",
     ".settings/project/tasks.toml",
     ".settings/split/CLAUDE.md",
@@ -240,6 +249,7 @@
     "rust/maps/landing/src/claims.rs",
     "rust/maps/landing/src/claims/tests.rs",
     "rust/maps/landing/src/tests.rs",
+    "rust/maps/lane/Cargo.toml",
     "rust/maps/record/Cargo.toml",
     "rust/maps/record/src/lib.rs",
     "rust/maps/shared/Cargo.toml",
@@ -287,6 +297,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/project/lane.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/project/names.toml"
     },
     {
@@ -323,6 +337,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "rust/maps/lane"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "rust/maps/record"
     },
     {
@@ -340,6 +358,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S1847"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S2824"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1004,6 +1026,14 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/lane_watch"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -1804,6 +1834,10 @@
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": ".settings/project/lane.toml",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": ".settings/project/reviews.toml",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -2017,6 +2051,10 @@
     },
     {
       "file": "rust/maps/landing/src/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/maps/lane/Cargo.toml",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

@@ -6,9 +6,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::{json, Value};
 
 use super::super::tests::{commit, Site};
-use super::{swept, ENDED, LEFT, REFUSED, SHELL, STARTED};
-use crate::dispatch::run::CGROUP;
-use crate::log;
+use super::{log, sweep, ENDED, LEFT, REFUSED, STARTED};
 use l7r_lane::lane_wake::INFO;
 use l7r_text::builder_pool::COORDINATOR;
 
@@ -41,13 +39,11 @@ impl Runner {
     }
 
     fn exits(&self, rc: u8) {
-        use std::os::unix::fs::PermissionsExt as _;
         let text = format!(
             "#!/bin/sh\necho \"$2 key=$ANTHROPIC_API_KEY\" >> {}\necho 'no tree was taken' >&2\nexit {rc}\n",
             self.ran_at().display()
         );
-        std::fs::write(&self.shell, text).unwrap();
-        std::fs::set_permissions(&self.shell, std::fs::Permissions::from_mode(0o755)).unwrap();
+        l7r_gate_core::write_executable(&self.shell, &text);
     }
 
     fn ran_at(&self) -> PathBuf {
@@ -59,8 +55,8 @@ impl Runner {
     }
 
     fn sweep(&self, now: &str) -> Vec<Value> {
-        let env = |k: &str| (k == SHELL).then(|| self.shell.to_string_lossy().into_owned());
-        swept(&self.site.common(), &env, now, &|| false, &self.site.proc())
+        let shell = self.shell.to_str();
+        sweep(&self.site.common(), shell, now, &self.site.proc())
     }
 
     fn report(&self, tree: &str, text: &str) {
@@ -132,7 +128,7 @@ fn a_start_s_brief_names_the_task_that_waits_on_its_work() {
     r.site.takes("507 T05 pages 2026-12-24T19:00:00Z\n507 T02 pages 2026-12-24T19:00:00Z\n507 T09 pages2 2026-12-24T19:00:00Z\n");
     assert_eq!(moves(&r.sweep(AT)), [STARTED]);
     assert_eq!(said("pages").as_deref(), Some("507 T04"));
-    let waits = |task: &str| crate::research::waiter(&common, task);
+    let waits = |task: &str| crate::places::waiter(&common, task);
     assert_eq!(waits("507 T02").as_deref(), Some("507 T04"));
     assert_eq!(waits("507 T05"), None);
     assert_eq!(waits("600 T01"), None);
@@ -167,34 +163,13 @@ fn a_start_s_brief_names_the_task_that_waits_on_its_work() {
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn nothing_is_started_with_no_shell_no_room_a_stop_or_a_wind_down() {
+fn with_no_shell_only_the_ends_are_read() {
     let r = Runner::new("research-held", 0);
-    let common = r.site.common();
-    let shell = r.shell.to_string_lossy().into_owned();
-    let named = |k: &str| (k == SHELL).then(|| shell.clone());
-    let full = r.site.main.join("cg");
-    put(&full, "memory.max", "1073741824\n");
-    put(&full, "memory.stat", "anon 1073741824\n");
-    let short = |k: &str| match k {
-        CGROUP => Some(full.to_string_lossy().into_owned()),
-        _ => named(k),
-    };
-    let proc = r.site.proc();
-    let no = || false;
-    assert!(super::sweep(&common, &|_| None, AT, &no).is_empty());
-    assert!(swept(&common, &short, AT, &no, &proc).is_empty());
-    assert!(swept(&common, &named, AT, &|| true, &proc).is_empty());
-    let hold = l7r_lane::lane_hold::Hold {
-        utc: AT.to_owned(),
-        reason: "the GM's stop".to_owned(),
-        who: "test".to_owned(),
-        wind_down: true,
-    };
-    l7r_lane::lane_hold::write(&common, &hold).unwrap();
-    assert!(swept(&common, &named, AT, &no, &proc).is_empty());
-    l7r_lane::lane_hold::remove(&common).unwrap();
-    assert_eq!(r.ran(), "");
-    assert_eq!(moves(&swept(&common, &named, AT, &no, &proc)), [STARTED]);
+    let held = || sweep(&r.site.common(), None, LATER, &r.site.proc());
+    assert!(held().is_empty());
+    assert_eq!(moves(&r.sweep(AT)), [STARTED]);
+    assert_eq!(moves(&held()), [ENDED]);
+    assert_eq!(r.ran().lines().count(), 1);
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

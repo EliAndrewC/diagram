@@ -6,7 +6,7 @@ pub mod dispatch;
 pub mod moot;
 pub mod moves;
 pub mod offer;
-pub mod research;
+pub mod project_work;
 pub mod review;
 pub mod spec_cycle;
 

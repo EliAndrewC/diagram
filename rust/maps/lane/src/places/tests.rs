@@ -9,14 +9,14 @@ use super::{look, name, queue, waits, Look, Work};
 
 mod designated;
 
-pub(super) struct Site {
+pub(crate) struct Site {
     dir: l7r_os::tempdir::TempDir,
-    pub(super) main: PathBuf,
+    pub(crate) main: PathBuf,
 }
 
 impl Site {
     // The repository, its coordinator's tree and `tasks` (`507-dues`, its lines) on `staging`.
-    pub(super) fn new(tag: &str, tasks: &[(&str, &[&str])]) -> Self {
+    pub(crate) fn new(tag: &str, tasks: &[(&str, &[&str])]) -> Self {
         let dir = scratch(tag);
         let main = std::fs::canonicalize(&*dir).unwrap().join("repo");
         put(&main, ".gitignore", ".worktrees/\n");
@@ -54,15 +54,15 @@ impl Site {
         s
     }
 
-    pub(super) fn common(&self) -> PathBuf {
+    pub(crate) fn common(&self) -> PathBuf {
         self.main.join(".git")
     }
 
-    pub(super) fn tree(&self, role: &str) -> PathBuf {
+    pub(crate) fn tree(&self, role: &str) -> PathBuf {
         self.main.join(".worktrees").join(role)
     }
 
-    pub(super) fn made(&self, role: &str) -> PathBuf {
+    pub(crate) fn made(&self, role: &str) -> PathBuf {
         let at = self.tree(role);
         let path = at.to_string_lossy();
         git(
@@ -72,23 +72,23 @@ impl Site {
         at
     }
 
-    pub(super) fn set(&self, record: &str) {
+    pub(crate) fn set(&self, record: &str) {
         l7r_os::testkit::knobs::write(&self.tree(COORDINATOR), &record);
     }
 
     // A session standing in the tree of `role`.
-    pub(super) fn session(&self, pid: u32, role: &str) {
+    pub(crate) fn session(&self, pid: u32, role: &str) {
         let at = self.proc().join(pid.to_string());
         std::fs::create_dir_all(&at).unwrap();
         std::fs::write(at.join("comm"), "claude\n").unwrap();
         std::os::unix::fs::symlink(self.tree(role), at.join("cwd")).unwrap();
     }
 
-    pub(super) fn proc(&self) -> PathBuf {
+    pub(crate) fn proc(&self) -> PathBuf {
         self.dir.join("proc")
     }
 
-    pub(super) fn takes(&self, lines: &str) {
+    pub(crate) fn takes(&self, lines: &str) {
         let at = l7r_text::names::lane_dir(&self.common()).join(l7r_gate_pages::trees::TAKEN);
         std::fs::write(at, lines).unwrap();
     }
@@ -109,13 +109,13 @@ impl Site {
     }
 }
 
-pub(super) fn commit(tree: &Path) {
+pub(crate) fn commit(tree: &Path) {
     put(tree, "page.html", "a session's\n");
     git(tree, &["commit", "-qam", "a page"]);
 }
 
 // The task `id` of the feature directory `home` waiting on its task `on`, as a filing's `WAITS=` leaves its header.
-pub(super) fn waits_on(root: &Path, home: &str, id: &str, on: &str) {
+pub(crate) fn waits_on(root: &Path, home: &str, id: &str, on: &str) {
     let own = root.join(l7r_gate_core::ci::fixtures::task_file(home, on));
     let on = own.file_stem().unwrap().to_string_lossy().into_owned();
     let path = root.join(l7r_gate_core::ci::fixtures::task_file(home, id));

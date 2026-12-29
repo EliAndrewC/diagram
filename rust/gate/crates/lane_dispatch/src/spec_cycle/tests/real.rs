@@ -1,7 +1,6 @@
 // The real hands against stand-ins: a shell script in `claude`'s place that writes a transcript, a guard and a `make` that answer from a
 // scratch tree, and the runner's sweep over a cycle's ask.
 
-use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -22,8 +21,8 @@ struct World {
 
 fn executable(at: &Path, text: &str) {
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-    std::fs::write(at, format!("#!/bin/bash\n{text}")).unwrap();
-    std::fs::set_permissions(at, std::fs::Permissions::from_mode(0o755)).unwrap();
+    // never written by this process: a file it wrote can be "Text file busy" while another test thread's fork holds it open
+    l7r_gate_core::write_executable(at, &format!("#!/bin/bash\n{text}"));
 }
 
 // A `claude` under `home` that writes the prompt and then its reply to its session's transcript: `reply` is shell, `$turn` the turn's

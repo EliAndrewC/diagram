@@ -34,17 +34,27 @@ const SUITE: &str = "L7R_LISTED_SUITE";
 // # Errors
 // As [`start`]'s.
 pub fn start_in_hook(root: &Path, listed: &Listed, input: &str) -> Result<Said, String> {
+    hooked(root, listed, input, &|asked| asked)
+}
+
+// [`start_in_hook`], the command it starts made over by `held`.
+fn hooked(
+    root: &Path,
+    listed: &Listed,
+    input: &str,
+    held: &dyn Fn(Command) -> Command,
+) -> Result<Said, String> {
     if set(SUITE).is_some() {
         return start(root, listed, input);
     }
     let (program, words) = listed.program();
     let said = if let Some(bin) = kept(listed) {
         // the launcher takes `project` and the folder off
-        ask_command(direct(&bin, listed), root, &words[2..], input)
+        ask_command(held(direct(&bin, listed)), root, &words[2..], input)
     } else {
         let mut query = command(&program);
         hook_query(&mut query);
-        ask_command(query, root, &words, input)
+        ask_command(held(query), root, &words, input)
     };
     answered(listed, judged(listed, said)?)
 }
@@ -206,6 +216,42 @@ pub fn told_in_hook(
     let one = listed::line(root, listed.0, listed.1)?;
     one.map(|l| printed(&l, start_in_hook(root, &l, input)))
         .transpose()
+}
+
+// [`told_in_hook`] for a caller that must go on: the program is ended after `limit` seconds, and that is a failure.
+//
+// # Errors
+// As [`told_in_hook`]'s, or the program gave no answer in that time.
+pub fn told_within(
+    root: &Path,
+    listed: (&str, &str),
+    input: &str,
+    limit: u32,
+) -> Result<Option<String>, String> {
+    let Some(one) = listed::line(root, listed.0, listed.1)? else {
+        return Ok(None);
+    };
+    let said = hooked(root, &one, input, &|asked| ended_after(&asked, limit));
+    // `timeout`'s codes for a program it ended, and for one it had to kill
+    if matches!(&said, Ok(s) if s.code == 124 || s.code == 137) {
+        return Err(one.failed(&format!("it gave no answer in {limit} s and was ended")));
+    }
+    printed(&one, said).map(Some)
+}
+
+// `asked` as `timeout` starts it, ended with its process group after `limit` seconds and killed where it stays 10 s more.
+fn ended_after(asked: &Command, limit: u32) -> Command {
+    let mut bounded = Command::new("timeout");
+    let limit = limit.to_string();
+    bounded.args(["--kill-after=10", &limit]);
+    bounded.arg(asked.get_program()).args(asked.get_args());
+    for (name, value) in asked.get_envs() {
+        match value {
+            Some(value) => bounded.env(name, value),
+            None => bounded.env_remove(name),
+        };
+    }
+    bounded
 }
 
 // What `listed` printed, given its answer; any exit but 0 is a failure.

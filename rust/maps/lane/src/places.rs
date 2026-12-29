@@ -1,6 +1,6 @@
 // THE RESEARCH THAT COULD RUN AND DOES NOT. The research sessions' places are the setting `research-trees`, counted beside the builders'.
 // Research was once started by hand alone, so a place stood empty until the GM saw it (2026-12-24). [`look`] is the one reading of what
-// a free place would take: the runner's hand-out ([`start`]) and the watchdog's alarm (`lane_watch`'s `watchdog/research.rs`) ask it.
+// a free place would take: the start the runner asks for ([`start`]) and the watchdog's alarm ([`crate::idle`]) read it.
 //
 // What a place takes, in this order:
 //
@@ -72,7 +72,7 @@ pub fn look(common: &Path, proc: &Path) -> Option<Look> {
     let live = busy.len();
     let mut tasks = open(common, &taken(common, &at_work));
     // under designated work a place takes its tasks alone, and the trees whose task is one; a tree whose task cannot be told is left
-    if let Some(set) = policy::designated::standing(&crate::git::pool_tree(common)) {
+    if let Some(set) = policy::designated::standing(&l7r_gate_lane_base::git::pool_tree(common)) {
         tasks.retain(|t| set.passed(std::slice::from_ref(t)).is_none());
         let claims = l7r_lane::tasks_taken::read(common, trees::TAKEN);
         let claims: Vec<_> = claims
@@ -127,7 +127,8 @@ fn boxes(clone: &Path) -> BTreeMap<String, String> {
         "specs/open/features/*/tasks.md",
         "specs/open/features/*/tasks/*.md",
     ];
-    let lines = crate::git::git(clone, &[&args[..], &files].concat()).unwrap_or_default();
+    let lines =
+        l7r_gate_lane_base::git::git(clone, &[&args[..], &files].concat()).unwrap_or_default();
     let mut features: BTreeMap<String, String> = BTreeMap::new();
     for l in lines.lines() {
         let at = l
@@ -164,7 +165,7 @@ fn tasks(clone: &Path) -> BTreeMap<String, String> {
 // field has it, else the first open box of its own feature whose words wait on it. None where nobody waits.
 #[must_use]
 pub fn waiter(common: &Path, task: &str) -> Option<String> {
-    let clone = crate::git::pool_tree(common);
+    let clone = l7r_gate_lane_base::git::pool_tree(common);
     let (key, id) = task.split_once(' ')?;
     let word = if key == STANDALONE {
         id.to_owned()
@@ -173,7 +174,7 @@ pub fn waiter(common: &Path, task: &str) -> Option<String> {
     };
     let field = format!(r"^waits-on:(.*[ ,])?{}([ ,]|$)", word.replace('.', r"\."));
     let args = ["grep", "-lE", &field, STAGING, "--", "specs/open"];
-    let files = crate::git::git(&clone, &args).unwrap_or_default();
+    let files = l7r_gate_lane_base::git::git(&clone, &args).unwrap_or_default();
     let named = files.lines().find_map(|l| {
         let file = l.rsplit('/').next()?.strip_suffix(".md")?;
         task_file(file)
@@ -212,7 +213,7 @@ pub fn waited(common: &Path, work: &Work) -> Option<String> {
 
 // The open research tasks that can start and are not `taken`, by name, in the policy's order.
 fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
-    let clone = crate::git::pool_tree(common);
+    let clone = l7r_gate_lane_base::git::pool_tree(common);
     let holds = pool_hold::read(common);
     let mut lands = readings::Lands::new();
     let mut work = Vec::new();
@@ -336,4 +337,4 @@ fn waits((id, title): (&str, &str), boxes: &[(String, String)]) -> bool {
 pub mod start;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

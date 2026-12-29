@@ -36,7 +36,6 @@ pub mod watch;
 pub mod work;
 
 use std::fmt::Write as _;
-use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -47,6 +46,7 @@ use crate::{
 };
 use l7r_event_log::waiter::{waiter, SAY_WAITER};
 use l7r_gate_core::{page_queue, Reply};
+use l7r_os::uuid::uuid4;
 
 const PROMPT: &str = "You are a fresh session started to do the work ONE brief describes. Read {brief} first, and do what it says, end to end and unattended. Commit in this tree as you finish each part; never run the stop-work push. When the brief's work is done, or it tells you to stop, write the one-paragraph summary it asks for and stop.";
 const TOOLS: &str = "Bash,Read,Edit,Write,Grep,Glob,Agent,WebFetch,WebSearch";
@@ -106,27 +106,6 @@ pub struct Ctx<'a> {
     pub cwd: String,
     // The escape's reading of the process (its `WRITE_CAP_OK`, the guard log).
     pub escape: &'a escape_log::Env<'a>,
-}
-
-// A new random (version 4) UUID.
-#[must_use]
-pub fn uuid4() -> String {
-    let mut b = [0u8; 16];
-    let _ = std::fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut b));
-    b[6] = (b[6] & 0x0f) | 0x40;
-    b[8] = (b[8] & 0x3f) | 0x80;
-    let hex = b.iter().fold(String::new(), |mut s, x| {
-        let _ = write!(s, "{x:02x}");
-        s
-    });
-    format!(
-        "{}-{}-{}-{}-{}",
-        &hex[..8],
-        &hex[8..12],
-        &hex[12..16],
-        &hex[16..20],
-        &hex[20..]
-    )
 }
 
 // `name` in the git common directory of the tree at `root` (`/diagram/.git/<name>`), not under `<root>/.git`, which is a FILE in a linked

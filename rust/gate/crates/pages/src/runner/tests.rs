@@ -5,8 +5,8 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use super::{
-    admit, brief_feature, cli, command, detach, floor_flags, launch, new_item, plan, uuid4,
-    Admitted, Ctx, Stop, WAIT,
+    admit, brief_feature, cli, command, detach, floor_flags, launch, new_item, plan, Admitted, Ctx,
+    Stop, WAIT,
 };
 use crate::escape_log;
 
@@ -110,9 +110,6 @@ fn the_floor_s_flags_exclude_both_root_files_and_append_the_rules() {
         floor_flags("/plain", None)[5],
         "{\"claudeMdExcludes\": [\"/plain/CLAUDE.md\"]}"
     );
-    let id = uuid4();
-    assert_eq!((id.len(), &id[14..15]), (36, "4"));
-    assert!(matches!(&id[19..20], "8" | "9" | "a" | "b"));
 }
 
 // Asserts AGENT_SHARED_PROMPT_IN_FILE.unchanging_first. Catches a session that writes the user's CLAUDE.md fresh in its first message, one

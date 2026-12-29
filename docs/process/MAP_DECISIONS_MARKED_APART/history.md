@@ -1,3 +1,12 @@
+## 2026-12-29: What the project runs beside the lane's builders is asked by a list of its own (F532.T95)
+
+- **Weighed**: a further attempt after F532.T27, not enough because it left the research sessions for their size, and after those it names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `rust/maps/lane` and `.settings/project/lane.toml`, whose `sweep` the runner asks and whose `idle` the watchdog. `map_work.rs` goes to `rust/maps/checks`, its one reader.
+- **Taken**: the lane says whether a start may be made, by the shell it gives or withholds: memory and a wind-down are any project's.
+- **Taken**: a program that gives no answer, or none in its time, is a finding of the watchdog's, since the empty places would else be seen by nobody.
+- **Rejected**: `page_queue.rs` in the same change: the filing of the pages' tree reads it. S2824 takes both.
+- **Reopens**: a watchdog's finding that the program gave no answer, 1 at a look.
+
 ## 2026-12-29: The parked stages, the research switch and the boxes' answers leave the guards' shared libraries (F532.T81)
 
 - **Weighed**: a further attempt after F532.T71, not enough because code of three open tasks still called the three modules, and after F532.T90 and those it names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
