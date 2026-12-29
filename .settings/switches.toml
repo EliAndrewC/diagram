@@ -68,3 +68,9 @@ state = "low"
 why = "the GM, 2026-12-28 2:25 PM ET: 'it seems like just moving over to low effort for the builders might just be the way to go'"
 who = "Eli Courtwright"
 utc = "2026-12-28T19:23:02Z"
+
+[builders]
+state = "6"
+why = "the GM, 2026-12-29: why not six, the designated work costs the same now or later"
+who = "Eli Courtwright"
+utc = "2026-12-29T15:04:33Z"
