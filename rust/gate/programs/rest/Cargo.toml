@@ -35,6 +35,7 @@ l7r_gate_reviews = { path = "../../crates/reviews" }
 l7r_gate_rustc = { path = "../../crates/rustc" }
 l7r_gate_spec_files = { path = "../../crates/spec_files" }
 l7r_gate_tree = { path = "../../crates/tree" }
+l7r_project = { path = "../../../guard/shared/project" }
 l7r_records = { path = "../../../guard/shared/records" }
 
 [dev-dependencies]

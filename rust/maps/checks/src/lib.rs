@@ -1,6 +1,7 @@
-// The checks of the maps' and the research record's text: the map project's program `l7r-maps-checks`, which answers the names that
-// `.settings/project/checks.toml` lists. It is asked as `l7r-gate` is, `check <name>`, so that what the gate's programs ask of a command
-// line (`l7r_gate_core::via_make`) is asked of it too. The gate records and times each run (`checks.rs` of its `checks` crate).
+// The checks of the maps' and the research record's text, and the project's switches: the map project's program `l7r-maps-checks`, which
+// answers the names that `.settings/project/checks.toml` lists and the command `switches` of `commands.toml` beside it.
+// It is asked as `l7r-gate` is, `check <name>`, so that what the gate's programs ask of a command line (`l7r_gate_core::via_make`) is asked of
+// it too. The gate records and times each run (`checks.rs` of its `checks` crate).
 
 mod citation_inventory;
 mod modal_split_pointer;
@@ -8,6 +9,7 @@ mod partial_citations;
 mod question_size;
 mod research_boxes;
 mod settlement_review_contract;
+mod switches;
 mod tree_scans;
 
 use l7r_gate_core::Reply;
@@ -18,10 +20,15 @@ use l7r_gate_tree::checks::{git_text, moves, Outcome};
 // The program's name, its `[[bin]]`.
 pub const NAME: &str = "l7r-maps-checks";
 
-// The command line `check <name> <word>...`; its usage for any other, by which the build that is kept is known to start.
+// The command line `check <name> <word>...` or `switches <word>...`; its usage for any other, by which the build that is
+// kept is known to start.
 #[must_use]
 pub fn dispatch(args: &[String]) -> Option<Reply> {
     let (name, rest) = match args {
+        [area, rest @ ..] if area == "switches" => {
+            let live = &l7r_gate_core::via_make::Live;
+            return Some(switches::guarded(rest, &l7r_gate_tree::top(), live));
+        }
         [area, name, rest @ ..] if area == "check" => (name.as_str(), rest),
         _ => ("", args),
     };
@@ -32,7 +39,7 @@ pub fn dispatch(args: &[String]) -> Option<Reply> {
         "partial-citations" => partial_citations::cli(rest),
         "question-size" => whole(question_size::cli(rest, &here())),
         "tree-scans" => whole(tree_scans::cli(rest)),
-        _ => reply(2, format!("usage: {NAME} check claims-rekey | entry-headings | partial-citations | question-size | tree-scans [args]\n")),
+        _ => reply(2, format!("usage: {NAME} check claims-rekey | entry-headings | partial-citations | question-size | tree-scans [args], or {NAME} switches <word>...\n")),
     })
 }
 

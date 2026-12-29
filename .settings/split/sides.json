@@ -158,8 +158,6 @@
     "rust/gate/crates/bundle/",
     "rust/gate/crates/checks/src/checks/research_pointers*",
     "rust/gate/crates/checks/src/checks/research_pointers/",
-    "rust/gate/crates/ci/src/ci/switches.rs",
-    "rust/gate/crates/ci/src/ci/switches/",
     "rust/gate/crates/claims/",
     "rust/gate/crates/cohort/room-table.json",
     "rust/gate/crates/cohort/src/cohort.rs",

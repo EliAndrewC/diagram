@@ -71,3 +71,13 @@
 - **Rejected**: one program that writes the whole bundle for the maps: the rounds, the edits and the cascade are the same for any project's reviews.
 - **Rejected**: `bundle` and `owed` moved to `rust/maps/`: a crate's side is told by the list, not by where it stands (plan D8).
 - **Reopens**: a bundle or a ruling refused for a listed program, or a part of the maps' found in the arbiter's own code.
+
+## 2026-12-29: The project's switches out of the crate that judges a push (F532.T67)
+
+- **Weighed**: a further attempt after F532.T24, F532.T64 and F532.T66, not enough because each moved other code; `make switches` stayed a module of the gate's `ci` crate. The cause is the one
+  F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `switches` is a module of `rust/maps/checks`, started by the line `switches` of `.settings/project/commands.toml`. The verb stays the gate's, so every caller asks as it did.
+- **Taken**: a program that gives no answer is exit 2, and nothing is skipped by it: `map-skip` lets the step run, and `gate.mk` reads the port as `unreadable`, by which `make done` runs the seed roll and the reference step both.
+- **Taken**: `switches idle`, the idle timer's mark, stays the gate's, as `ci/idle.rs`: every project's gate asks it.
+- **Rejected**: the module moved whole, the idle mark too: with no answer a `make done` run by hand is recorded as the timer's, and grants no push.
+- **Reopens**: the switches asked for and no answer given, 1 at a look.

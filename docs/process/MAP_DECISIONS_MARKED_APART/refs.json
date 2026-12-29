@@ -6,6 +6,10 @@
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": ".settings/project/commands.toml",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": ".settings/project/reviews.toml",
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -108,6 +112,7 @@
   ],
   "named_by": [
     ".settings/project/checks.toml",
+    ".settings/project/commands.toml",
     ".settings/project/reviews.toml",
     ".settings/project/tasks.toml",
     ".settings/split/CLAUDE.md",
@@ -203,6 +208,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/project/checks.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/project/commands.toml"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -534,6 +543,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": ".settings/project/commands.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": ".settings/project/names.toml"
     },
     {
@@ -839,6 +852,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T66"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T67"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -1160,6 +1177,10 @@
   "rules": [
     {
       "file": ".settings/project/checks.toml",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": ".settings/project/commands.toml",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

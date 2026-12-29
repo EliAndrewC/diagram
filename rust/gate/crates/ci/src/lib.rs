@@ -1,4 +1,4 @@
-// The route and a gated push's conditions, the switches, and the push's credential: `l7r-gate ci`, `switches`, `github-token`.
+// The route and a gated push's conditions, and the push's credential: `l7r-gate ci`, `github-token`.
 
 pub mod ci;
 

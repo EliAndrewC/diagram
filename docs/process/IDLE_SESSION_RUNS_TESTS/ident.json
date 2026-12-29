@@ -24,7 +24,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/ci/src/ci/switches.rs idle_context tells the Makefile a run is the timer's, which it then records as idle-done"
+      "what": "rust/gate/crates/ci/src/ci/idle.rs idle_context tells the Makefile a run is the timer's, which it then records as idle-done"
     }
   ],
   "self_assessment": [
@@ -41,10 +41,6 @@
     {
       "tests": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
       "why": "the timer's early ends, its command line, the whole write of its state file and the abort's signal targets: plumbing; no rule of this card"
-    },
-    {
-      "tests": "rust/gate/crates/ci/src/ci/switches/tests.rs",
-      "why": "the other switches, their file and their command line; no rule of this card"
     }
   ]
 }

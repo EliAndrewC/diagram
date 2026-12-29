@@ -15,7 +15,7 @@
     },
     {
       "kind": "tool",
-      "what": "l7r-gate switches map-skip (rust/gate/crates/ci/src/ci/switches.rs), asked by the Makefile's steps that run their programs"
+      "what": "l7r-gate switches map-skip (rust/maps/checks/src/switches.rs), asked by the Makefile's steps that run their programs"
     }
   ],
   "self_assessment": [
@@ -26,8 +26,8 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/ci/src/ci/switches/tests.rs",
-      "why": "the other switches, the idle timer's mark, the knobs and how the command line answers"
+      "tests": "rust/maps/checks/src/switches/tests.rs",
+      "why": "the other switches, the knobs and how the command line answers"
     },
     {
       "tests": "rust/guard/shared/lane/src/tiers/tests.rs",

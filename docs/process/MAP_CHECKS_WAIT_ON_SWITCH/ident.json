@@ -9,12 +9,12 @@
   ],
   "enforcement": [
     {"kind": "tool", "what": ".settings/project/names.toml, `held-crates`, by which rust/gate/crates/rustc/src/rustc/held_crates.rs leaves the map crates out of every run of the Rust checks"},
-    {"kind": "tool", "what": "l7r-gate switches map-skip (rust/gate/crates/ci/src/ci/switches.rs), asked by the Makefile's three map steps and by tests/hooks/test-l7r-gate.1.sh"}
+    {"kind": "tool", "what": "l7r-gate switches map-skip (rust/maps/checks/src/switches.rs), asked by the Makefile's three map steps and by tests/hooks/test-l7r-gate.1.sh"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the lane's attempt logs since the switch went off searched for the skip's line and for a build of a map program, recorded under measurements/results/"}
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/ci/src/ci/switches/tests.rs", "why": "the other switches, the idle timer's mark, the knobs and how the command line answers"}
+    {"tests": "rust/maps/checks/src/switches/tests.rs", "why": "the other switches, the knobs and how the command line answers"}
   ]
 }

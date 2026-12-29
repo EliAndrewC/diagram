@@ -38,7 +38,7 @@ done:         ## [tests] tier 3, the whole gate: lint, the static checks, the re
 	$(if $(FULL),$(MAKE) --no-print-directory bypass-audit || exit 1;,) \
 	T0=$$(date +%s); fail=""; \
 	G=$$(git rev-parse --absolute-git-dir); $(RUNSTATS) start "$$G" 2>/dev/null || true; \
-	statics() { for phase in static format $(if $(filter rust-only,$(PORT)),seeds,); do \
+	statics() { for phase in static format $(if $(filter-out integrated,$(or $(PORT),unreadable)),seeds,); do \
 	  printf '\n\033[1m== %s ==\033[0m\n' "$$phase"; ts=$$(date +%s); \
 	  $(MAKE) --no-print-directory $$phase || { fail="$$fail $$phase"; $(RUNSTATS) fail "$$G" $$phase 2>/dev/null; }; \
 	  $(RUNSTATS) phase "$$G" $$phase $$(( $$(date +%s) - ts )) "$(CURDIR)" 2>/dev/null || true; \
@@ -283,7 +283,9 @@ static:        ## [static] the static checks, every step run side by side and ev
 # THE PORT SWITCH (feature 444 amendment 8, FR-023; the GM 2026-11-07: "the functionality of a make done or a make land are both
 # going to have to change temporarily"): at rust-only, make done rolls no map - no map-rolling test, no reference map, no floor that
 # rolls a settlement - so nothing waits on the Python stages after the Rust front. `make port-integrated` throws it back.
-PORT = $(eval PORT := $(shell $(SWITCH) state port 2>/dev/null || echo rust-only))$(PORT)
+# The project's program answers it (F532.T67). One that gives no answer is said, and skips nothing: the seed
+# roll of rust-only and the reference step of integrated both run.
+PORT = $(eval PORT := $(shell $(SWITCH) state port 2>/dev/null || { echo 'make: the port switch gave no answer (make switches says why) - the seed roll and the reference step both run' >&2; echo unreadable; }))$(PORT)
 
 # PYTEST IS GONE (feature 449 T213, after T211 deleted the last Python test and FR-001b, the GM 2026-11-10: "Yes delete everything except
 # that group, please."): the gate's test phase (`test`, `test-full`), `test-file`, `durations` and `soak` ran pytest and are retired with

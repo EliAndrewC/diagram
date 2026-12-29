@@ -17,15 +17,14 @@ use l7r_text::settings_file::{self, committed, entries, SWITCHES};
 
 use serde_json::{json, Map, Value};
 
-use crate::codeid::stated;
+use l7r_gate_core::codeid::{gate_tree, stated};
+use l7r_gate_core::Reply;
 
 const CLAIMS_STATES: [&str; 2] = ["report", "clean"];
 const DEFAULT_CLAIMS: &str = "report";
 const PORT_STATES: [&str; 2] = ["rust-only", "integrated"];
 const DEFAULT_PORT: &str = "rust-only";
 const DEFAULT_RESEARCH: &str = "open";
-// The idle timer's entry in its command line.
-const IDLE_TIMER_MARK: &str = "--idle-tests";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Axis {
@@ -318,64 +317,9 @@ pub fn describe(sw: &Switches) -> String {
     .join("\n")
 }
 
-// The process table this needs, given by the caller so that a test, not the machine, decides which exit of the walk it reaches.
-pub trait Table {
-    fn parent(&self, pid: u32) -> Option<u32>;
-    fn cmdline(&self, pid: u32) -> String;
-}
-
-pub struct LiveTable;
-
-impl Table for LiveTable {
-    fn parent(&self, pid: u32) -> Option<u32> {
-        let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
-        status
-            .lines()
-            .find_map(|l| l.strip_prefix("PPid:"))
-            .and_then(|v| v.trim().parse().ok())
-    }
-
-    fn cmdline(&self, pid: u32) -> String {
-        let raw = std::fs::read(format!("/proc/{pid}/cmdline")).unwrap_or_default();
-        String::from_utf8_lossy(&raw).replace('\0', " ")
-    }
-}
-
-fn ancestors(pid: u32, table: &dyn Table) -> Vec<u32> {
-    let (mut out, mut at) = (Vec::new(), pid);
-    while at > 1 && out.len() < 64 {
-        match table.parent(at) {
-            Some(parent) if parent > 0 => {
-                out.push(parent);
-                at = parent;
-            }
-            _ => break,
-        }
-    }
-    out
-}
-
-// PROCESS: IDLE_SESSION_RUNS_TESTS.own_record
-// Does this process descend from the idle timer that wrote `idle-tests.running` in the git common directory? The Makefile runs the
-// gate as `idle-done` where it does, so that an unattended gate neither grants nor revokes a push.
-pub fn idle_context(top: &Path, pid: u32, table: &dyn Table) -> bool {
-    // the git common directory, where the timer writes it: a worktree's `.git` is a file
-    let common = layout::common_dir(top).unwrap_or_else(|| top.join(".git"));
-    let Some(timer) = std::fs::read_to_string(common.join("idle-tests.running"))
-        .ok()
-        .and_then(|t| t.trim().parse::<u32>().ok())
-    else {
-        return false;
-    };
-    let line = table.cmdline(timer);
-    ancestors(pid, table).contains(&timer)
-        && line.contains(IDLE_TIMER_MARK)
-        && line.contains(" timer ")
-}
-
-// `l7r-gate switches show | state AXIS | idle | map-skip WHAT | set AXIS STATE --why W`.
-pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
-    let say = |stdout: String, stderr: String, code: i32| crate::Reply {
+// `l7r-gate switches show | state AXIS | map-skip WHAT | set AXIS STATE --why W`.
+pub fn cli(args: &[String], root: &Path, utc: &str) -> Reply {
+    let say = |stdout: String, stderr: String, code: i32| Reply {
         stdout,
         stderr,
         code,
@@ -383,7 +327,12 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
         ["show"] => say(
-            format!("{}\n{}\n{}", describe(&read(root)), tiers(root), on_hold(root)),
+            format!(
+                "{}\n{}\n{}",
+                describe(&read(root)),
+                tiers(root),
+                on_hold(root)
+            ),
             String::new(),
             0,
         ),
@@ -393,28 +342,26 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
         // a map path's skip: its line said and 0 where the map work is off; 1, silent, where it runs
         // PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped
         // PROCESS: HELD_CODE_LEFT_UNCHECKED.held_steps_skipped
-        ["map-skip", what] if l7r_lane::map_work::off_at(root) => {
-            say(format!("{}\n", l7r_lane::map_work::skipped(what)), String::new(), 0)
-        }
-        ["map-skip", _] => say(String::new(), String::new(), 1),
-        ["idle"] => say(
-            format!(
-                "{}\n",
-                u8::from(idle_context(root, std::process::id(), &LiveTable))
-            ),
+        ["map-skip", what] if l7r_lane::map_work::off_at(root) => say(
+            format!("{}\n", l7r_lane::map_work::skipped(what)),
             String::new(),
             0,
         ),
+        ["map-skip", _] => say(String::new(), String::new(), 1),
         ["set", name, state, "--why", why] => match write(root, name, state, why, utc) {
             Ok(sw) => {
-                let held = if *name == "research" { on_hold(root) } else { String::new() };
+                let held = if *name == "research" {
+                    on_hold(root)
+                } else {
+                    String::new()
+                };
                 say(format!("{}\n{held}", describe(&sw)), String::new(), 0)
             }
             Err(why) => say(String::new(), format!("switches: REFUSED - {why}\n"), 1),
         },
         _ => say(
             String::new(),
-            "usage: l7r-gate switches show | state AXIS | idle | map-skip WHAT | set AXIS STATE --why W\n"
+            "usage: l7r-gate switches show | state AXIS | map-skip WHAT | set AXIS STATE --why W\n"
                 .to_owned(),
             2,
         ),
@@ -428,16 +375,12 @@ fn utc_of(secs: u64) -> String {
 
 // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
 // `l7r-gate switches ...`, refused outside this project's make.
-pub fn guarded(
-    args: &[String],
-    root: &Path,
-    procs: &dyn l7r_gate_core::via_make::Procs,
-) -> crate::Reply {
-    let tree = crate::codeid::gate_tree(root);
+pub fn guarded(args: &[String], root: &Path, procs: &dyn l7r_gate_core::via_make::Procs) -> Reply {
+    let tree = gate_tree(root);
     if let Some(text) =
         l7r_gate_core::via_make::refusal(procs, &tree, "l7r.diagram.switches", "switches")
     {
-        return crate::Reply {
+        return Reply {
             stdout: String::new(),
             stderr: text,
             code: 2,

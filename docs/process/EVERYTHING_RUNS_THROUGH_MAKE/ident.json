@@ -63,7 +63,7 @@
       "why": "the conditions of a paid gate run, which PAID_CI_RUN_CONDITIONS and EXPEDITE_BYPASSES_FULL_GATE hold; the tests of the refusal outside make name their rule"
     },
     {
-      "tests": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "tests": "rust/maps/checks/src/switches/tests.rs",
       "why": "the switches' own states and file; the test of the refusal outside make names its rule"
     }
   ]

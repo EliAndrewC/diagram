@@ -6,7 +6,7 @@
       "citation": "<!-- PROCESS: IDLE_SESSION_RUNS_TESTS.own_record -->"
     },
     {
-      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "file": "rust/gate/crates/ci/src/ci/idle.rs",
       "citation": "// PROCESS: IDLE_SESSION_RUNS_TESTS.own_record"
     },
     {
@@ -99,8 +99,8 @@
     "docs/process/claims-index.json",
     "docs/process/iteration-loop/part-2.md",
     "docs/process/switches.md",
-    "rust/gate/crates/ci/src/ci/switches.rs",
-    "rust/gate/crates/ci/src/ci/switches/tests.rs",
+    "rust/gate/crates/ci/src/ci/idle.rs",
+    "rust/gate/crates/ci/src/ci/idle/tests.rs",
     "rust/guard/shared/records/src/records.rs",
     "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
     "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
@@ -146,11 +146,7 @@
     },
     {
       "file": "docs/process/IDLE_SESSION_RUNS_TESTS/ident.json",
-      "name": "rust/gate/crates/ci/src/ci/switches.rs"
-    },
-    {
-      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/ident.json",
-      "name": "rust/gate/crates/ci/src/ci/switches/tests.rs"
+      "name": "rust/gate/crates/ci/src/ci/idle.rs"
     },
     {
       "file": "docs/process/IDLE_SESSION_RUNS_TESTS/ident.json",
@@ -235,11 +231,11 @@
       "rule": "IDLE_SESSION_RUNS_TESTS.own_record"
     },
     {
-      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "file": "rust/gate/crates/ci/src/ci/idle.rs",
       "rule": "IDLE_SESSION_RUNS_TESTS.own_record"
     },
     {
-      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "file": "rust/gate/crates/ci/src/ci/idle/tests.rs",
       "rule": "IDLE_SESSION_RUNS_TESTS.own_record"
     },
     {

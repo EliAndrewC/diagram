@@ -26,7 +26,7 @@
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {
-      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "file": "rust/gate/crates/ci/src/ci/idle.rs",
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {
@@ -98,6 +98,14 @@
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
     },
     {
+      "file": "rust/maps/checks/src/switches.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/maps/measures/src/lib.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
       "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
     }
@@ -145,8 +153,8 @@
     "rust/CLAUDE.md",
     "rust/gate/crates/ci/src/ci/gated.rs",
     "rust/gate/crates/ci/src/ci/gated/tests.rs",
-    "rust/gate/crates/ci/src/ci/switches.rs",
-    "rust/gate/crates/ci/src/ci/switches/tests.rs",
+    "rust/gate/crates/ci/src/ci/idle.rs",
+    "rust/gate/crates/ci/src/ci/idle/tests.rs",
     "rust/gate/crates/core/src/make_files/tests.rs",
     "rust/gate/crates/core/src/via_make.rs",
     "rust/gate/crates/core/src/via_make/tests.rs",
@@ -162,6 +170,8 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
     "rust/guard/shared/base/src/make/own_recipe.rs",
     "rust/guard/shared/base/src/make/own_recipe/tests.rs",
+    "rust/maps/checks/src/switches.rs",
+    "rust/maps/checks/src/switches/tests.rs",
     "rust/maps/measures/src/lib.rs",
     "rust/maps/measures/src/tests.rs",
     "scripts/make/gate.mk",
@@ -349,10 +359,6 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "rust/gate/crates/ci/src/ci/switches/tests.rs"
-    },
-    {
-      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
       "name": "rust/gate/crates/core/src/via_make.rs"
     },
     {
@@ -374,6 +380,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
       "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "rust/maps/checks/src/switches/tests.rs"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
@@ -570,11 +580,11 @@
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {
-      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "file": "rust/gate/crates/ci/src/ci/idle.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {
-      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "file": "rust/gate/crates/ci/src/ci/idle/tests.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {
@@ -708,6 +718,14 @@
     {
       "file": "rust/guard/shared/base/src/make/own_recipe/tests.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
+    },
+    {
+      "file": "rust/maps/checks/src/switches.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/maps/checks/src/switches/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {
       "file": "rust/maps/measures/src/lib.rs",

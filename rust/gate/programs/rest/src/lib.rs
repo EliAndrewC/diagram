@@ -21,6 +21,7 @@ pub use l7r_gate_reviews::reviews;
 pub use l7r_gate_rustc::rustc;
 pub use l7r_gate_spec_files as spec_files;
 pub use l7r_gate_tree::{delta, lock, stamp, state, top};
+use l7r_project::listed::{file, COMMANDS};
 
 pub mod find;
 pub mod layout;
@@ -104,7 +105,7 @@ fn arm_tree(verb: &str) -> Option<Arm> {
         "delta" => |a| delta::cli(a, Path::new("."), &mut std::io::stdin()),
         "ci" => |a| ci::gated::entry(a, &top()),
         "cohort" => |a| cohort::cli(a, &top()),
-        "switches" => |a| ci::switches::guarded(a, &top(), &l7r_gate_core::via_make::Live),
+        "switches" => |a| switches(a, &top()),
         "github-token" => |_| ci::config::github_token(&top()),
         "push-gate" => |a| push::gate_cli(a, &top()),
         "push-checks" => |a| {
@@ -193,6 +194,33 @@ fn arm_tools(verb: &str) -> Option<Arm> {
         "make-docs" => |a| make_docs::cli(a, &here()),
         _ => return None,
     })
+}
+
+// `l7r-gate switches ...`: `idle` is the gate's own mark, answered here. Any other word is answered by the program that the project of the tree
+// at `root` lists as its command `switches`, since the gate holds no switch of a project's. No such line, a list that cannot be read, or a program that gave no answer is a failure, by which a step that asks
+// whether it may be skipped runs.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+fn switches(args: &[String], root: &Path) -> Reply {
+    if args == ["idle"] {
+        return ci::idle::guarded(root, &l7r_gate_core::via_make::Live);
+    }
+    let refused = |why: &str| Reply {
+        stdout: String::new(),
+        stderr: format!("l7r-gate switches: {why}\n"),
+        code: 2,
+    };
+    match l7r_os::listed::named(root, (COMMANDS, "switches"), args) {
+        Ok(Some(said)) => Reply {
+            stdout: said.out,
+            stderr: said.err,
+            code: said.code,
+        },
+        Ok(None) => refused(&format!(
+            "the project lists no command `switches` in {}",
+            file(COMMANDS)
+        )),
+        Err(why) => refused(&why),
+    }
 }
 
 // `l7r-gate content-ids <path>...`: `<path> <id>` for each file. A `.rs` file's id is of its code without comments, so an edit of its

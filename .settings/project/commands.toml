@@ -3,3 +3,8 @@
 # `reviews-owed`: a line for each review it owes, `<name><tab>yes|no`, `yes` where a verdict that still stands answers it. The hourly
 # checkpoint asks it. A project with no such line has no reviews.
 reviews-owed = "scripts/gates/l7r-gate.sh reviews owed --landing --answered"
+# `switches`: the project's iteration switches, `l7r-gate switches <word>...` (F532.T67): what `make switches` shows, the port and claims
+# states that the gate's makefiles ask, whether a step of the map work is skipped, and a switch thrown. What each does is `rust/maps/checks/`.
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+# A line of the form `scripts/gates/l7r-gate.sh project rust/<folder>/<package>` names a program that develop's refresh builds and keeps.
+switches = "scripts/gates/l7r-gate.sh project rust/maps/checks switches"

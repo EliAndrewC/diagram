@@ -1,9 +1,9 @@
-// What a push asks of the gate: the route, a gated push's local conditions, and the iteration switches.
+// What a push asks of the gate: the route, a gated push's local conditions, the credential, and whether the idle timer runs it.
 
 pub mod config;
 pub mod features;
 pub mod gated;
-pub mod switches;
+pub mod idle;
 
 #[cfg(test)]
 pub use l7r_gate_core::ci::fixtures;

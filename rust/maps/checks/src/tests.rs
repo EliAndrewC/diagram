@@ -37,6 +37,8 @@ fn each_name_reaches_its_check_and_no_other_is_answered() {
     for other in [&["check"][..], &["check", "x"], &["partial-citations"]] {
         assert_eq!(run(other), usage, "{other:?}");
     }
+    // no make stands above a test, or one does: the switches answer both, and never with this usage
+    assert_ne!(run(&["switches", "nonsense"]), usage);
     let dir = l7r_gate_core::checks::scratch("maps-checks");
     let tree = dir.display().to_string();
     let ask = || run(&["check", "partial-citations", &tree]);

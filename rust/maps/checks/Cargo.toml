@@ -1,9 +1,13 @@
-# The map project's checks, a program of its own that the gate starts by `.settings/project/checks.toml` and is built on nowhere (F532.T64).
+# The map project's checks and switches, a program of its own that the gate starts by `checks.toml` and `commands.toml` of `.settings/project/` and is built on nowhere (F532.T64).
 [package]
 name = "l7r_maps_checks"
 version = "0.1.0"
 edition = "2021"
 publish = false
+
+# What the tests read of the tree at run time: the switches' tests, the project's names
+[package.metadata.l7r]
+reads = [".settings/project/"]
 
 [dependencies]
 fancy-regex = { workspace = true }
@@ -15,8 +19,10 @@ l7r_gate_registry = { path = "../../gate/crates/registry" }
 l7r_gate_research = { path = "../../gate/crates/research" }
 l7r_gate_tree = { path = "../../gate/crates/tree" }
 l7r_base = { path = "../../guard/shared/base" }
+l7r_lane = { path = "../../guard/shared/lane" }
 l7r_lane_facts = { path = "../../guard/shared/lane_facts" }
 l7r_os = { path = "../../guard/shared/os" }
+l7r_project = { path = "../../guard/shared/project" }
 l7r_records = { path = "../../guard/shared/records" }
 l7r_text = { path = "../../guard/shared/text" }
 serde_json = { workspace = true }

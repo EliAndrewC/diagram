@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "rust/gate/crates/ci/src/ci/switches.rs",
-      "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.held_steps_skipped"
-    },
-    {
       "file": "rust/gate/crates/rustc/src/rustc/held_crates.rs",
       "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.held_code_left_out, HELD_CODE_LEFT_UNCHECKED.skip_named"
     },
@@ -30,6 +26,10 @@
       "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.held_code_left_out"
     },
     {
+      "file": "rust/maps/checks/src/switches.rs",
+      "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.held_steps_skipped"
+    },
+    {
       "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: HELD_CODE_LEFT_UNCHECKED.held_steps_skipped"
     }
@@ -46,13 +46,13 @@
     "docs/process/MAP_DECISIONS_MARKED_APART/history/02.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
-    "rust/gate/crates/ci/src/ci/switches.rs",
-    "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/rustc/src/rustc/held_crates.rs",
     "rust/gate/crates/rustc/src/rustc/tests/held_crates.rs",
     "rust/guard/shared/lane/src/map_work.rs",
     "rust/guard/shared/lane/src/map_work/tests.rs",
     "rust/guard/shared/lane/src/tiers.rs",
+    "rust/maps/checks/src/switches.rs",
+    "rust/maps/checks/src/switches/tests.rs",
     "scripts/make/gate.mk"
   ],
   "names": [
@@ -62,19 +62,19 @@
     },
     {
       "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
-      "name": "rust/gate/crates/ci/src/ci/switches.rs"
-    },
-    {
-      "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
-      "name": "rust/gate/crates/ci/src/ci/switches/tests.rs"
-    },
-    {
-      "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/held_crates.rs"
     },
     {
       "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
+      "name": "rust/maps/checks/src/switches.rs"
+    },
+    {
+      "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
+      "name": "rust/maps/checks/src/switches/tests.rs"
     }
   ],
   "rules": [
@@ -85,14 +85,6 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/CLAUDE.md",
       "rule": "HELD_CODE_LEFT_UNCHECKED.held_code_left_out"
-    },
-    {
-      "file": "rust/gate/crates/ci/src/ci/switches.rs",
-      "rule": "HELD_CODE_LEFT_UNCHECKED.held_steps_skipped"
-    },
-    {
-      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
-      "rule": "HELD_CODE_LEFT_UNCHECKED.held_steps_skipped"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/held_crates.rs",
@@ -137,6 +129,14 @@
     {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "rule": "HELD_CODE_LEFT_UNCHECKED.held_code_left_out"
+    },
+    {
+      "file": "rust/maps/checks/src/switches.rs",
+      "rule": "HELD_CODE_LEFT_UNCHECKED.held_steps_skipped"
+    },
+    {
+      "file": "rust/maps/checks/src/switches/tests.rs",
+      "rule": "HELD_CODE_LEFT_UNCHECKED.held_steps_skipped"
     },
     {
       "file": "scripts/make/gate.mk",

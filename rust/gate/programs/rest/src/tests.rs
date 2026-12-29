@@ -178,6 +178,33 @@ fn the_page_session_tools_are_subcommands() {
     assert_eq!(ask(&["page-session", "a", "b"]).code, 1);
 }
 
+// Catches the project's switches answered by the gate itself, their answer changed on the way, and a program that gave none taken as an
+// answer: `map-skip` read as 0 from it would skip a step that is to run.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn the_switches_are_the_project_s_listed_command_and_none_is_a_failure() {
+    let root = l7r_os::tempdir::TempDir::new("rest-switches");
+    let words = ["state".to_owned(), "port".to_owned()];
+    let asked = || super::switches(&words, &root);
+    let none = "l7r-gate switches: the project lists no command `switches` in .settings/project/commands.toml\n";
+    assert_eq!(asked(), said("", none, 2));
+    // the idle mark is the gate's own: a project with no switches has it all the same
+    let idle = super::switches(&["idle".to_owned()], &root);
+    assert!(!idle.stderr.contains("lists no command"), "{}", idle.stderr);
+    let list = |line: &str| {
+        std::fs::create_dir_all(root.join(".settings/project")).unwrap();
+        std::fs::write(root.join(".settings/project/commands.toml"), line).unwrap();
+    };
+    list("switches = \"echo the\"\n");
+    assert_eq!(asked(), said("the state port\n", "", 0));
+    list("switches = \"false\"\n");
+    assert_eq!(asked(), said("", "", 1));
+    list("switches = \"no-such-program-here\"\n");
+    let unstarted = asked();
+    assert_eq!(unstarted.code, 2);
+    assert!(unstarted.stderr.contains("could not be started"));
+}
+
 #[test]
 fn the_stamp_and_the_delta_are_subcommands() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
@@ -186,7 +213,6 @@ fn the_stamp_and_the_delta_are_subcommands() {
     assert_eq!(ask(&["stamp", "--fresh"]).code, 1);
     assert_eq!(ask(&["state", "nonsense"]).code, 2);
     assert_eq!(ask(&["ci", "nonsense"]).code, 2);
-    assert_eq!(ask(&["switches", "nonsense"]).code, 2);
     assert!([0, 1].contains(&ask(&["github-token"]).code));
     assert_eq!(ask(&["push-checks"]).code, 2);
     assert!(

@@ -1,16 +1,15 @@
-// The switches' states, how a malformed file closes, and the idle timer's descent.
+// The switches' states, and how a malformed file closes.
 
-use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use super::super::fixtures::{commit, held_repo, put, scratch};
-use super::{ancestors, cli, describe, idle_context, read, write, LiveTable, Table};
+use super::{cli, describe, read, write};
+use l7r_gate_core::ci::fixtures::{commit, held_repo, put, scratch};
 
 fn sets(dir: &std::path::Path, name: &str, state: &str) {
     write(dir, name, state, "because", "2026-01-01T00:00:00Z").unwrap();
 }
 
-fn ask(dir: &std::path::Path, args: &[&str]) -> crate::Reply {
+fn ask(dir: &std::path::Path, args: &[&str]) -> l7r_gate_core::Reply {
     cli(
         &args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),
         dir,
@@ -93,60 +92,13 @@ fn an_unknown_key_is_ignored_and_a_bad_claims_or_port_entry_closes_alone() {
         .contains("the last committed state in force"));
 }
 
-#[derive(Default)]
-struct Pretend(BTreeMap<u32, (Option<u32>, &'static str)>);
-
-impl Table for Pretend {
-    fn parent(&self, pid: u32) -> Option<u32> {
-        self.0.get(&pid).and_then(|(p, _)| *p)
-    }
-
-    fn cmdline(&self, pid: u32) -> String {
-        self.0.get(&pid).map_or("", |(_, c)| c).to_owned()
-    }
-}
-
-#[test]
-fn the_walk_ends_at_init_at_a_vanished_process_and_at_its_depth_cap() {
-    let mut t = Pretend::default();
-    t.0.insert(5, (Some(4), ""));
-    t.0.insert(4, (Some(1), ""));
-    assert_eq!(ancestors(5, &t), [4, 1]);
-    assert_eq!(ancestors(9, &t), Vec::<u32>::new());
-    t.0.insert(7, (Some(0), ""));
-    assert_eq!(ancestors(7, &t), Vec::<u32>::new());
-    let mut deep = Pretend::default();
-    for pid in 2..100 {
-        deep.0.insert(pid, (Some(pid + 1), ""));
-    }
-    assert_eq!(ancestors(2, &deep).len(), 64);
-}
-
-// Asserts IDLE_SESSION_RUNS_TESTS.own_record.
-#[test]
-fn idle_needs_the_marker_an_ancestor_and_the_timer_s_command_line() {
-    let dir = scratch("idle");
-    let mut t = Pretend::default();
-    t.0.insert(5, (Some(4), ""));
-    t.0.insert(4, (Some(1), "l7r-guard --idle-tests timer x"));
-    assert!(!idle_context(&dir, 5, &t));
-    std::fs::create_dir_all(dir.join(".git")).unwrap();
-    std::fs::write(dir.join(".git/idle-tests.running"), "4\n").unwrap();
-    assert!(idle_context(&dir, 5, &t));
-    assert!(!idle_context(&dir, 9, &t));
-    t.0.insert(4, (Some(1), "something else"));
-    assert!(!idle_context(&dir, 5, &t));
-    assert!(!LiveTable.cmdline(std::process::id()).is_empty());
-    assert_eq!(LiveTable.parent(u32::MAX), None);
-    assert!(LiveTable.parent(std::process::id()).is_some());
-}
-
 #[test]
 fn the_command_line_answers_bare_for_the_makefile_and_refuses() {
     let dir = held_repo("cli");
     assert_eq!(ask(&dir, &["state", "port"]).stdout, "rust-only\n");
     assert_eq!(ask(&dir, &["state", "claims"]).stdout, "report\n");
-    assert_eq!(ask(&dir, &["idle"]).stdout, "0\n");
+    // the idle mark is the gate's own to answer
+    assert_eq!(ask(&dir, &["idle"]).code, 2);
     assert!(ask(&dir, &["show"])
         .stdout
         .starts_with("switches (.settings/switches.toml):"));
@@ -277,23 +229,6 @@ fn develop_layout(dir: &std::path::Path) -> (PathBuf, PathBuf, PathBuf) {
     (checkout, coordinator, b1)
 }
 
-// A tree whose `.git` is a file, as every worktree's is, reads the idle timer's mark from the git common directory, where the timer
-// writes it (`idle_tests_hooks::state_file`), never `<tree>/.git/...`.
-// Asserts IDLE_SESSION_RUNS_TESTS.own_record.
-#[test]
-fn a_worktree_reads_the_idle_timer_s_mark_from_the_common_directory() {
-    let dir = scratch("idle-layout");
-    let (checkout, coordinator, b1) = develop_layout(&dir);
-    let mut t = Pretend::default();
-    t.0.insert(5, (Some(4), ""));
-    t.0.insert(4, (Some(1), "l7r-guard --idle-tests timer x"));
-    assert!(!idle_context(&coordinator, 5, &t));
-    std::fs::write(checkout.join(".git/idle-tests.running"), "4\n").unwrap();
-    for tree in [&checkout, &coordinator, &b1] {
-        assert!(idle_context(tree, 5, &t), "{}", tree.display());
-    }
-}
-
 // `make switches` shows the tiers' knobs from the switch record's home that the layout resolver names: the coordinator's tree,
 // whichever tree asks.
 #[test]
@@ -415,7 +350,7 @@ fn a_throw_outside_the_coordinator_s_tree_is_refused_and_writes_nothing() {
 // Asserts MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept.
 #[test]
 fn the_crates_held_with_the_map_work_are_the_two_that_only_draw_maps() {
-    let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let names = l7r_project::Names::at(&top);
     let held = ["map-work rust/building_maps", "map-work rust/phases"];
     assert_eq!(names.list("held-crates"), held);

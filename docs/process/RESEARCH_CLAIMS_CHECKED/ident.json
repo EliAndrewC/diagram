@@ -97,8 +97,8 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/ci/src/ci/switches/tests.rs",
-      "why": "the switches' file, their other axes and the idle timer's mark, none a claims rule; the malformed claims entry's test names its rule"
+      "tests": "rust/maps/checks/src/switches/tests.rs",
+      "why": "the switches' file, and their other axes, none a claims rule; the malformed claims entry's test names its rule"
     },
     {
       "tests": "rust/gate/crates/claims/src/claims/carry/",

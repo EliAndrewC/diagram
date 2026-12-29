@@ -126,6 +126,16 @@ check "a make done standing on an attempt's green renews it for that attempt alo
 : > "$D/verified"
 out=$(gate L7R_LANE_ATTEMPT=lane-1-2 L7R_KEPT_ACROSS="abc1234 lane-1-1 test"); got=$(greens)
 check "... and one standing on a whole green renews it for every reader" '[ "$got" = "stamp --write diagram;state write green-local done reused;" ] || { echo "$got $out"; false; }'
+# F532.T67: THE PORT IS ANSWERED BY THE PROJECT'S OWN PROGRAM. One that gives no answer is said, and never read as rust-only: the reference step
+# was then skipped with a word that the switch stood there. The seed roll, which only an answer of integrated leaves out, runs too.
+rm "$D/verified"
+port() { printf '#!/bin/sh\ncase "$1 $2 $3" in "switches state port") %s ;; "state verified-done "*) exit 1 ;; esac\n' "$1" > "$C/scripts/gates/l7r-gate.sh"; gate; }
+out=$(port 'echo rust-only')
+check "a make done rolls the seeds and skips its reference step at rust-only" 'case $out in *"reference step SKIPPED"*"== seeds =="*) true ;; *) echo "$out"; false ;; esac'
+out=$(port 'echo integrated')
+check "... and at integrated the reverse" 'case $out in *"reference step SKIPPED"*|*"== seeds =="*) echo "$out"; false ;; *) true ;; esac'
+out=$(port 'exit 2')
+check "a make done whose port switch gives no answer says so and skips nothing" 'case $out in *"reference step SKIPPED"*) echo "$out"; false ;; *"the port switch gave no answer"*"== seeds =="*) true ;; *) echo "$out"; false ;; esac'
 git -C "$A" worktree remove --force "$C"
 
 # EFFECT (a): B changes a wording and its run names it; A, the old wording, runs; B's wording is still owed

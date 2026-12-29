@@ -30,10 +30,6 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
-      "file": "rust/gate/crates/ci/src/ci/switches.rs",
-      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
-    },
-    {
       "file": "rust/gate/crates/core/src/cohort.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
@@ -47,6 +43,10 @@
     },
     {
       "file": "rust/gate/crates/task_tick/src/project.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/programs/rest/src/lib.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
@@ -84,6 +84,10 @@
     {
       "file": "rust/guard/shared/project/src/settings.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/maps/checks/src/switches.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     }
   ],
   "named_by": [
@@ -109,8 +113,6 @@
     "rust/gate/crates/checks/src/checks/own_program/tests.rs",
     "rust/gate/crates/checks/src/checks/tree_scans.rs",
     "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
-    "rust/gate/crates/ci/src/ci/switches.rs",
-    "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/core/src/cohort.rs",
     "rust/gate/crates/core/src/cohort/tests.rs",
     "rust/gate/crates/measure/src/measure.rs",
@@ -119,6 +121,8 @@
     "rust/gate/crates/task_tick/src/project.rs",
     "rust/gate/crates/task_tick/src/project/tests.rs",
     "rust/gate/crates/task_tick/src/task_start/tests.rs",
+    "rust/gate/programs/rest/src/lib.rs",
+    "rust/gate/programs/rest/src/tests.rs",
     "rust/gate/programs/reviews/src/reviews.rs",
     "rust/gate/programs/reviews/src/reviews/tests.rs",
     "rust/guard/shared/hooks/src/guards/listed_hooks.rs",
@@ -137,6 +141,8 @@
     "rust/guard/shared/project/src/settings.rs",
     "rust/guard/shared/project/src/settings/tests.rs",
     "rust/guard/shared/project/src/tests.rs",
+    "rust/maps/checks/src/switches.rs",
+    "rust/maps/checks/src/switches/tests.rs",
     "tests/hooks/test-listed-hooks.sh"
   ],
   "names": [
@@ -258,10 +264,6 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "rust/gate/crates/ci/src/ci/switches/tests.rs"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/core/src/cohort/tests.rs"
     },
     {
@@ -283,6 +285,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/programs/rest/src/tests.rs"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -319,6 +325,14 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/guard/shared/project/src/settings.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/maps/checks/src/switches.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/maps/checks/src/switches/tests.rs"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -395,10 +409,6 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/readers.py",
       "name": "docs/settings"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
-      "name": "rust/gate/crates/ci/src/ci/switches.rs"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
@@ -531,14 +541,6 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
-      "file": "rust/gate/crates/ci/src/ci/switches.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
-    },
-    {
-      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
-    },
-    {
       "file": "rust/gate/crates/core/src/cohort.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
@@ -568,6 +570,14 @@
     },
     {
       "file": "rust/gate/crates/task_tick/src/task_start/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/programs/rest/src/lib.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/programs/rest/src/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
@@ -649,6 +659,14 @@
     {
       "file": "rust/guard/shared/project/src/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/maps/checks/src/switches.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/maps/checks/src/switches/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
       "file": "tests/hooks/test-listed-hooks.sh",
