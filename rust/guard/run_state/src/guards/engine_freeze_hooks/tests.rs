@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{decide, judge, live_reviews, live_rolls, Ctx};
-use crate::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 
@@ -89,10 +88,7 @@ impl World {
 
     fn ctx(&self) -> Ctx {
         Ctx {
-            procs: Procs {
-                root: self.root.join("proc"),
-                mine: 99_999,
-            },
+            procs: self.root.join("proc"),
             stale: 300,
             tree: self.root.join("tree"),
         }

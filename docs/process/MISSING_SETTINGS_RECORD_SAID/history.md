@@ -119,3 +119,13 @@
 - **Taken**: the program is built after the guard, so for some minutes a new guard may ask the last build's. They share the hook protocol alone, and an answer not understood is said.
 - **Rejected**: holding the guard back until the programs are built: a program that fails to build would hold back every guard's mending.
 - **Reopens**: a hook's call that stood while a listed program was built, or a guard and its program that had to change together.
+
+## 2026-12-29: the first listed guards' program is kept before it judges (532 T63, F532.T63)
+
+- **Weighed**: a first attempt at moving guards out of `l7r-guard`. F532.T62's `Reopens` foresaw it: a guard and its program that have to change together.
+- **Taken**: `guard_unanswered_said`, unchanged. Two landings: this one builds `rust/maps/guards` and lists it at `SubagentStart`, which none of its 12 guards judges, so
+  develop's tools keep it; F532.T77 then takes the guards out of `l7r-guard` and lists it at their events.
+- **Taken**: until then its modules are links to the one text of each in `rust/guard/`.
+- **Rejected**: one landing: all 12 would be unasked from the guard's build to the program's. The files moved now with `l7r-guard` built on them: what tells that a
+  guard is out of date looks in `rust/guard/` alone.
+- **Reopens**: the program not kept an hour after its landing; or F532.T77 landed and a call of those minutes that went unjudged.

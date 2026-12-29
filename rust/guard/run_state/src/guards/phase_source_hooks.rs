@@ -16,7 +16,6 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use crate::guards::finished_run_hooks::runs::realpath;
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::make::targets;
 use l7r_base::state::field;
@@ -26,6 +25,7 @@ use l7r_os::log::{self, civil};
 use l7r_os::session::Session;
 use l7r_text::layout;
 use l7r_tree_walk::parked;
+use l7r_tree_walk::tree::realpath;
 
 // The guard.
 pub const GUARD: Guard = Guard {

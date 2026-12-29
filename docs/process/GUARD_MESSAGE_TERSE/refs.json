@@ -150,6 +150,14 @@
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
+      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
+      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
       "file": "scripts/make/hooks-test.mk",
       "citation": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
     },

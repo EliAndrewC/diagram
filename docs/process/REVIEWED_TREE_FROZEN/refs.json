@@ -32,6 +32,34 @@
     {
       "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
       "citation": "// PROCESS: `REVIEWED_TREE_FROZEN`"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
+      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
+      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.own_tree_alone"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
+      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.review_unfinished"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
+      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
+      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
+      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.stalled_stopped_first"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
+      "citation": "// PROCESS: `REVIEWED_TREE_FROZEN`"
     }
   ],
   "named_by": [

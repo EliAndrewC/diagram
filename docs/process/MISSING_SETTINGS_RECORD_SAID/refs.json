@@ -88,6 +88,10 @@
     {
       "file": "rust/maps/checks/src/switches.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/maps/guards/src/lib.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
     }
   ],
   "named_by": [
@@ -143,6 +147,8 @@
     "rust/guard/shared/project/src/tests.rs",
     "rust/maps/checks/src/switches.rs",
     "rust/maps/checks/src/switches/tests.rs",
+    "rust/maps/guards/src/lib.rs",
+    "rust/maps/guards/src/tests.rs",
     "tests/hooks/test-listed-hooks.sh"
   ],
   "names": [
@@ -165,6 +171,14 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": ".settings/project/projects.toml"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "rust/maps/guards"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
@@ -245,6 +259,14 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": "532 T62"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "532 T63"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "532 T77"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -333,6 +355,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/maps/checks/src/switches/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/maps/guards"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -667,6 +693,14 @@
     {
       "file": "rust/maps/checks/src/switches/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/maps/guards/src/lib.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
+    },
+    {
+      "file": "rust/maps/guards/src/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
     },
     {
       "file": "tests/hooks/test-listed-hooks.sh",

@@ -26,6 +26,16 @@ pub fn command_head(segment: &str) -> String {
     kept.join(" ").trim().to_owned()
 }
 
+// The working tree a path belongs to: its nearest enclosing `.git`, so a clone nested under the main checkout is its own.
+// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`
+#[must_use]
+pub fn owner(path: &Path) -> Option<PathBuf> {
+    let real = realpath(path);
+    real.ancestors()
+        .find(|d| d.join(".git").exists())
+        .map(Path::to_path_buf)
+}
+
 // A path that need not exist, with the symlinks of the part that does exist resolved (Python's `os.path.realpath`).
 #[must_use]
 pub fn realpath(p: &Path) -> PathBuf {

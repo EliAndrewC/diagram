@@ -48,6 +48,22 @@
     {
       "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
       "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/archive_first_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.each_actor_first"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/archive_first_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/archive_first_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
+      "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
     }
   ],
   "named_by": [

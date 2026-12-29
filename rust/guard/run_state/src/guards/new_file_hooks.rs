@@ -11,7 +11,6 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use crate::guards::finished_run_hooks::runs::realpath;
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::number_ranges;
 use l7r_base::state::field;
@@ -19,6 +18,7 @@ use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::layout::Layout;
+use l7r_tree_walk::tree::realpath;
 
 pub const GUARD: Guard = Guard {
     name: "new-file-hooks",

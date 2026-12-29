@@ -16,4 +16,3 @@ rust/gate/crates/task_add task_add::tests::e2e 6
 rust/gate/crates/trials measure::setting_trials::tests 9
 rust/guard/command_rules guards::context_cap_hooks::tests 10
 rust/guard/command_rules guards::static_runs_hooks::tests 13
-rust/guard/run_state guards::phase_source_hooks::tests 19

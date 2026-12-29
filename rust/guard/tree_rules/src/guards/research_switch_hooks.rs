@@ -183,6 +183,7 @@ pub(crate) fn judge(event: &Event, session: &Session, root: &Path) -> Vec<Answer
     }
 }
 
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused
 fn refusal(what: &str, switch: &Research) -> String {
     let pages = what.starts_with("make");
     let place = if pages { "command" } else { "prompt" };

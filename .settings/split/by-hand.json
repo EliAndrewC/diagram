@@ -257,6 +257,7 @@
   {"path": "rust/gate/crates/task_brief/src/builder_brief/research.rs", "factory": "used", "reason": "the research switch said in a brief: the brief's own rules"},
   {"path": "rust/Cargo.lock", "side": "project settings", "reason": "written by cargo from the manifests of both sides' packages, which hold the ties it repeats; each repository will have its own"},
   {"path": "rust/maps/tasks/", "factory": "used", "reason": "what the map project asks of its tasks as they start and stop: the commands it tells of"},
+  {"path": "rust/maps/guards/", "factory": "used", "reason": "the map project's guards: the commands and files their refusals tell of"},
   {"path": "rust/maps/reviews/", "factory": "used", "reason": "which review of a map or sheet is owed and when it may start: the commands it tells of"},
   {"path": "rust/gate/guide/", "factory": "used", "reason": "a guide to the maps' programs: how they are built and started"},
   {"path": "rust/guard/", "factory": "used", "reason": "a guard of maps or research: the commands it tells of"},

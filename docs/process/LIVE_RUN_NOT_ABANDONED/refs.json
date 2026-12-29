@@ -55,10 +55,6 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
       "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`"
     },
     {
@@ -108,6 +104,10 @@
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/last_words.rs",
       "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/head.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`"
     },
     {
       "file": "scripts/hooks/finished-run-hooks.sh",
@@ -161,6 +161,7 @@
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/late_notice.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs",
+    "rust/guard/shared/tree_walk/src/tree/head.rs",
     "scripts/hooks/finished-run-hooks.sh",
     "tests/hooks/test-finished-run-hooks.sh"
   ],
@@ -498,6 +499,10 @@
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs",
       "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/head.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.runs_by_tree"
     },
     {
       "file": "tests/hooks/test-finished-run-hooks.sh",

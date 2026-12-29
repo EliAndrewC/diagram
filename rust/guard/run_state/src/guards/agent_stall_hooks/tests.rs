@@ -6,9 +6,7 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::{json, Value};
 
-use super::{
-    cli, decide, judge, last_line, last_type, next_turn, report, scan, Limits, Look, SHARES,
-};
+use super::{cli, decide, judge, last_type, next_turn, report, scan, Limits, Look, SHARES};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 
@@ -228,7 +226,7 @@ fn a_short_last_record_is_read_in_a_few_kilobytes() {
     let p = d.join("agent-big.jsonl");
     let body = format!("{{\"x\":\"{}\"}}\n", "y".repeat(100));
     std::fs::write(&p, format!("{}{{\"type\":\"user\"}}\n", body.repeat(2_000))).unwrap();
-    let (line, read) = last_line(&p).unwrap();
+    let (line, read) = l7r_os::transcript::last_line(&p).unwrap();
     assert_eq!(line, b"{\"type\":\"user\"}");
     assert!(read <= 4_096, "read {read} bytes");
 }

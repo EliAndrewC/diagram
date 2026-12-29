@@ -17,6 +17,7 @@ pub mod made;
 pub mod objects;
 pub mod os_lock;
 pub mod plan_text;
+pub mod proc_table;
 pub mod ref_tips;
 pub mod session;
 pub mod sha1;

@@ -270,6 +270,18 @@
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered, RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
     },
     {
+      "file": "rust/maps/guards/src/guards/check_bundle_hooks.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/check_bundle_hooks.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/check_bundle_hooks.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
+    },
+    {
       "file": "scripts/gates/entry-gate.sh",
       "citation": "# PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
     },

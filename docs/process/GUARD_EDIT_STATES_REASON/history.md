@@ -169,3 +169,10 @@
   itself, and few of the refusals are theirs.
 - **Reopens**: a recipe written by a builder's shell that did harm before its hand-in; or a Makefile changed on `develop` by a commit with no reason.
 - **Measurements**: `docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2541-shell-refusals/results.md`.
+
+## 2026-12-29: a project's own guards are guard files (532 T63, F532.T63)
+
+- **Weighed**: a first attempt. The guards of the map project are to stand in `rust/maps/guards`, outside `rust/guard/`, and its links lead to guard files already.
+- **Taken**: `files_held`: the sources and the manifest of the package that `names.toml` gives as `guards`, its tests free, as for the tools' own.
+- **Rejected**: its path in the code: the tools hold no name of the project they work on.
+- **Reopens**: a project whose guards stand in more than one folder.

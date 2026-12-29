@@ -67,3 +67,21 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
     assert!(source("/rust/guard/src/guards/a.rs"));
     assert!(!source("/Makefile"));
 }
+
+// Asserts GUARD_EDIT_STATES_REASON.files_held.
+// Catches the project's own guards edited with no reason stated, whichever folder its names give for them.
+#[test]
+fn the_projects_own_guards_are_held_as_the_tools_are() {
+    let own = l7r_project::here().folder("guards").unwrap();
+    assert!(places().contains(&own));
+    for (rest, held) in [
+        ("src/guards/a.rs", true),
+        ("Cargo.toml", true),
+        ("src/tests.rs", false),
+        ("CLAUDE.md", false),
+    ] {
+        assert_eq!(named(&format!("/{own}/{rest}")), held, "{rest}");
+    }
+    assert!(!named(&format!("/x{own}/src/a.rs")));
+    assert!(!named(&format!("/{own}-more/src/a.rs")));
+}

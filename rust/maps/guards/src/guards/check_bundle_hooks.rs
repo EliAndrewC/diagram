@@ -1,0 +1,1 @@
+../../../../guard/tree_rules/src/guards/check_bundle_hooks.rs

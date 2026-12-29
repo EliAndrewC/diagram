@@ -1,4 +1,8 @@
 # The guards this project hands over, `<event> = "<program and its words>"` (F532.T21): the hook event a program is asked at (`PreToolUse`,
 # `Stop`), with `-<what>` behind it where an event has more than one. Each is started with the hook's input and answers by the hook
-# protocol; `rust/guard/shared/hooks/src/guards/listed_hooks.rs` asks them and says what each exit means. None is listed yet: this project's own guards
-# are still built into `l7r-guard`, till they stand in a program under `rust/maps/`.
+# protocol; `rust/guard/shared/hooks/src/guards/listed_hooks.rs` asks them and says what each exit means.
+#
+# `rust/maps/guards/` holds this project's guards. THEY ARE STILL BUILT INTO `l7r-guard` TOO, WHICH JUDGES WITH THEM: a line here is what has
+# develop's tools build the program and keep it, so it is listed first at an event that none of them judges (F532.T63). Once it is kept,
+# they leave `l7r-guard`, and this line becomes one for `PreToolUse` and one for `Stop`.
+SubagentStart = "scripts/gates/l7r-gate.sh project rust/maps/guards judge"

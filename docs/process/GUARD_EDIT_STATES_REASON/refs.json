@@ -233,6 +233,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
       "name": ".settings/switches.toml"
     },
     {
@@ -270,6 +274,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "rust/maps/guards"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -414,6 +422,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "522 T22"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "532 T63"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history/01.md",

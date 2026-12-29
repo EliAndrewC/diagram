@@ -110,6 +110,16 @@ pub struct Reply {
 // over a printed text, which they carry. A printed text beside a notice or a rewrite is said with them, first among the notices.
 // A write kept for the call's passing is applied only where nothing refused or held the call.
 pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
+    let (reply, on_pass) = judged(event, guards);
+    for write in on_pass {
+        (write.apply)(&write.with);
+    }
+    reply
+}
+
+// [`run`] with what the guards would write now that the call has passed handed back and not written; nothing of a call they refused or
+// held. For a program whose caller has guards of its own still to ask.
+pub fn judged(event: &mut Event, guards: &[Guard]) -> (Reply, Vec<OnPass>) {
     let (mut refusals, mut notices, mut held, mut printed) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let mut shown: Vec<String> = Vec::new();
@@ -162,35 +172,35 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     let tool = event.input["tool_name"].as_str().unwrap_or_default();
     timing::record((&event.name, tool), &session, &timings);
     if !refusals.is_empty() {
-        return Reply {
+        let reply = Reply {
             stdout: String::new(),
             stderr: refusals.join("\n\n"),
             code: 2,
         };
+        return (reply, Vec::new());
     }
     // A stop-block is answered before the printed text and carries it after its reasons: were the text the reply, the block of
     // another guard at the same Stop would be dropped unsaid.
     if !held.is_empty() {
         held.extend(printed);
-        return Reply {
+        let reply = Reply {
             stdout: json!({"decision": "block", "reason": held.join("\n\n")}).to_string(),
             stderr: String::new(),
             code: 0,
         };
-    }
-    for write in on_pass {
-        (write.apply)(&write.with);
+        return (reply, Vec::new());
     }
     // A printed text alone is the reply as it is: the plain text of a hand-run mode, or of a prompt. Beside another guard's
     // notice or rewrite it goes first among the notices, in the one `additionalContext`, since as the reply it would drop them
     // unsaid. So too at a Stop, where the plain text reaches no model and a notice keeps the turn going for the model to read it.
     // A line for the screen makes the reply JSON as well.
     if !printed.is_empty() && notices.is_empty() && !rewritten && shown.is_empty() {
-        return Reply {
+        let reply = Reply {
             stdout: printed.join("\n"),
             stderr: String::new(),
             code: 0,
         };
+        return (reply, on_pass);
     }
     printed.append(&mut notices);
     let notices = printed;
@@ -205,11 +215,12 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
         );
     }
     if out.is_empty() && shown.is_empty() {
-        return Reply {
+        let reply = Reply {
             stdout: String::new(),
             stderr: String::new(),
             code: 0,
         };
+        return (reply, on_pass);
     }
     let mut reply = json!({});
     if !shown.is_empty() {
@@ -219,11 +230,12 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
         out.insert("hookEventName".to_owned(), json!(event.name));
         reply["hookSpecificOutput"] = Value::Object(out);
     }
-    Reply {
+    let reply = Reply {
         stdout: reply.to_string(),
         stderr: String::new(),
         code: 0,
-    }
+    };
+    (reply, on_pass)
 }
 
 // Keeps each message a suite renders, so that it can be held to its budget. With `L7R_MESSAGE_CORPUS` set - by

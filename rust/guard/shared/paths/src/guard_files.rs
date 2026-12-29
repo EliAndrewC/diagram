@@ -41,7 +41,20 @@ static GUARD_TEST: Lazy = Lazy::new(
 // `scripts/hooks/l7r-kept.sh`, `scripts/hooks/l7r-hook`.
 #[must_use]
 pub fn source(file: &str) -> bool {
-    GUARD_SOURCE.is_match(file) && !GUARD_TEST.is_match(file)
+    (GUARD_SOURCE.is_match(file) || projects_own(file)) && !GUARD_TEST.is_match(file)
+}
+
+// The folder of the project's own guards, which its names give.
+fn own_folder() -> Option<&'static str> {
+    l7r_project::here().folder("guards")
+}
+
+// Whether `file` is a source or the manifest of the project's own guards, as [`GUARD_SOURCE`] has it of the tools'.
+fn projects_own(file: &str) -> bool {
+    let within = own_folder().and_then(|own| file.split_once(own));
+    within.is_some_and(|(above, rest)| {
+        above.ends_with('/') && (rest.starts_with("/src/") || rest == "/Cargo.toml")
+    })
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.files_held
@@ -73,12 +86,13 @@ const PLACES: &[&str] = &[
     l7r_text::settings_dir::NEW,
 ];
 
-// [`PLACES`], and last the project's table of time budgets, which its settings name.
+// [`PLACES`], and last the project's own guards and its table of time budgets, which its settings name.
 #[must_use]
 pub fn places() -> &'static [&'static str] {
     static ALL: LazyLock<Vec<&str>> = LazyLock::new(|| {
         let budgets = l7r_project::here().file("budget-table");
-        PLACES.iter().copied().chain(budgets).collect()
+        let own = own_folder().into_iter().chain(budgets);
+        PLACES.iter().copied().chain(own).collect()
     });
     &ALL
 }

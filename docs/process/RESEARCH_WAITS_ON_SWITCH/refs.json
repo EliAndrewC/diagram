@@ -79,6 +79,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.waiter_asked"
     },
     {
@@ -96,6 +100,38 @@
     {
       "file": "rust/maps/checks/src/switches.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/research_switch_hooks.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.coordinator_record"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/research_switch_hooks.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/research_switch_hooks.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/research_switch_hooks.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/research_switch_hooks.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/research_switch_hooks.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/research_switch_hooks.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.waiter_asked"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/research_switch_hooks.rs",
+      "citation": "// PROCESS: `RESEARCH_WAITS_ON_SWITCH`"
     },
     {
       "file": "scripts/make/switches.mk",

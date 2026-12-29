@@ -74,6 +74,10 @@
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
+      "file": "rust/maps/guards/src/guards/pair_hooks.rs",
+      "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour"
+    },
+    {
       "file": "scripts/make/switches.mk",
       "citation": "# PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends"
     },

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::filter::{rel_to, Filter, FindTest, RgGlob, Root, Style};
 use super::{Search, Tool};
-use crate::guards::finished_run_hooks::runs::realpath;
+use l7r_tree_walk::tree::realpath;
 // A tool's words parsed: (flag, value) in order, and the positional words. `short` lists the short flags that take a value,
 // `long` the long ones.
 pub(super) fn options(

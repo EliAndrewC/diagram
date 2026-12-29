@@ -1,11 +1,10 @@
-// The decider over a real checkout. `tests/hooks/test-phase-source-hooks.sh` runs the guard as a hook.
+// The decider over a checkout, its git in memory. `tests/hooks/test-phase-source-hooks.sh` runs the guard as a hook.
 
 use serde_json::{json, Value};
 
 use super::{any_match, decide, judge, parent_of, stamp};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
-use l7r_os::tool::ask;
 
 const OLD: &str = "map-data/old/stage.py";
 
@@ -17,7 +16,7 @@ fn world(tag: &str, allow: &Value) -> l7r_os::tempdir::Held<String> {
     std::fs::create_dir_all(d.join("map-data/new")).unwrap();
     std::fs::create_dir_all(d.join("specs/open/features/444-x")).unwrap();
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
-    assert!(ask(std::path::Path::new("/"), "git", &["init", "-q", &at], "").ok());
+    assert!(l7r_os::testkit::git::run(&at, &["init", "-q"]).ok());
     std::fs::write(format!("{at}/{OLD}"), "x\n").unwrap();
     std::fs::write(format!("{at}/map-data/new/fresh.py"), "x\n").unwrap();
     l7r_os::testkit::tasks::put(
@@ -160,8 +159,8 @@ fn nothing_held_or_nowhere_to_look_passes() {
     )
     .is_empty());
     assert!(
-        any_match(&format!("/no/such {at}/.git/HEAD"))
-            && any_match(&format!("{at}/*/HEAD"))
+        any_match(&format!("/no/such {at}/.git/phase-sources.json"))
+            && any_match(&format!("{at}/*/phase-sources.json"))
             && !any_match(&format!("{at}/*/nothing"))
             && !any_match("/no/such/*/x")
     );
@@ -579,7 +578,7 @@ fn parked_world(tag: &str) -> l7r_os::tempdir::Held<(String, String)> {
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     std::fs::create_dir_all(format!("{at}/rust/parked/src")).unwrap();
     std::fs::create_dir_all(format!("{at}/rust/phases/src")).unwrap();
-    assert!(ask(std::path::Path::new("/"), "git", &["init", "-q", &at], "").ok());
+    assert!(l7r_os::testkit::git::run(&at, &["init", "-q"]).ok());
     for f in ["homesteads.rs", "track.rs"] {
         std::fs::write(format!("{at}/rust/parked/src/{f}"), "").unwrap();
     }

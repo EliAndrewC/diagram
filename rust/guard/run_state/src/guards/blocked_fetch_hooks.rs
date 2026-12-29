@@ -13,7 +13,6 @@ use fancy_regex::Regex;
 use l7r_text::regex::Lazy;
 use serde_json::Value;
 
-use crate::guards::finished_run_hooks::runs::realpath;
 use l7r_base::cited_url::url_id;
 use l7r_base::listed;
 use l7r_base::state::field;
@@ -25,6 +24,7 @@ use l7r_os::session::Session;
 use l7r_records::attempts;
 use l7r_text::layout::{Layout, Shape};
 use l7r_text::shape::strip_heredocs;
+use l7r_tree_walk::tree::realpath;
 
 pub const GUARD: Guard = Guard {
     name: "blocked-fetch-hooks",
@@ -34,6 +34,7 @@ pub const GUARD: Guard = Guard {
 };
 
 // CONVENTION: how many characters of what was sought an attempt keeps.
+// PROCESS: NONE - how much of a log's line is read back.
 const SOUGHT_CHARS: usize = 300;
 
 fn re(pattern: &str) -> Regex {

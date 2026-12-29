@@ -5,7 +5,7 @@ use std::path::Path;
 
 use fancy_regex::Regex;
 
-use crate::guards::finished_run_hooks::runs::realpath;
+use l7r_tree_walk::tree::realpath;
 // Where a search starts: the checkout-relative path or glob, as written, and whether it descends.
 pub(super) struct Root {
     pub(super) written: String,

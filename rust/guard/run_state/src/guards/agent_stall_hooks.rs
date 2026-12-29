@@ -14,7 +14,6 @@
 
 use std::collections::HashSet;
 use std::fs::File;
-use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
@@ -24,6 +23,7 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
 use l7r_os::log;
 use l7r_os::session::Session;
+use l7r_os::transcript::last_record;
 
 pub const GUARD: Guard = Guard {
     name: "agent-stall-hooks",
@@ -59,46 +59,6 @@ impl Limits {
     fn read() -> Self {
         Self::from_env(&l7r_text::env::opt)
     }
-}
-
-// The first read back from a transcript's end: about two of the median last line, which is 2.1 KB.
-// PROCESS: GUESS - a knob: a short last record in one read, a long one in a few doubling reads.
-const FIRST_STEP: u64 = 4_096;
-// The largest read back from a transcript's end.
-// PROCESS: GUESS - a knob: a long last record in few reads, little memory a read.
-const MAX_STEP: u64 = 65_536;
-
-// A transcript's last JSON record, read back from its end until that line is whole; `None` when unreadable.
-pub(crate) fn last_record(path: &Path) -> Option<Value> {
-    serde_json::from_slice(&last_line(path)?.0).ok()
-}
-
-// A file's last non-empty line and the bytes read from its end to find it: a first step of [`FIRST_STEP`], each later one twice the
-// last, up to [`MAX_STEP`]. The steps start small because a prompt may read hundreds of transcripts, and most end on a short line.
-// PROCESS: AGENT_STALL_REPORTED.moved_alone_read
-fn last_line(path: &Path) -> Option<(Vec<u8>, u64)> {
-    let mut f = File::open(path).ok()?;
-    let mut pos = f.seek(SeekFrom::End(0)).ok()?;
-    let mut buf: Vec<u8> = Vec::new();
-    let trimmed = |b: &[u8]| b.len() - b.iter().rev().take_while(|c| **c == b'\n').count();
-    let mut next = FIRST_STEP;
-    while pos > 0 {
-        let step = next.min(pos);
-        next = (next * 2).min(MAX_STEP);
-        pos -= step;
-        f.seek(SeekFrom::Start(pos)).ok()?;
-        let mut chunk = vec![0; usize::try_from(step).ok()?];
-        f.read_exact(&mut chunk).ok()?;
-        chunk.extend_from_slice(&buf);
-        buf = chunk;
-        if buf[..trimmed(&buf)].contains(&b'\n') {
-            break;
-        }
-    }
-    let read = buf.len() as u64;
-    let body = &buf[..trimmed(&buf)];
-    let line = body.rsplit(|c| *c == b'\n').next()?;
-    Some((line.to_vec(), read))
 }
 
 // The kind of a record that waits for the model's reply, and of a `user` record that no reply is owed to.

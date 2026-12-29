@@ -96,6 +96,18 @@
     {
       "file": "rust/guard/shared/records/src/consulted.rs",
       "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
+      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
+      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
+      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
     }
   ],
   "named_by": [

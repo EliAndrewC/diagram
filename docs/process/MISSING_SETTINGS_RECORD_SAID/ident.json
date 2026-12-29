@@ -51,6 +51,26 @@
     },
     {
       "kind": "looks",
+      "task": "F532.T63",
+      "rule": "guard_unanswered_said",
+      "past_cases": "none on record: no program was listed in guards.toml before this",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: entries of `make guard-log GUARD=listed SINCE=<the day before> FULL=1` with the event failed-open that name rust/maps/guards, those of the first hour after its landing left out; 0 on 2026-12-29, above 5 is a miss, minor while l7r-guard holds the same guards",
+          "no_command": "which program an entry names, and when its first build ended, is settled by reading them"
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: subagents' starts refused by the program, in the same target's output; 0 on 2026-12-29, above 0 is a miss, minor",
+          "no_command": "an entry's event is read in its text"
+        },
+        "used": {
+          "by_hand": "the look's reader: whether ~/.cache/l7r-tools/side/l7r-maps-guards/l7r-maps-guards stands and runs, 1 or 0; 0 on 2026-12-29, still 0 an hour after the landing is a miss, minor",
+          "no_command": "a make target for one file's presence would be longer than the change"
+        }
+      }
+    },
+    {
+      "kind": "looks",
       "task": "F532.T62",
       "rule": "guard_unanswered_said",
       "past_cases": "none on record: no guard was listed when this was built",

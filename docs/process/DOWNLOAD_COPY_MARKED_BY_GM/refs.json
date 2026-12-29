@@ -46,6 +46,10 @@
       "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {
+      "file": "rust/maps/guards/src/guards/download_copy_hooks.rs",
+      "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
+    },
+    {
       "file": "scripts/make/sources.mk",
       "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links"
     },

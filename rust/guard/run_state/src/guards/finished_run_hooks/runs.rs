@@ -10,8 +10,9 @@ use fancy_regex::{Captures, Regex};
 use l7r_text::regex::Lazy;
 
 use crate::guards::stall_watchdog_hooks::pass::make_targets;
+use l7r_os::proc_table;
 use l7r_os::tool::ask;
-pub(crate) use l7r_tree_walk::tree::realpath;
+pub(crate) use l7r_tree_walk::tree::{owner, realpath};
 
 static LOOP: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(r"(?m:^)(?>.*?\b(until|while)\b).*\bgrep\b")
@@ -74,15 +75,6 @@ const SCRIPT_BYTES: u64 = 256 * 1024;
 // Whether a command line, or a script's text, is a waiter: a loop that sleeps on a grep, the shape [`Procs::loops`] counts.
 fn waits(text: &str) -> bool {
     text.contains("sleep") && LOOP.is_match(text).unwrap_or(false)
-}
-
-// The working tree a path belongs to: its nearest enclosing `.git`, so a clone nested under the main checkout is its own.
-// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`
-pub(crate) fn owner(path: &Path) -> Option<PathBuf> {
-    let real = realpath(path);
-    real.ancestors()
-        .find(|d| d.join(".git").exists())
-        .map(Path::to_path_buf)
 }
 
 // The runs a Stop is held for, by target, and the one list of them: the gate, what runs the gate, and the tests and checks a session
@@ -186,28 +178,17 @@ pub struct Procs {
 impl Procs {
     #[must_use]
     pub fn pids(&self) -> Vec<u32> {
-        let mut out: Vec<u32> = std::fs::read_dir(&self.root)
-            .map(|d| {
-                d.filter_map(Result::ok)
-                    .filter_map(|e| e.file_name().to_string_lossy().parse().ok())
-                    .collect()
-            })
-            .unwrap_or_default();
-        out.sort_unstable();
-        out
+        proc_table::pids(&self.root)
     }
 
     #[must_use]
     pub fn read(&self, pid: u32, name: &str) -> String {
-        std::fs::read(self.root.join(pid.to_string()).join(name)).map_or_else(
-            |_| String::new(),
-            |b| String::from_utf8_lossy(&b).into_owned(),
-        )
+        proc_table::read(&self.root, pid, name)
     }
 
     #[must_use]
     pub fn link(&self, pid: u32, name: &str) -> Option<PathBuf> {
-        std::fs::read_link(self.root.join(pid.to_string()).join(name)).ok()
+        proc_table::link(&self.root, pid, name)
     }
 
     fn comm(&self, pid: u32) -> String {

@@ -98,6 +98,14 @@
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads"
     },
     {
+      "file": "rust/maps/guards/src/guards/pair_hooks.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.gate_as_typed"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/pair_hooks.rs",
+      "citation": "// PROCESS: `REVIEW_ON_GREEN_GATE`"
+    },
+    {
       "file": "rust/maps/reviews/src/reviews/prereq.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.figures_recorded"
     },

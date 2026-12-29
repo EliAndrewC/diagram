@@ -38,6 +38,10 @@
       "citation": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused"
     },
     {
+      "file": "rust/maps/guards/src/guards/pair_hooks.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused"
+    },
+    {
       "file": "rust/maps/reviews/src/reviews/glyph.rs",
       "citation": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together"
     },

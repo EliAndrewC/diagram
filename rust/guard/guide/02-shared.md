@@ -23,7 +23,8 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `shape` (heredoc and quote stripping), |
 |  | `escape` (the tokens' two-word reasons), `guard_files` (in `shared/paths/` since 519 T28: the guard-file list by name, which `guard_file_hooks` and the gate's `make builder-done` read, 467 T23), |
 |  | `session` (the facts read once a process - the mirror, the clone, the transcript, the GM's messages - each read counted), |
-|  | `transcript` (`gm_messages`), |
+|  | `transcript` (`gm_messages`; `last_record`, its last record read back from the end), |
+|  | `proc_table` (F532.T63): the process table's pids, files and links, at `/proc` or a test's stand-in, |
 |  | `transcript::backward` (477 T288): a transcript's lines read from its end until the reader has its answer - pair-hooks' last turn, `set_down_hooks::last_words`' one agent's last word for finished-run's Stop - never the whole 765 MB one, |
 |  | `transcript::grown` (477 T373): a transcript's facts folded in order and kept in its session's directory, each later reading folding only the bytes appended - the pool-idle Stop's newest launches and every agent's last word, once 347M and 223M a Stop |
 |  | `set_down_hooks::last_words` (477 T299): both readings of an agent's last word, from the end and in order, take each id's latest word by its record's own time and skip a queue's bookkeeping, so a notice delivered after a resume ends nothing the resume started, |

@@ -959,7 +959,7 @@ fn place(
 }
 
 mod head;
-pub use head::{command_head, realpath, HEAD_WRAPPERS};
+pub use head::{command_head, owner, realpath, HEAD_WRAPPERS};
 pub use options::operands;
 pub use reach::{reach, Reach};
 

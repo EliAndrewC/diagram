@@ -5,6 +5,8 @@
 # The project's data, and the name git knows it by in a revision made before 2026-12-25 (feature 503, FR-011).
 data = "map-data"
 data-before = "l7r/diagram"
+# The package of this project's own guards (`guards.toml`): its sources are guard files, whose edits state a reason.
+guards = "rust/maps/guards"
 
 [files]
 # The one sheet that every session and tree shares, in the folder the trees stand in: which session searches for which claim.

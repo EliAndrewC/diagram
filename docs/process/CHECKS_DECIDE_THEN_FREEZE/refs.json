@@ -178,6 +178,22 @@
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
     },
     {
+      "file": "rust/maps/guards/src/guards/check_bundle_hooks.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/record_edit_hooks.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/record_edit_hooks.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/record_edit_hooks.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
+    },
+    {
       "file": "scripts/make/tasks.mk",
       "citation": "# PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
     }

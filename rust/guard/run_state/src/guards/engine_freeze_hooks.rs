@@ -23,14 +23,14 @@ use std::time::SystemTime;
 
 use serde_json::{json, Value};
 
-use crate::guards::agent_stall_hooks::last_record;
-use crate::guards::finished_run_hooks::runs::{owner, realpath, Procs};
 use crate::guards::pair_hooks::REVIEW_AGENTS;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::ask_gate;
+use l7r_os::transcript::last_record;
+use l7r_os::{log, proc_table};
+use l7r_tree_walk::tree::{owner, realpath};
 
 pub const GUARD: Guard = Guard {
     name: "engine-freeze-hooks",
@@ -56,7 +56,8 @@ const ROLLS: &[([&str; 2], &str)] = &[
 
 // What one decision reads.
 pub(crate) struct Ctx {
-    pub procs: Procs,
+    // the process table, `/proc`
+    pub procs: PathBuf,
     pub stale: u64,
     pub tree: PathBuf,
 }
@@ -66,10 +67,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         event,
         session,
         &Ctx {
-            procs: Procs {
-                root: PathBuf::from("/proc"),
-                mine: std::process::id(),
-            },
+            procs: PathBuf::from("/proc"),
             // `l7r_text::env`, where a test sets its own
             stale: l7r_text::env::opt("AGENT_STALE_S")
                 .and_then(|v| v.parse().ok())
@@ -104,14 +102,13 @@ fn roll_kind(cmdline: &str) -> Option<&'static str> {
 
 // The gate, cohort and work-budget rolls whose working directory is in the clone.
 // PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree
-pub(crate) fn live_rolls(procs: &Procs, root: &Path) -> Vec<String> {
+pub(crate) fn live_rolls(procs: &Path, root: &Path) -> Vec<String> {
     let real = realpath(root);
-    procs
-        .pids()
+    proc_table::pids(procs)
         .into_iter()
         .filter_map(|p| {
-            let kind = roll_kind(&procs.read(p, "cmdline"))?;
-            let dir = procs.link(p, "cwd")?;
+            let kind = roll_kind(&proc_table::read(procs, p, "cmdline"))?;
+            let dir = proc_table::link(procs, p, "cwd")?;
             (owner(&dir)? == real).then(|| format!("{p} {kind} rolling"))
         })
         .collect()

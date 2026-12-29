@@ -372,11 +372,14 @@ fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answ
     }
     // the cascade counts it only where every guard lets it through
     vec![Answer::OnPass(OnPass {
-        apply: |input| {
-            handle::handle("passed", input, None);
-        },
+        apply: passed,
         with: event.input.clone(),
     })]
+}
+
+// The dispatch `input` counted, once every guard has let it through.
+pub fn passed(input: &Value) {
+    handle::handle("passed", input, None);
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
