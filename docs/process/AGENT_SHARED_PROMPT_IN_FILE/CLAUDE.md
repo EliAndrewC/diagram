@@ -4,7 +4,9 @@ What agents' launches share stands first, in the agent file or system prompt; a 
   system prompt, and what is particular to it (its tree, its task, the date) last.
 - `cache_kept_as_needed`: an agent that the lane's runner starts, a builder among them, keeps its prompt cache 5 minutes; a tier-cycle,
   which waits long between calls, an hour. The runner sets it at the launch; a page session and the coordinator keep theirs an hour too. A
-  builder goes back to an hour where its gaps grow (`history.md`, "Builders at 5 minutes"). No escape.
+  builder goes back to an hour where its gaps grow (`history.md`, "Builders at 5 minutes"). `builder-confine` cuts a runner-started
+  builder's call that waits on a run to what its message has left of 240 s, so its next turn finds the cache; a run of the builder's
+  own, which a cut would lose, it refuses where the call says it waits past that (`BUILDER_CONFINE_OK`). No other escape.
 - `first_of_a_wave_alone`: of several launches of one agent and model that a program or a script starts at once, the first goes alone and the
   rest once it has begun to answer, by its transcript and not by a fixed wait; none waits where the opening is in the cache already. No
   escape. `model-trial` does it by itself, giving up after 60 seconds (`HELD`, a GUESS); a workflow staggers its own launches.

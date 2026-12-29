@@ -1,7 +1,7 @@
 // PROCESS: CHECK_OUTLIVES_ITS_CALL.long_make_foreground
 //
 // A BUILDER'S LONG MAKE RUNS IN THE FOREGROUND: a builder's Bash call with `run_in_background` that runs one of [`LONG`] is REWRITTEN to
-// the same call in the foreground, with the longest `timeout` Claude Code allows, and a notice tells the builder how to wait for it.
+// the same call in the foreground, with the longest `timeout` Claude Code allows (a runner-started builder's wait: `wait.rs`'s), and a notice tells the builder how to wait for it.
 //
 // Claude Code stops a background Bash call at 10 minutes in a headless run, and the run is lost, however near its end. It moves a
 // foreground call to the background at 180 s and stops it 10 minutes after the move, so that call is cut off too. A check of
@@ -43,11 +43,11 @@ pub(crate) fn long(input: &Value) -> Option<String> {
         .find(|t| LONG.contains(&t.as_str()))
 }
 
-// The call `input` in the foreground, and what the builder is told of `target`.
-pub(crate) fn rewrite(input: &Value, target: &str) -> Vec<Answer> {
+// The call `input` in the foreground with a `timeout` of `ms`, and what the builder is told of `target`.
+pub(crate) fn rewrite(input: &Value, target: &str, ms: u64) -> Vec<Answer> {
     let mut ti = input.clone();
     ti["run_in_background"] = Value::Bool(false);
-    ti["timeout"] = Value::from(TIMEOUT_MS);
+    ti["timeout"] = Value::from(ms);
     let wait = if SLOW.contains(&target) {
         format!("Wait for it with `timeout 170 make {target} <the same arguments>`, repeated until it ends: each call joins the one run and starts no new one.")
     } else {
@@ -59,7 +59,7 @@ pub(crate) fn rewrite(input: &Value, target: &str) -> Vec<Answer> {
     vec![
         Answer::Rewrite(ti),
         Answer::Notice(format!(
-            "builder-confine: `make {target}` runs in the foreground (run_in_background dropped, timeout {TIMEOUT_MS} ms). {wait}"
+            "builder-confine: `make {target}` runs in the foreground (run_in_background dropped, timeout {ms} ms). {wait}"
         )),
     ]
 }

@@ -823,3 +823,91 @@ mod light;
 mod sleep;
 mod trial;
 mod whole;
+
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed.
+// Catches: a runner-started builder's wait given past its five-minute cache, alone or second in one message; another caller's cut.
+#[test]
+fn a_runner_started_builder_s_wait_ends_before_its_cache_does() {
+    let w = world("wait", &["T06"], "");
+    let brief = format!(
+        "BUILDER-BRIEF 470 T06 KIND=fix JOBS=1 TREE={}\nSTOP POINT (fix)",
+        w.tree.display()
+    );
+    let call = |message: &str, id: &str, ago: f64| {
+        #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let at = l7r_os::iso::utc((l7r_os::iso::now() - ago) as u64);
+        json!({"type": "assistant", "timestamp": at,
+            "message": {"id": message, "content": [{"type": "tool_use", "id": id}]}})
+    };
+    let rows = [
+        json!({"type": "user", "message": {"role": "user", "content": brief}}),
+        call("m1", "a", 2.0),
+        call("m2", "b", 170.0),
+        call("m2", "c", 169.0),
+        call("m3", "d", 500.0),
+        call("m3", "e", 1.0),
+    ];
+    let rows: String = rows.iter().map(|r| r.to_string() + "\n").collect();
+    put(&w.base.join("s.jsonl"), &rows);
+    let ask = |id: &str, input: Value| {
+        l7r_os::log::quiet();
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_name": "Bash", "tool_input": input, "cwd": w.tree, "tool_use_id": id,
+                "session_id": "9dc7a22a", "transcript_path": w.base.join("s.jsonl")}),
+        };
+        judge(&e, &Session::from_input(&e.input), &w.open(), "/home/x")
+    };
+    let given = |a: &[Answer]| {
+        a.iter().find_map(|x| match x {
+            Answer::Rewrite(ti) => ti["timeout"].as_u64(),
+            _ => None,
+        })
+    };
+    let check = |timeout: u64| json!({"command": "timeout 170 make builder-checks CRATE=x", "timeout": timeout});
+    let _runner = l7r_lane_facts::agent::testkit::hook(true);
+    // one call given 590 s is cut to 240; an id the transcript does not hold yet likewise
+    assert_eq!(given(&ask("zz", check(590_000))), Some(240_000));
+    // within the 240 s nothing is changed, the default timeout among it
+    assert!(ask("a", check(200_000)).is_empty());
+    assert!(ask("zz", json!({"command": "make wait-reply FORM=x"})).is_empty());
+    // the second wait of a message has what the first left of the 240 s
+    let second = given(&ask("c", check(200_000))).expect("cut");
+    assert!((60_000..=70_000).contains(&second), "{second}");
+    // and never under the floor
+    let late = json!({"command": "timeout 170 tail --pid=4 -f /dev/null"});
+    assert_eq!(given(&ask("e", late)), Some(30_000));
+    // a call that waits on nothing, `lint-fix`, which its cut would lose, and a background call are left alone
+    for cmd in [
+        "ls",
+        "make lint-fix",
+        "make lint-fix && make builder-checks",
+    ] {
+        assert!(ask("zz", json!({"command": cmd, "timeout": 590_000})).is_empty());
+    }
+    let aside = json!({"command": "tail --pid=4 -f /dev/null", "run_in_background": true, "timeout": 590_000});
+    assert!(ask("zz", aside).is_empty());
+    // a run of the builder's own, which a cut would lose, is refused: it says it waits past the limit, or its message has waited
+    let own = |cmd: &str, ms: u64| json!({"command": cmd, "timeout": ms});
+    let long = ask("zz", own("timeout 590 bash /tmp/run.sh", 600_000));
+    let held = refusal(&long).is_some_and(|t| t.contains("600 s after"));
+    assert!(held, "{long:?}");
+    assert!(refusal(&ask("c", own("bash /tmp/run.sh", 178_000))).is_some());
+    for quiet in [
+        own("git status", 600_000),
+        own("timeout 170 bash /tmp/run.sh", 178_000),
+    ] {
+        assert!(ask("zz", quiet).is_empty());
+    }
+    assert!(ask("c", json!({"command": "git status"})).is_empty());
+    let why = "timeout 590 bash /tmp/run.sh # BUILDER_CONFINE_OK=\"a trial that must hold\"";
+    assert!(ask("zz", own(why, 600_000)).is_empty());
+    let bare = own("timeout 590 bash /tmp/run.sh # BUILDER_CONFINE_OK", 600_000);
+    assert!(refusal(&ask("zz", bare)).is_some());
+    // a background long make moves to the foreground with the cut timeout, `lint-fix` with the longest
+    let moved = |t: &str| json!({"command": format!("make {t}"), "run_in_background": true});
+    assert_eq!(given(&ask("zz", moved("builder-checks"))), Some(240_000));
+    assert_eq!(given(&ask("zz", moved("lint-fix"))), Some(600_000));
+    // a subagent's call is not the runner's
+    assert!(w.ask("a1", "Bash", &check(590_000), &w.tree).is_empty());
+}

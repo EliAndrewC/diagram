@@ -39,6 +39,7 @@
 // What else is asked of a builder's call, each in its own file:
 // - `plan.rs`: it reads its plan by `make plan-section`, the escape `PLAN_READ_OK`.
 // - `sleep.rs`: it waits on its plan review by the reply and not by a sleep, the escape `REVIEW_SLEEP_OK`.
+// - `wait.rs`: a runner-started builder's wait ends before its prompt cache does.
 // - `whole.rs`: its reads of files together stay under the knob `builder-read-bar`, the escape `WHOLE_READ_OK`.
 // - `trial.rs`: a speed-up's timed trials, and any task's replays over past cases, take 10 minutes in all, the escape `TRIAL_OK`.
 // - `light.rs`: in a light tree (`light<N>`) it runs nothing that compiles.
@@ -75,6 +76,7 @@ mod plan;
 mod sleep;
 mod stray;
 mod trial;
+mod wait;
 mod whole;
 
 // The escape's token, in a Bash command or opening a line of the brief.
@@ -322,21 +324,66 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
             return refused;
         }
     }
-    // a call the confinement lets through, a builder's long make in the background, runs in the foreground
-    match background::long(input).filter(|_| said.is_empty() && event.tool() == "Bash") {
-        Some(target) if builder(&event.input).is_some() => {
-            log::fire(
-                "builder-confine",
-                "rewrote",
-                &target,
-                "background-make",
-                &event.input,
-                session,
-            );
-            background::rewrite(input, &target)
-        }
-        _ => said,
+    if !said.is_empty() || event.tool() != "Bash" {
+        return said;
     }
+    // a call the confinement lets through, a builder's long make in the background, runs in the foreground
+    let long = background::long(input).filter(|_| builder(&event.input).is_some());
+    // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed
+    // a runner-started builder's wait, one the move to the foreground makes among them, ends before its prompt cache does
+    let waited = match &long {
+        Some(t) if t == "lint-fix" => None,
+        _ => held_wait(event, input, long.is_some()),
+    };
+    if let Some(wait::Held::Refused(ends)) = waited {
+        let rules = ["long-wait-ok", "BUILDER_CONFINE_OK-no-reason", "long-wait"];
+        let call = (field(input, "command"), TOKEN);
+        return unless_escaped(event, session, call, rules, wait::refusal(ends)).unwrap_or(said);
+    }
+    let cut = match waited {
+        Some(wait::Held::Cut(ms)) => Some(ms),
+        _ => None,
+    };
+    match (long, cut) {
+        (Some(target), _) => {
+            fired(event, session, &target, "background-make");
+            background::rewrite(input, &target, cut.unwrap_or(background::TIMEOUT_MS))
+        }
+        (None, Some(ms)) => {
+            fired(event, session, &ms.to_string(), "wait-cut");
+            wait::rewrite(input, ms)
+        }
+        (None, None) => said,
+    }
+}
+
+// The rewrite of rule `rule`, recorded.
+fn fired(event: &Event, session: &Session, what: &str, rule: &str) {
+    log::fire(
+        "builder-confine",
+        "rewrote",
+        what,
+        rule,
+        &event.input,
+        session,
+    );
+}
+
+// What a runner-started builder's call gets for its wait (`wait.rs`); `moved`: it is about to run in the foreground.
+fn held_wait(event: &Event, input: &Value, moved: bool) -> Option<wait::Held> {
+    if !field(&event.input, "agent_id").is_empty()
+        || !l7r_lane_facts::agent::headless_here()
+        || (!moved && input.get("run_in_background") == Some(&Value::Bool(true)))
+    {
+        return None;
+    }
+    let mut call = input.clone();
+    if moved {
+        call["timeout"] = Value::from(background::TIMEOUT_MS);
+    }
+    let b = builder(&event.input)?;
+    let id = field(&event.input, "tool_use_id");
+    wait::held(&call, id, &b.own, l7r_os::iso::now())
 }
 
 // The refusal of a light builder's call `cmd` that builds; None passes it.
@@ -406,7 +453,7 @@ fn unless_escaped(
     };
     match escape_or_refuse(cmd, token) {
         Escape::Escaped(why) => {
-            // ESCAPE RECORDED HERE: REVIEW_SLEEP_OK, TRIAL_OK
+            // ESCAPE RECORDED HERE: REVIEW_SLEEP_OK, TRIAL_OK, BUILDER_CONFINE_OK
             record("escaped", &why, passed);
             None
         }

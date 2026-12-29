@@ -76,7 +76,8 @@ and HAND IN lines say in place of the plan section, `make decide` and the plan r
   `crate-checks`, `rust-test`, `decide`, `plan-delta` (497 T64: the last two build the tree's gate first) and `guard-messages SUITE=` as `timeout 170 make ...`
   and, while it prints `its check goes on`, the same command again: the check runs on without its call (489 T68), each call follows the one run from its first line, and none is moved or cut. Write your
   plan section between two asks: `specs/`, `docs/` (not `.settings/`), a crate's notes and a crate the check does not build start
-  nothing over - a green is asked once more for what reads them - and any other edit does. THE HAND-IN IS WAITED ON THE SAME WAY (497 T14): `timeout 170 make
+  nothing over - a green is asked once more for what reads them - and any other edit does. ONE WAIT A MESSAGE (S2771): a runner-started
+  builder's cache lasts 5 minutes, so a call that waits is cut to what its message has left of 240 s; ask it again, alone. THE HAND-IN IS WAITED ON THE SAME WAY (497 T14): `timeout 170 make
   builder-done ...`, the very same words (an exported `MSG` too) while it prints `the hand-in goes on`; no edit stops it, so make none
   till it ends, and other words are refused while it runs. Any other make stopped so is lost: wait on it with `timeout 170 tail
   --pid=<pid> -f /dev/null`, repeated until it ends (its pid from `fuser <its output file>`). THE PLAN REVIEW is sent with

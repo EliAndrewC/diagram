@@ -180,3 +180,16 @@
 - **Rejected**: the cold starts as a page of `make`: it reads whole transcripts, so it stays a script run at the looks.
 - **Reopens**: a cold wave of a kind the lane's runner starts, or a workflow whose units each write their opening.
 - **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2676-cold-starts/results.md`.
+
+## A runner-started builder's wait ends before its cache does (2026-12-28, S2771)
+
+- **Weighed**: a first attempt at a builder's waits past five minutes, which the five-minute cache of `cache_kept_as_needed` made costly: 2.63 M
+  tokens written again in 14 turns (S2770). One call given up to 590 s, or several waits sent in one message.
+- **Taken**: `builder-confine` gives a waiting call what its message has left of 240 s; a run that outlives its call is cut to that, and a run of
+  the builder's own, which a cut would lose, is refused where it says it waits past it. `common.md` says one wait a message.
+- **Rejected**: refusing every such call, as the task proposed: a kept run loses nothing by a cut, and a refusal costs the turn the rule saves.
+- **Rejected**: refusing any second waiting call of a message: after a quick first one the second fits.
+- **Rejected**: an hour's cache for builders: 35.4 M against 25.4 M (S2770).
+- **Reopens**: a run lost to a cut, or waits past five minutes by 3 builders in 100.
+- **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-29/s2771-waits/results.md`.
+

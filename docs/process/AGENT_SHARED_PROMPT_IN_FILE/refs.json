@@ -70,6 +70,26 @@
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/wait.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/wait.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/wait.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/wait.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
+    },
+    {
       "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason"
     },
@@ -127,6 +147,8 @@
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/CLAUDE.md",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_SHARED_PROMPT_IN_FILE.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -142,6 +164,7 @@
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/audits/citation-trials/502-T58.md",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-2.md",
@@ -161,11 +184,15 @@
     "rust/gate/crates/pages/src/runner/tests.rs",
     "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
     "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/wait.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
     "rust/maps/agent_sync/src/lib.rs",
     "rust/maps/agent_sync/src/tests.rs",
-    "tests/hooks/test-agent-prefix-hooks.sh"
+    "tests/hooks/test-agent-prefix-hooks.sh",
+    "tests/hooks/test-builder-confine-hooks.sh"
   ],
   "names": [
     {
@@ -234,6 +261,14 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "S2770"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "S2771"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "383 T39"
     },
     {
@@ -278,6 +313,10 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/ttl.py"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "docs/process/question-lists/token-efficiency.md"
     },
     {
@@ -314,6 +353,10 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/wait.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "rust/guard/session/src/guards/agent_prefix_hooks.rs"
     },
     {
@@ -347,6 +390,10 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "S2676"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "S2771"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-04/470-t105-prompt-cache-order/results.md",
@@ -397,6 +444,14 @@
       "name": "S2676"
     },
     {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-29/s2771-waits/results.md",
+      "name": "S2771"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-29/s2771-waits/waits.py",
+      "name": "S2771"
+    },
+    {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
       "name": ".claude/agents"
     },
@@ -429,6 +484,10 @@
     {
       "file": "docs/instructions/builder-brief.md",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/CLAUDE.md",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
@@ -539,6 +598,18 @@
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/wait.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
+    },
+    {
       "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason"
     },
@@ -605,6 +676,10 @@
     {
       "file": "tests/hooks/test-agent-prefix-hooks.sh",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
+    },
+    {
+      "file": "tests/hooks/test-builder-confine-hooks.sh",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
     }
   ]
 }

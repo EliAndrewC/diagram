@@ -16,6 +16,7 @@ Held by `scripts/gates/last-run.sh`, which `last_run_hooks.rs` puts in place of 
   goal, it is refused. Instead: the same words, or the other goal first.
 - `long_make_foreground`: a pool builder's background call of `crate-checks`, `lint-fix`, `builder-checks`, `rust-test` or `builder-done` is
   rewritten to the foreground at 600,000 ms, the longest the harness allows, and told how to wait (`builder_confine_hooks/background.rs`).
+  A runner-started builder's, `lint-fix` apart, gets no more than its wait is cut to (`AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed`).
 - `resumed_builder_told`: the runner's brief of a builder resumed in its held tree names the last check run there since the task took it.
   After a green `builder-checks` or `crate-checks` on unmoved code it says to run none again, and to hand in, or to finish first what the
   last builder left open; after any other green, that `make builder-checks` is still owed.

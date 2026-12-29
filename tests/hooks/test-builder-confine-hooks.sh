@@ -166,6 +166,23 @@ expect_allow a1 Bash "$(b "cd $T && cat big.txt | wc -c")"
 expect_allow "" Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')"
 rm -f "$T/big.txt"
 
+# --- S2771: a runner-started builder's wait is cut to what its message has left of its five-minute cache
+# Asserts AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed.
+cp "$W/s/subagents/agent-a1.jsonl" "$W/s.jsonl"
+lane() {  # lane <command> <timeout>: the call of a runner-started builder, which has a session and no agent
+  OUT=$(jq -nc --arg c "$1" --argjson t "$2" --arg cwd "$C" --arg tp "$W/s.jsonl" \
+    '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:$c,timeout:$t},cwd:$cwd,transcript_path:$tp,session_id:"s2771",tool_use_id:"w1"}' \
+    | L7R_LANE_AGENT=lane-9 "$HOOK" pretool 2>&1)
+  RC=$?
+}
+lane "cd $T && timeout 170 make builder-checks CRATE=rust/guard" 590000
+if [ "$RC" -eq 0 ] && grep -qF '"timeout":240000' <<< "$OUT" && grep -qF 'this wait is cut to 240 s' <<< "$OUT"; then
+  pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the wait cut to 240 s, got rc=$RC: $OUT"; fi
+lane "cd $T && timeout 590 bash /tmp/470-t06-run.sh" 600000
+if [ "$RC" -eq 2 ] && grep -qF 'this call may end 600 s after its message began' <<< "$OUT"; then
+  pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the long wait refused, got rc=$RC: $OUT"; fi
+rm -f "$W/s.jsonl"
+
 # --- 497 T09: a light builder's build is refused, its documents' checks pass; the registry names a light tree for the same brief
 # Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
 jq -nc --arg t "$(dirname "$T")/light1" '{trees:[{tree:$t,feature:"470",tasks:["T06"],since:""}]}' > "$(git -C "$T" rev-parse --path-format=absolute --git-common-dir)/builder-pool.json"

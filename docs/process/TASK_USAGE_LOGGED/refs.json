@@ -108,6 +108,8 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/why.py",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/history.md",

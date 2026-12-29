@@ -73,6 +73,7 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/builder/common.md",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1276-arrival-order-after/results.md",
