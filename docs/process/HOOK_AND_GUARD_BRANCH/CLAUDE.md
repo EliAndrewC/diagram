@@ -14,7 +14,7 @@ The guards and gate tools every call runs, and the scripts that start them, are 
   answers the same input. Where none is kept, or it gives no answer either, the main checkout's copy does, by any kept guard, else the last
   one the tree has. None is compiled for it.
   The crash goes to the guard log as `develop-crashed` and is said on stderr.
-- `over_bound_passes`: a hook's call whose guard would hold more than 500 MB (a GUESS, `MOST` in `rust/guard/src/bounded.rs`) ends by itself
+- `over_bound_passes`: a hook's call whose guard would hold more than 500 MB (a GUESS, `MOST` in `rust/guard/shared/os/src/bounded.rs`) ends by itself
   with exit 97. No other copy is asked: the call goes through unguarded, its reader is told, and the guard log has it as `past-bound`.
 - `failed_build_falls_back`: while `develop`'s last build of the tools stands failed, the last build that passed goes on running.
 - `running_build_named`: once `make running-build TO=<commit>|newest|back` has named a build, that one runs for every project's hooks and

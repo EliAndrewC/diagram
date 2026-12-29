@@ -10,6 +10,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 
 | file | look here when |
 |---|---|
+|  | THE MAP PROJECT'S OWN stand in `rust/maps/guards/src/guards/` (F532.T77), their rows here and in `08-guards-end.md`: `pair_hooks`, `engine_freeze_hooks`, `phase_source_hooks`, `new_file_hooks`, `blocked_fetch_hooks`, `budget_change_hooks`, `archive_first_hooks`, `claims_file_hooks`, `download_copy_hooks`, `record_edit_hooks`, `check_bundle_hooks`, `research_switch_hooks` |
 | `{run_state,command_rules,upkeep,session,builders,questions,tree_rules}/src/guards/`, `src/guards.rs` | the guards, one module each in the family crate it fits (494 T41, 501 T46, 501 T94), named by the leaf (the five whose code the gate's crates call - `conflict_marker_hooks`, `event_log_hooks`, `feature_approval_hooks`, `house_style_hooks`, `set_down_hooks` - in `shared/hooks/src/guards/`, `shared/event_log/src/guards/` (497 T93) and `shared/queue/src/guards/`, named here by a `pub use`, 451 T58): `pair_hooks` (T006) - the gate and its review together, its state (`state.rs`) and its review checks (`review.rs`); |
 |  | `gate_hooks` (T007) - quick beside done in one command becomes doc-checks; it reads no `ONLY=` subset before the gate (a rule told alone, S1334); |
 |  | `measure_hooks` (T008) - the expensive measurement batched; |

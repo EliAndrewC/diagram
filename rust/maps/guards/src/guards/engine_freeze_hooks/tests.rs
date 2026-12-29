@@ -15,27 +15,21 @@ struct World {
     sub: PathBuf,
 }
 
+// Has the tree at `at` the gate's launcher, by which it is known for this project's.
+fn project(at: &Path) {
+    std::fs::create_dir_all(at.join("scripts/gates")).unwrap();
+    std::fs::write(at.join("scripts/gates/l7r-gate.sh"), "").unwrap();
+}
+
 fn world(tag: &str) -> World {
     l7r_os::log::quiet();
     let root = l7r_os::tempdir::TempDir::new(&format!("guard-freeze-{tag}"));
     let clone = root.join("clone");
     let sub = root.join("proj/sess/subagents");
-    for d in [
-        clone.join(".git"),
-        sub.clone(),
-        root.join("proc"),
-        root.join("tree/scripts/gates"),
-    ] {
+    for d in [clone.join(".git"), sub.clone(), root.join("proc")] {
         std::fs::create_dir_all(d).unwrap();
     }
-    std::fs::write(root.join("yes"), "").unwrap();
-    // the gate's `plan engine-edit`: yes while the file `yes` stands
-    let yes = root.join("yes");
-    let script = root.join("tree/scripts/gates/l7r-gate.sh");
-    std::fs::write(&script, "").unwrap();
-    l7r_os::testkit::launcher(&script, move |_| {
-        l7r_os::testkit::says(i32::from(!yes.is_file()), "")
-    });
+    project(&clone);
     World {
         clone: clone.canonicalize().unwrap(),
         sub,
@@ -82,6 +76,7 @@ impl World {
     fn review_tree(&self) -> PathBuf {
         let t = self.root.join("clone-review");
         std::fs::create_dir_all(&t).unwrap();
+        project(&t);
         std::fs::write(t.join(".git"), "gitdir: elsewhere\n").unwrap();
         t.canonicalize().unwrap()
     }
@@ -90,7 +85,6 @@ impl World {
         Ctx {
             procs: self.root.join("proc"),
             stale: 300,
-            tree: self.root.join("tree"),
         }
     }
 
@@ -129,7 +123,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
 #[test]
 fn an_engine_edit_waits_for_a_running_review() {
     let w = world("review");
-    let f = w.clone.join("deep/er/lanes.py");
+    let f = w.clone.join("rust/deep/er/lanes.rs");
     assert!(w.edit(&f).is_empty());
     w.agent("a1", "glyph-check", MID, "");
     let got = w.edit(&f);
@@ -145,7 +139,7 @@ fn an_engine_edit_waits_for_a_running_review() {
 #[test]
 fn a_finished_stopped_or_unrelated_agent_does_not_freeze_it() {
     let w = world("finished");
-    let f = w.clone.join("x.py");
+    let f = w.clone.join("rust/x.rs");
     w.agent("a1", "source-reader", MID, "");
     w.agent(
         "a2",
@@ -173,7 +167,7 @@ fn a_stalled_review_is_named_with_its_ack() {
         .unwrap();
     f.set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(1200))
         .unwrap();
-    let got = w.edit(&w.clone.join("x.py"));
+    let got = w.edit(&w.clone.join("rust/x.rs"));
     assert!(
         refused(&got, "a2 settlement-review stalled 1200s")
             && refused(
@@ -191,7 +185,7 @@ fn a_stalled_review_is_named_with_its_ack() {
 #[test]
 fn a_roll_in_this_clone_freezes_it_and_one_elsewhere_does_not() {
     let w = world("roll");
-    let f = w.clone.join("x.py");
+    let f = w.clone.join("rust/x.rs");
     std::fs::create_dir_all(w.root.join("other/.git")).unwrap();
     w.roll(500, COHORT, &w.root.join("other"));
     assert!(w.edit(&f).is_empty());
@@ -259,9 +253,7 @@ fn every_roll_is_known_by_the_program_that_runs_it() {
 fn what_is_not_the_guards_business_passes() {
     let w = world("pass");
     w.agent("a1", "glyph-check", MID, "");
-    std::fs::remove_file(w.root.join("yes")).unwrap();
     assert!(w.edit(&w.clone.join("doc.md")).is_empty());
-    std::fs::write(w.root.join("yes"), "").unwrap();
     assert!(w.edit(Path::new("/tmp/outside-any-tree/x.py")).is_empty());
     let run = |input: serde_json::Value| {
         let s = Session::from_input(&input);
@@ -303,7 +295,7 @@ fn a_review_reading_its_own_tree_holds_that_tree_alone() {
         && refused(&got, "  running: b1 building-review live");
     assert!(held, "the tree the review reads is held: {got:?}");
     w.agent("b2", "glyph-check", MID, "");
-    let got = w.edit(&w.clone.join("x.rs"));
+    let got = w.edit(&w.clone.join("rust/x.rs"));
     let held = refused(&got, "  running: b2 glyph-check live") && !refused(&got, "b1");
     assert!(held, "a review naming no tree holds the clone: {got:?}");
 }
@@ -315,7 +307,7 @@ fn a_roll_in_the_clone_still_freezes_it_under_a_tree_reading_review() {
     let rt = w.review_tree();
     w.reviewing("b1", "building-review", &rt);
     w.roll(501, SEEDS, &w.clone);
-    let got = w.edit(&w.clone.join("x.rs"));
+    let got = w.edit(&w.clone.join("rust/x.rs"));
     let held = refused(&got, "rebuilt under the rolls still to come")
         && refused(&got, "501 Rust gate rolling")
         && !refused(&got, "b1");
@@ -375,7 +367,7 @@ fn a_prompt_naming_no_usable_tree_holds_every_tree() {
     let all = live_reviews(&w.sub, 300);
     assert_eq!(all.len(), 7);
     assert!(all.iter().all(|r| r.tree.is_none()));
-    let got = w.edit(&w.clone.join("x.rs"));
+    let got = w.edit(&w.clone.join("rust/x.rs"));
     let held = (1..=7).all(|n| refused(&got, &format!("  running: c{n} glyph-check live")));
     assert!(held, "{got:?}");
     w.reviewing("c8", "glyph-check", &rt);
@@ -386,27 +378,6 @@ fn a_prompt_naming_no_usable_tree_holds_every_tree() {
             .collect::<Vec<_>>(),
         [&rt]
     );
-}
-
-// The engine-edit question rides on an earlier gate call's proof of freshness in the same hook process, since an edit's other
-// guards ask the same launcher: after a call through it exited 0, the next is handed `L7R_GATE_FRESH`.
-// Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
-#[test]
-fn the_engine_edit_question_rides_an_earlier_fresh_gate_call() {
-    let w = world("fresh");
-    l7r_text::env::set("L7R_GATE_TARGET", "/t504-target");
-    let launcher = w.root.join("tree/scripts/gates/l7r-gate.sh");
-    l7r_os::testkit::unlaunched(&launcher);
-    std::fs::write(
-        &launcher,
-        "[ \"$1\" = warm ] || [ \"${L7R_GATE_FRESH:-}\" = /t504-target/tool/l7r-gate ]\n",
-    )
-    .unwrap();
-    w.agent("a1", "glyph-check", MID, "");
-    let f = w.clone.join("lanes.py");
-    assert!(w.edit(&f).is_empty());
-    assert!(l7r_os::tool::ask_gate(&w.root, &launcher, &["warm"], "").ok());
-    assert!(refused(&w.edit(&f), "a map review is still running"));
 }
 
 // The develop branch layout: the main checkout holds the common directory, every tree stands under `.worktrees/`, and the registry
@@ -423,6 +394,7 @@ fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
         let t = checkout.join(".worktrees").join(role);
         std::fs::create_dir_all(&gd).unwrap();
         std::fs::create_dir_all(&t).unwrap();
+        project(&t);
         std::fs::write(gd.join("commondir"), "../..\n").unwrap();
         std::fs::write(t.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
         t.canonicalize().unwrap()
@@ -448,7 +420,7 @@ fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
     std::fs::create_dir_all(&bare).unwrap();
     std::fs::write(bare.join(".git"), "no pointer here\n").unwrap();
     w.reviewing("l2", "glyph-check", &bare.canonicalize().unwrap());
-    let got = w.edit(&coord.join("x.rs"));
+    let got = w.edit(&coord.join("rust/x.rs"));
     let held = refused(&got, "  running: l2 glyph-check live") && !refused(&got, "l1");
     // a tree whose .git names no git directory is no worktree
     assert!(held, "{got:?}");
@@ -461,7 +433,7 @@ fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
 #[test]
 fn a_settled_agent_s_meta_is_read_once() {
     let w = world("settled");
-    let f = w.clone.join("x.py");
+    let f = w.clone.join("rust/x.rs");
     w.agent("a1", "source-reader", MID, "");
     w.agent("a2", "builder", MID, ",\"finished\":true");
     w.agent("a3", "glyph-check", MID, ",\"finished\":true");

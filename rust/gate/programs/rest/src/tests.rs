@@ -286,4 +286,6 @@ fn each_other_arm_reaches_its_command() {
     }
     assert_ne!(ask(&["json-field"]).code, 0);
     assert_eq!(ask(&["word-origin"]).code, 2);
+    // the usage of the project's own program, or that there is none
+    assert_eq!(ask(&["dispatch-dropped"]).code, 2);
 }

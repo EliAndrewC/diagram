@@ -9,7 +9,7 @@
     {"kind": "event", "case": "an entry of make research-backlog with no task a day after its hand-in, or such a task closed with its label still UNRESEARCHED"}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs refuses a research-pass dispatch and make page-session while the switch is deferred or its record is missing"},
+    {"kind": "tool", "what": "rust/maps/guards/src/guards/research_switch_hooks.rs refuses a research-pass dispatch and make page-session while the switch is deferred or its record is missing"},
     {"kind": "tool", "what": "rust/guard/shared/lane_facts/src/switches.rs reads the switch, a malformed entry as open"},
     {"kind": "tool", "what": "rust/gate/crates/task_tick/src/tick/text.rs takes a box answered deferred: UNRESEARCHED while research is deferred and refuses it while open; rust/maps/checks/src/research_boxes.rs passes a ticked task holding one"},
     {"kind": "tool", "what": "rust/maps/checks/src/switches.rs throws the switch, refused without a reason and, in the develop branch layout, outside the coordinator's tree"},

@@ -63,6 +63,13 @@ fn each_class_is_named() {
     ] {
         assert_eq!(class(path), want, "{path}");
     }
+    // the project's own guards are listed as the tools' are
+    let own = l7r_project::here().folder("guards").unwrap();
+    let of = |rest: &str| class(&format!("{own}/src/{rest}"));
+    assert_eq!(
+        ["guards.rs", "lib.rs", "guards/a.rs"].map(of),
+        ["registry", "registry", "code"]
+    );
     let paths = ["rust/a.rs", "Makefile", "rust/b.rs"].map(str::to_owned);
     assert_eq!(
         Value::Object(by_class(&paths)),

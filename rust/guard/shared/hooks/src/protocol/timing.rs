@@ -91,6 +91,7 @@ pub const TOTAL: &str = "(all)";
 // The rows of `timings` that `event` keeps: every guard of a Stop, those at or past [`SLOW_SECS`] of another event, or at or
 // past [`ROW_SECS`] where the event took that long in all, and the
 // [`TOTAL`] of every guard timed for a Stop or a prompt.
+// A program's run ([`super::judged`]) has parts alone, and so no [`TOTAL`].
 fn kept<'a>(event: &str, timings: &[(&'a str, f64)]) -> Vec<(&'a str, f64)> {
     let guards = timings.iter().filter(|(name, _)| !name.contains('/'));
     let total: f64 = guards.map(|(_, took)| took).sum();
@@ -104,7 +105,7 @@ fn kept<'a>(event: &str, timings: &[(&'a str, f64)]) -> Vec<(&'a str, f64)> {
         .filter(|(_, took)| *took >= bar)
         .copied()
         .collect();
-    if WHOLE.contains(&event) && !timings.is_empty() {
+    if WHOLE.contains(&event) && timings.iter().any(|(name, _)| !name.contains('/')) {
         out.push((TOTAL, total));
     }
     out

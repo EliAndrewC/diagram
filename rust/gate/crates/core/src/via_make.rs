@@ -188,6 +188,7 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("pool maps", "maps"),
     ("cohort seeds", "cohort-seeds"),
     ("diff-run", "diff-run"),
+    ("dispatch-dropped", "dispatch-dropped"),
     ("claim", "claim"),
     ("research-backlog --file", "research-backlog"),
     ("impl-check --file", "impl-check"),

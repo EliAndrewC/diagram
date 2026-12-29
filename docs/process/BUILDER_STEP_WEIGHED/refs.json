@@ -1448,14 +1448,6 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
-      "name": "rust/guard/run_state/src/guards/new_file_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
-      "name": "rust/guard/run_state/src/guards/phase_source_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
       "name": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs"
     },
     {
@@ -1485,10 +1477,6 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
       "name": "rust/guard/shared/tree_walk/src/tree/verdict.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
-      "name": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",

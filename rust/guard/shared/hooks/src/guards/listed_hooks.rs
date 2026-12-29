@@ -24,11 +24,11 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use crate::protocol::{notice_once, Answer, Event, Guard, OnPass};
+use crate::protocol::{notice_once, Answer, Event, Guard, OnPass, Reply, ONLY};
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::once;
 use l7r_base::state::field;
-use l7r_os::listed::start_in_hook;
+use l7r_os::listed::{asked, start_in_hook};
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::Said;
@@ -59,6 +59,13 @@ pub const ESCAPE: &str = "LISTED_OK";
 
 // The event's name on the input of the second start, after every guard has let the call through.
 pub const ON_PASS: &str = "OnPass";
+
+// The event's name on the input that asks a program for the messages of its guards that grow with a list, at their worst case: `root` names
+// the tree whose git directory keeps such a list, and it answers `{"messages": [{"guard", "kind", "text"}]}`, or nothing where it has none.
+pub const WORST: &str = "WorstMessages";
+
+// The key on the input for the directory the hook was called in: a program is started at the top of its project.
+pub const CALLED_IN: &str = "called_in";
 
 // The top of the repository `place` stands in.
 fn top(place: &Path) -> Option<PathBuf> {
@@ -97,6 +104,63 @@ fn unasked(all: &[Listed]) -> Option<String> {
 fn asked_at(name: &str, event: &str) -> bool {
     let more = name.strip_prefix(event);
     more.is_some_and(|m| m.is_empty() || m.starts_with('-'))
+}
+
+// Whether the programs of `all` are asked at `event` though no line says so: a list of `SubagentStart` alone is one from before the project's
+// guards left this program (F532.T63), which named theirs there so that it was built and kept. A tree that still holds it is judged at a
+// call and at a turn's end as one that has the lines, so that no guard goes unasked until every tree has taken them.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said
+fn from_before(all: &[Listed], event: &str) -> bool {
+    matches!(event, "PreToolUse" | "Stop") && all.iter().all(|l| l.name == "SubagentStart")
+}
+
+// `l7r-guard dropped <word>...`, which the recipe of `make dispatch-dropped` asks in a tree from before the guards moved: answered by the
+// program that judges for the tree, whose line ends in `judge`. The refusal that names the recipe still holds there, so a call that
+// recorded nothing and exited 0 would leave its session held with no way on. A tree that has the move asks its own list, not this.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said
+#[must_use]
+pub fn dropped(args: &[String]) -> Reply {
+    // the recipe names its tree, and a tree with no list is judged by the one this guard serves
+    let named = args.iter().skip_while(|a| *a != "--root").nth(1).cloned();
+    let served = l7r_text::env::opt("L7R_GUARD_TREE");
+    let places: Vec<PathBuf> = [named, served]
+        .into_iter()
+        .flatten()
+        .map(PathBuf::from)
+        .collect();
+    let failed = |why: String| Reply {
+        stdout: String::new(),
+        stderr: format!("dispatch-dropped: not recorded: {why}\n"),
+        code: 1,
+    };
+    let (root, all) = match found(&places) {
+        Ok(Some(found)) => found,
+        Ok(None) => return failed("no project here lists its guards".to_owned()),
+        Err((_, why)) => return failed(why),
+    };
+    let judge = all.iter().find_map(|l| {
+        let program = l.command.strip_suffix(" judge")?;
+        Some((l, program))
+    });
+    let Some((line, program)) = judge else {
+        return failed(format!("no line of {} is a `judge`", listed::file(KIND)));
+    };
+    // the words are the program's own and hold spaces, so they go beside its line and not in it
+    let command = format!("{program} dropped");
+    let program = Listed {
+        command,
+        ..line.clone()
+    };
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    match asked(&root, &program, &words, "") {
+        Ok(said) if said.unbuilt() => failed(program.failed(&said.err)),
+        Ok(said) => Reply {
+            stdout: said.out,
+            stderr: said.err,
+            code: said.code,
+        },
+        Err(why) => failed(why),
+    }
 }
 
 // The second start of a program whose answer kept something until the call had passed. What it answers is not read: the call is through.
@@ -254,8 +318,11 @@ fn judge(event: &Event, session: &Session, places: &[PathBuf]) -> Vec<Answer> {
     let mut input = event.input.clone();
     // the event's name as this process was told it, which a caller's input may leave out
     input["hook_event_name"] = json!(event.name);
+    input[CALLED_IN] = json!(std::env::current_dir().unwrap_or_default());
     let mut out = Vec::new();
-    for program in all.iter().filter(|l| asked_at(&l.name, &event.name)) {
+    let older = from_before(&all, &event.name);
+    let asked = |l: &&Listed| older || asked_at(&l.name, &event.name);
+    for program in all.iter().filter(asked) {
         let said = start_in_hook(&root, program, &input.to_string());
         match said.and_then(|s| answers(&root, program, &s)) {
             Ok(said) => {
@@ -275,11 +342,12 @@ fn judge(event: &Event, session: &Session, places: &[PathBuf]) -> Vec<Answer> {
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let env = |k: &str| l7r_text::env::opt(k).unwrap_or_default();
-    let places = [
-        session.cwd.clone(),
-        env("CLAUDE_PROJECT_DIR"),
-        env("L7R_GUARD_TREE"),
-    ];
+    let served = env("L7R_GUARD_TREE");
+    // a suite tries the guards of the checkout it stands in, wherever its call is made
+    let places = match event.input.get(ONLY) {
+        Some(_) => vec![served],
+        None => vec![session.cwd.clone(), env("CLAUDE_PROJECT_DIR"), served],
+    };
     let places = places.into_iter().filter(|p| p.starts_with('/'));
     judge(
         event,

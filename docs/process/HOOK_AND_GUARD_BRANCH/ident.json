@@ -20,7 +20,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/src/bounded.rs ends a hook's call past its memory bound, and scripts/hooks/l7r-guard.sh lets it through, said and logged"
+      "what": "rust/guard/shared/os/src/bounded.rs ends a hook's call past its memory bound, and scripts/hooks/l7r-guard.sh lets it through, said and logged"
     },
     {
       "kind": "tool",

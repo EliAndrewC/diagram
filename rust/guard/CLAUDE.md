@@ -14,6 +14,9 @@ family crates, each under its `src/guards/`:
 - `questions/`: what the session says and owes the GM - its questions, promises and owed list - and its calls a wake.
 - `tree_rules/`: what a call writes or reads in the tree.
 
+The map project's twelve are no part of `l7r-guard`: they are a program of their own, `rust/maps/guards/`, which `listed_hooks` asks by
+`.settings/project/guards.toml` (F532.T77).
+
 The six stand in the shared crates: `conflict_marker_hooks`, `feature_approval_hooks`, `house_style_hooks` and `listed_hooks` in
 `shared/hooks/src/guards/`, `event_log_hooks` in `shared/event_log/`, `set_down_hooks` in `shared/set_down/`.
 
@@ -43,5 +46,6 @@ A new row goes into its area's part as a line of its own, never inside another's
 In a row or a message, "the clone" is the coordinating session's tree, `/diagram/.worktrees/coordinator`; "the clone's git directory" is
 `/diagram/.git`, which every tree shares; "the mirror" and "main's tree" are `/diagram`, the checkout, which stands at `develop`.
 
-A guard's suite runs through its link `tests/hooks/<guard>.sh`, to `guard-shim.sh`, which runs `l7r-guard --only <guard> <event>`;
+A guard's suite runs through its link `tests/hooks/<guard>.sh`, to `guard-shim.sh`, which runs `l7r-guard --only <guard> <event>`
+(a guard not built in is asked of the project's own program, that of the tree the suite stands in);
 `make hooks-test` finds a guard by that link.

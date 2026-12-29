@@ -13,7 +13,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs refuses an actor's first WebFetch of a held page"
+      "what": "rust/maps/guards/src/guards/archive_first_hooks.rs refuses an actor's first WebFetch of a held page"
     },
     {
       "kind": "tool",
@@ -40,7 +40,7 @@
       "why": "how a passage is matched against a page's text, whatever the page came from; asserts no rule of this card but the one its test names"
     },
     {
-      "tests": "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs",
+      "tests": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
       "why": "the blocked list, the attempt log and the notices of blocked_fetch_hooks.rs, which PAGE_FETCH_CHECKED_FIRST owns; asserts no rule of this card but those its tests name"
     },
     {

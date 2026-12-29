@@ -12,7 +12,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs refuses a fetch of a blocked domain, logs every other fetch and tells the page's earlier attempts"
+      "what": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs refuses a fetch of a blocked domain, logs every other fetch and tells the page's earlier attempts"
     },
     {
       "kind": "tool",
@@ -27,7 +27,7 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs",
+      "tests": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
       "why": "the archive's notice, the cut of a long list of attempts and which tree a command runs in; asserts no rule of this card but those its tests name"
     },
     {

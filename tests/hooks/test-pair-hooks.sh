@@ -533,7 +533,7 @@ check "...and names the remedy" 'grep -q "rename" <<< "$(note_says "$GHOSTREV")"
 check "a RESOLVED clone adds nothing" '! grep -q "could not be resolved" <<< "$(run_pretool "$GATE_FULL")"'
 QUIET_ONE=$(printf '{"tool_name":"Bash","tool_input":{"command":"make quick"},"transcript_path":"%s","session_id":"","cwd":"%s"}' "$TMP/proj/sid-1.jsonl" "$MIRROR")
 check "...and a branch that says nothing today still says nothing" '[ -z "$(note_says "$QUIET_ONE")" ]'
-check "the disclosure is ONE string, not five copies" '[ "$(cat "$(dirname "$HOOK")"/../../rust/guard/run_state/src/guards/pair_hooks.rs "$(dirname "$HOOK")"/../../rust/guard/run_state/src/guards/pair_hooks/review.rs "$(dirname "$HOOK")"/../../rust/guard/run_state/src/guards/pair_hooks/state.rs | grep -c "could not be resolved")" -eq 1 ]'
+check "the disclosure is ONE string, not five copies" '[ "$(cat "$(dirname "$HOOK")"/../../rust/maps/guards/src/guards/pair_hooks.rs "$(dirname "$HOOK")"/../../rust/maps/guards/src/guards/pair_hooks/review.rs "$(dirname "$HOOK")"/../../rust/maps/guards/src/guards/pair_hooks/state.rs | grep -c "could not be resolved")" -eq 1 ]'
 }
 
 
@@ -675,7 +675,7 @@ check "STAYS QUIET: the same check on the same bundle sent again and launched" '
 check "a refusal after the last turn end is held" '[ "$rc" -eq 2 ]'
 ( cd "$CLONE" && make -s -f "$(dirname "$HOOK")/../../Makefile" dispatch-dropped TYPE=impl-drift BUNDLE="$BUN" WHY="x" >/dev/null 2>&1 ); rc=$?
 check "dispatch-dropped refuses a reason of one word" '[ "$rc" -ne 0 ]'
-( cd "$CLONE" && "$HOOK" dropped drop --root "$CLONE" --type impl-drift --bundle "$BUN" --why "the round was folded into the next" >/dev/null 2>&1 )
+( cd "$CLONE" && under_make "$HOOK" dropped drop --root "$CLONE" --type impl-drift --bundle "$BUN" --why "the round was folded into the next" >/dev/null 2>&1 )
 ( cd "$CLONE" && printf '%s' "$STOP22" | "$HOOK" stop >/dev/null 2>&1 ); rc=$?
 check "STAYS QUIET: the refusal recorded dropped with a reason" '[ "$rc" -eq 0 ]'
 { ended 2026-10-18T10:05:00Z; call 2026-10-18T10:06:00Z a4; refused 2026-10-18T10:06:01Z a4; } > "$TR"

@@ -51,7 +51,7 @@ const REFUSAL_DATA: &[&str] = &[
     "rust/gate/crates/owed/src/record/leaves/tests.rs",
     "tests/hooks/test-record-edit-hooks.sh",
     "tests/hooks/test-check-bundle-hooks.sh",
-    "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
+    "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs",
     "tests/interactive/test_record.py",
     "rust/maps/checks/src/research_pointers/tests.rs",
     "rust/maps/checks/src/research_pointers/selftest.rs",
@@ -93,8 +93,8 @@ const FIXTURES: &[&str] = &[
     "rust/gate/crates/arbiter/src/arbiter/bundle/",
     "rust/gate/crates/round_marks/src/",
     "rust/maps/measures/src/measure/depiction_replay/", // the replay's tests name records of a scratch repository
-    "rust/guard/tree_rules/src/guards/check_bundle_hooks/", // a dispatch's fixture prompts name records of a scratch repository
-    "rust/guard/tree_rules/src/guards/record_edit_hooks/",
+    "rust/maps/guards/src/guards/check_bundle_hooks/", // a dispatch's fixture prompts name records of a scratch repository
+    "rust/maps/guards/src/guards/record_edit_hooks/",
     "rust/guard/shared/check_rounds/src/checks/", // the check state's tests name fixture records
     // the pages tree filing's tests commit a fixture page in a scratch repository
     "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
@@ -116,7 +116,7 @@ const FIXTURES: &[&str] = &[
     "rust/gate/crates/research/src/",
     "rust/gate/crates/research/src/fixture.rs",
     "rust/gate/crates/research/src/record/site/cases.json",
-    "rust/guard/tree_rules/src/guards/record_edit_gate/tests.rs",
+    "rust/maps/guards/src/guards/record_edit_gate/tests.rs",
     // the lane's and the tick's tests commit a question of their own in a scratch repository
     "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs",
     // test modules whose names do not say so

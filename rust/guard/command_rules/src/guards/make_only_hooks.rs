@@ -305,9 +305,11 @@ fn runs_foreign(cmd: &str) -> bool {
 fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
     // the crates' directory and what stands below it may be named apart (`cd rust/guard && sed -i .. shared/os/src/log.rs`)
     let apart = |text: &str| text.contains("rust/guard") && text.contains("src/");
+    // the project's own guards, as the tools' below: `rust/` may be named apart
+    let own = l7r_paths::guard_files::own_folder().map(|own| own.trim_start_matches("rust/"));
     let names = |text: &str| {
         apart(text)
-            || l7r_paths::guard_files::own_folder().is_some_and(|own| text.contains(own))
+            || own.is_some_and(|own| text.contains(own))
             || GUARD_NAMES
                 .iter()
                 .chain(SOURCE_NAMES)

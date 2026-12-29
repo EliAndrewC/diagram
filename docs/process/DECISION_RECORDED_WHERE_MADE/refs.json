@@ -551,10 +551,6 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-28T04-25-19Z/lines.tsv",
-      "name": "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs"
-    },
-    {
-      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-28T04-25-19Z/lines.tsv",
       "name": "rust/guard/run_state/src/guards/finished_run_hooks.rs"
     },
     {

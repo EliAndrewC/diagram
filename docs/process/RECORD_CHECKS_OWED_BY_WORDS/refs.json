@@ -250,18 +250,6 @@
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
-      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
-      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
-      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
-    },
-    {
       "file": "rust/maps/checks/src/research_boxes.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered, RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
     },
@@ -379,9 +367,9 @@
     "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
     "rust/guard/shared/lane_facts/src/research_boxes.rs",
-    "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
-    "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
     "rust/maps/checks/src/research_boxes.rs",
+    "rust/maps/guards/src/guards/check_bundle_hooks.rs",
+    "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs",
     "rust/maps/tasks/src/boxes.rs",
     "rust/maps/tasks/src/boxes/tests.rs",
     "scripts/gates/entry-gate.sh",
@@ -587,15 +575,15 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
-      "name": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs"
-    },
-    {
-      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
-      "name": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/maps/checks/src/research_boxes.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/maps/guards/src/guards/check_bundle_hooks.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
@@ -1080,24 +1068,24 @@
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
-      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
-      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
-      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
-      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
-    },
-    {
       "file": "rust/maps/checks/src/research_boxes.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/check_bundle_hooks.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/check_bundle_hooks.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
     },
     {
       "file": "rust/maps/tasks/src/boxes.rs",

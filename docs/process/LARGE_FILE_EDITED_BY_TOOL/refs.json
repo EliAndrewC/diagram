@@ -54,50 +54,6 @@
       "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.owner_moved"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
-      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
-    },
-    {
       "file": "rust/maps/guards/src/guards/claims_file_hooks.rs",
       "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
     },
@@ -107,6 +63,38 @@
     },
     {
       "file": "rust/maps/guards/src/guards/claims_file_hooks.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
+      "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
       "citation": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
     },
     {
@@ -143,9 +131,9 @@
     "rust/gate/crates/pages/src/research_claims/moving.rs",
     "rust/gate/crates/pages/src/research_claims/moving/tests.rs",
     "rust/gate/crates/pages/src/research_claims/tests.rs",
-    "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
-    "rust/guard/tree_rules/src/guards/claims_file_hooks/tests.rs",
-    "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
+    "rust/maps/guards/src/guards/claims_file_hooks.rs",
+    "rust/maps/guards/src/guards/claims_file_hooks/tests.rs",
+    "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
     "scripts/make/record.mk",
     "tests/hooks/test-claims-file-hooks.sh"
   ],
@@ -216,7 +204,7 @@
     },
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
-      "name": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs"
+      "name": "rust/maps/guards/src/guards/claims_file_hooks.rs"
     },
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
@@ -349,27 +337,27 @@
       "rule": "LARGE_FILE_EDITED_BY_TOOL.owner_moved"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+      "file": "rust/maps/guards/src/guards/claims_file_hooks.rs",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",
+      "file": "rust/maps/guards/src/guards/claims_file_hooks.rs",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/tests.rs",
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/tests.rs",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/tests.rs",
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/tests.rs",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
+      "file": "rust/maps/guards/src/guards/claims_file_hooks/touch.rs",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
     },
     {

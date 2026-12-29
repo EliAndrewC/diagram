@@ -543,8 +543,12 @@ pub fn cli(args: &[String]) -> Reply {
         .map(|m| m.guard.clone())
         .filter(|g| only.is_none_or(|o| g == o))
         .collect();
+    let worst = match worst_cases(path) {
+        Ok(worst) => worst,
+        Err(why) => return reply(String::new(), format!("guard-messages: {why}\n"), 1),
+    };
     found.extend(
-        worst_cases(path)
+        worst
             .into_iter()
             .filter(|(_, m)| only.is_none_or(|g| m.guard == g)),
     );
@@ -689,22 +693,26 @@ fn baselined(
 }
 
 // The messages that grow with a list at their worst case ([`worst::worst`]), in the repository holding `record` - static-runs' at
-// every crate of it; none outside one.
-fn worst_cases(record: &Path) -> BTreeMap<String, Message> {
+// every crate of it; and those of the guards its project lists; none outside one.
+//
+// # Errors
+// A program that holds some of those guards did not answer ([`worst::listed`]).
+fn worst_cases(record: &Path) -> Result<BTreeMap<String, Message>, String> {
     let at = record
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
     let top = l7r_check_rounds::checks::git_stdout(at, &["rev-parse", "--show-toplevel"]);
     if top.is_empty() {
-        return BTreeMap::new();
+        return Ok(BTreeMap::new());
     }
     let root = Path::new(&top);
     let masks = &*MASKS;
-    worst::worst(&worst::tree_crates(root), root)
-        .into_iter()
-        .map(|(m, keyed)| (key(&m.guard, &m.kind, &masks.wording(&keyed)), m))
-        .collect()
+    let listed = worst::listed(root)?;
+    let all = worst::worst(&worst::tree_crates(root), root);
+    let all = all.into_iter().chain(listed);
+    let all = all.map(|(m, keyed)| (key(&m.guard, &m.kind, &masks.wording(&keyed)), m));
+    Ok(all.collect())
 }
 
 fn written(path: &Path, rows: &BTreeMap<String, Row>, said: &str) -> Reply {

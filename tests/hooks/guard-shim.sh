@@ -49,7 +49,9 @@ case "$guard:$event" in
   set-down-hooks:Stop) L7R_IDLE_CHECK_SECS=${L7R_IDLE_CHECK_SECS:-0} exec "$tree/scripts/hooks/l7r-guard.sh" --idle-check ;;
   # the reading of a message for a lapse with nothing that mends it is the background idle check's too (526 T43)
   escalation-hooks:lapse) L7R_IDLE_CHECK_SECS=0 exec "$tree/scripts/hooks/l7r-guard.sh" --idle-check ;;
-  guard-file-hooks:permit|pair-hooks:dropped) exec "$tree/scripts/hooks/l7r-guard.sh" "$@" ;;
+  guard-file-hooks:permit) exec "$tree/scripts/hooks/l7r-guard.sh" "$@" ;;
+  # asked at the tree itself: the project that lists the command is its, and a fixture lists none (532 T77)
+  pair-hooks:dropped) shift; cd "$tree" && exec "$tree/scripts/gates/l7r-gate.sh" dispatch-dropped "$@" ;;
   review-round-hooks:state|review-round-hooks:verdict-of) exec "$tree/scripts/hooks/l7r-guard.sh" --review-round "$@" ;;
   escalation-hooks:state|escalation-hooks:arm|escalation-hooks:disarm|escalation-hooks:owe|escalation-hooks:owed|escalation-hooks:owed-done|escalation-hooks:promise-ruled|escalation-hooks:question-miss|escalation-hooks:question-misses|escalation-hooks:question-day|escalation-hooks:complaint*|escalation-hooks:stop-pass) exec "$tree/scripts/hooks/l7r-guard.sh" --escalation "$@" ;;
   agent-stall-hooks:check|agent-stall-hooks:watch|agent-stall-hooks:pending|agent-stall-hooks:ack) exec "$tree/scripts/hooks/l7r-guard.sh" --agent-stall "$@" ;;

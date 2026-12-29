@@ -51,6 +51,30 @@
     },
     {
       "kind": "looks",
+      "task": "F532.T77",
+      "rule": "guard_unanswered_said",
+      "past_cases": "7 failed-open entries of rust/maps/guards on 2026-12-29, all before its first build was kept at 06:36Z",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: entries of `make guard-log GUARD=listed SINCE=<the day before> FULL=1` with the event failed-open that name rust/maps/guards; 0 from 2026-12-29T06:36Z to 07:24Z, above 5 a day is a miss",
+          "no_command": "which program an entry names is settled by reading it",
+          "ongoing": true
+        },
+        "unbroken": {
+          "target": "call-cost",
+          "figure": "[\\s\\S]*PreToolUse Bash ([0-9.]+)",
+          "above": 60,
+          "before": 16.8
+        },
+        "used": {
+          "by_hand": "the look's reader: entries of `make guard-log GUARD=check-bundle SINCE=<the day before>` later than this landing; 4523 in the seven days to 2026-12-29, none in a day on which agents ran is a miss",
+          "no_command": "the day it counts from moves with the look",
+          "ongoing": true
+        }
+      }
+    },
+    {
+      "kind": "looks",
       "task": "F532.T63",
       "rule": "guard_unanswered_said",
       "past_cases": "none on record: no program was listed in guards.toml before this",

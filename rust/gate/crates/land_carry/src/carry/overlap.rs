@@ -61,6 +61,13 @@ const REGISTRY: &[&str] = &[
     "docs/instructions/builder-brief.md",
 ];
 
+// Whether `path` lists the project's own guards, which its names place: its module list or its roster, as the tools' in [`REGISTRY`].
+fn lists_own_guards(path: &str) -> bool {
+    let own = l7r_project::here().folder("guards");
+    own.and_then(|own| path.strip_prefix(own))
+        .is_some_and(|rest| matches!(rest, "/src/guards.rs" | "/src/lib.rs"))
+}
+
 // A path's class: `spec` (a feature's `specs/` files), `generated`, `record-log` (an appended log: a `.jsonl`, the review
 // ledger), `registry`, `code` (a source, a script, a test) or `other` (prose, research, data), the first that applies.
 #[must_use]
@@ -75,6 +82,7 @@ pub fn class(path: &str) -> &'static str {
         "record-log"
     } else if l7r_text::makefile::piece(path)
         || REGISTRY.contains(&path)
+        || lists_own_guards(path)
         || path
             .strip_prefix("docs/process/")
             .is_some_and(|rest| rest.contains('/'))

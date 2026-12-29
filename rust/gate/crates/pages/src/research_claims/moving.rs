@@ -1,5 +1,5 @@
 // The claims sheet MOVED, the one way that keeps every live claim: `l7r-gate research-claims move --to <dir> [--then <switch>]`, `make
-// research-claims-move TO=<dir> [THEN="<switch>"]`. WHY: `rust/guard/tree_rules/src/guards/claims_file_hooks.rs` refuses any copy or move
+// research-claims-move TO=<dir> [THEN="<switch>"]`. WHY: `rust/maps/guards/src/guards/claims_file_hooks.rs` refuses any copy or move
 // of the sheet in a session's Bash, with no escape, and a plain move would lose a claim written while it ran.
 //
 // The order: (1) the old sheet's lock taken, waiting at most [`HOLD_WAIT_S`] - still held, a claim is being written, and the move refuses

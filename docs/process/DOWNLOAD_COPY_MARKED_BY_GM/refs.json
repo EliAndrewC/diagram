@@ -38,15 +38,11 @@
       "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/download_copy_hooks.rs",
-      "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/download_copy_hooks/reach.rs",
-      "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
-    },
-    {
       "file": "rust/maps/guards/src/guards/download_copy_hooks.rs",
+      "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/download_copy_hooks/reach.rs",
       "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {
@@ -84,9 +80,9 @@
     "rust/gate/crates/downloads/src/record/downloads/ingest.rs",
     "rust/gate/crates/downloads/src/record/downloads/parts/tests.rs",
     "rust/gate/crates/downloads/src/record/downloads/tests.rs",
-    "rust/guard/tree_rules/src/guards/download_copy_hooks.rs",
-    "rust/guard/tree_rules/src/guards/download_copy_hooks/reach.rs",
-    "rust/guard/tree_rules/src/guards/download_copy_hooks/tests.rs",
+    "rust/maps/guards/src/guards/download_copy_hooks.rs",
+    "rust/maps/guards/src/guards/download_copy_hooks/reach.rs",
+    "rust/maps/guards/src/guards/download_copy_hooks/tests.rs",
     "scripts/make/sources.mk",
     "tests/hooks/test-download-copy-hooks.sh"
   ],
@@ -133,7 +129,7 @@
     },
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/ident.json",
-      "name": "rust/guard/tree_rules/src/guards/download_copy_hooks.rs"
+      "name": "rust/maps/guards/src/guards/download_copy_hooks.rs"
     },
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/measurements/CLAUDE.md",
@@ -270,15 +266,15 @@
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/download_copy_hooks.rs",
+      "file": "rust/maps/guards/src/guards/download_copy_hooks.rs",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/download_copy_hooks/reach.rs",
+      "file": "rust/maps/guards/src/guards/download_copy_hooks/reach.rs",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/download_copy_hooks/tests.rs",
+      "file": "rust/maps/guards/src/guards/download_copy_hooks/tests.rs",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {

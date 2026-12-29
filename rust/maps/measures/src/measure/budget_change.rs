@@ -12,7 +12,7 @@
 //
 // THE RULES: a FIRST budget is set only from a SOUND verdict, or from the round arbiter's accept of the derivation (`set`; LOOSE or
 // UNDERIVED refuses). A later change, and the program's whole-roll budget, needs the GM's words and is logged with them (`change`,
-// `program`); `rust/guard/tree_rules/src/guards/budget_change_hooks.rs` checks WORDS against the session's transcript, which a make
+// `program`); `rust/maps/guards/src/guards/budget_change_hooks.rs` checks WORDS against the session's transcript, which a make
 // target cannot do. The table is a guard file: an edit other than through these targets has to state its reason.
 //
 // Two changes need no words of the GM's: a lowering, and a raise on a SOUND re-derivation that names the work the first one missed.
