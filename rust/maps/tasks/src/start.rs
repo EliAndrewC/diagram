@@ -115,7 +115,6 @@ fn parked_stage(told: &Told, task: &str, block: &str, env: Env) -> Result<String
         );
         return Ok("task-start: GM_RESUMED needs the GM's words resuming the stage, verbatim from his message - two words or more; a bare value resumes nothing\n".to_owned());
     }
-    // ESCAPE RECORDED HERE: GM_RESUMED
     record("escaped", &format!("{what}: {words}"), "gm-resumed");
     let row = json!({"stage": stage, "feature": name, "task": task, "words": words, "utc": utc_text(now_secs())});
     let resumed = common.join(parked::RESUMED);

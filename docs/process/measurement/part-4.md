@@ -143,5 +143,7 @@ tool calls from its subagents', for `make feature-report` and `make where-time`)
 `rust/gate/crates/measure_where/src/measure/regressions.rs` (the regression rate: tasks filed with `REGRESSES=` per task landed, for
 `make task-time` and `make feature-report`). `rust/gate/crates/measure_where/src/measure/shared.rs` holds what the task times share with
 the other reports: the categories, the pool's holds, the ticks, the `SINCE=last` marker and the samples' files.
+`rust/gate/crates/measure_where/src/measure/spec_figures.rs` finds a past feature's file and writes its figures beside the command that takes
+them again, for the `measure spec` commands.
 `rust/gate/crates/core/src/measure/tool_inventory.rs` lists the project's tools from the code (guards, checks, targets, steps), for
 `make tool-yield` and `make fix-yield`.

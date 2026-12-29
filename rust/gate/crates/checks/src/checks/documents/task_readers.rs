@@ -40,6 +40,11 @@ const EXEMPT: &[(&str, &str, &str)] = &[
         "the subject of a hand-in's commit, `477 T1,T2`",
     ),
     (
+        "rust/gate/crates/split/src/ties/single/tests.rs",
+        "",
+        "the patterns that the counter of such readers is tried on: they are its input, and read no id",
+    ),
+    (
         "rust/gate/crates/checks/src/checks/documents/task_readers.rs",
         "",
         "this check, whose self-test seeds each refused form",

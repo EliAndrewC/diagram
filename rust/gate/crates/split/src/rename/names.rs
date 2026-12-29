@@ -58,7 +58,7 @@ impl Names {
     // Takes in the names of `text`, one of the factory's files.
     pub fn learn(&mut self, text: &str) {
         let lines = text.lines().filter(|l| self.holds(l));
-        let names = lines.flat_map(|l| self.name.find_iter(l).flatten());
+        let names = lines.flat_map(|l| self.name.find_iter(l).map_while(Result::ok));
         let names: Vec<String> = names.map(|n| n.as_str().to_owned()).collect();
         self.used.extend(names);
     }
@@ -143,6 +143,6 @@ impl Names {
 }
 
 fn ranges(pattern: &Regex, text: &str) -> Vec<Range<usize>> {
-    let found = pattern.find_iter(text).flatten();
+    let found = pattern.find_iter(text).map_while(Result::ok);
     found.map(|m| m.range()).collect()
 }

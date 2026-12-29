@@ -297,3 +297,6 @@
 {"target":"note-mark","reason":"writes where one note for the process reviewer stands (530 T09), an act and no figure of work"}
 {"target":"note-marks","reason":"lists where every note for the process reviewer stands (530 T09), a state to work from and no figure of work"}
 {"target":"spec-cycle","reason":"has a spec or plan amendment drafted and judged by agents a program starts (S2616), an act and no figure of work"}
+{"target":"project-add","reason":"adds a project to the running container: its folder, link and row (F532.T42), an act and no figure of work"}
+{"target":"running-build","reason":"names or moves the one build of the tools that hooks and commands run (F532.T33), a state and an act, no figure of work"}
+{"target":"split-rename","reason":"renames the tooling's own names in a tree, or the live files and refs of a folder (F532.T38), an act and no figure of work"}

@@ -228,6 +228,7 @@ fn broken(event: &Event, session: &Session, root: &Path, why: &str) -> Vec<Answe
     let fix = format!("Mend that file with Edit; a call that names it passes. Another call that cannot wait: {ESCAPE}=\"<reason: 2+ words, 8+ characters>\" in a Bash command.");
     let text = match escape_or_refuse(field(input, "command"), ESCAPE) {
         Escape::Escaped(reason) => {
+            // ESCAPE RECORDED HERE: LISTED_OK
             fired(event, session, ("escaped", "list-broken"), &reason);
             return Vec::new();
         }
