@@ -12,8 +12,9 @@
 
 **Input**: `request.md`, "2026-12-28, 9:42 AM ET: the split proposed", approved in the section after it; one container for
 several projects, "2026-12-28, about 7 PM ET: one Karo container approved, with Karo and one other project worked at a time", which governs over the
-earlier sections on containers; a path of its own for each project and how one is added, the last three sections of 2026-12-28, of which the third
-replaces the hazard and the check named in the second
+earlier sections on containers; a path of its own for each project and how one is added, the three sections before "2026-12-28, about 7:45 PM ET", of
+which the third replaces the hazard and the check named in the second; a smaller stage 3 and what the public repository is for, "2026-12-28, about
+7:50 PM ET: a smaller split agreed, and what the public repository is for", which governs where an earlier section differs
 
 ## Why
 
@@ -34,6 +35,8 @@ Out:
 - Two or more projects besides `karo` worked at once: later (the GM, 2026-12-28: "I'm okay with only working on one project at a time, unless we
   are counting karo itself as a project").
 - The container's own settings, its mounts, disk and memory: the Host session's to change on the GM's word. The plan names what is asked of Host.
+- Setting `karo` up on another machine. The GM's sessions elsewhere read the public repository and carry its findings over; they do not run `karo`
+  (`request.md`, the 7:50 PM section). A page for such readers is F532.T45's.
 - A third sort of process decision, one that a project pulls in only if it wants it (the GM, 2026-12-20: "maybe just things that can get pulled
   in, you know?"). It stays optional: it may be added, and nothing here waits on it.
 
@@ -80,20 +83,28 @@ decisions naming maps, research or the setting (`request.md`). The program's cou
 
 ## Stage 3: remove the ties
 
-"Names and folders move into each project's settings" (the same proposal). Stage 1's estimate is about 50 to 120 tasks
-(`stage-3-estimate.md`). It leaves out FR-021's work, which was asked for after it.
+"Names and folders move into each project's settings" (the same proposal). On 2026-12-28 the GM agreed to a smaller goal, "Yes, please do that.":
+the factory's code that runs builds on nothing of the map project's and names none of its folders, files or words. What runs is all code but tests and
+comments. The rest of the feature is then about 30 to 45 tasks (a GUESS), in place of 90 to 125.
 
-- **FR-016**: The names, folders, words and limits of a project stand in that project's settings. `karo`'s code reads them there, from the tree it
-  is working in, and holds none itself.
+Counted 2026-12-28 (`make split-count TIES=words` and `TIES=paths`): 1,310 lines in 274 files hold a word of the maps', with 67 different names, 25 of
+which make up 84%; 450 lines in 110 files hold a path, with 238 names. The made-up examples in tests, 8,480 lines, and the comments, 1,215, stay.
+
+- **FR-016**: The names, folders, words and limits of a project stand in that project's settings. `karo`'s code that runs reads them there, from the
+  tree it is working in, and holds none itself.
 - **FR-017**: A project gives `karo` a list of its own checks, guards, reviews and commands. `karo` calls what is listed and is built on none of
   it. Each one that runs on the map project's work today still runs on it.
 - **FR-018**: A file on the map project's side that holds factory rules or code is split, or its general part moves to the factory's side.
-- **FR-019**: Factory decisions and documents in force name nothing of the map project's. What a program writes is mended in the program, the rest
-  by rewording.
-- **FR-020**: Tests of the factory's use made-up names. The trial F532.T09 finds how many of them a program can change; the tasks for them are
-  planned after it reports; until then their number is only the estimate's range, a GUESS.
+- **FR-019**: What a program writes about factory decisions and documents names nothing of the map project's; it is mended in the program.
+- **FR-020**: A name moves to the settings in the code and in the tests that compare with it, in one step. A factory test that is built on the map
+  project's code, or reads its files, is mended too, since `karo`'s repository will hold neither.
 - **FR-021**: Every lookup of a task, a path or a branch asks which project it is for. The places that assume there is only one are counted by a
   program and their work estimated first. They are then mended in the same pass as the ties, so that no file is gone through twice.
+
+**Exception, agreed by the GM on 2026-12-28: made-up examples in tests, and comments, stay as they are.** No task changes them.
+
+**Exception, proposed: decisions and documents written by hand get no task.** Each is reworded when it is next changed after the move. The proposal the
+GM agreed to frees "what runs", and these do not run.
 
 **Exception, allowed by `spec-fidelity` on 2026-12-28: records are left as they are.** 117,346 ties of the first five kinds stand in records of
 finished work (`make split-count`, 2026-12-28, 299e883e95), and about 2,900 more in histories, audits, saved measurements, open tasks and open
@@ -161,8 +172,9 @@ what we're doing, but for a Python code base as well".
 - **SC-002** (stage 1; FR-006, FR-008): the GM has the counts by kind and the estimate of stage 3.
 - **SC-003** (stage 2; FR-007, FR-009, FR-011, FR-012, FR-013): from the day the check lands, a second run of the count shows no tie of the first three kinds that a later change
   added.
-- **SC-004** (stage 3, the ties removed; FR-002, FR-006, FR-007, FR-016 to FR-020): names and folders stand in each project's settings, and the program
-  counts no tie of the first five kinds. The records excepted under stage 3 are not counted.
+- **SC-004** (stage 3, what runs is freed; FR-002, FR-006, FR-007, FR-016 to FR-020): names and folders stand in each project's settings. The program
+  counts no tie of the first three kinds in the factory's code that runs, none of the first kind in its tests, none of the fourth kind in a file that a
+  program writes, and none of the fifth. What the exceptions under stage 3 leave is shown apart.
 - **SC-005** (stage 4, proved; FR-002, FR-027, FR-028): on a small sample project in Python that has nothing to do with maps, in the same container
   beside `karo`, `karo` takes a task from filing to landing, with only that project's settings written for it and no change to `karo`'s code.
 - **SC-006** (stage 5, moved; FR-024, FR-029, FR-030, FR-031): `karo` is in a repository of its own with its history. The map project uses a fixed
@@ -175,7 +187,7 @@ what we're doing, but for a Python code base as well".
   passes.
 - **SC-009** (FR-015): no builder is paused for this feature before stage 5's move. The remake of the container (plan D15) is not such a pause.
 - **SC-010** (stage 3; FR-021): with two made-up projects that hold the same task id and the same branch names, each command answers for the
-  project it was asked about, and the count of places that assume one project is 0.
+  project it was asked about, and the count of places in code that runs that assume one project is 0.
 - **SC-011** (stage 4; FR-022, FR-023, FR-026): tasks of `karo` and of the sample are at work at the same time under one scheduler. While a planted
   fault holds up the sample's promotion, one of `karo`'s lands, and the other way round. The setting changed to another project, that one is worked.
 - **SC-012** (stage 4; FR-024, FR-025): a fault of `karo`'s planted in the sample's work is a task in `karo`'s queue, naming the project and the
@@ -197,7 +209,8 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - The kinds of tie in FR-006 are the session's.
 - An item has one side, by its main use, rather than a fourth side for mixed ones (FR-005).
 - The check reads code alone, tests and comments included: programs, scripts and make files. Process decisions and documents are counted in
-  stage 1 and mended in stage 3, but a new tie in one is not refused, since the proposal says "code".
+  stage 1, but a new tie in one is not refused, since the proposal says "code".
+- Tests that need the map project's code or files are mended although examples in tests stay (FR-020): in `karo`'s repository they could not run.
 - The check has no escape (FR-013); a wrong side or word is corrected instead.
 - A free builder goes to whichever of the two projects has fewer at work, or to the other where that one has nothing ready. The GM's words leave
   open how the two share.
@@ -228,3 +241,5 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - 2026-12-28, round 1 of the paths amendment: CHANGES REQUIRED, 6 items (main checkout refused by either name; remake no pause; which GM's notes;
   drive wanted sooner; T37 tests SC-015; T42 takes FR-026), applied.
 - 2026-12-28, round 2 of the paths amendment: FAITHFUL on 0ff0ed45b4, 2 mended (`NO_LOCAL_BRANCHES` changed by T43 too; D16 names FR-035's rules).
+- 2026-12-28, after that amendment: stage 3 made smaller on the GM's yes of 7:50 PM (FR-016, FR-019, FR-020, SC-004, SC-010), an exception for
+  hand-written decisions and documents proposed, and setting `karo` up elsewhere put out of scope.

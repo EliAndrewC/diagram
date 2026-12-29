@@ -8,9 +8,13 @@ One new crate of the gate reads the committed lists - the sides, the hand placin
 and open task its side and its ties. `make split-count` prints the counts, and a step of `make builder-checks` asks the same code about the
 lines a change adds. That is stages 1 and 2, built on 2026-12-28.
 
-Stages 3 to 5: a project keeps its names in its settings and hands over its own checks as programs to start, so that `karo` is built on nothing of
-the maps'. Every lookup asks which project it is for, which lets one `karo` work on itself and one other project. A small Python project proves
-it, and the move follows. T10 and T12 to T44 are the part that can be planned now, T11 a follow-up of the trial T09; D13 says what waits for figures.
+Stages 3 to 5, made smaller on 2026-12-28. The goal can do without the made-up examples in tests, the comments, and a rewording of the decisions and
+documents written by hand, so none of these is a task. One script takes the names, paths and lookups out of the code that runs (T48), and one program does the
+renaming (T38). In that part it is an overhaul, one change made many times over: its method is reviewed once, shown to the GM on one finished
+package, then rolled out in batches with the compiler and the tests alone (D17).
+
+A project keeps its names in its settings and hands over its own checks as programs to start, so that `karo` is built on nothing of the maps'. Every
+lookup asks which project it is for, which lets one `karo` work on itself and one other project. A small Python project proves it, and the move follows (D18).
 
 ## Rules Check
 
@@ -50,36 +54,29 @@ Until the move, this repository is the project `karo`, maps included.
 The general part moves to a factory package or page and its callers follow; the rest stays. The tasks leave the rows of
 `.settings/split/by-hand.json` alone, since they would all edit that file; T30 takes them out.
 
-### D11 Documents: programs mended, pages reworded, records left (T28, T29; FR-019)
+### D11 Documents: programs mended, the rest left (T28; FR-019)
 
-A page that a program writes lists only what is on its own side. A page written by hand says "the project's" where it named the maps, or takes a
-made-up example. Records are left as they are, by the exception the spec states
-under stage 3.
+A page that a program writes lists only what is on its own side. A page written by hand is reworded when it is next changed after the move, by whoever
+changes it; T29, the first of 15 to 26 tasks (GUESS) for these, is withdrawn. Records are left as they are. Both are exceptions the spec states under
+stage 3. A reader from another project has `docs/process/for-other-projects.md` (T45), in this repository, which is public already.
 
-### D12 Python is proved by a sample that a command can make again (T13, T35 to T37; FR-027, FR-028)
+### D12 Python is proved by a sample that a command can make again (T13, T35 to T37, T54 to T59; FR-027, FR-028)
 
 The sample's files stand in `tests/sample-project/`, and a command makes its repository in the container, with a bare one as its origin, so a
 rebuilt container loses nothing. The repository's folder is under `/host-l7r-repo` and the sample's path a link to it (D16), so it waits for no
-remake. Before the move it runs beside this repository. How much takes Rust for granted nobody has counted: T13 does, and
-says whether T35 is one task or more.
+remake. Before the move it runs beside this repository.
 
-### D13 What is planned later, and by what figures (T09, T11 to T13, T29, T30; FR-019 to FR-021)
+T13 found that today a Python project's code would pass untested, with nothing said (`language-estimate.md`). So T35 comes first: the settings'
+file for a build, the one form of answer, and code of a kind no setting knows refused. The other rows of T13's table are a task each, T54 to T59, but row
+5: the names of the checks a builder is told to run are names like any other, and T48's script takes them. T13 reckoned 10 to 15 tasks before the sample
+where these are six, T35 and T54 to T58 (both GUESS); a builder who finds a row too large files the rest of it. T59, the build folders, waits until after the move,
+since a project that names none has none to sweep.
 
-An amendment files the rest of stage 3 once T09, T11, T12, T13 and T29 have reported, and adds its tasks to what T30 waits for. Those that mend the lookups T31 waits for as well: T12's count alone does not let one
-scheduler tell two projects apart.
+### D13 What is left to a count (T12, T30; FR-021)
 
-**Figures.** measured 2026-12-28 (`stage-3-estimate.md`; the ranges of tasks are GUESS, reckoned there from the size of past tasks)
-
-| what is left | tasks | what settles it |
-|---|---|---|
-| working names and words in code, about 380 files | 15 to 25 | T09's files to a task, T12's list |
-| made-up examples in tests, 843 files (T09's results, 2026-12-28) | about 36 (GUESS), since T09 found that no program can change them; fewer if T11 moves more files to the maps' side | T11's new count of the files |
-| hand-written decisions and documents, about 350 files after T29 | 13 to 24 | T29's files to a task |
-| lookups that assume one project | no figure; the estimate leaves them out | T12 |
-
-The first, second and fourth stand largely in the same files. They are cut by package, one pass a package, so none is gone through twice. That is
-why the first waits, though it does not rest on the trial's answer about tests. The kind `paths` stood at 4,706 ties in the estimate and stands
-at 3,845 since T08, 495 of them working (`make split-count`, 2026-12-28).
+How many lookups assume one project is T12's to say. Those a script can change, the path `/diagram` and the names of branches first, go through T48's script
+in the same batches, so no file is gone through twice; the others are T53's. Where T12's estimate gives more than one task can hold, T12's builder
+files the rest, and T31 waits for it.
 
 **Mended.** D13 optional decisions: the third sort of process decision, one that a project pulls in only if it wants it, stays optional, as the
 spec's Scope says. No task here builds it and nothing waits on it; a later amendment takes it up if the GM asks for it.
@@ -91,8 +88,8 @@ removes the factory's. Each also removes the other side's settings: the maps' go
 commits and about 460 MB packed, measured 2026-12-28 (`git rev-list --count HEAD`, `git count-objects -vH`). Turned down: a history cut down to the
 factory's files, which gives every commit a new id. The maps' history therefore stands in `karo`'s repository too, which the GM is told before T40, and can turn down.
 
-The renaming is done by T38's program, on the copy first, then in the pause. The estimate's 4 to 12 tasks (GUESS) were for doing it by builders;
-if T38 finds that much left by hand, the amendment after it files that. T39 writes how to go back at each step.
+The renaming is done by T38's program, on the copy first, then in the pause. What T38 finds left by hand is one
+more task at most (GUESS), filed by its builder. T39 writes how to go back at each step.
 
 ### D15 What is asked of Host (T44; FR-022, FR-033)
 
@@ -123,6 +120,59 @@ are on the laptop and outlive it. That stop is the remake's, for the drive as mu
 
 Turned down: a project made inside the container and copied out before a remake, which needs a check; the GM's link needs none.
 
+### D17 The overhaul: names leave the code by one script (T48 to T53; FR-016, FR-020, FR-021)
+
+T48's script is given a list: each name, path, lookup or check's name, and the key in `.settings/project/` that holds it. In a package it changes the code
+that runs and the tests that compare with that code together, since the trial T09, which changed the tests alone, saw 98 of 191 fail. Comments and made-up
+examples stay. T48's first idea for the tests, to be settled there: a package's tests get a settings file of their own, holding the names they use, so
+they compare as before in either repository. What the script cannot do, such as behavior made for the maps, it lists with why, and T53 does by hand.
+T53 also builds and tests the factory's files alone in a copy, which shows the tests that read the maps' files, and mends them (FR-020).
+
+T49, the guards' packages, about 40 files, goes alone as the trial. T50 and T51 follow side by side. T52 takes the packages that T18 to T27
+change, after them, so that the script and those tasks never edit one file at the same time. Four batches is a GUESS, within 3 to 5.
+
+**Exception, for the reviewer of this section to rule: T49 to T52 owe no plan review and no rule check of their own.** They repeat what was
+reviewed here and in T48, and change no rule. Each is checked by the compiler, the tests and `make builder-checks`, and its hand-in names this ruling in
+`PLAN_REVIEW_OK=`. T48 and T53 are reviewed as any task.
+
+The questions of `docs/process/question-lists/overhaul.md`, answered here for the feature:
+
+**Figures.** measured 2026-12-28 (`make split-count TIES=words` and `TIES=paths`)
+
+| # | answer |
+|---|---|
+| 1 | 1,310 word lines in 274 files and 450 path lines in 110: at most 384 files, 15 to 25 tasks by hand (GUESS), 6 here. All of it is done, since `karo` cannot hold a name of the maps' and serve another project. What T20 to T28 hand over goes with them |
+| 2 | A fault in the script, or one any package would meet, counts. A line the script rightly lists for T53 does not. The trial is over when a batch meets no fault that counts (GUESS); T49 is the first tried. The GM is told this rule with the example |
+| 3 | T48's package. The date and words of the GM's yes are written here, and T49 waits for them |
+| 4 | T48 runs the script over every package in a throwaway copy: lines changed, lines left, packages that then fail, one example of each |
+| 5 | A batch runs as T48's example did: one builder, one work tree, the compiler, the tests. T49 adds the guards, T51 the shell scripts and workflows |
+| 6 | A fault is mended in the script, with a test, and landed before the next batch starts |
+| 7 | A line for each batch in `overhaul.md` beside this plan: minutes, tokens, lines changed, lines left, faults |
+| 8 | The GM's yes to the example is the go for all batches, once T49 is clean; a fault that counts makes the next batch a trial again |
+| 9 | A fault that counts stops the batches: the builder tells the session, which holds the others. At most T49's 40 or so files are done again |
+| 10 | T30's count, and the script deleted with it |
+
+### D18 What must come before the move, and the order (T31 to T44, T54 to T59; FR-015, FR-022 to FR-029)
+
+**In any order, these come first.** The day after the move there are two projects, `karo` and the maps, so the move waits for the list of projects (T42), the lookups (T48
+to T53), and a scheduler, promotions and a running build that know two (T31 to T33). It also waits for stage 3's count (T30), since a tie left would
+break one of the two repositories, and for T35, which T48's script needs.
+
+**The approved order, "proved, then moved", stands in the tasks.** Beyond those, the move waits for a fault filed from the sample (T34), the guards' way through (T43), T54 to T58, the
+sample (T36) and the proof (T37). These no longer wait for each other more than they must: T35 can start now, and T54 to T58 run beside T31 to T34.
+
+**Proposal, for the GM to rule: moved, then proved.** It changes what the GM approved, so no task follows it until then.
+
+| | proved, then moved (approved) | moved, then proved (proposal) |
+|---|---|---|
+| tasks before T40 | 36 | 27: T34, T36, T37, T43 and T54 to T58 come after |
+| longest row of tasks that wait on each other, T40 included | 13 | 11: T34 and T37 drop out |
+| what it costs | the move comes later, by two steps in a row and nine tasks' worth of builders | a tie or a Rust habit that only the sample would show is found when `karo` is public and in use: mended in `karo`, then taken over by the maps, two landings for one. Two projects under one scheduler are first tried on the maps themselves, not on a sample |
+| what bears it | - | T39's copy shows `karo` building and passing its tests without the maps' files before anything is pushed |
+
+The numbers count the tasks below, open on 2026-12-28. Nothing a reader needs waits on either order, since the documents can be read here. On a yes, T39 waits for T33 and T38, T44 for
+T33, and T36 for T40 as well; the wording of T44, which tries a task of the sample's, takes one of the maps' instead, and the spec's FR-015 and FR-033 are read again.
+
 ## Tasks
 
 | task | requirements | what will be seen when it is done | after |
@@ -151,16 +201,15 @@ Turned down: a project made inside the container and copied out before a remake,
 | T24 the reviews owed | FR-017, SC-014 | the same reviews are owed, asked of the list | T09, T19, T20 |
 | T25 the arbiter and the bundles | FR-017, SC-014 | the same bundles, the maps' part from the list | T19, T20 |
 | T26 what a landing asks | FR-017, SC-014 | the same changes refused, asked of the list | T19, T20 |
-| T27 the lane and the tick | FR-017, SC-004, SC-014 | `make split-count TIES=dependencies` prints none outside tests | T26 |
+| T27 the lane and the tick | FR-017, FR-020, SC-004, SC-014 | `make split-count TIES=dependencies` prints none, tests included | T26 |
 | T28 the files that programs write | FR-019 | they name nothing of the map project's | T27 |
-| T29 the first documents reworded | FR-019 | the hand-written pages in six folders of `docs/process/` name nothing of the map project's; files, ties and tokens recorded | T10 |
-| T30 stage 3 closed by the count | SC-004, SC-010, SC-014 | no tie left but what the spec excepts; the excepted histories, audits, open tasks and open features shown apart by the program; no place that assumes one project | T09, T11 to T13, T15, T16, T18 to T29, and D13's |
-| T31 one scheduler, two queues | FR-022, FR-026, SC-011 | tasks of both projects at work at once; the other one changed by a setting | T12, T27, T42, and D13's tasks that mend the lookups |
+| T30 stage 3 closed by the count | SC-004, SC-010, SC-014 | no tie left but what the spec excepts; what is excepted shown apart by the program; no place in code that runs that assumes one project; T48's script deleted | T12, T18 to T28, T53 |
+| T31 one scheduler, two queues | FR-022, FR-026, SC-011 | tasks of both projects at work at once; the other one changed by a setting | T12, T27, T42, T53 |
 | T32 a promotion for each project | FR-023, SC-011 | a red in one, and the other lands | T31 |
 | T33 the running build | FR-024, SC-012 | it changes by one command alone, and says which build it is | T32 |
 | T34 a fault filed from another project | FR-025, SC-012 | a task in `karo`'s queue, with the project and the build | T33 |
-| T35 build, test and lint from the settings | FR-027 | a project with no Rust and no Makefile is worked | T13, T27 |
-| T36 the sample project | FR-028, FR-033, SC-005, SC-015 | one command makes it in its folder and links its path, and its tests pass; no remake | T35, T42, T43 |
+| T35 the settings' file for a build | FR-027 | `build.toml` and its reader, the one form of answer; code of a kind no setting knows refused, not passed | T10, T13 |
+| T36 the sample project | FR-028, FR-033, SC-005, SC-015 | one command makes it in its folder and links its path, and its tests pass; no remake | T35, T42, T43, T54 to T58 |
 | T37 the proof | SC-005, SC-011, SC-012, SC-015 | the sample's task landed beside one of `karo`'s, before any remake since the sample was added; the planted faults kept apart | T30, T34, T36 |
 | T38 the renaming made ready | FR-030, FR-031 | a renamed scratch copy builds and its tests pass | T30 |
 | T39 the move tried on a copy | FR-029, FR-031, SC-013 | two repositories on the machine, every item in one of them, neither with the other side's settings; the steps, their times, the way back | T37, T38 |
@@ -169,5 +218,18 @@ Turned down: a project made inside the container and copied out before a remake,
 | T42 the list of projects, and a path resolved | FR-026, FR-032 to FR-034, SC-015 | a project added by one command while the container runs; asked by its path or its folder, before a remake and after, the reader names the same project | T10 |
 | T43 the guards' way through | FR-035, SC-016 | a commit and an edit pass in a work tree of the project worked; one in `karo`'s main checkout is refused by its path and by its folder, a new branch too; one in `/host-l7r-repo/setting/`, in another folder, or through a link to either is refused as today | T15, T42 |
 | T44 the new container tried | FR-022, FR-033, SC-015 | every project on the list mounted at its path, its files as they were left; a task of `karo`'s and one of the sample's built and landed there, builders not yet paused | T37, and Host's remake (D15) |
+| T45 the page for readers from other projects | `request.md`, the 7:50 PM section | what holds elsewhere, by subject, and apart from it what is this laptop's or this project's own | - |
+| T48 the overhaul's script and its example | FR-016, FR-020, FR-021 | the script run over all packages in a copy, with counts; one package finished, its tests passing, shown to the GM | T10, T12, T35, T42 |
+| T49 the first batch, the trial | FR-016, FR-020, FR-021 | the guards' packages hold no name of the map project's; its line in `overhaul.md` | T48, and the GM's yes |
+| T50 the second batch | the same | the same for the first half of the gate's packages that T18 to T27 leave alone | T49 |
+| T51 the third batch | the same | the same for the second half, the shell scripts, workflows and make files | T49 |
+| T52 the last batch | the same | the same for the packages T18 to T27 changed | T18, T21 to T25, T27, T49 |
+| T53 the lines left by hand | FR-016, FR-020, FR-021, SC-004, SC-010 | T48's list is empty | T50 to T52 |
+| T54 a builder's checks and the hand-in | FR-027 | they run what the project lists | T35, T52 |
+| T55 promotion and its repairs | FR-027 | a red test of the sample's is named, and charged to its change | T35, T52 |
+| T56 kinds of file | FR-027 | what is code, a test or a package comes from the settings | T35, T50 to T52 |
+| T57 commands without a Makefile | FR-027 | a builder's commands work in a tree that has none | T50 to T52 |
+| T58 the checks that read Rust | FR-027 | they run where they are listed, and none fails where there is no Rust | T35, T52 |
+| T59 build folders | FR-027 | read from the settings, after the move | T41 |
 
-T09, T10 and T12 to T17 wait for nothing and touch no file in common.
+T29 is withdrawn (D11). T46 and T47, filed twice, were withdrawn too. T19 waits for T18; T18, T20, T35 and T42 are the next that can start.
