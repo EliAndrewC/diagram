@@ -33,6 +33,7 @@
 mod activity;
 pub mod after;
 pub mod handed;
+pub mod list_prices;
 mod parts;
 mod phases;
 pub mod price;

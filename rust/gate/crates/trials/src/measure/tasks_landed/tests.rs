@@ -71,6 +71,15 @@ fn each_kind_is_counted_by_itself_and_a_session_on_a_pages_tree_is_no_task() {
     }
     // an hour with no compiled task has no minutes, so no pair of hours tells
     assert!(said.contains("| 40.0 | - | - |"), "{said}");
+    // Catches a price that rests on another model's and does not say so
+    let done = r#"{"utc":"2026-12-26T05:30:00Z","event":"done","tree":"b1","commit":"","detail":"standalone S1"}"#;
+    put(&root, ".git/builder-pool.log", done);
+    let spent = r#"{"utc":"2026-12-26T05:30:00Z","feature":"standalone","tasks":["S1"],"parts":[{"model":"claude-opus-5-7","tokens":{"fresh":1000}}]}"#;
+    put(&root, ".git/l7r-events/usage/usage.jsonl", spent);
+    let named = "No price is known for claude-opus-5-7: weighed as claude-opus-5-6.\n";
+    let said = ask(&root, &["--since", "2h"]).stdout;
+    let held = said.contains("| 1 | 1.0 |") && said.ends_with(named);
+    assert!(held, "{said}");
 }
 
 // Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
@@ -84,6 +93,7 @@ fn the_movement_from_hour_to_hour_leaves_out_the_hours_a_setting_moved_in() {
         light: false,
         task: String::new(),
         price: None,
+        unlisted: std::collections::BTreeMap::new(),
         red: false,
     };
     // 2 and 4 an hour in turn for ten hours, then 40 in the last
@@ -123,6 +133,7 @@ fn an_hour_of_too_few_tasks_tells_nothing_of_the_minutes() {
                 light: false,
                 task: String::new(),
                 price: None,
+                unlisted: std::collections::BTreeMap::new(),
                 red: false,
             })
         })

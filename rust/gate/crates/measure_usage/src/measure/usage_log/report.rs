@@ -35,6 +35,7 @@ use super::super::events::{fixed, ts};
 use super::super::reply;
 use super::super::shared::{asked, iso_of, since_of, ticked};
 use super::after::QUIET_S;
+use super::list_prices::{self, price, Unlisted, BASE, BASE_DOLLARS};
 use super::read::number;
 use super::sources::{self, hour_of, Counts, HOUR, NAMES};
 use super::{log, secs, utc_of};
@@ -50,23 +51,6 @@ pub mod throttle_spend;
 pub mod token_spend;
 
 type Row = Map<String, Value>;
-
-// The list prices of a million tokens in dollars: fresh, 5-minute cache write, 1-hour write, cache read, output. From
-// https://platform.claude.com/docs/en/about-claude/pricing . Haiku 5.5's is that of a prompt up to 100,000 tokens.
-// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-// no setting: each row is one model's published price, keyed by its name, and nothing picks a model here
-const PRICES: [(&str, [f64; 5]); 7] = [
-    (BASE, [4.0, 5.0, 8.0, 0.2, 20.0]),
-    ("claude-opus-5-6", [4.0, 5.0, 8.0, 0.2, 20.0]),
-    ("claude-sonnet-5-6", [2.0, 2.5, 4.0, 0.1, 10.0]),
-    ("claude-sonnet-5-5", [2.0, 2.5, 4.0, 0.1, 10.0]),
-    ("claude-haiku-5-5", [0.1, 0.125, 0.2, 0.01, 0.5]),
-    ("claude-fable-5-2", [8.0, 10.0, 16.0, 0.2, 40.0]),
-    ("claude-fable-5-1", [10.0, 12.5, 20.0, 0.25, 50.0]),
-];
-// The model whose fresh token weighs 1, and whose prices a model with none listed takes, named where it does.
-// no setting: the unit the prices above are weighed in, which a move would change in every recorded figure
-const BASE: &str = "claude-opus-5-5";
 
 // The category [`super::parts`] books a compile to.
 const COMPILE: &str = "compile";
@@ -522,16 +506,10 @@ fn percentiles<'a>(tasks: &[&'a Task]) -> Vec<(String, &'a Task)> {
     found.filter_map(|(r, n)| Some((n, *at(r)?))).collect()
 }
 
-// The prices of `model`, and whether they are its own.
-fn prices(model: &str) -> ([f64; 5], bool) {
-    let own = PRICES.iter().find(|(m, _)| model.starts_with(m));
-    own.map_or((PRICES[0].1, false), |(_, p)| (*p, true))
-}
-
 // `n` of `model` as fresh tokens of [`BASE`], by price.
 pub(super) fn weigh(model: &str, n: &Counts) -> f64 {
-    let each = n[1..].iter().zip(prices(model).0);
-    each.map(|(n, p)| float(*n) * p).sum::<f64>() / PRICES[0].1[0]
+    let each = n[1..].iter().zip(price(model).dollars);
+    each.map(|(n, p)| float(*n) * p).sum::<f64>() / BASE_DOLLARS[0]
 }
 
 // A line's reading of the weekly percentage, written as it was read.
@@ -581,8 +559,8 @@ const SOURCES: [&str; 6] = [
 struct Week {
     // Each source's counts, and their weight by price.
     sums: BTreeMap<&'static str, (Counts, f64)>,
-    // The models no price is known for.
-    unpriced: BTreeSet<String>,
+    // The models no price is known for, each with the one whose prices it took.
+    unpriced: Unlisted,
     // The finished hours with no line, and those not finished.
     missing: Vec<String>,
     open: Vec<String>,
@@ -596,8 +574,9 @@ impl Week {
         let sum = self.sums.entry(name).or_default();
         for (model, n) in models.into_iter().flatten() {
             let n: Counts = NAMES.map(|k| int(&n[k]));
-            if !prices(model).1 {
-                self.unpriced.insert(model.clone());
+            let p = price(model);
+            if !p.own {
+                self.unpriced.insert(model.clone(), p.row);
             }
             own += weigh(model, &n);
             for (s, n) in sum.0.iter_mut().zip(n) {
@@ -606,6 +585,11 @@ impl Week {
         }
         sum.1 += own;
         own
+    }
+
+    // Names each model priced as another, a line each.
+    fn name_unpriced(&self, out: &mut String) {
+        out.push_str(&list_prices::told(&self.unpriced));
     }
 }
 
@@ -751,14 +735,7 @@ fn notes(out: &mut String, all: &Week, readings: &[Reading], (lo, hi): (f64, f64
             let _ = writeln!(out, "{what}: {}.", hours.join(", "));
         }
     }
-    if !all.unpriced.is_empty() {
-        let named: Vec<&str> = all.unpriced.iter().map(String::as_str).collect();
-        let _ = writeln!(
-            out,
-            "No price is known for {}: weighed as {BASE}.",
-            named.join(", ")
-        );
-    }
+    all.name_unpriced(out);
 }
 
 // The report over `window` from `read` and the log's `rows`.
