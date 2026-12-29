@@ -143,3 +143,12 @@
 - **Taken**: `make task-time-turns-and-tokens` ends with the count of hand-ins never written whole, which the looks at S2351 made by hand.
 - **Rejected**: the looks' figure counted by task, not by hand-in. It would read 0 and leave the first hand-in with no figures.
 - **Reopens**: the trigger's case, one hand-in over two hours old never written whole.
+
+## 2026-12-29: a call's time runs from its own start (S2619)
+
+- **Weighed**: a first attempt. A read sent in one message with a `make` was dated by the message, so its wait was booked as reading files:
+  24 calls of S2421 that ran no `make` began over 10 s late.
+- **Taken**: `spend_by_rule`: a call begins at its `PreToolUse` line's time, which the hook writes as the call is about to run.
+- **Rejected**: the start taken from the earlier call's result in the transcript: it cannot tell a queued call from one run beside another.
+- **Rejected**: the older lines written again, so figures for hours before this landing still read high.
+- **Reopens**: a look's miss on any of the three figures of the S2619 trigger.

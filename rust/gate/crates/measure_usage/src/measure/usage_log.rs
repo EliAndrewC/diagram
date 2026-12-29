@@ -50,7 +50,7 @@ use l7r_base::soft_cap::object;
 use l7r_os::iso;
 use serde_json::{json, Map, Value};
 
-use phases::Phase;
+use phases::Logged;
 use read::{Agent, Head, Index};
 
 // The log, under the git common directory.
@@ -125,24 +125,25 @@ fn briefed(log: &str, feature: &str, tasks: &[String]) -> f64 {
 }
 
 // What the transcripts `found` of `tasks`, read as `agents`, say inside `range` ([`parts::fields`]), with `for` where they mended another's; none where
-// no turn falls in it. `phases` are the event logs' where the caller has read them.
+// no turn falls in it. `logged` is the event logs' where the caller has read them.
 fn fields(
     (common, index): (&Path, &Index),
     (tasks, found, agents): (&[String], &[&(PathBuf, Head)], &[Agent]),
     range: (f64, f64),
-    phases: Option<&[Phase]>,
+    logged: Option<&Logged>,
 ) -> Option<Map<String, Value>> {
     let turns = agents.iter().flat_map(|a| &a.turns);
     let since = turns
         .filter(|t| t.at > range.0)
         .map(|t| t.from.max(range.0));
     let since = since.reduce(f64::min)?;
-    let own = match phases {
-        Some(_) => Vec::new(),
+    let own = match logged {
+        Some(_) => Logged::default(),
         None => phases::load(common, since),
     };
+    let logged = logged.unwrap_or(&own);
     let fix_round = found.iter().any(|(p, _)| index.fix_round_of(p).is_some());
-    let mut out = parts::fields(agents, range, phases.unwrap_or(&own), fix_round)?;
+    let mut out = parts::fields(&logged.started(agents), range, &logged.phases, fix_round)?;
     let mended = after::mended(common, index, tasks, found);
     if !mended.is_empty() {
         out.insert("for".to_owned(), json!(mended));

@@ -22,7 +22,7 @@ use l7r_lane::lane_log::write::repairs;
 use serde_json::{json, Map, Value};
 
 use super::super::events::{git, ts};
-use super::phases::{self, Phase};
+use super::phases::{self, Logged};
 use super::read::{agents, number, written, Agent, Head, Index};
 use super::{
     append, briefed, fields, log, own, secs, sources, unknown, unknown_state, utc_of, Homes, FILE,
@@ -109,7 +109,7 @@ struct Pass<'a> {
     homes: &'a Homes,
     index: Index,
     // The event logs' steps where the pass read them once for all; none, and each line reads its own.
-    phases: Option<Vec<Phase>>,
+    logged: Option<Logged>,
     now: u64,
     lines: usize,
 }
@@ -121,7 +121,7 @@ impl Pass<'_> {
         let found = self.index.of(&key.0, &tasks);
         let from = (self.common, &self.index);
         let of = (&*tasks, &*found, &*agents(&found));
-        fields(from, of, range, self.phases.as_deref())
+        fields(from, of, range, self.logged.as_ref())
     }
 
     fn add(&mut self, key: &Key, utc: &str, with: Row, fields: Row) {
@@ -179,9 +179,9 @@ impl Pass<'_> {
         let found = self.index.of(&key.0, &tasks);
         let agents = agents(&found);
         let from = agents.iter().flat_map(|a| &a.turns).map(|t| t.from);
-        let phases = phases::load(self.common, from.fold(secs(self.now), f64::min));
+        let logged = phases::load(self.common, from.fold(secs(self.now), f64::min));
         let of = (&*tasks, &*found, &*agents);
-        let spent = |range| fields((self.common, &self.index), of, range, Some(&phases));
+        let spent = |range| fields((self.common, &self.index), of, range, Some(&logged));
         let took = spent((f64::MIN, at));
         let moved = self.still(&found, at).filter(|_| newest);
         let since = moved.and_then(|m| Some((m, spent((at, f64::INFINITY))?)));
@@ -270,7 +270,7 @@ fn sweep_within(common: &Path, homes: &Homes, now: u64, wait: f64) {
         common,
         homes,
         index: Index::with_flows(projects, since),
-        phases: None,
+        logged: None,
         now,
         lines: 0,
     };
@@ -380,7 +380,7 @@ fn fill_within(
         common,
         homes,
         index,
-        phases: Some(phases::load(common, oldest)),
+        logged: Some(phases::load(common, oldest)),
         now,
         lines: hours,
     };

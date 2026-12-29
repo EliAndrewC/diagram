@@ -86,6 +86,10 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.spend_by_rule"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/phases.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.spend_by_rule"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone"
     },
@@ -154,6 +158,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/handed/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/phases.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/hand_ins.rs",
@@ -210,6 +215,10 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2421"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S2535"
     },
     {
@@ -231,6 +240,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S2556"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2619"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -307,6 +320,14 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S2398"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S2421"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S2619"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
@@ -784,6 +805,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.spend_by_rule"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/phases.rs",
       "rule": "TASK_USAGE_LOGGED.spend_by_rule"
     },
     {

@@ -55,6 +55,7 @@ impl Agent {
                 t0: to,
                 t1: Some(end),
                 handed_in: false,
+                ..Default::default()
             });
         }
         self

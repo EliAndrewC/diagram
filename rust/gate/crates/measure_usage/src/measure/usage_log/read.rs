@@ -71,8 +71,11 @@ pub struct Turn {
 // A tool call.
 #[derive(Debug, Clone, Default)]
 pub struct Call {
+    // The id its `PreToolUse` line carries too.
+    pub id: String,
     pub tool: String,
     pub command: String,
+    // When its message was sent, until [`super::phases::Logged::started`] sets it to when the call began.
     pub t0: f64,
     // When its result came; none while it runs.
     pub t1: Option<f64>,
@@ -539,6 +542,7 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
                 }
                 of_call.insert(text("id"), agent.calls.len());
                 agent.calls.push(Call {
+                    id: text("id"),
                     tool,
                     command,
                     t0: at,

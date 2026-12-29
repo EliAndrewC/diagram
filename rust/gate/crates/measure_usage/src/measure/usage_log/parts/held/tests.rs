@@ -167,6 +167,7 @@ fn a_row_is_named_by_what_was_done_or_waited_for() {
         t0: 0.0,
         t1: Some(1.0),
         handed_in: false,
+        ..Default::default()
     };
     let row = |command: &str| {
         let call = call(command);
