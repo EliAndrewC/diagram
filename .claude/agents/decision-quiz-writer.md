@@ -3,6 +3,8 @@ name: decision-quiz-writer
 description: Writes a process decision's quiz questions and their answer key from the decision's source - task lines, the GM's words, arbiter rulings, the code citing it - never from the decision's own files - run on the bundle `make decision-quiz IDENT=` writes when the ident has no questions or too few scenario questions.
 omitClaudeMd: true
 tools: Read, Grep, Glob, Bash, Write
+model: opus
+effort: low
 ---
 
 ## When to dispatch this agent
