@@ -124,6 +124,8 @@
     "docs/process/GUARD_FIRINGS_LOGGED/history.md",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -438,6 +440,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
+      "rule": "STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
+    },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/why.md",
       "rule": "STOP_HOOKS_TIME_BUDGET.guard_seconds_kept"
