@@ -49,3 +49,16 @@
   - `measurements/results/2026-12-29T04-50-18Z/` - both caches mounted; of the files counted, 16,949 of 17,762 in the cargo cache and 7,087
     of 7,329 in the tool builds are older than the container, so both were kept.
 - **Reopens**: as above.
+
+## How the share is judged, and the two drives by turns (2026-12-29, S2840)
+
+- **Weighed**: a further attempt after S2737, not enough because nothing said how the setting's value is judged, and its `by-drive.sh`
+  compares trees that did different work at different loads (1.52, 1.31 and 0.83 in three stretches of one day). The GM asked for a page of
+  its own and the best split now; his candidate is every builder tree outside, the shared compiler cache and promotion on the laptop.
+- **Taken**: `.settings/sheets/builds-outside.md`, its rule judged by `measurements/by-turns.sh`, the same compile on both drives by turns.
+  By it the candidate stands; the session sets it.
+- **Measurements**: the first run by turns, with the write limit on.
+  - `measurements/results/2026-12-29T15-28-37Z/` - the middle compile took 16.1 s outside and 23.3 s on
+    the laptop, the middle ratio of the rounds 0.85, outside slower in 3 of 10. In 5 minutes a write waited 62.1 ms on the image and 1.5 ms outside.
+- **Rejected**: moving the shared compiler cache outside now: every tree's build would then hang on the drive that can be unplugged.
+- **Reopens**: `by-turns.sh` with the limit off showing the external drive clearly slower; or a builder's build failed because the drive went away.

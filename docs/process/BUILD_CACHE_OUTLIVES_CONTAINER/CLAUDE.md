@@ -8,7 +8,8 @@ The build caches are kept in folders of the main checkout on the host, so a rebu
   `~/.cache/l7r-cargo-target` would stand, to one of the same name on the external drive (`builds-outside-at`). As a tree is handed to a
   builder, the drive is looked for by its marker and a small file written, synced and read back. With no drive the tree gets a plain folder
   on the laptop at once; any other move waits until no process uses the folder. A moved folder starts empty. A tool's tree (`land`,
-  `check`, `check-develop`) never moves. To change the share: `make tiers SET=builds-outside="b1 b2" REASON="<why>"`, `none` for all inside.
+  `check`, `check-develop`) never moves. To change the share: `make tiers SET=builds-outside="b1 b2" REASON="<why>"`, `none` for all inside. What the
+  value is judged by: `.settings/sheets/builds-outside.md`.
 - `build_names_drive`: each build's line in the event log says, as `drive`, the drive its folder is really on: `laptop`, or the external
   drive's folder. `measurements/by-drive.sh <from> <to>` sets the same compiles on the two side by side.
 

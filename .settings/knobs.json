@@ -348,7 +348,7 @@
     "default": "b1 b2 b5",
     "sets": "the builder trees whose build folder is on the external drive, the rest on the laptop's: a tree is moved, its folder then empty, as it is next handed to a builder, and has the laptop's wherever the drive is not there",
     "why": "The start its task names, with builds on both drives to compare: 59% of the starts of b1 to b6 since 2026-12-27 12:00Z, and 33% of all builder trees' builds from then to 2026-12-29 00:00Z (1848 of 5593). The shares to be weighed are of finished builds, so read them with by-tree.sh.",
-    "place": "general"
+    "place": "sheet"
   },
   "builds-outside-at": {
     "takes": "folder",

@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".settings/sheets/builds-outside.md",
+      "citation": "<!-- PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting -->"
+    },
+    {
       "file": "docs/process/container.md",
       "citation": "<!-- PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount -->"
     },
@@ -44,6 +48,7 @@
   ],
   "named_by": [
     ".gitignore",
+    ".settings/sheets/builds-outside.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     "CLAUDE.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
@@ -67,8 +72,20 @@
   ],
   "names": [
     {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/CLAUDE.md",
+      "name": ".settings/sheets/builds-outside.md"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
+      "name": ".settings/sheets/builds-outside.md"
+    },
+    {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
       "name": "S2737"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
+      "name": "S2840"
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
@@ -91,8 +108,24 @@
       "name": "S2737"
     },
     {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
+      "name": "S2840"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/by-turns.sh",
+      "name": "rust/gate/crates/lane"
+    },
+    {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/looks.jsonl",
       "name": "S2737"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/results/2026-12-29T15-28-37Z/commands.txt",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/results/2026-12-29T15-28-37Z/commands.txt",
+      "name": "rust/guard/shared/text"
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/why.md",
@@ -103,6 +136,10 @@
     {
       "file": ".gitignore",
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount"
+    },
+    {
+      "file": ".settings/sheets/builds-outside.md",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
     },
     {
       "file": "CLAUDE.md",
