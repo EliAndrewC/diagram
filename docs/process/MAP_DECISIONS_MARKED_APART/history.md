@@ -1,3 +1,12 @@
+## 2026-12-28: The agent files' copies and the map fixtures out of the review crates (F532.T68)
+
+- **Weighed**: a further attempt after F532.T24, not enough because it stopped at the code that the lane is built on too; and at the check after F532.T06, not enough because of a plain bug. The cause: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `agent_sync` is the package `rust/maps/agent_sync`, answered by the map project's reviews as a listed verb. The lane's two manifests name it until F532.T27.
+- **Taken**: `new_tie_refused`, unchanged: its check reads the lines a change removes by the base's lists and modules too. It refused this move as a new tie, since a file that left its crate had no side any more.
+- **Rejected**: the module put into `rust/maps/reviews`: the lane would be built on all that decides which review is owed.
+- **Rejected**: the lane made to ask the list here: F532.T27 does it for all that the lane asks.
+- **Reopens**: a third manifest of the factory that names `rust/maps`, or a new tie passed as one that stood.
+
 ## One crate's ties taken out, as a trial (2026-12-28, F532.T09)
 
 - **Weighed**: a further attempt after F532.T04, not enough because a question was missing: whether the decisions a module cites are marked as the maps'. T04 placed the crate

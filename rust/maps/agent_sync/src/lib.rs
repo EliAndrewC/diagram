@@ -1,4 +1,4 @@
-// `l7r-gate reviews agent-sync [--check]`, behind `make agent-sync`: the one writer of the generated part of the agent files in
+// `l7r-gate reviews agent-sync [--check]`, behind `make agent-sync` and answered by `l7r-maps-reviews`: the one writer of the generated part of the agent files in
 // [`SYNC`]: the three modal checks' guidelines, and what the map project's other checks repeat of the factory's rules for agents.
 //
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file
@@ -18,12 +18,11 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::ledger::raised;
-use super::reply;
-use crate::record::args::{parse, Spec};
-use crate::record::bundle::rstrip;
-use crate::record::repo::universal;
-use crate::Reply;
+use l7r_gate_core::record::args::{parse, Spec};
+use l7r_gate_core::record::bundle::rstrip;
+use l7r_gate_core::record::repo::universal;
+use l7r_gate_core::Reply;
+use l7r_gate_reviews::reviews::reply;
 
 // Each check carries the rules it judges by and no others: with every guide whole, the agent files would be over the size limit for a
 // Markdown file. A particular modal's own rules come in its bundle (`rust/gate/crates/bundle/src/record/bundle/modal.rs`).
@@ -55,7 +54,7 @@ pub const SYNC: SyncTable<'static> = &[
 ];
 // This file, which holds the rule the copies are written by: the promotion runner leaves a snapshot that changes it to the test
 // (`lane_tier`'s `snapshot/copies.rs`).
-pub const RULE: &str = "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs";
+pub const RULE: &str = "rust/maps/agent_sync/src/lib.rs";
 // The heading the generated part opens under.
 pub const HEAD: &str = "## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)";
 
@@ -136,6 +135,13 @@ pub fn write<'a>(root: &Path, sync: SyncTable<'a>) -> Result<Vec<&'a str>, Strin
     Ok(changed.into_iter().map(|(agent, _)| agent).collect())
 }
 
+// The answer where a file could not be read or written, `why` its path and the error.
+fn raised(why: &str) -> Reply {
+    let said =
+        format!("Traceback (most recent call last):\n  l7r-gate reviews agent-sync\n{why}\n");
+    reply(String::new(), said, 1)
+}
+
 // The command line over the clone at `root`: writes the stale agent files and says which, or with `--check` names each and exits 1.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, sync: SyncTable<'_>) -> Reply {
@@ -162,7 +168,7 @@ pub fn cli(args: &[String], root: &Path, sync: SyncTable<'_>) -> Reply {
                 }
                 reply(out, String::new(), i32::from(!bad.is_empty()))
             }
-            Err(why) => raised(String::new(), "agent-sync", &why),
+            Err(why) => raised(&why),
         };
     }
     match write(root, sync) {
@@ -181,7 +187,7 @@ pub fn cli(args: &[String], root: &Path, sync: SyncTable<'_>) -> Reply {
                 0,
             )
         }
-        Err(why) => raised(String::new(), "agent-sync", &why),
+        Err(why) => raised(&why),
     }
 }
 

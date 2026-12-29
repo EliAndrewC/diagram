@@ -2,7 +2,7 @@
 // lands on it, and the promotion takes both with the copies written again (S1777).
 
 use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_review_ledger::reviews::agent_sync::{stale, write, SYNC};
+use l7r_maps_agent_sync::{stale, write, SYNC};
 
 use super::{handed, World, DEVELOP, STAGING};
 

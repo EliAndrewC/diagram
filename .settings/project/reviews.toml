@@ -7,3 +7,4 @@ deferred = "scripts/gates/l7r-gate.sh project rust/maps/reviews reviews deferred
 discharge = "scripts/gates/l7r-gate.sh project rust/maps/reviews reviews discharge"
 prereq = "scripts/gates/l7r-gate.sh project rust/maps/reviews reviews prereq"
 snapshot = "scripts/gates/l7r-gate.sh project rust/maps/reviews reviews snapshot"
+agent-sync = "scripts/gates/l7r-gate.sh project rust/maps/reviews reviews agent-sync"

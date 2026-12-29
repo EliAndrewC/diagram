@@ -75,42 +75,15 @@ fn a_world_that_is_gone_answers_nothing() {
 #[test]
 fn a_world_of_files_alone_has_the_layout_and_its_linked_tree() {
     let r = bare("bare");
+    put(&r, "gone/a.txt", "a");
+    cleared(&r, &["gone"]);
+    assert!(!r.join("gone").exists());
     assert_eq!(Layout::from_common(&r.join(".git")).shape(), Shape::Layout);
     assert_eq!(common_dir(&linked_files(&r)), Some(r.join(".git")));
     // named again, the coordinator's tree has one entry and not two
     let tree = coordinator_of(&r);
     let named = l7r_text::builder_pool::read_all(&r.join(".git"));
     assert_eq!(named.iter().filter(|t| t.tree == tree).count(), 1);
-}
-
-// The cache's entry of each drawing names the drawing as it stands, a redrawn one's too: a review reads a drawing whose entry is of
-// another as not drawn.
-#[test]
-fn a_drawing_is_entered_as_it_stands() {
-    use l7r_gate_pool::cache::{entry::META, DIR, ENTRIES};
-    let r = bare("drawn");
-    let size = |tier: &str, name: &str| {
-        let meta = read(&r, &format!("{DIR}/{ENTRIES}/{tier}/{name}/{META}"));
-        meta["artifacts"].to_string()
-    };
-    hamlet(&r, "a", &["well"]);
-    let manifest = read(&r, "pool/hamlets/a/a.json");
-    assert_eq!(manifest, json!({"ink_classes": {"well": 1}}));
-    assert_eq!(read(&r, "pool/hamlets/a/a.driver.json"), manifest);
-    let first = size("hamlets", "a");
-    drawn_as(&r, "a", "{\"ink_classes\": {}}");
-    assert_ne!(size("hamlets", "a"), first);
-    // a folder outside the live pool is a frozen exhibit, with no spec
-    map(&r, "legacy", "b", &[]);
-    assert!(!r.join("legacy/hamlets/b/b.spec.json").exists());
-    compound(&r, "c", &["hall"]);
-    let svg = std::fs::read_to_string(r.join("pool/compounds/c/c.svg")).unwrap();
-    assert_eq!(svg, "<svg><g data-kind=\"hall\"/></svg>");
-    let first = size("compounds", "c");
-    redraw(&r, "c", "<svg/>");
-    assert_ne!(size("compounds", "c"), first);
-    cleared(&r, &["pool"]);
-    assert!(!r.join("pool").exists());
 }
 
 #[test]

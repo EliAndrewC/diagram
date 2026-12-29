@@ -6,7 +6,7 @@
 // stand on a line the change adds, wherever among the factory's files: a line that moved, was edited or was wrapped anew holds what it held. A
 // line taken from any other file lets nothing stand. A tie whose folder or file the change gave another name is the same tie under it.
 //
-// The sides and the words are those of the tree judged. There is no escape: a wrong side or word is put right in the lists, with its reason.
+// The sides and the words are those of the tree judged; the removed lines are read by the base's too, where a file that left still had its side. There is no escape: a wrong side or word is put right in the lists, with its reason.
 // PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -89,6 +89,19 @@ pub fn change(repo: &Path, sides: &[String]) -> Option<Change> {
     Some(touched(&git_z(repo, &args)?.concat()))
 }
 
+// The ties of the three kinds that `lines` of the file at `path`, whose text is `text`, hold.
+fn held(
+    reader: &mut Reader,
+    path: &str,
+    text: &str,
+    which: Text,
+    lines: &BTreeSet<usize>,
+) -> Vec<Held> {
+    let ties = reader.ties_on(path, text, which, &|n| lines.contains(&n));
+    let ties = ties.into_iter().filter(|t| KINDS.contains(&t.kind));
+    ties.map(|t| (path.to_owned(), t)).collect()
+}
+
 // What `change`, which begins at the commit `base` of `repo`, adds to the tree that `source` reads.
 //
 // # Errors
@@ -116,23 +129,35 @@ pub fn found(repo: &Path, base: &str, change: &Change, source: &Source) -> Resul
     let more: Vec<String> = more.cloned().collect();
     tracked.extend(more);
     let mut reader = Reader::of(source, &tracked, &lists)?;
-    let mut read = |path: &str, text: Option<String>, which, lines: &BTreeSet<usize>| {
-        let text = text.unwrap_or_default();
-        let mut ties = reader.ties_on(path, &text, which, &|n| lines.contains(&n));
-        ties.retain(|t| KINDS.contains(&t.kind));
-        ties
-    };
     for (path, t) in ours.iter().filter(|(_, t)| !t.added.is_empty()) {
-        let ties = read(path, source.text(path), Text::Stands, &t.added);
+        let text = source.text(path).unwrap_or_default();
         out.ties
-            .extend(ties.into_iter().map(|t| ((*path).clone(), t)));
+            .extend(held(&mut reader, path, &text, Text::Stands, &t.added));
     }
     // the old text is asked for only where a tie is there to be let stand
     let mut stood = Vec::new();
-    if !out.ties.is_empty() {
-        for (path, t) in ours.iter().filter(|(_, t)| !t.removed.is_empty()) {
-            let old = read(path, git_show(repo, base, path), Text::Gone, &t.removed);
-            stood.extend(old.into_iter().map(|t| ((*path).clone(), t)));
+    let gone = ours.iter().filter(|(_, t)| !t.removed.is_empty());
+    let gone: Vec<_> = gone
+        .filter(|_| !out.ties.is_empty())
+        .map(|(p, t)| (*p, &t.removed, git_show(repo, base, p).unwrap_or_default()))
+        .collect();
+    for (path, lines, text) in &gone {
+        stood.extend(held(&mut reader, path, text, Text::Gone, lines));
+    }
+    // and read again as the base had its lists and modules: a file that left its crate is on no list now, and no module leads to it
+    if !gone.is_empty() {
+        let before = Source::Commit(repo.to_owned(), base.to_owned());
+        let lists = Lists::from(&before)?;
+        let tracked = before.tracked().ok_or("git lists no files at the base")?;
+        let mut reader = Reader::of(&before, &tracked, &lists)?;
+        for (path, lines, text) in &gone {
+            let mut old = held(&mut reader, path, text, Text::Stands, lines);
+            // a line lets one tie of a kind stand, however the two readings name it
+            old.retain(|(at, t)| {
+                let told = |(p, s): &Held| p == at && s.line == t.line && s.kind == t.kind;
+                !stood.iter().any(told)
+            });
+            stood.extend(old);
         }
     }
     let mut left_by = |allowed: &dyn Fn(&Held, &Held) -> bool| {

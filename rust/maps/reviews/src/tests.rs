@@ -21,6 +21,7 @@ fn every_verb_reaches_its_own_tool_and_no_other_is_answered() {
         ("discharge", "discharge"),
         ("prereq", "prereq"),
         ("snapshot", "snapshot"),
+        ("agent-sync", "reviews agent-sync"),
     ] {
         let r = run(&["reviews", verb, "--nope"]);
         let held = r.code == 2 && r.stderr.contains(own) && r != usage;

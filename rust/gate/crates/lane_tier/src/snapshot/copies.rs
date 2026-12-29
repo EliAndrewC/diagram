@@ -14,7 +14,7 @@ use std::path::Path;
 
 use l7r_gate_land_base::branches::{advance, short, Swap, STAGING};
 use l7r_gate_land_carry::take_main::TAKE_TRIES;
-use l7r_gate_review_ledger::reviews::agent_sync::{render, write, RULE, SYNC};
+use l7r_maps_agent_sync::{render, write, RULE, SYNC};
 
 use crate::git::git;
 

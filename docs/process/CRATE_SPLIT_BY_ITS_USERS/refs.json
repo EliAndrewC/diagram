@@ -166,6 +166,7 @@
     "rust/guard/shared/tree_walk/Cargo.toml",
     "rust/guard/tree_rules/Cargo.toml",
     "rust/guard/upkeep/Cargo.toml",
+    "rust/maps/agent_sync/Cargo.toml",
     "rust/maps/reviews/Cargo.toml",
     "scripts/gates/l7r-gate.sh",
     "tests/hooks/test-l7r-gate.14.sh"
@@ -6200,6 +6201,10 @@
     {
       "file": "rust/guard/shared/tree_walk/Cargo.toml",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/maps/agent_sync/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {
       "file": "rust/maps/reviews/Cargo.toml",

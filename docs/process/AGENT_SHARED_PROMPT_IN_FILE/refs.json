@@ -46,10 +46,6 @@
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
     },
     {
-      "file": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
-      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
-    },
-    {
       "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
     },
@@ -163,12 +159,12 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/pages/src/runner/tests.rs",
-    "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
-    "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs",
     "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
     "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
+    "rust/maps/agent_sync/src/lib.rs",
+    "rust/maps/agent_sync/src/tests.rs",
     "tests/hooks/test-agent-prefix-hooks.sh"
   ],
   "names": [
@@ -314,14 +310,6 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
-      "name": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs"
-    },
-    {
-      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
-      "name": "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs"
-    },
-    {
-      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "rust/gate/crates/trials/src/measure/model_trial/runs.rs"
     },
     {
@@ -331,6 +319,14 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "rust/maps/agent_sync/src/lib.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "rust/maps/agent_sync/src/tests.rs"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
@@ -535,14 +531,6 @@
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
     },
     {
-      "file": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
-      "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
-    },
-    {
-      "file": "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs",
-      "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
-    },
-    {
       "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
     },
@@ -588,6 +576,14 @@
     },
     {
       "file": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
+    },
+    {
+      "file": "rust/maps/agent_sync/src/lib.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
+    },
+    {
+      "file": "rust/maps/agent_sync/src/tests.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
     },
     {

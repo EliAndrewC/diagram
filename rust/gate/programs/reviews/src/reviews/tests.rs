@@ -14,7 +14,6 @@ const REFUSED: &[(&[&str], i32, &str)] = &[
     (&["checkpoint", "--nope"], 2, "checkpoint"),
     (&["census", "--nope"], 2, "reviews census"),
     (&["calibration", "--nope"], 2, "reviews calibration"),
-    (&["agent-sync", "--nope"], 2, "reviews agent-sync"),
     (&["ledger-lint", "/no/such"], 1, "reviews ledger-lint"),
     (&["ledger-rows", "/no/such"], 1, "reviews ledger-rows"),
     (&["review-cost", "--nope"], 2, "reviews review-cost"),
@@ -89,6 +88,6 @@ fn a_verb_the_project_lists_is_its_program_s_to_answer() {
 fn this_project_s_reviews_are_listed() {
     let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let usage = the_projects(&top, None, &[]).stderr;
-    let held = usage.ends_with("|owed|deferred|discharge|prereq|snapshot ...\n");
+    let held = usage.ends_with("|owed|deferred|discharge|prereq|snapshot|agent-sync ...\n");
     assert!(held, "{usage}");
 }

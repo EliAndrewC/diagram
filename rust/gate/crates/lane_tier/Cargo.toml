@@ -22,7 +22,8 @@ l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
 l7r_gate_rustc_base = { path = "../rustc_base" }
 l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_review_ledger = { path = "../review_ledger" }
+# the map project's, named here until the lane asks for the copies by the project's list (F532.T27)
+l7r_maps_agent_sync = { path = "../../../maps/agent_sync" }
 l7r_gate_measure_where = { path = "../measure_where" }
 l7r_text = { path = "../../../guard/shared/text" }
 l7r_os = { path = "../../../guard/shared/os" }

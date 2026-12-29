@@ -222,6 +222,36 @@ fn a_tie_to_a_file_that_takes_another_name_is_the_same_tie() {
     );
 }
 
+// Would catch the factory held up where a module of the project's leaves the factory's crate for a package of its own: the old line, read by the
+// lists and modules of today, leads nowhere, and the manifest's line is told as a new tie (F532.T68). Each old line lets one stand and no more.
+// Asserts MAP_DECISIONS_MARKED_APART.new_tie_refused.
+#[test]
+fn a_tie_to_a_module_that_becomes_a_package_is_the_same_tie() {
+    let dir = bakery();
+    put(&dir, TIN, "use crate::icing::spread;\n");
+    commit(&dir);
+    sides(&dir, "cakes/icing/");
+    std::fs::remove_file(dir.join(ICING)).unwrap();
+    put(
+        &dir,
+        "cakes/icing/Cargo.toml",
+        "[package]\nname = \"icing\"\n",
+    );
+    put(&dir, "cakes/icing/src/lib.rs", "pub fn spread() {}\n");
+    put(&dir, LIB, "pub mod heat;\npub mod tin;\n");
+    put(&dir, TIN, "use icing::spread;\n");
+    let on = "icing = { path = \"../../cakes/icing\" }\n";
+    let manifest = format!("{}{on}", FILES[2].1);
+    put(&dir, FILES[2].0, &manifest);
+    let got = asked(&dir);
+    assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+    // two lines led to the module, `lib.rs`'s and `tin.rs`'s: a third is new
+    let thrice = format!("{manifest}\n[dev-dependencies]\n{on}\n[build-dependencies]\n{on}");
+    put(&dir, FILES[2].0, &thrice);
+    let got = asked(&dir).stderr;
+    assert!(got.contains("oven/Cargo.toml:11: is built on"), "{got}");
+}
+
 // Would catch the check blind to what a tree read before it holds, or to a commit that no work tree stands on, which the look reads.
 // Asserts MAP_DECISIONS_MARKED_APART.new_tie_refused.
 #[test]

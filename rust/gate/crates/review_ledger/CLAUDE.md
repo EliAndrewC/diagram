@@ -8,4 +8,3 @@ Built on [`reviews`](../reviews/CLAUDE.md), whose readers `reviews.rs` takes in 
 | `census.rs`, `calibration.rs` | `make review-census`; `make reviewer-calibration`, whether a reviewer is too harsh or too lenient (`docs/process/REVIEWER_CALIBRATION/`) |
 | `coverage.rs`, `coverage/` | `make coverage-bundle` and `coverage-checked`, over the process reviewer notes |
 | `note_marks.rs`, `note_marks/` | `make note-mark` and `note-marks`: where each of those notes stands, in a store that is not checked in |
-| `agent_sync.rs` | `make agent-sync`: the generated part of the agent files that repeat a page |

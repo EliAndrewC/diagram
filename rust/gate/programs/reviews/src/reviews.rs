@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_checkpoint::checkpoint;
 use l7r_gate_core::Reply;
 use l7r_gate_review_ledger::reviews::{
-    agent_sync, calibration, census, coverage, ledger, ledger_passes, note_marks,
+    calibration, census, coverage, ledger, ledger_passes, note_marks,
 };
 use l7r_gate_reviews::reviews::reply;
 use l7r_gate_wait_reply::wait_reply;
@@ -24,7 +24,6 @@ pub fn cli(args: &[String]) -> Reply {
         Some("checkpoint") => checkpoint::cli(rest),
         Some("census") => census::cli(rest, &gate_tree()),
         Some("calibration") => calibration::cli(rest, &gate_tree()),
-        Some("agent-sync") => agent_sync::cli(rest, &gate_tree(), agent_sync::SYNC),
         Some("ledger-lint") => ledger::lint_cli(rest, &gate_tree()),
         Some("ledger-rows") => ledger::rows_cli(rest, &mut std::io::stdin()),
         Some("review-cost") => ledger::cost_cli(rest, &std::env::var("HOME").unwrap_or_default()),
@@ -40,7 +39,7 @@ pub fn cli(args: &[String]) -> Reply {
 }
 
 // The usage's verbs that are any project's; those of the project's own list follow them.
-const OWN: &str = "checkpoint|census|calibration|agent-sync|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes|wait-reply|coverage-bundle|coverage-checked|note-mark|note-marks";
+const OWN: &str = "checkpoint|census|calibration|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes|wait-reply|coverage-bundle|coverage-checked|note-mark|note-marks";
 
 // `verb` answered by the program that the project of the tree at `root` lists under that name, started where this one was. One that gave no
 // answer, or a list that cannot be read, is an error said, and never a review not owed.

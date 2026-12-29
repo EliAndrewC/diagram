@@ -3,7 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use super::super::tests::{dir, put};
+use l7r_gate_review_worlds::{dir, put};
+
 use super::{cli, render, stale, write, SyncTable, HEAD, RULE, SYNC};
 
 fn args(words: &[&str]) -> Vec<String> {
@@ -20,7 +21,7 @@ const STALE: &str = "an agent file's generated guidelines differ from their sour
 // Asserts AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file.
 #[test]
 fn every_agent_file_carries_its_sources_as_they_are() {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let bad = stale(&root, SYNC).unwrap();
     assert!(bad.is_empty(), "{STALE}: {bad:?}");
     // would catch: this rule's file moved, the promotion runner then writing copies by a rule the snapshot replaces

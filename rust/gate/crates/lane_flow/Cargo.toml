@@ -51,6 +51,8 @@ l7r_gate_process_checks = { path = "../process_checks" }
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
 l7r_gate_review_ledger = { path = "../review_ledger" }
+# the map project's, named here until the lane asks for the copies by the project's list (F532.T27)
+l7r_maps_agent_sync = { path = "../../../maps/agent_sync" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_task_add = { path = "../task_add" }
 l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }

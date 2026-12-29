@@ -7,6 +7,8 @@ pub mod reviews;
 #[cfg(test)]
 use l7r_gate_review_worlds as layout_world;
 
+use std::path::PathBuf;
+
 use l7r_gate_core::{checks, cohort, record, Reply};
 
 use crate::reviews::{owed, prereq, snapshot};
@@ -24,6 +26,7 @@ pub fn dispatch(args: &[String]) -> Option<Reply> {
             "discharge" => owed::discharged::cli,
             "prereq" => prereq::cli,
             "snapshot" => snapshot::cli,
+            "agent-sync" => agent_sync,
             _ => usage,
         },
         _ => usage,
@@ -31,10 +34,18 @@ pub fn dispatch(args: &[String]) -> Option<Reply> {
     Some(run(args.get(2..).unwrap_or_default()))
 }
 
+// The agent files that repeat a page, in the tree that the gate's launcher names.
+fn agent_sync(rest: &[String]) -> Reply {
+    let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(|| ".".into(), PathBuf::from);
+    l7r_maps_agent_sync::cli(rest, &tree, l7r_maps_agent_sync::SYNC)
+}
+
 fn usage(_: &[String]) -> Reply {
     Reply {
         stdout: String::new(),
-        stderr: format!("usage: {NAME} reviews owed|deferred|discharge|prereq|snapshot ...\n"),
+        stderr: format!(
+            "usage: {NAME} reviews owed|deferred|discharge|prereq|snapshot|agent-sync ...\n"
+        ),
         code: 2,
     }
 }

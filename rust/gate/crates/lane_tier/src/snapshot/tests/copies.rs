@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::snapshot::copies::{own, synced, synced_by};
-use l7r_gate_review_ledger::reviews::agent_sync::{stale, write, RULE, SYNC};
+use l7r_maps_agent_sync::{stale, write, RULE, SYNC};
 
 const PAGE: &str = "map-data/interactive/modals.md";
 const HOOK: &str = "#!/bin/sh\nexit 1\n";

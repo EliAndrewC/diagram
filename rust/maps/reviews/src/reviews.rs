@@ -17,4 +17,4 @@ pub mod snapshot;
 use l7r_gate_reviews::reviews::*;
 
 #[cfg(test)]
-use l7r_gate_review_worlds as tests;
+mod tests;

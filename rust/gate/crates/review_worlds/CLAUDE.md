@@ -4,5 +4,5 @@ A dev-dependency of `reviews`, `checkpoint`, `review_ledger` and the project's o
 
 | open (under `src/`) | when |
 |---|---|
-| `lib.rs` | a test needs a repository held in memory (`repo`), a real one (`real_repo`), files alone (`bare`), a map, a sheet, a feature or an event log |
+| `lib.rs` | a test needs a repository held in memory (`repo`), a real one (`real_repo`), files alone (`bare`), a feature or an event log |
 | `layout.rs` | the branch layout of a test world: the coordinator's tree in its registry |
