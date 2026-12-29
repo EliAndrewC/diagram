@@ -10,7 +10,7 @@ lines a change adds. That is stages 1 and 2, built on 2026-12-28.
 
 Stages 3 to 5: a project keeps its names in its settings and hands over its own checks as programs to start, so that `karo` is built on nothing of
 the maps'. Every lookup asks which project it is for, which lets one `karo` work on itself and one other project. A small Python project proves
-it, and the move follows. T10 and T12 to T41 are the part that can be planned now, T11 a follow-up of the trial T09; D13 says what waits for figures.
+it, and the move follows. T10 and T12 to T44 are the part that can be planned now, T11 a follow-up of the trial T09; D13 says what waits for figures.
 
 ## Rules Check
 
@@ -34,7 +34,7 @@ never taken as passed. The map project's own go to `rust/maps/`, a package for e
 Turned down: code that `karo` is compiled with, since a Python project would then need Rust, and each project a `karo` of its own. The cost is one
 more program started where a guard of the project's is asked; T21 measures it.
 
-### D9 Which project is told by the tree, and two kinds of state are kept apart (T12, T31 to T34; FR-021 to FR-026)
+### D9 Which project is told by the tree, and two kinds of state are kept apart (T12, T31 to T34, T42; FR-021 to FR-026)
 
 - A command run in a tree is for the project whose repository that tree belongs to. Where there is no tree, as in the scheduler, the project comes
   from the list of projects in `karo`'s settings. A task id without a project means the tree's; across projects it is written with its project.
@@ -59,12 +59,14 @@ under stage 3.
 ### D12 Python is proved by a sample that a command can make again (T13, T35 to T37; FR-027, FR-028)
 
 The sample's files stand in `tests/sample-project/`, and a command makes its repository in the container, with a bare one as its origin, so a
-rebuilt container loses nothing. Before the move it runs beside this repository. How much takes Rust for granted nobody has counted: T13 does, and
+rebuilt container loses nothing. The repository's folder is under `/host-l7r-repo` and the sample's path a link to it (D16), so it waits for no
+remake. Before the move it runs beside this repository. How much takes Rust for granted nobody has counted: T13 does, and
 says whether T35 is one task or more.
 
 ### D13 What is planned later, and by what figures (T09, T11 to T13, T29, T30; FR-019 to FR-021)
 
-An amendment files the rest of stage 3 once T09, T11, T12, T13 and T29 have reported, and adds its tasks to what T30 waits for.
+An amendment files the rest of stage 3 once T09, T11, T12, T13 and T29 have reported, and adds its tasks to what T30 waits for. Those that mend the lookups T31 waits for as well: T12's count alone does not let one
+scheduler tell two projects apart.
 
 **Figures.** measured 2026-12-28 (`stage-3-estimate.md`; the ranges of tasks are GUESS, reckoned there from the size of past tasks)
 
@@ -85,18 +87,41 @@ spec's Scope says. No task here builds it and nothing waits on it; a later amend
 ### D14 The move is tried whole on a copy, and takes the whole history (T38 to T41; FR-029 to FR-031)
 
 `karo`'s repository gets a copy of this one's history as it is, and one commit there removes what is on the map project's side; here one commit
-removes the factory's. No commit gets a new id, so every id that a record names still holds, and nothing is rewritten. The history is 46,474
+removes the factory's. Each also removes the other side's settings: the maps' go from `karo`'s repository, the factory's from this one. No commit gets a new id, so every id that a record names still holds, and nothing is rewritten. The history is 46,474
 commits and about 460 MB packed, measured 2026-12-28 (`git rev-list --count HEAD`, `git count-objects -vH`). Turned down: a history cut down to the
 factory's files, which gives every commit a new id. The maps' history therefore stands in `karo`'s repository too, which the GM is told before T40, and can turn down.
 
 The renaming is done by T38's program, on the copy first, then in the pause. The estimate's 4 to 12 tasks (GUESS) were for doing it by builders;
 if T38 finds that much left by hand, the amendment after it files that. T39 writes how to go back at each step.
 
-### D15 What is asked of Host (T40; FR-022)
+### D15 What is asked of Host (T44; FR-022, FR-033)
 
-No task changes the container. Before T40 the session asks Host, who does it on the GM's word, for a container started from `karo`'s repository
-that holds that repository and the map project's, each at a path of its own, with the caches it mounts today. The request goes once T39 has the
-paths. Nothing before the move needs it: the sample is made inside the container that stands.
+No task changes the container. The session asks Host for one remake, done once with the GM's word, for the external drive and the project mounts
+together. In the container made anew each project on T42's list is mounted at its own path, `/karo` and `/diagram` among them, with
+`/host-l7r-repo` and the caches it mounts today. `/karo` is an empty folder until T40. How the drive is used is planned with Host, not here.
+If the drive is wanted sooner, the container is remade for it then, and once more for the project mounts; the links are made again after the first.
+
+Neither the sample nor the first work on another project waits for it, since D16's link serves until then. Only T44 does: it tries the new
+container before builders are paused for the move. The remake ends what runs in the old container, so the session and Host pick the time; the trees
+are on the laptop and outlive it. That stop is the remake's, for the drive as much as for this feature, and not the pause of FR-015.
+
+### D16 A project's path is a link until the next remake (T36, T42, T43; FR-032 to FR-035)
+
+- A row of the list in `.settings/project/projects.toml` gives a project's path and its folder under `/host-l7r-repo`, so the factory's code names
+  neither. Until the move `karo`'s path is `/diagram`. The setting beside the list says which other project is worked.
+- One command adds a project: the folder where there is none, the row, and the link at the path. The project's mount is asked of Host with the
+  next remake. Were it forgotten, the files are still on the laptop and the link is made again, so no check stands before a remake.
+- While the path is a link, git reports the folder: `rev-parse --show-toplevel` and a work tree's `.git` file both do, tried 2026-12-28. One reader
+  resolves a path before it is compared, and what mends T12's lookups uses that reader.
+- After the remake the path is no link, and a work tree made before it still names the folder. So the reader takes either name of a row as the one
+  project.
+- The guards ask the same reader. Where the resolved place is in the folder of `karo` or of the project worked, the two rules of FR-035 stand aside, and
+  the guards on the main checkout and on branches judge the place as if named by the project's path. A link to any other folder is judged by where it leads. T43 changes `HOST_REPO_NO_GIT_WRITES` and
+  `GM_ASSISTANT_TREE_UNWRITTEN`, which refuse these today, and the root guide's sentence that forbids them, once T15 is done with that guide. It also changes
+  `NO_LOCAL_BRANCHES.other_repository_passes`, which lets a branch through anywhere under `/host-l7r-repo`.
+- The GM's repository lists its project folders in its own `.gitignore`, so a new one shows there as untracked until the GM adds it.
+
+Turned down: a project made inside the container and copied out before a remake, which needs a check; the GM's link needs none.
 
 ## Tasks
 
@@ -130,16 +155,19 @@ paths. Nothing before the move needs it: the sample is made inside the container
 | T28 the files that programs write | FR-019 | they name nothing of the map project's | T27 |
 | T29 the first documents reworded | FR-019 | the hand-written pages in six folders of `docs/process/` name nothing of the map project's; files, ties and tokens recorded | T10 |
 | T30 stage 3 closed by the count | SC-004, SC-010, SC-014 | no tie left but what the spec excepts; the excepted histories, audits, open tasks and open features shown apart by the program; no place that assumes one project | T09, T11 to T13, T15, T16, T18 to T29, and D13's |
-| T31 one scheduler, two queues | FR-022, FR-026, SC-011 | tasks of both projects at work at once; the other one changed by a setting | T12, T27 |
+| T31 one scheduler, two queues | FR-022, FR-026, SC-011 | tasks of both projects at work at once; the other one changed by a setting | T12, T27, T42, and D13's tasks that mend the lookups |
 | T32 a promotion for each project | FR-023, SC-011 | a red in one, and the other lands | T31 |
 | T33 the running build | FR-024, SC-012 | it changes by one command alone, and says which build it is | T32 |
 | T34 a fault filed from another project | FR-025, SC-012 | a task in `karo`'s queue, with the project and the build | T33 |
 | T35 build, test and lint from the settings | FR-027 | a project with no Rust and no Makefile is worked | T13, T27 |
-| T36 the sample project | FR-028, SC-005 | one command makes it, and its tests pass | T35 |
-| T37 the proof | SC-005, SC-011, SC-012 | the sample's task landed beside one of `karo`'s; the planted faults kept apart | T30, T34, T36 |
+| T36 the sample project | FR-028, FR-033, SC-005, SC-015 | one command makes it in its folder and links its path, and its tests pass; no remake | T35, T42, T43 |
+| T37 the proof | SC-005, SC-011, SC-012, SC-015 | the sample's task landed beside one of `karo`'s, before any remake since the sample was added; the planted faults kept apart | T30, T34, T36 |
 | T38 the renaming made ready | FR-030, FR-031 | a renamed scratch copy builds and its tests pass | T30 |
-| T39 the move tried on a copy | FR-029, FR-031, SC-013 | two repositories on the machine, every item in one of them; the steps, their times, the way back | T37, T38 |
-| T40 the move | FR-015, FR-029, FR-030, SC-009, SC-013 | both repositories pushed, builders started again; the session runs it | T39, and Host's part (D15) |
+| T39 the move tried on a copy | FR-029, FR-031, SC-013 | two repositories on the machine, every item in one of them, neither with the other side's settings; the steps, their times, the way back | T37, T38 |
+| T40 the move | FR-015, FR-029, FR-030, SC-009, SC-013 | both repositories pushed, builders started again; the session runs it | T39, T44 |
 | T41 a map task on the running build | SC-006, SC-013 | it lands while a newer good build stands unused | T40 |
+| T42 the list of projects, and a path resolved | FR-026, FR-032 to FR-034, SC-015 | a project added by one command while the container runs; asked by its path or its folder, before a remake and after, the reader names the same project | T10 |
+| T43 the guards' way through | FR-035, SC-016 | a commit and an edit pass in a work tree of the project worked; one in `karo`'s main checkout is refused by its path and by its folder, a new branch too; one in `/host-l7r-repo/setting/`, in another folder, or through a link to either is refused as today | T15, T42 |
+| T44 the new container tried | FR-022, FR-033, SC-015 | every project on the list mounted at its path, its files as they were left; a task of `karo`'s and one of the sample's built and landed there, builders not yet paused | T37, and Host's remake (D15) |
 
 T09, T10 and T12 to T17 wait for nothing and touch no file in common.
