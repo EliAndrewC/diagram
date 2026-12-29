@@ -10,4 +10,4 @@ use l7r_held_git as _;
 #[cfg(test)]
 pub(crate) mod layout_world;
 
-use l7r_gate_core::{checks, cohort, logs, measure, Reply};
+use l7r_gate_core::{checks, cohort, logs, Reply};

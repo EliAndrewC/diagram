@@ -65,7 +65,7 @@ heavy-commands = [
   "record translation-owed",
   "record open-questions",
   "record modal-triage",
-  "record agent-census",
+  "measure agent-census",
   "arbiter bundle",
 ]
 # The crates left out of the Rust checks while the work on them is held, each behind the tiers' knob that holds it at `off`

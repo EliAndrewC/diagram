@@ -1,6 +1,6 @@
 // What a review check or a subagent costs, and the work budgets of the hamlet roll and the building maps: `measure model-trial`,
 // `subagent-cache`, `depiction-replay`, `popup-rounds` and `work-budget`, the budgets' own tools `work-budget-bundle` and
-// `budget-change`, `record agent-census`, `measure how-sure`, which says how sure a trial's difference is, and
+// `budget-change`, `measure agent-census`, `measure how-sure`, which says how sure a trial's difference is, and
 // `measure tasks-landed`, the tasks landed an hour by kind, and `measure trials`, the trial that each set of a setting opens.
 
 // The cost tools held here, beside the shared helpers of the core.

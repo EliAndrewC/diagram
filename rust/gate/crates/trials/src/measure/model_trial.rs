@@ -326,7 +326,7 @@ impl Trial {
 }
 
 // One run's totals: usage folded per message id as the per-field maximum, since a transcript writes one message as several records, then
-// summed; `started` is the run's first timestamp, of any record. `record agent-census` and other tools that report a run's totals call
+// summed; `started` is the run's first timestamp, of any record. `measure agent-census` and other tools that report a run's totals call
 // this too, so that they count alike.
 pub fn fold_usage(records: &[Value]) -> Value {
     let mut per: BTreeMap<String, [i64; 4]> = BTreeMap::new();

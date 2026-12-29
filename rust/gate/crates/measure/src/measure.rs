@@ -36,6 +36,7 @@ pub use l7r_gate_measure_where::measure::{
 };
 pub use l7r_gate_tree::measure::*;
 pub use l7r_gate_trials::measure::*;
+pub use l7r_gate_trials::record::agent_census;
 
 // `l7r-gate measure ...`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
@@ -63,6 +64,12 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("tier-findings") => tier_findings::cli(rest, root),
         Some("wave-report") => wave_report::cli(rest, &home()),
         Some("subagent-cache") => subagent_cache::cli(rest, &home(), &a_week_ago()),
+        // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+        // what each type of subagent has cost, any project's, so asked here and not of `record`; its place on the machine taken before a transcript is read
+        Some("agent-census") => {
+            let _place = l7r_gate_places::held_here("measure", args);
+            agent_census::cli(rest, &home())
+        }
         Some("push-check-times") => push_check_times::cli(rest, root, root),
         Some("model-trial") => model_trial::cli(rest, &model_trial::live(&home(), root)),
         // the review passes are costed from the process's own directory and `$HOME`
@@ -175,7 +182,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
     }
 }
 
-const USAGE: &str = "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n";
+const USAGE: &str = "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n";
 
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 // The report `name` of the project's own list, started with the words `rest`; `usage` where the project lists none of that name either, and
@@ -336,6 +343,23 @@ mod tests {
                 .contains("docs/a.md\t1\tdelete\tnamed by no live file\n"),
         );
         assert_eq!((code, row), (0, true), "{reply:?}");
+    }
+
+    // Catches the census gone from this door, or its line of the project's list left under another area's name: it would hold no place.
+    // Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
+    #[test]
+    fn agent_census_is_a_door_of_its_own_and_a_heavy_command() {
+        let dir = crate::checks::scratch("measure-census-door");
+        let words = |last: &str| ["agent-census", "--root", last].map(str::to_owned);
+        let got = cli(&words(&dir.display().to_string()), &dir);
+        assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+        let bad = cli(&["agent-census".to_owned(), "--nope".to_owned()], &dir);
+        assert_eq!(bad.code, 2);
+        assert!(bad.stderr.contains("measure agent-census"), "{bad:?}");
+        let settings = include_str!("../../../../../.settings/project/names.toml");
+        let list = l7r_project::Names::read(settings).unwrap();
+        let list = list.list_kept(l7r_gate_places::LIST);
+        assert!(l7r_gate_places::heavy(&list, "measure", &words("x")).is_some());
     }
 
     #[test]

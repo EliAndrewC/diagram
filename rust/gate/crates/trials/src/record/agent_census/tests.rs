@@ -257,7 +257,7 @@ fn the_json_and_the_record_are_written_as_python_writes_them() {
     let kept = std::fs::read_to_string(&record_file).unwrap();
     assert!(kept.starts_with("{\n \"keep\": {\n  \"value\": 1.5,\n  \"note\": \"caf\\u00e9\"\n },\n \"census.spec-fidelity.runs\": {\n  \"value\": 1,"), "{kept}");
     assert!(!kept.contains("census.old"));
-    assert!(kept.contains(&format!("\"command\": \"scripts/gates/l7r-gate.sh record agent-census --until 2026-09-19 --record {c}\"")));
+    assert!(kept.contains(&format!("\"command\": \"scripts/gates/l7r-gate.sh measure agent-census --until 2026-09-19 --record {c}\"")));
     assert!(kept.contains("\"census.adhoc.Explore.on_fable\": {\n  \"value\": 1,"));
     assert!(kept.contains("\"census.Explore.input_per_run\": {\n  \"value\": 1010,"));
 }

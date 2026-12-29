@@ -30,7 +30,7 @@ const BUILTIN: [&str; 7] = [
     "claude-code-guide",
     "statusline-setup",
 ];
-const USAGE: &str = "usage: l7r-gate record agent-census [--root DIR] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json FILE] [--record FILE]\n";
+const USAGE: &str = "usage: l7r-gate measure agent-census [--root DIR] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json FILE] [--record FILE]\n";
 
 // How often each name was seen, in the order the names first appeared.
 type Counts = Vec<(String, i64)>;
@@ -332,7 +332,7 @@ fn record_into(path: &Path, fresh: Map<String, Value>) -> Result<(), String> {
     std::fs::write(path, py_dumps(&kept, 1, true) + "\n").map_err(|e| e.to_string())
 }
 
-// `record agent-census [--root DIR] [--since D] [--until D] [--json FILE] [--record FILE]`.
+// `measure agent-census [--root DIR] [--since D] [--until D] [--json FILE] [--record FILE]`.
 #[must_use]
 pub fn cli(args: &[String], home: &Path) -> Reply {
     let default_root = home.join(".claude/projects").display().to_string();
@@ -357,7 +357,7 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
             String::new()
         } else {
             format!(
-                "scripts/gates/l7r-gate.sh record agent-census --until {} --record {}",
+                "scripts/gates/l7r-gate.sh measure agent-census --until {} --record {}",
                 asked.until, asked.record
             )
         };

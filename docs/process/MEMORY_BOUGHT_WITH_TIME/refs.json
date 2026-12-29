@@ -46,6 +46,8 @@
     "docs/process/COMPILER_PLACES_SHARED/history.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/history/01.md",
@@ -61,6 +63,7 @@
     "rust/embed/src/places/tests.rs",
     "rust/embed/src/room.rs",
     "rust/embed/src/room/tests.rs",
+    "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/places/src/lib.rs",
@@ -190,6 +193,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
+    },
+    {
       "file": "rust/building_maps/src/raster.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.width_measured"
     },
@@ -228,6 +235,10 @@
     {
       "file": "rust/embed/src/room/tests.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_room"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",

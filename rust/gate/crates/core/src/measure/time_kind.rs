@@ -244,6 +244,7 @@ pub const NO_TIME: &[&str] = &[
     "tier-findings",
     "wave-report",
     "subagent-cache",
+    "agent-census",
     "model-trial",
     "handover",
     "event-log",

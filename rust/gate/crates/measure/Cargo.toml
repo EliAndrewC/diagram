@@ -18,6 +18,8 @@ l7r_gate_measure_sampler = { path = "../measure_sampler" }
 l7r_gate_measure_time = { path = "../measure_time" }
 l7r_gate_measure_usage = { path = "../measure_usage" }
 l7r_gate_measure_where = { path = "../measure_where" }
+# the turns of the heavy commands, for `agent-census`
+l7r_gate_places = { path = "../places" }
 # what counts as a code line, for `bug_origins` (529 T14)
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_reviews = { path = "../reviews" }

@@ -62,7 +62,6 @@ pub(super) enum Entry {
 // PROCESS: MEASURING_DESCRIBED_ONCE.report_named, MEASURING_DESCRIBED_ONCE.lists_kept_true
 // Rule 2's entries: the reports that rule 1's pattern misses.
 pub(super) const NAMED: &[Entry] = &[
-    Entry::Subcommand("record agent-census"),
     Entry::Name("budget-sheets"),
     Entry::Subcommand("reviews census"),
     Entry::Subcommand("reviews review-cost"),

@@ -1,6 +1,6 @@
 # `rust/gate/crates/record/` - `l7r-gate record <verb>`, the dispatch
 
-`record.rs`'s `cli` sends most verbs to the crate that holds them (`archive`, `bundle`, `downloads`, `owed`, `registry`, `research`, `semantic`, `trials`, `uncited`): read that match first. `found`, `stale-terms` and `stale-dirs` are
+`record.rs`'s `cli` sends most verbs to the crate that holds them (`archive`, `bundle`, `downloads`, `owed`, `registry`, `research`, `semantic`, `uncited`): read that match first. `found`, `stale-terms` and `stale-dirs` are
 the `spec_files` crate's, sent there before this one is asked. The verbs that live here:
 Paths are under `src/`.
 

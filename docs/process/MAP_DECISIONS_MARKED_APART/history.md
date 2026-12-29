@@ -1,3 +1,11 @@
+## 2026-12-29: The agent census is asked of the measurements, no longer of the record's commands (S2826)
+
+- **Weighed**: a further attempt after F532.T98, not enough because it freed the census's code of the maps' crates and left its verb in the dispatch of `rust/gate/crates/record`, and after F532.T97, which handed that dispatch to the project's commands, the census with it. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `measure agent-census` in `rust/gate/crates/measure/src/measure.rs`; `record` builds on `trials` no more.
+- **Taken**: it keeps its turn on the machine (`MEMORY_BOUGHT_WITH_TIME.record_takes_turns`): its line of `heavy-commands` is `measure agent-census`, and `scripts/gates/l7r-gate.sh` names the places' directory to `measure` too.
+- **Rejected**: the old verb kept beside the new: the one recipe that ran it moves with it, and `record` would be tied to `trials` still.
+- **Reopens**: a verb of `rust/gate/crates/record/src/record.rs` that serves any project, 1 at a look.
+
 ## The landing asks the project for its cohort, its engine's files and its work budget (2026-12-29, F532.T26)
 
 - **Weighed**: a further attempt after F532.T09 to F532.T25, F532.T60, F532.T64, F532.T66, F532.T67, F532.T68, F532.T71 and F532.T75, not enough because each moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.

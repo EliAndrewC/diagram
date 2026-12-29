@@ -17,7 +17,6 @@ l7r_gate_places = { path = "../places" }
 l7r_gate_registry = { path = "../registry" }
 l7r_gate_research = { path = "../research" }
 l7r_gate_semantic = { path = "../semantic" }
-l7r_gate_trials = { path = "../trials" }
 l7r_gate_uncited = { path = "../uncited" }
 l7r_text = { path = "../../../guard/shared/text" }
 l7r_os = { path = "../../../guard/shared/os" }

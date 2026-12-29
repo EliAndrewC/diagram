@@ -117,8 +117,9 @@ fi
 # GUARD_EDIT_OK: 519 T07 - the push checks named among them, no refusal changed
 # THE RECORD'S HEAVY COMMANDS TAKE TURNS (511 T04, `rust/gate/crates/places/src/lib.rs`), the places in the account's own home
 # (a page session's runner too, whose queue's end runs `record record-owed`: one of 983 MB once held no place; and
-# the arbiter's, whose bundle is one of the heavy commands, 511 T93; and the push checks, which build the record in their own process, 519 T07)
-case ${1:-} in record|page-session|arbiter|push-checks) export L7R_RECORD_PLACES_DIR=${L7R_RECORD_PLACES_DIR:-$real/.cache/l7r-record-places} ;; esac
+# the arbiter's, whose bundle is one of the heavy commands, 511 T93; and the push checks, which build the record in their own process, 519 T07;
+# and the measurements, `measure agent-census` being one of the heavy commands, S2826)
+case ${1:-} in record|measure|page-session|arbiter|push-checks) export L7R_RECORD_PLACES_DIR=${L7R_RECORD_PLACES_DIR:-$real/.cache/l7r-record-places} ;; esac
 # PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 # THE COPY KEPT WITH DEVELOP'S TOOLS BUILD (`tools_shell`, ../hooks/lib/tool-refresh.sh), which the hooks' guards ask: it runs the
 # programs beside its `scripts/` and builds nothing. The tree it answers for is the one the build came from (`clone`), else the main

@@ -7,7 +7,6 @@ use std::path::{Path, PathBuf};
 use crate::Reply;
 pub use l7r_gate_bundle::record::*;
 pub use l7r_gate_downloads::record::{access_tags, downloads};
-pub use l7r_gate_trials::record::agent_census;
 
 pub mod apply_edits;
 mod fragment_move;
@@ -232,7 +231,6 @@ pub fn cli(args: &[String]) -> Reply {
         Some("money-conversions") => money(rest, Path::new(MONEY_SOURCE), Path::new(".")),
         Some("money-candidates") => money::cli(rest, Path::new(".")),
         Some("fragment-move") => fragment_move::cli(rest),
-        Some("agent-census") => agent_census::cli(rest, &crate::measure::home()),
         Some("access-tags") => access_tags::cli(rest, &top_level()),
         Some("downloads") => archiving(args, &|| {
             downloads::cli(rest, &top_level(), &l7r_gate_archive::cli::inbox_cli)
