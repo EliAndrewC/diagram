@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::super::unwired::{plain, strayed};
-use super::{declared_reads, rel_dir, under, Reads};
+use super::{declared_reads, dirs_of, owner, rel_dir, under, Reads};
 
 // Take out of a key's `keyed` inputs each of `tests` another crate holds - the crate's own test files stay, and a file its tests
 // declare they read.
@@ -15,11 +15,7 @@ pub(super) fn drop_theirs(
     tests: &BTreeSet<String>,
 ) {
     let own = rel_dir(manifest, root);
-    let dirs: Vec<String> = all
-        .iter()
-        .map(|m| rel_dir(m, root))
-        .chain(std::iter::once(own.clone()))
-        .collect();
+    let dirs = dirs_of(root, manifest, all);
     let declared = if reads == Reads::Tests {
         declared_reads(manifest)
     } else {
@@ -27,17 +23,9 @@ pub(super) fn drop_theirs(
     };
     keyed.retain(|(p, _)| {
         !tests.contains(*p)
-            || owner_of(p, &dirs) == Some(own.as_str())
+            || owner(&dirs, p) == Some(own.as_str())
             || declared.iter().any(|d| under(p, d))
     });
-}
-
-// The crate directory of `dirs` that holds `path` most nearly: the gate's `crates/*` sit inside the binary's.
-fn owner_of<'a>(path: &str, dirs: &'a [String]) -> Option<&'a str> {
-    dirs.iter()
-        .filter(|d| path.starts_with(d.as_str()))
-        .max_by_key(|d| d.len())
-        .map(String::as_str)
 }
 
 // THE FILES ONLY THEIR OWN CRATE'S TESTS COMPILE: each file a `#[cfg(test)] mod` declaration loads (the views' `t:` and `T:` tags,

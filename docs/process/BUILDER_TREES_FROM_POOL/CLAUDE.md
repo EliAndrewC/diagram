@@ -31,6 +31,10 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
   before it runs a build, but for a file the gate gave its old time, which the tree's `given-times` list names; and for every source under a
   directory moved in since its last look.
 
+- `task_left_out`: in a builder's tree, a target about the tree's own task (`OWN_TASK_GOALS` in the `Makefile`: `decide`, `plan-section`,
+  `builder-done` and more) run with no `T=` or no `F=` takes them from the registry, every task of the hold, and says which it took. A
+  `T=` or `F=` given is never replaced; a `T=` of another task is read in the tree's feature, unless `SPECIFY_FEATURE` names another. Where the registry settles nothing, the target refuses as it does anywhere else.
+
 - `made_beside_busy`: a take that finds each free tree's launched builder still alive makes one more tree, up to the pool's cap; at the cap it
   is refused and the runner's next pass asks again. A repair's take is held to that cap here too.
 

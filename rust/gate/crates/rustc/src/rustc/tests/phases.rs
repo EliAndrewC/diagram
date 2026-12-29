@@ -347,6 +347,8 @@ fn the_pick_the_lock_and_the_kept_read_have_their_lines() {
         !hour.iter().any(|s| own_lines.contains(&s.as_str())),
         "{hour:?}"
     );
+    // moved again, or the green of the run before stands and nothing is run
+    edit(&root, "rust/a/src/warm.rs", "    2\n", "    3\n");
     let all = steps_at(Duration::ZERO, &picks);
     let ends = ["shared-began", "times-back", "times-kept"];
     let first = [&own_lines[..2], &ends[..2]].concat();

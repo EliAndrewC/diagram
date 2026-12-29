@@ -99,3 +99,8 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
 - **`put_back_file_compiled`: a text put back at the time it was saved looks built.** On 2026-12-26 a file put back so stayed red on the text it
   had replaced, through `make builder-checks`, a touch and a fresh run, until an edit: cargo saw a time older than its build, and the record
   then vouched for a text nothing had compiled. The file system's own time of a file's last change, which no command sets, tells such a time.
+- **`task_left_out`: the registry knows which task a tree is for, and a refusal for the want of it cost a turn.** Most of the calls refused named
+  the task and left out its feature. A target whose `T=` names another task than the tree's, such as `make prioritize`, or whose `F=` left
+  out has a meaning of its own, takes nothing: a wrong task taken is worse than a refusal. So do the close-out's `procedure-*`, since the tree
+  is held for the close-out and their `T=` is the task it closes. The kept output of a plan review asked again counts the tree's hold among
+  what it was asked of, or a tree handed on at the same commit would be given the answer of the task before.

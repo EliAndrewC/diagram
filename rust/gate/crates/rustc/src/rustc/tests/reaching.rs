@@ -77,6 +77,7 @@ fn after(
         path_dir: world.path_dir.clone(),
         make: "builder-checks".to_owned(),
         target: world.target.clone(),
+        no_reuse: world.no_reuse,
         root: l7r_text::env::Rooted::with(root, &vars),
         ..part_of(root)(Vec::new())
     };
@@ -506,6 +507,98 @@ fn the_first_pick_is_of_the_tree_handed_on_and_a_second_of_the_disk() {
     assert_eq!(exes, ["a-lib tests::holds tests::others"]);
 }
 
+// Catches a green kept for the code on the disk where the tests were picked by a reading of the tree made before an edit: the next run
+// would take that edit for tested.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept.
+#[test]
+fn a_green_picked_before_an_edit_does_not_stand_for_it() {
+    let (root, world) = shape();
+    edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
+    let handed = || {
+        fakes::git(&root, &["add", "-A"]);
+        let tree = crate::plan::git_line(&root, &["write-tree"]);
+        fakes::git(&root, &["reset", "-q"]);
+        let read = format!("{tree} {}", root.display());
+        std::fs::write(world.target.join("read"), read).unwrap();
+    };
+    handed();
+    edit(&root, "rust/a/src/lib.rs", "    1\n", "    2 - 1\n");
+    assert_eq!(on_a(&root, &world), ["a-lib tests::holds"]);
+    handed();
+    assert_eq!(on_a(&root, &world), ["a-lib tests::holds tests::others"]);
+    let (done, exes, _) = reaching(&root, &world, "rust/a");
+    assert!(done.stdout.contains(UNPICKED), "{}", done.stdout);
+    assert!(exes.is_empty(), "{exes:?}");
+}
+
+const UNPICKED: &str = "rust-checks: no test picked, and nothing built";
+
+// Catches the crates' sources scanned, or anything built, though nothing they read moved since their green (S2898: a run over documents
+// alone picked twice); a crate that moved passed over with one that did not, or the other picked beside it; and a green of a
+// compile alone lost.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept.
+#[test]
+fn a_crate_whose_green_stands_is_not_picked_for() {
+    let (root, world) = shape();
+    edit(
+        &root,
+        "rust/a/src/lib.rs",
+        "pub mod",
+        "use std::fmt as _;\npub mod",
+    );
+    edit(&root, "rust/b/src/lib.rs", "    2\n", "    1 + 1\n");
+    let (done, exes, compiled) = reaching(&root, &world, "rust/a rust/b");
+    assert_eq!((done.code, compiled), (0, 1), "{}", done.stderr);
+    assert_eq!(exes, ["b-lib tests::owns"]);
+    write(&root, "docs/x.md", "words\n");
+    let (done, exes, compiled) = reaching(&root, &world, "rust/a rust/b");
+    assert_eq!((done.code, exes.len(), compiled), (0, 0, 0));
+    let said = done.stdout;
+    assert!(said.contains(UNPICKED), "{said}");
+    for c in ["a", "b"] {
+        assert!(
+            said.contains(&format!(
+                "test unchanged on rust/{c} - its last green result stands (kept 2"
+            )),
+            "{said}"
+        );
+    }
+    edit(&root, "rust/b/src/lib.rs", "1 + 1", "3 - 1");
+    let (done, exes, compiled) = reaching(&root, &world, "rust/a rust/b");
+    assert_eq!((done.code, compiled), (0, 0), "{}", done.stderr);
+    assert_eq!(exes, ["b-lib tests::owns"]);
+    let said = done.stdout;
+    assert!(said.contains("over the 1 crate(s) named"), "{said}");
+    assert!(said.contains("test unchanged on rust/a"), "{said}");
+    assert!(!said.contains("test on rust/a:"), "{said}");
+}
+
+// Catches a green that stands for a change taken from another commit, after a red, or in a fresh run; and a whole green asked for again.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept.
+#[test]
+fn a_green_stands_for_its_own_change_alone_and_a_red_or_a_fresh_run_on_none() {
+    let (root, mut world) = shape();
+    let unpicked = |world: &World| {
+        let said = reaching(&root, world, "rust/a").0.stdout;
+        said.contains(UNPICKED)
+    };
+    edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
+    assert_eq!((unpicked(&world), unpicked(&world)), (false, true));
+    world.no_reuse = true;
+    assert!(!unpicked(&world));
+    world.no_reuse = false;
+    fakes::commit(&root, "the change's own start moves");
+    assert!(!unpicked(&world));
+    // every test: a green of the crate, of whatever change
+    write(&root, "rust/a/src/data.txt", "x\n");
+    assert_eq!((unpicked(&world), unpicked(&world)), (false, true));
+    fakes::commit(&root, "and again");
+    assert!(unpicked(&world));
+    edit(&root, "rust/a/src/lib.rs", "x > 0", "x > 3");
+    fakes::binary(&world.target.join("a-lib"), "red", |_| fakes::says(101, ""));
+    assert_eq!((unpicked(&world), unpicked(&world)), (false, false));
+}
+
 // Three readings of the pick each had git look at every file of the tree (S2366).
 // Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
@@ -522,7 +615,15 @@ fn a_pick_looks_at_the_tree_once() {
 // The binaries run where `a` is edited a second time between the run's first pick and the `go again` of the checks beside it, which name
 // `wrote` as the files they wrote. The answer is a pipe, so only a second reading can pick the test of that edit.
 fn again(wrote: Option<&str>) -> Vec<String> {
-    let (root, world) = shape();
+    again_in(shape(), wrote, "rust/a")
+}
+
+// The same, of the crate `named` of `shape`'s tree.
+fn again_in(
+    (root, world): (TempDir, Held<World>),
+    wrote: Option<&str>,
+    named: &str,
+) -> Vec<String> {
     if let Some(wrote) = wrote {
         std::fs::write(world.target.join("wrote"), wrote).unwrap();
     }
@@ -539,9 +640,10 @@ fn again(wrote: Option<&str>) -> Vec<String> {
                 .open(&answer)
                 .unwrap();
             edit(top, "rust/a/src/lib.rs", "    1\n", "    2 - 1\n");
+            edit(top, "rust/b/src/lib.rs", "    2\n", "    1 + 1\n");
             std::io::Write::write_all(&mut pipe, b"go again\n").unwrap();
         });
-        after(&root, &world, "rust/a", Some(&answer))
+        after(&root, &world, named, Some(&answer))
     });
     assert_eq!(done.code, 0, "{}", done.stderr);
     exes
@@ -556,6 +658,22 @@ fn the_tree_is_read_again_where_the_checks_beside_it_wrote_a_file_it_reads() {
     assert_eq!(again(None), both);
     assert_eq!(again(Some("docs/x.json\nrust/a/src/lib.rs\n")), both);
     assert_eq!(again(Some("docs/x.json\n")), ["a-lib tests::holds"]);
+}
+
+// Catches the tests of `b` picked twice for a file that only the tests of `a`, which `b` is built on, declare they read (S2898).
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_file_only_the_tests_of_a_crate_built_from_read_leaves_the_pick() {
+    let reads = |c: &str| {
+        let (root, world) = shape();
+        let at = root.join(format!("rust/{c}/Cargo.toml"));
+        let text = std::fs::read_to_string(&at).unwrap();
+        std::fs::write(&at, text + "[package.metadata.l7r]\nreads = [\"docs/\"]\n").unwrap();
+        fakes::commit(&root, "reads");
+        again_in((root, world), Some("docs/x.json\n"), "rust/b")
+    };
+    assert_eq!(reads("a"), ["b-lib tests::through_a"]);
+    assert_eq!(reads("b"), ["b-lib"]);
 }
 
 // Catches S2340's fault let through: a new tests file that no line names, in a crate none of whose tests reaches the change, so that it
@@ -613,6 +731,11 @@ fn a_test_file_two_crates_load_runs_its_tests_alone_in_each() {
     assert_eq!(exes, ["a-lib run::deep::far", "b-lib whole::deep::far"]);
     let alone = reaching(&root, &world, "rust/b");
     assert_eq!(alone.1, Vec::<String>::new(), "its green stands");
+    // `a` stands, and its file is followed into `b` all the same
+    edit(&root, "rust/a/src/run/deep.rs", "2, 2", "3, 3");
+    assert_eq!(on_a(&root, &world), ["a-lib run::deep::far"]);
+    let (_, exes, _) = reaching(&root, &world, "rust/a rust/b");
+    assert_eq!(exes, ["b-lib whole::deep::far"]);
     // a file compiled in and no module is no line a test can be followed from
     write(&root, "rust/a/part.rs", "// x\nfn part() {}\n");
     let (done, ..) = reaching(&root, &world, "rust/b");
