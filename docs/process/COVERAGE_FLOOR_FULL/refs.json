@@ -294,6 +294,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S2734"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "449 T72"
     },
     {
@@ -857,6 +861,10 @@
       "name": "S2700"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "S2734"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
       "name": "rust/guard"
     },
@@ -871,6 +879,18 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-12-28/s2700-moved-messages/results.md",
       "name": "S2700"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-12-28/s2734-bound-conditions/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/assertline.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-12-28/s2734-bound-conditions/results.md",
+      "name": "S2700"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-12-28/s2734-bound-conditions/results.md",
+      "name": "S2734"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/CLAUDE.md",

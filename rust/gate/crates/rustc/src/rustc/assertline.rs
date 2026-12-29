@@ -4,8 +4,8 @@
 // rustfmt splits an `assert!` or `assert_eq!` too long for one line into one argument a line (there is no `rustfmt.toml`, so `max_width`
 // is 100 and `fn_call_width` 60). Its message then stands on a line of its own, which runs only when the assert fails, and the coverage
 // floor names it. A builder's checks measure no coverage, so without this the landing would be the first to refuse the line. So
-// `make format` mends each one it made where the message is words alone (`mend.rs`), and names any other with the rewrite, where the
-// format pass writes it.
+// `make format` mends each one it can (`mend.rs`): a message of words alone, and an `assert!`'s that fits one line once its condition is
+// bound. It names any other with the rewrite, where the format pass writes it.
 //
 // Which shapes, as `cargo llvm-cov` counts them (measured on a fixture crate): a message argument that starts on a line no earlier
 // argument reaches is a line no passing test runs. That holds of an `assert_eq!`'s or `assert_ne!`'s format string always, of an
@@ -237,13 +237,15 @@ pub(super) fn scan(text: &str) -> Vec<Hit> {
             if at_line > reach && !runs && hits.last().is_none_or(|h| h.line != at_line) {
                 let only = args.len() == first + 1;
                 let call = (at, close_of(&m, open));
+                let binds = mac == "assert!(";
                 hits.push(Hit {
                     line: at_line,
                     mac: &mac[..mac.len() - 2],
                     text: words.lines().next().unwrap_or_default().to_owned(),
                     cut: only
                         .then(|| mend::cut(text, call, before.1, (*s, *e)))
-                        .flatten(),
+                        .flatten()
+                        .or_else(|| binds.then(|| mend::bound(text, &m, at)).flatten()),
                 });
             }
         }
@@ -290,8 +292,8 @@ pub(super) fn listing(made: &[(String, Vec<Hit>)]) -> String {
     out
 }
 
-// `cargo fmt` over the crate at `manifest`, and what it made: a message of words alone moved into a comment, and red, naming
-// each line, where it left any other on a line of its own.
+// `cargo fmt` over the crate at `manifest`, and what it made: its messages mended where they can be (`mend.rs`), and red,
+// naming each line, where one still stands on a line of its own.
 pub(super) fn format_crate(world: &World, manifest: &Path) -> Ran {
     let dir = manifest.parent().unwrap_or(&world.root).to_path_buf();
     let nested: Vec<PathBuf> = crates(&world.root, &[])
@@ -337,7 +339,7 @@ pub(super) fn format_crate(world: &World, manifest: &Path) -> Ran {
         }
     }
     if !moved.is_empty() {
-        // an assert without its message may fit one line again
+        // the mends keep the pieces as they stood, and an assert may fit one line now
         ran = cargo(world, &["fmt"], manifest, &[]);
         // a green crate's own output is not shown
         eprint!("{moved}");

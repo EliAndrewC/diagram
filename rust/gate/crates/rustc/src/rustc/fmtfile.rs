@@ -217,7 +217,7 @@ fn one(
     let formatted = got.as_deref().unwrap_or_default();
     let (mut made, mut moved) = (unrun(formatted), String::new());
     if let Some((mended, count)) = mend::mended(formatted, &made) {
-        // formatted again, since an assert without its message may fit one line
+        // formatted again: the mends keep the pieces as they stood, and an assert may fit one line now
         if let Ok(again) = answer(world, known, dir, &edition, &mended) {
             made = unrun(&again);
             got = Ok(again);

@@ -106,3 +106,14 @@
 - **Rejected**: refusing them all - the tool that finds the line can mend it. The binding is not rejected but left to a task of its own:
   it rewrites code, not words, and would reach 147 more of those runs.
 - **Reopens**: a moved comment is found standing over other code than its assert.
+
+## 2026-12-28: an `assert!`'s condition is bound to a local, so its message shares a line (S2734)
+
+- **Weighed**: a further attempt after S2700, S2221, S2309, S2312 and S2397, not enough because S2700 moved only words alone, 11 of 173
+  refused runs, and the others took away other causes of a second run. The choices: the condition bound by the tool; the
+  message formatted ahead of the assert too, so that a long one also fits; `assert_eq!` as well.
+- **Taken**: the first (`unrun_message_named`). Tried on the tree's own code it mends 798 of 807 `assert!` messages, and 136 files so
+  rewritten compile and pass (`measurements/2026-12-28/s2734-bound-conditions/results.md`). At most 147 more of the 173 runs are spared.
+- **Rejected**: the message formatted ahead - a passing run would pay for it, and a value that panics unless the assert failed would
+  break a passing test. `assert_eq!` - a `let` could move its values or drop what they borrow, for 15 of 255 messages.
+- **Reopens**: a bound condition is found that does not compile, or that changed what its test asserts.
