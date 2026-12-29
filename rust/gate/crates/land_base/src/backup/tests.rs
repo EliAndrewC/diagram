@@ -460,6 +460,16 @@ fn the_push_s_environment_hands_the_token_to_git_askpass_never_a_prompt() {
         Some("/t/scripts/git-askpass-token.sh")
     );
     assert_eq!(get("GIT_TERMINAL_PROMPT").as_deref(), Some("0"));
+    // a tree with none of our scripts names the running build's
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    let kept = l7r_os::tempdir::TempDir::new("askpass-kept");
+    let script = kept.path().join("scripts/git-askpass-token.sh");
+    std::fs::create_dir_all(kept.path().join("scripts")).unwrap();
+    std::fs::write(&script, "").unwrap();
+    l7r_text::env::set("L7R_GATE_STARTED", kept.path().join("l7r-gate"));
+    let by_kept = super::push_env(root, "dummy-token");
+    let named = |(k, v): &(String, String)| k == "GIT_ASKPASS" && Path::new(v) == script;
+    assert!(by_kept.iter().any(named));
     // no token: no askpass, still no prompt
     let none = super::push_env(root, "");
     assert!(none

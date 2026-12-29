@@ -210,3 +210,12 @@
 - **Rejected**: the four scripts added to the list: the next top-level script would be left out the same way.
 - **Rejected**: the tools' scripts always, over the tree's own: in this repository a builder's tree tries its changes to them.
 - **Reopens**: a command of another project that looks for a tools' script in its own tree.
+
+## The factory's code asks the running build for its other scripts (2026-12-29, S2856)
+
+- **Weighed**: a further attempt after S2844, not enough because it mended the launcher alone and filed the other scripts: a tree's last check, git's askpass helper, the
+  guard on a review's round and a builder's stand-in `make` were each started from the tree worked on. Read in the code; no such project stands yet.
+- **Taken**: `running_build_named`, unchanged: they ask `l7r_os::kept_build::script`; `last-run.sh` finds its own helpers beside it; the kept `l7r-guard.sh` answers for the
+  project it is told, as the hooks' dispatcher does.
+- **Rejected**: the callers of `sync-with-main.sh` and `take-tip.sh` with them: those scripts name the tree's launcher inside, and are S2861's.
+- **Reopens**: a script of ours that another project's lane, hand-in or builder does not start, or that answers for another tree.

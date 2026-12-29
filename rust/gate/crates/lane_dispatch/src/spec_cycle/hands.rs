@@ -13,7 +13,7 @@ use l7r_gate_core::Reply;
 use l7r_gate_wait_reply::wait_reply::{await_new_reply, STEP};
 use l7r_lane_facts::agent::lives;
 use l7r_os::signal::{send, Target, SIGTERM};
-use l7r_os::tool::ask as asked;
+use l7r_os::tool::{ask as asked, ask_command};
 use l7r_os::uuid::uuid4;
 use l7r_records::ledger::cost::session_transcript;
 use serde_json::{json, Value};
@@ -174,16 +174,14 @@ impl Hands for Real<'_> {
         let tool = json!({"subagent_type": REVIEWER, "prompt": prompt});
         // no session id: the guard then reads the tree of `cwd`, and not the coordinator's
         let call = json!({"hook_event_name": "PreToolUse", "tool_name": "Agent", "tool_input": tool, "cwd": self.tree, "transcript_path": self.dir.join("session.jsonl")});
-        let guard = self.tree.join("scripts/hooks/l7r-guard.sh");
+        let at = l7r_os::kept_build::script(self.tree, "scripts/hooks/l7r-guard.sh");
+        let mut guard = l7r_os::tool::command(&at.to_string_lossy());
+        l7r_os::kept_build::serve(&mut guard, self.tree);
         let args = ["--only", "review-round-hooks", "PreToolUse"];
-        let said = asked(
-            self.tree,
-            &guard.to_string_lossy(),
-            &args,
-            &call.to_string(),
-        );
+        let said = ask_command(guard, self.tree, &args, &call.to_string())
+            .map_err(|e| format!("{}: {e}", at.display()))?;
         if !said.ok() {
-            return Err(said.err);
+            return Err(said.err.trim_end().to_owned());
         }
         let answer: Value = serde_json::from_str(&said.out).unwrap_or(Value::Null);
         let updated = &answer["hookSpecificOutput"]["updatedInput"];

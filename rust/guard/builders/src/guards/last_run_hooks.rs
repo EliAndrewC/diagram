@@ -1,8 +1,8 @@
 // `last-run-hooks`: a builder's slow check asked again on the same code is answered from its last output, since running it whole
 // again to see another part of what it printed costs minutes.
 //
-// BEFORE a pool builder's Bash call that runs one of [`SLOW`], the call is given its own tree's `scripts/gates/last-run/` first on
-// PATH, whose `make` (`scripts/gates/last-run.sh`) keeps a finished run's whole output and, the same words on the same code, prints
+// BEFORE a pool builder's Bash call that runs one of [`SLOW`], the call is given `scripts/gates/last-run/` first on PATH, its own
+// tree's or, in a project with none of our scripts, the running build's, whose `make` (`scripts/gates/last-run.sh`) keeps a finished run's whole output and, the same words on the same code, prints
 // it with its exit code. The command's own words stand, so a pipe to another `grep` reads the kept output. AFTER the call, what was
 // answered so is said in the session's context, since the pipe may hide anything the output itself says. [`TOKEN`] with a reason
 // runs it again, and that run's output is the one kept. No other caller is touched: the lane's and a tier's runs always run.
@@ -71,8 +71,8 @@ const HAND_IN: &str = "builder-done";
 // The escape's token, in the command.
 pub(crate) const TOKEN: &str = "LAST_RUN_OK";
 
-// The stand-in `make`'s directory in a tree.
-const SHIM: &str = "scripts/gates/last-run";
+// The stand-in `make`, from the top of a tree or of a kept build.
+const SHIM: &str = "scripts/gates/last-run/make";
 
 pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let null = Value::Null;
@@ -108,10 +108,12 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         }
         return said.into_iter().map(Answer::Notice).collect();
     }
-    // a tree whose commit has no stand-in runs make itself
-    if !tree.join(SHIM).join("make").is_file() {
+    // where neither the tree nor the running build has a stand-in, make runs itself
+    // PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+    let shim = l7r_os::kept_build::script(&tree, SHIM);
+    let Some(shim) = shim.parent().filter(|_| shim.is_file()) else {
         return Vec::new();
-    }
+    };
     let again = match escape_or_refuse(cmd, TOKEN) {
         Escape::Refused(text) => {
             record("blocked", cmd, "LAST_RUN_OK-no-reason");
@@ -125,8 +127,8 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     };
     let mut ti = input.clone();
     ti["command"] = Value::from(format!(
-        "export PATH=\"{}/{SHIM}:$PATH\" L7R_LAST_RUN={id}{again}; {cmd}",
-        tree.display()
+        "export PATH=\"{}:$PATH\" L7R_LAST_RUN={id}{again}; {cmd}",
+        shim.display()
     ));
     vec![Answer::Rewrite(ti)]
 }

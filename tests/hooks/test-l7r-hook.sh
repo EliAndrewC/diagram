@@ -256,6 +256,8 @@ printf 'export L7R_PROJECT_TREE := $(CURDIR)\ncheck:\n\t@%s/running/scripts/gate
 other() { OUT=$(printf '%s' "$IN" | L7R_TOOLS_DIR="$TOOLS" CLAUDE_PROJECT_DIR="$1" "$TOOLS/running/scripts/hooks/l7r-hook" PreToolUse 2>/dev/null); RC=$?; }
 other "$P"; is "its hook: the running guard, told the project" "${S1:0:10} PreToolUse|$P 0" "$OUT $RC"
 other "$P/w"; is "...from a work tree of it, its main checkout" "${S1:0:10} PreToolUse|$P 0" "$OUT $RC"
+is "...and the guard's launcher, asked by our own code for a tree of it" "${S1:0:10} --only x|$P/w" "$(L7R_PROJECT_TREE="$P/w" "$TOOLS/running/scripts/hooks/l7r-guard.sh" --only x < /dev/null)"
+is "...or told of no project, for the tools' own" "${S1:0:10} --only x|$M" "$("$TOOLS/running/scripts/hooks/l7r-guard.sh" --only x < /dev/null)"
 GUARD_RC=2 other "$P"; is "...a block is a block" 2 "$RC"
 other "$C"; is "the tools' own project is served as before" "${S1:0:10} PreToolUse|$M 0" "$OUT $RC"
 is "its make: the running gate, answering for the project" "gate check x tree=$P build=id" "$(make -s -C "$P" check)"

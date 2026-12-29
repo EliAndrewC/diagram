@@ -33,13 +33,16 @@ fn recorded(tree: &Path, crates: &[&str]) {
     assert!(ok, "{said}");
 }
 
-// `make builder-checks`' or another check's end in `tree`, its output kept by the live script as a builder's own run is: `code` its exit.
+// `make builder-checks`' or another check's end in `tree`, `code` its exit, its output kept as a builder's own run is, by the running
+// build's copy of the live script. No gate stands beside that copy: the repository's own script finds one there, which writes its line of
+// the event log into the fixture after the run has ended, while the fixture is removed, and so left it behind (check-4873).
 fn checked(tree: &Path, goal: &str, code: u8) {
     let rules = tree.join("../rules.mk");
     std::fs::write(&rules, format!("{goal}:\n\t@exit {code}\n")).unwrap();
-    let live = script().with_file_name("last-run.sh");
     let mut c = Command::new("bash");
-    c.arg(live).arg(goal).current_dir(tree);
+    c.arg(l7r_os::kept_build::script(tree, KEEPER))
+        .arg(goal)
+        .current_dir(tree);
     // whoever runs the test hands down names that make, git and the script read
     c.env_clear().env("PATH", std::env::var_os("PATH").unwrap());
     let out = c.env("MAKEFILES", &rules).output().unwrap();
@@ -54,7 +57,11 @@ fn a_red_the_live_script_kept_is_read_while_nothing_moved() {
     on_git();
     let (_dir, _root, t01, _t02) = world("confirmed-red-live");
     let live = script().with_file_name("last-run.sh");
-    put(&t01, KEEPER, &std::fs::read_to_string(live).unwrap());
+    // the running build's, the tree having none
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    let kept = t01.join("../kept");
+    put(&kept, KEEPER, &std::fs::read_to_string(live).unwrap());
+    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
     put(&t01, "docs/a.md", "ours\n");
     let red = || super::super::red(&t01);
     assert_eq!(red(), None);

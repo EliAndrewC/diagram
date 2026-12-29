@@ -10,8 +10,12 @@ pub(super) const WHERE: &str = "\\t/k/1.log\\tmake builder-checks '\\''CRATE=b a
 
 // `h`'s tree given a `last-run.sh` that prints `said` (a printf format) where it is asked of the time the tree was taken.
 pub(super) fn keeps(h: &Held, said: &str) {
+    keeps_at(&h.tree, said);
+}
+
+fn keeps_at(top: &std::path::Path, said: &str) {
     let since = l7r_os::iso::parse(RUN).unwrap();
-    let sh = h.tree.join("scripts/gates/last-run.sh");
+    let sh = top.join("scripts/gates/last-run.sh");
     std::fs::create_dir_all(sh.parent().unwrap()).unwrap();
     let text = format!("#!/bin/bash\n[ \"$*\" = '--last {since}' ] || exit 2\nprintf '{said}'\n");
     std::fs::write(sh, text).unwrap();
@@ -44,6 +48,16 @@ fn a_green_whose_code_stands_is_handed_in_next() {
         assert!(line.contains("run no check again: hand in next"), "{line}");
         assert_eq!(line.contains("the hand-in reads them"), also, "{line}");
     }
+}
+
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_tree_with_no_scripts_is_read_by_the_running_build_s() {
+    let h = held("t38-kept", "477 T16; STOP POINT met; not handed in");
+    let kept = h.common.join("kept");
+    keeps_at(&kept, &format!("{GREEN}stands{WHERE}"));
+    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    assert!(told(&h).contains("ended GREEN"));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
