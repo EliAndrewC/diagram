@@ -301,6 +301,10 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
+      "name": ".settings/project/guards.toml"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
       "name": "532 T20"
     },
     {

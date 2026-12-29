@@ -83,6 +83,22 @@
     {
       "file": "docs/process/NO_MACHINE_PATH_IN_CODE/ident.json",
       "name": "532 T48"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/measurements/looks.jsonl",
+      "name": ".settings/project/projects.toml"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/measurements/looks.jsonl",
+      "name": "532 T42"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/measurements/looks.jsonl",
+      "name": "532 T43"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/measurements/looks.jsonl",
+      "name": "532 T48"
     }
   ],
   "rules": [
