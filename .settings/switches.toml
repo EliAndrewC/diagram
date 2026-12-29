@@ -76,10 +76,10 @@ who = "Eli Courtwright"
 utc = "2026-12-29T15:04:33Z"
 
 [builds-outside]
-state = "b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12"
-why = "the split the GM proposed on 2026-12-29: builders outside, the compile cache and promotion on the laptop; S2840's trial by turns: 16.1 s outside, 23.3 on the laptop, writes wait 62 ms on the image and 1.5 outside"
+state = "b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 check check-develop"
+why = "the GM, 2026-12-29: 'the promotion maybe should run on the external drive if we measure it and find that that works better' and 'I thought we wanted to move promotion builds to the external drive'; S2855's ten rounds of a crate promotion compiles: 33.7 s outside, 32.1 on the laptop, slower in 5 of 10, so not slower, and 170 MB of writes a compile off the laptop, whose writes wait 62 ms against 1.5; back on the laptop by itself if the drive goes"
 who = "Eli Courtwright"
-utc = "2026-12-29T15:41:54Z"
+utc = "2026-12-29T17:54:28Z"
 
 [sonnet-builder-effort]
 state = "low"
