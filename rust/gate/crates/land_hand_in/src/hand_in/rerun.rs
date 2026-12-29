@@ -35,7 +35,7 @@ pub(super) fn rerun(hand: &Hand) -> String {
     format!(
         "{} (make cannot parse the Makefile while its conflict's markers stand: edit it after {} permit grant {} \"<why>\" (make guard-edit's own form))",
         script,
-        l7r_os::kept_build::script(&hand.tree, "scripts/hooks/l7r-guard.sh").display(),
+        hand.tree.join("scripts/hooks/l7r-guard.sh").display(),
         makefile.display()
     )
 }

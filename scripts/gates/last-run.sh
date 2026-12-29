@@ -86,10 +86,6 @@ top=''  # the top of the tree the check runs in, once [main] has read it; the di
 BESIDE=(specs docs ':(glob)rust/**/CLAUDE.md' ':(glob)rust/**/guide/*.md')
 CODE=(. ':(exclude)specs' ':(exclude)docs' ':(exclude,glob)rust/**/CLAUDE.md' ':(exclude,glob)rust/**/guide/*.md')
 TEXTS=("${BESIDE[@]}") ALL=("${CODE[@]}")
-# Our script $1 for the tree: its own, else, in a project that holds none of ours, the one beside this script.
-# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
-beside=${BASH_SOURCE[0]%/*}
-ours() { if [ -f "${top:-.}/scripts/gates/$1" ]; then echo "${top:-.}/scripts/gates/$1"; else echo "$beside/$1"; fi; }
 aside() {
   local d
   while IFS= read -r d; do [ -z "$d" ] || { BESIDE+=("$d"); CODE+=(":(exclude)$d"); }; done <<< "$1"
@@ -461,7 +457,7 @@ pick() {
 # Whether a green `builder-checks` holds for the files as they stand now, moved or not. It asks its own checks of the documents again where they
 # moved while it ran (`DOCS_AGAIN` in builder-checks.mk) and keeps that green, so a second run over the same files answered nothing: 41 of
 # them in nine hours of 2026-12-28 (S2397). The hand-in asks the same script the same question.
-answered() { [ "${goals:-}" = builder-checks ] && [ "$(bash "$(ours builder-green.sh)" stands 2> /dev/null)" = stands ]; }
+answered() { [ "${goals:-}" = builder-checks ] && [ "$(bash scripts/gates/builder-green.sh stands 2> /dev/null)" = stands ]; }
 # How a run another call began is told once it ended with exit $2: `unread`, its code not known; `green` or `red` over files beside the
 # code that moved since; `whole`, as it stands.
 told_as() {
@@ -518,11 +514,8 @@ spent() {
 # built, and none where the tree has no gate. A gate built before it knew `--cpu` writes nothing and is asked without.
 logged() {
   local cpu a=${1%,*} b=${1#*,}
-  local gate
-  gate=$(ours l7r-gate.sh)
+  local gate=$top/scripts/gates/l7r-gate.sh
   [ -x "$gate" ] || return 0
-  # the running build's is told the tree it answers for
-  [ "$gate" = "$top/scripts/gates/l7r-gate.sh" ] || export L7R_PROJECT_TREE=$top
   shift
   printf -v cpu '%d.%03d,%d.%03d' $((a / 1000)) $((a % 1000)) $((b / 1000)) $((b % 1000))
   export L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1

@@ -186,20 +186,6 @@ fn the_guard_routes_a_review_or_refuses_it_and_make_and_git_run_in_the_tree() {
     assert!(ask()
         .unwrap_err()
         .contains("BLOCKED: round 6\nits second line"));
-    // a tree with none of our scripts asks the running build's, told that tree; where none is kept either, that is said
-    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-    std::fs::remove_file(&guard).unwrap();
-    let tools = w.at("tools");
-    l7r_text::env::set("L7R_TOOLS_DIR", &tools);
-    assert!(ask().unwrap_err().contains("l7r-guard.sh: "));
-    executable(
-        &tools.join("good/scripts/hooks/l7r-guard.sh"),
-        "echo \"for $L7R_PROJECT_TREE\" >&2; exit 2",
-    );
-    assert_eq!(
-        ask().unwrap_err(),
-        format!("for {}", w.at("tree").display())
-    );
     std::fs::write(w.at("tree/Makefile"), "x:\n\t@echo made\n").unwrap();
     w.with(LONG, |h| {
         assert_eq!(h.make(&["x"]), (0, "made".to_owned()));

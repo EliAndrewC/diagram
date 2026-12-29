@@ -62,7 +62,6 @@ fn in_the_layout_at_staged_the_script_form_is_the_coordinator_s_launcher() {
     // the running build's launcher, told the tree the recipe would have run it from
     let kept = root.join(".git/kept");
     put(&kept, "scripts/gates/l7r-gate.sh", "");
-    put(&kept, "scripts/hooks/l7r-guard.sh", "");
     l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
     let said = run(
         &args,
@@ -71,10 +70,6 @@ fn in_the_layout_at_staged_the_script_form_is_the_coordinator_s_launcher() {
         &super::clear,
     );
     let k = kept.display();
-    has(
-        &said.stderr,
-        &format!("edit it after {k}/scripts/hooks/l7r-guard.sh permit grant"),
-    );
     has(
         &said.stderr,
         &format!("cd {t} && L7R_PROJECT_TREE={c} MSG='9001 T01: the work' GUARD='the reason' L7R_GATE_STALE_OK=1 {k}/scripts/gates/l7r-gate.sh land"),

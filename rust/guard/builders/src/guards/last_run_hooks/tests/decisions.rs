@@ -404,9 +404,7 @@ fn a_followed_end_is_told_by_what_moved_beside_its_code() {
 
 // Catches a green `builder-checks` that already asked the moved documents again run a second time over the same files, as 38 of 174 tasks
 // met it on 2026-12-28; and the same word taken for a red, for another goal's green, or from a script that says no green stands.
-// The last row is of a project with none of our scripts, whose answer is the script's beside this one.
 // Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
-// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
 #[test]
 fn a_followed_green_kept_for_the_files_as_they_stand_is_not_asked_again() {
     check(
@@ -420,9 +418,8 @@ fn a_followed_green_kept_for_the_files_as_they_stand_is_not_asked_again() {
         says stands; told_as run 0; told_as run 2
         goals=rust-test; told_as run 0
         goals=builder-checks; says 0a1b2c; told_as run 0
-        says stands; mkdir kept; mv scripts/gates/* kept/; beside=$PWD/kept; told_as run 0
         "#,
-        &["green", "whole", "red", "green", "green", "whole"],
+        &["green", "whole", "red", "green", "green"],
     );
 }
 
@@ -514,13 +511,12 @@ fn a_run_s_own_steps_are_logged_with_their_processor_time() {
         r#"
         times() { printf '0m0.010s 0m0,004s\n1m2.500s 0m0.000s\n'; }
         spent at; echo "$ms"
-        top=$PWD at=. goals='rust-test decide' beside=$PWD/kept
+        top=$PWD at=. goals='rust-test decide'
         logged 1,2 a; echo "no gate: $?"
         mkdir -p scripts/gates
         gate() { printf '#!/bin/sh\necho "$*"\n%s\n' "$1" > scripts/gates/l7r-gate.sh; chmod +x scripts/gates/l7r-gate.sh; }
         gate 'exit 0'; logged 62514,7 a b | sed "s,$top,TOP,"
         gate 'case "$*" in *--cpu*) exit 2; esac'; logged 62514,7 a b | sed "s,$top,TOP,"
-        gate 'echo "told $L7R_PROJECT_TREE"'; mv scripts/gates kept; (logged 1,2 a) | sed "s,$top,TOP,"
         "#,
         &[
             "62514",
@@ -528,8 +524,6 @@ fn a_run_s_own_steps_are_logged_with_their_processor_time() {
             "measure event-log phase --root TOP --src gate --make rust-test --cpu 62.514,0.007 a b",
             "measure event-log phase --root TOP --src gate --make rust-test --cpu 62.514,0.007 a b",
             "measure event-log phase --root TOP --src gate --make rust-test a b",
-            "measure event-log phase --root TOP --src gate --make rust-test --cpu 0.001,0.002 a",
-            "told TOP",
         ],
     );
 }

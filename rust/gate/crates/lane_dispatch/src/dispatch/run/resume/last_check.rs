@@ -3,7 +3,7 @@
 // it is also told that the hand-in is next or, where the builder before it left work open (`super::last_words`), that the work
 // is.
 //
-// `scripts/gates/last-run.sh --last`, the tree's own or the running build's, reads it in the tree, since that script alone knows what a kept output answers for. It is
+// The tree's own `scripts/gates/last-run.sh --last` reads it, since that script alone knows what a kept output answers for. It is
 // asked only for checks since the task took the tree: an earlier one is another task's.
 
 use std::path::Path;
@@ -14,7 +14,7 @@ use std::process::Command;
 // keeps no check or cannot say.
 pub(super) fn line(tree: &Path, since: &str, open: bool) -> String {
     let since = l7r_os::iso::parse(since).unwrap_or(0.0);
-    let script = l7r_os::kept_build::script(tree, "scripts/gates/last-run.sh");
+    let script = tree.join("scripts/gates/last-run.sh");
     let mut ask = Command::new("bash");
     ask.arg(script).args(["--last", &since.to_string()]);
     ask.current_dir(tree);
