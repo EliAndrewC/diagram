@@ -259,6 +259,22 @@
       "name": "532 T27"
     },
     {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
+      "name": ".settings/project"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
+      "name": "532 T20"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
+      "name": "532 T21"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
+      "name": "532 T27"
+    },
+    {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/readers.py",
       "name": "docs/settings"
     },
