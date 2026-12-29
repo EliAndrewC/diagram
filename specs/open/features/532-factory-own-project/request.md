@@ -104,3 +104,9 @@ The GM wants the `karo` repository far enough along by the start of next week (2
 To the session's proposal (what runs is freed of the maps' names, about 1,750 lines, mostly by a script whose method is reviewed once and shown on one example; the made-up examples in tests and the comments stay as they are; the renaming by a script; about 30 to 45 tasks, a GUESS, in place of 90 to 125), the GM: "Yes, please do that."
 
 What next week is for, told in the session's words since this file is public. It takes the place of "when it is wanted" above where they differ: the GM's sessions elsewhere will READ the public repository, its process decisions and its documents on where a task's time goes, on saving tokens and the like, and carry the findings over to projects of other kinds. They will not run `karo` there, so nothing here sets it up on another machine. They are glad for the documents to say, in a sentence or two, that some of this is particular to this project and laptop while other parts are general practice, found by experiment, for Claude Code projects that work this way.
+
+## 2026-12-28, about 7:50 PM ET: the move tonight, before Python
+
+> I am not actually champing at the bit to use this on other projects. I'm more interested in splitting it out than I am in having it work on Python stuff. Though I will definitely want to do the Python stuff soon-ish, but that honestly can be like a tomorrow thing. I think that if we could get all of the stuff with the external drive done tonight and also get the stuff with karo being its own separate repo done tonight, then I'm okay with doing the Python stuff tomorrow and then setting up a couple of Python projects with it.
+
+So the order changes from the one approved earlier: the ties are cut, the repository moves (stage 5), and the Python sample and its proof (stage 4) come after.
