@@ -540,11 +540,19 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",
+      "name": "rust/maps"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",
       "name": "S1190"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",
       "name": "S1910"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",
+      "name": "532 T72"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
