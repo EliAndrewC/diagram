@@ -24,11 +24,12 @@ use super::record::{Stop, REVIEWER};
 use super::rule::{self, Said, Way};
 pub use super::rule_first::alone::mended::names_alone;
 use super::rule_first::alone::mended::ASKED;
-use super::rule_first::alone::ruled;
 pub use super::rule_first::alone::shapes_process;
+use super::rule_first::alone::{one_in, ruled};
 use super::rule_first::bundle::{write, Subject};
 use super::rule_first::cut::Own;
 use super::rule_first::{findings, hidden, FOUND};
+use super::sections::digest;
 
 pub mod unanswered;
 
@@ -149,7 +150,7 @@ fn keep(root: &Path, commit: &str, text: &str) -> Result<String, Stop> {
     })?;
     let subject = git_line(root, &["show", "-s", "--format=%s", &id]);
     let authored = git_line(root, &["show", "-s", "--format=%at", &id]);
-    let row = json!({"commit": id, "subject": subject, "authored": authored, "kept": super::now_utc(), "rule": rule, "answers": text});
+    let row = json!({"commit": id, "subject": subject, "authored": authored, "kept": super::now_utc(), "rule": rule, "answers": text, PASSED_OVER: passed_over(root, &subject)});
     put(&kept_at(root, &id), &row)?;
     let owed = owed_mend(root, &id);
     Ok(format!(
@@ -211,7 +212,19 @@ pub fn sum_ruled(row: &Value) -> Option<&Value> {
 // Whether the process rule of the kept `row` is still to be judged.
 #[must_use]
 pub fn rule_waits(row: &Value) -> bool {
-    row["verdict"].is_null()
+    row["verdict"].is_null() && row[PASSED_OVER] != true
+}
+
+// The key of a kept row whose rule nobody judges, the lot having passed it over as it was kept.
+pub const PASSED_OVER: &str = "passed_over";
+
+// Does the lot pass over the landed change `subject` of the repository `root`? By a digest of its subject, which it keeps where a landing gives
+// the commit a new id.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.one_in_five_judged
+fn passed_over(root: &Path, subject: &str) -> bool {
+    let sum = digest(subject.as_bytes());
+    let number = u32::from_str_radix(sum.get(..8).unwrap_or_default(), 16).unwrap_or(0);
+    number % one_in(root) != 0
 }
 
 // Whether the kept `row` holds a speed-up's sum that nobody has judged.

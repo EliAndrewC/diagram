@@ -59,14 +59,17 @@ A process change is any change to how our process behaves or what it asks: a rul
   new words are in `open-last.md`. A rule that stood on a card before the change may be the one the reviewer found.
 - `small_change_judged_at_first_look`: a small process change (`PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`), or one of documents alone with its
   filing checklist answered, waits for no reviewer. Its hand-in asks that its rule is named and its questions are answered. One that changes or
-  adds a process rule, by its field `rule` or by a card its commit touches, is judged with the hand fixes once on `develop` for its first look; one that does neither is judged by nobody.
+  adds a process rule, by its field `rule` or by a card its commit touches, is judged, where it is drawn, with the hand fixes once on `develop` for its first look; one that does neither is judged by nobody.
   Of either, a block for left-out names, with no harm named, files no task; the other blocks of these two share one open task.
 - `rule_judged_apart`: before the hand-in, the rule and the earlier attempts are judged by `rule-check`, on Sonnet, and never by the plan's
   reviewer, whose bundle says so and holds none of it. `make decide` prints each dispatch under a line that names its agent. Of tasks whose number
   divides by five, `rule-check` reads the rule on Opus too (`model: "opus"`), until 100 tasks are read twice: once a task, on the answers
   the first read judged. Where either blocks, the next round is Sonnet's and answers both. The second verdicts are kept in `second_reads` of the plan reviews'
   record. Where Sonnet misses more than one in ten of the blocks that changed the work, the check goes back to Opus.
-- `judged_without_a_plan_review`: a process change has its process rule judged alone, beside its plan review or where its procedure or
+- `one_in_five_judged`: one process change in five has its rule judged, by the setting `rule-judged-one-in` (5; 1 judges every one). A task is drawn
+  where its number divides by it, the number it was first judged under where it was moved; a landed change by a digest of its subject, as it is
+  kept. The others answer the same questions, are refused without them, and wait for no verdict. One with a verdict already goes on by it. A speed-up's sum is judged whatever is drawn.
+- `judged_without_a_plan_review`: a process change that is drawn (`one_in_five_judged`) has its process rule judged alone, beside its plan review or where its procedure or
   wording-only line lets it skip one: `make decide` prints the dispatch, and the hand-in and the tick refuse the work until the
   verdict is CLEAR. Of work that skips the review, it is one that names a rule, or that lands code or changes any page but a record: a card, a reviewer's criterion, a
   checklist, a page of how the work is done. "No rule" said of such work is judged too.
@@ -79,7 +82,7 @@ A process change is any change to how our process behaves or what it asks: a rul
   `l7r-hand-fixes/` of the git common directory. `DO=bundle` prints the dispatch that judges the landed fix's rule, `DO=bundle-sum` the one
   that judges its speed-up's sum, and each verdict is kept beside the answers.
 - `hand_fix_judged_at_first_look`: once the fix has been on `develop` for its first look, about an hour, the watchdog starts one `rule-check`, on
-  Sonnet, on the process rule of every such fix still unjudged, whatever its answers say. The sums of the landed speed-ups among them go to
+  Sonnet, on the process rule of every such fix that is drawn (`one_in_five_judged`) and still unjudged, whatever its answers say. The sums of the landed speed-ups among them go to
   one `spec-fidelity`, on Opus, in an asking and a verdict of their own, and neither waits for the other. One ruled BLOCKED stays landed, and what blocked it, but for a name
   left out with no harm named, is filed as a task.
 - `hand_fix_with_no_answers_listed`: once a UTC day the commits new on `develop` that change what `judged_without_a_plan_review`

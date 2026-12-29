@@ -480,6 +480,7 @@
     "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/07.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2561-share/results.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/why.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
@@ -4471,6 +4472,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2561-share/results.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/why.md",

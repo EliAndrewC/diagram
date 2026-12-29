@@ -16,6 +16,7 @@ use super::super::super::checklist::{judged_landed, says_small_change};
 use super::super::super::questions::{is_speed_up, should::sum_of};
 use super::super::super::rule::{alters, is_card};
 use super::super::super::rule_first::split;
+use super::super::{passed_over, PASSED_OVER};
 use super::{all, answers_for, commits, kept_at, put, Commit};
 
 // Where the closed task file `path` may have stood closed before a commit: there, and for a feature's task under the other of `specs/open/`
@@ -101,7 +102,7 @@ pub fn keep_landed(root: &Path, common: &Path, from: &str, to: &str) -> Result<(
         let answers = of(|c| &c.answers, "\n");
         let checklist = closed.iter().any(|c| c.listed);
         let row = json!({"commit": c.id, "subject": c.subject, "authored": c.authored, "kept": super::super::super::now_utc(),
-            "rule": rule, "answers": format!("The rule: {rule}\n\n{answers}"), "small": true, "checklist": checklist, "sum": of(|c| &c.sum, "\n\n")});
+            "rule": rule, "answers": format!("The rule: {rule}\n\n{answers}"), "small": true, "checklist": checklist, "sum": of(|c| &c.sum, "\n\n"), PASSED_OVER: passed_over(root, &c.subject)});
         put(&kept_at(root, &c.id), &row).map_err(|_| format!("{} was not kept", c.id))?;
     }
     Ok(())

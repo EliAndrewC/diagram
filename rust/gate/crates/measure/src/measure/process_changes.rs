@@ -23,6 +23,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::scatter;
+use l7r_gate_plan::plan::hand_fix;
 use l7r_gate_plan::plan::questions::six_answered;
 use l7r_gate_plan::plan::rule::{self, Said};
 use l7r_records::features::lookup::{features, At, Which};
@@ -491,6 +492,16 @@ fn strict(
     (md, found)
 }
 
+// How many of the landed changes kept as `rows` the lot passed over, so that nobody judges their rule.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.one_in_five_judged
+fn passed_over(rows: &[Value]) -> String {
+    let n = rows.iter().filter(|r| r[hand_fix::PASSED_OVER] == true);
+    format!(
+        "- landed changes that the lot passed over, their rule judged by nobody: {}\n",
+        n.count()
+    )
+}
+
 // The whole report on the tree at `root`, whose git common directory is `common`.
 fn report(root: &Path, common: &Path) -> Result<String, String> {
     let done = changes(root)?;
@@ -500,6 +511,7 @@ fn report(root: &Path, common: &Path) -> Result<String, String> {
     Ok(changed(&done, &repeats, &took(common))
         + &repeated(&done.all, &repeats, &found)
         + &strict
+        + &passed_over(&hand_fix::all(common))
         + &pairs::section(&kept.rounds, &kept.seconds))
 }
 

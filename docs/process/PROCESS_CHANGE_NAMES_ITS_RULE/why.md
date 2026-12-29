@@ -61,6 +61,12 @@ wrong is settled in the same way, on the GM's word: more than half of the blocke
 wrong because the work is, or its figure, so only the reviewer, who knows which, may say that no more is asked. One builder who thinks the
 verdict wrong would otherwise pass by writing so, hence `disputed:`.
 
+`one_in_five_judged`: the GM asked for this check ("having the reviewer validate this", 2026-12-25) and later set the bars by which any review stays. Counted over 540 rounds, the
+rule's part alone found a serious fault in 2 to 3% and an edge case in 3 to 4%, under both (`measurements/2026-12-28/s2561-share/results.md`). A lot is kept and not nothing, so that a
+rise is seen; it is told by the task's number, which nobody chooses, and by the same number as the second reads on Opus, so that their trial loses none.
+- Its limit: some three or four serious faults a day are found later or not at all, and an attempt left out by a hand fix or by a task not drawn is asked for by its questions and
+  by `make decide`, which names each entry to read first, and by no reviewer. By chance alone the share may be as high as 5.6%.
+
 `hand_fix_asked_too`: repeats are as often made in haste by hand. The scripts that ask for a hand fix's answers are the coordinating
 session's own, outside the repository; `hand_fix_answers_kept` is the command for them to ask by. The answers are kept by commit and outside
 git, since the fix is committed before anyone judges them.

@@ -1,3 +1,16 @@
+## One process change in five has its rule judged (2026-12-28, S2561, `one_in_five_judged`, `judged_without_a_plan_review`)
+
+- **Weighed**: a further attempt after S2544, S2565, S2592 and S2587, not enough because other: S2544 built the lot and left it to the GM, S2565 put it to him,
+  S2592 made each judgment cheaper and S2587 let off the landed changes of no rule. **The cause**: whether a review stays was asked as a choice, with no count held to his bars.
+- **Weighed**: the bars, his of 2026-12-26: serious faults in 5% of the runs keep a review, or edge cases in 20%. The rule's part alone found 9 to 13 and 13 to 20 in the 490
+  rounds before S2592, and 0 and 4 in the 50 since. S2565 counted changes of any weight, and left out the 14 tasks whose block asked more for an attempt.
+- **Taken**: the draw that S2592's second reads have, by the task's number, and not `lot.patch`'s digest: two draws would leave one pair in 25.
+- **Taken**: a setting, 1 for every change: he asked for the check in his own words, and one command brings it back.
+- **Rejected**: judging none, which the bars allow: a rise would be seen by nobody. Keeping blocks that ask more: nobody can tell them before the review.
+- **Rejected**: a task judged BLOCKED before the lot let off: its verdict names what is wrong.
+- **Measurements**: `2026-12-28/s2561-share/results.md`.
+- **Reopens**: serious faults by the rule's part alone in 5% of the first rounds of the tasks drawn, or edge cases in 20%: then `rule-judged-one-in` is 1 again.
+
 ## A task briefed again is told what is newer than its last confirmation (2026-12-28, S2310, `confirmed_at_the_start`)
 
 - **Weighed**: a further attempt after S2289, not enough because the rule was too loose: it compared every brief with the filing, so a task

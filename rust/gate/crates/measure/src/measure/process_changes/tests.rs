@@ -131,12 +131,17 @@ fn world() -> TempDir {
 // after the hand-in put in the place of the task's own; a block told as the wrong
 // end; and a review counted twice, for its findings or its tasks, or another's; and a moved
 // task's block counted under its old name too.
-// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted, PROCESS_CHANGE_NAMES_ITS_RULE.one_in_five_judged.
 #[test]
 fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
     let dir = world();
+    for (at, over) in [("a", true), ("b", false)] {
+        let row = json!({"passed_over": over}).to_string();
+        put(dir.path(), &format!("git/l7r-hand-fixes/{at}.json"), &row);
+    }
     let got = report(dir.path(), &dir.path().join("git")).unwrap();
     for want in [
+        "their rule judged by nobody: 1\n",
         "It was used: 5 changes answered the six questions (1 more named",
         "It works: 20.0% ± 17.07 of them were tried again, 1 (",
         "the six took 2.0% ± 1.00 of the tokens of the 2 whose cost was kept",

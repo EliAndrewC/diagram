@@ -176,3 +176,20 @@ fn an_unknown_word_or_an_unwritten_file_is_no_success() {
         said.stderr
     );
 }
+
+// Would catch every landed change judged again, none of them judged, or one passed over still waited for.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.one_in_five_judged.
+#[test]
+fn one_landed_change_in_five_waits_for_its_judge() {
+    let root = super::super::tests::repo_at("builder");
+    let over = |n: &str| {
+        let set = serde_json::json!({"rule-judged-one-in": {"state": n}}).to_string();
+        l7r_os::testkit::knobs::write(&root, &set);
+        let all = (0..200).filter(|i| super::passed_over(&root, &format!("S{i}: a fix")));
+        all.count()
+    };
+    assert_eq!(over("1"), 0);
+    assert!((140..180).contains(&over("5")));
+    let waits = |v: bool| super::rule_waits(&serde_json::json!({ super::PASSED_OVER: v }));
+    assert_eq!((waits(false), waits(true)), (true, false));
+}

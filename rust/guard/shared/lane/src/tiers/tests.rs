@@ -104,6 +104,8 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "10",
             // small-change-lines
             "100",
+            // rule-judged-one-in
+            "5",
         ]
     );
     assert_eq!(whole(&common, RUN_FOLLOW_DEPTH), Ok(2));

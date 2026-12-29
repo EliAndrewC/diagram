@@ -103,6 +103,9 @@ pub fn docs_apart_at(at: &Path) -> usize {
 // `wording/small.rs` refuses on it.
 pub const SMALL_CHANGE_LINES: &str = "small-change-lines";
 
+// One process change in this many has its process rule judged, 1 for every change: the plan crate's `rule_first/alone.rs`.
+pub const RULE_JUDGED_ONE_IN: &str = "rule-judged-one-in";
+
 // The number the knob `name` records, `unread` where the record does not read.
 #[must_use]
 pub fn number(common: &Path, name: &str, unread: f64) -> f64 {

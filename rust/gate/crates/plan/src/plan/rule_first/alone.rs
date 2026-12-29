@@ -5,6 +5,10 @@
 // Where either blocks, both are what the next round answers ([`standing`]), and that round is the first agent's alone.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart
 //
+// ONE CHANGE IN FIVE IS JUDGED, by its task's number ([`in_lot`]): the setting `rule-judged-one-in`, 1 for every one. The others owe their
+// answers and no verdict. WHY: the rule's part of a review alone found a serious fault in some 2% of its rounds, under the GM's bar of 5%.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.one_in_five_judged
+//
 // THE PROCESS RULE OF WORK THAT HAS NO PLAN REVIEW. A task whose procedure replaces the review, one whose filing checklist stands in its
 // place, one of wording alone and a small change are read by no reviewer before they land, and each may change how our process behaves. So
 // for the first and the third `make decide` prints a dispatch for the rule alone, the verdict is recorded beside the plan's, under its own map, and the hand-in and the
@@ -25,6 +29,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_lane_facts::knobs;
 use l7r_records::features::review_record::{
     self, ALONE, ARBITER, MOVED_FROM, RULES, RULE_CHECK, RULE_ROUNDS, SECONDS,
 };
@@ -123,7 +128,7 @@ pub fn owed(
     let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).filter(|l| super::judged(l))?;
     let root = l7r_records::features::lookup::place_of(spec_dir).0;
-    if !l7r_lane_facts::knobs::review_tier_at(&root).at_builder() {
+    if !knobs::review_tier_at(&root).at_builder() {
         return None;
     }
     let host = host_of(spec_dir, task);
@@ -145,6 +150,10 @@ pub fn owed(
         return unanswered(task, line, section);
     }
     let record = review_record::value(spec_dir).unwrap_or_default();
+    // one judged already, under the name of old or before the setting moved, still answers its verdict
+    if standing(&record, task).is_none() && !in_lot(&root, drawn_by(&record, task)) {
+        return unanswered(task, line, section);
+    }
     let sha = answers_sha(line, section);
     let row = standing(&record, task).filter(|r| text_of(r, "answers_sha256") == Some(&sha));
     let verdict = row
@@ -166,6 +175,25 @@ pub fn owed(
     let feature = feature_name(spec_dir);
     let number = feature.split('-').next().unwrap_or_default();
     Some(format!("{task} changes our process, so its process rule is judged by `{RULE_CHECK}`, apart from any plan review, and it {stands}: mend what the verdict names in its answers, if any, then make decide F={number} T={decided}, and dispatch what it prints"))
+}
+
+// One process change in how many has its rule judged, for the repository of `root`: 1, every one, where the setting does not read.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.one_in_five_judged
+pub(in crate::plan) fn one_in(root: &Path) -> u32 {
+    let set = knobs::common_of(root).map_or(1, |c| knobs::count(&c, knobs::RULE_JUDGED_ONE_IN, 1));
+    u32::try_from(set.max(1)).unwrap_or(1)
+}
+
+// Does `every` divide the number in the task's name `name`? One with no number is drawn by none.
+fn divides(name: &str, every: u32) -> bool {
+    let number: String = name.chars().filter(char::is_ascii_digit).collect();
+    number.parse::<u32>().is_ok_and(|n| n % every == 0)
+}
+
+// Is the rule of the task first judged as `name` one of those judged?
+fn in_lot(root: &Path, name: &str) -> bool {
+    let every = one_in(root);
+    every == 1 || divides(name, every)
 }
 
 // One task in this many has its rule read twice, by its number.
@@ -215,10 +243,9 @@ pub(in crate::plan) fn drawn(
     task: &str,
     (map, every, most): (&str, u32, usize),
 ) -> bool {
-    let name = drawn_by(record, task);
-    let number: String = name.chars().filter(char::is_ascii_digit).collect();
-    let drawn = number.parse::<u32>().is_ok_and(|n| n % every == 0);
-    drawn && record[map][task].is_null() && pairs(spec_dir, map) < most
+    divides(drawn_by(record, task), every)
+        && record[map][task].is_null()
+        && pairs(spec_dir, map) < most
 }
 
 // Was the rule of `task` cleared on the answers `sha` by a plan review, as each was before it had an agent of its own?

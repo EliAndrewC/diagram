@@ -82,7 +82,9 @@ pub(super) fn repo() -> l7r_os::tempdir::TempDir {
 pub(super) fn repo_at(tier: &str) -> l7r_os::tempdir::TempDir {
     let root = scratch("plan-repo");
     git(&root, &["init", "-q", "-b", "main"]);
-    let record = serde_json::json!({"review-tier": {"state": tier}});
+    // every rule judged, whatever a test's tasks are numbered
+    let record =
+        serde_json::json!({"review-tier": {"state": tier}, "rule-judged-one-in": {"state": "1"}});
     l7r_os::testkit::knobs::write(&root, &record.to_string());
     root
 }

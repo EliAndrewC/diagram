@@ -228,7 +228,10 @@ impl World {
             utc: "2026-12-14T00:00:00Z",
         };
         let clone = l7r_lane_facts::knobs::clone_of(&self.common);
-        l7r_lane::tiers::set(&clone, l7r_lane_facts::knobs::REVIEW_TIER, "builder", by).unwrap();
+        let set = |knob, to| l7r_lane::tiers::set(&clone, knob, to, by).unwrap();
+        set(l7r_lane_facts::knobs::REVIEW_TIER, "builder");
+        // the lot takes every task, whatever a flow numbers its own
+        set(l7r_lane_facts::knobs::RULE_JUDGED_ONE_IN, "1");
     }
 
     // The verdict of `rule-check` on `task`, whose section in the feature at `spec` holds no answer and whose file names no rule.

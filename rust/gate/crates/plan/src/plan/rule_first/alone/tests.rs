@@ -451,6 +451,31 @@ fn a_task_with_a_plan_review_owes_its_rule_a_verdict_of_its_own() {
     assert!(kept(&json!(["Reasons"])).is_some());
 }
 
+// Would catch every change held for a verdict again, one of the five let by with none, a change let by with its answers unwritten, and a block
+// got before the lot, or under a drawn number, escaped by it; and the setting read by nobody.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.one_in_five_judged.
+#[test]
+fn one_change_in_five_is_judged_and_the_others_owe_their_answers() {
+    let lot = |dir: &Path, n: &str| {
+        let set = json!({"review-tier": {"state": "builder"}, "rule-judged-one-in": {"state": n}});
+        l7r_os::testkit::knobs::write(&dir.join("../../../.."), &set.to_string());
+    };
+    let owes = |task: &str, n: &str| {
+        let (_tmp, dir, section) = reviewed(task);
+        lot(&dir, n);
+        let bare = section.split("#### ").next().unwrap_or_default();
+        let whole = owed(&dir, task, Some(&section), &[]);
+        (whole.is_some(), owed(&dir, task, Some(bare), &[]).is_some())
+    };
+    assert_eq!(owes("T03", "5"), (false, true));
+    assert_eq!(owes("T10", "5"), (true, true));
+    assert_eq!(owes("T03", "1"), (true, true));
+    let (_tmp, dir, section) = reviewed("T03");
+    record(&dir, "T03", &on("T03", &section, true), RULE_CHECK).unwrap();
+    lot(&dir, "5");
+    assert!(owed(&dir, "T03", Some(&section), &[]).is_some());
+}
+
 // Would catch a drawn task let by with one verdict, a second verdict that replaces the first or counts as a round of it, a block by Opus that
 // Sonnet's clear verdict hides, one not told to the next round, a second read asked for twice, and one still asked for past the hundredth.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
