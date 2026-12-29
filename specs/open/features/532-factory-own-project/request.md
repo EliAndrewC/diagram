@@ -98,3 +98,9 @@ The session's answer: right. The one hazard: the mount comes only with a contain
 ## 2026-12-28, about 7:45 PM ET: when it is wanted
 
 The GM wants the `karo` repository far enough along by the start of next week (2027-01-04) that Claude Code sessions elsewhere, on another machine and with none of this project's files, can be pointed at the public repository; and wants progress early this week, to know that it will be in good shape. They raised the week's soft cap to 60% for it.
+
+## 2026-12-28, about 7:50 PM ET: a smaller split agreed, and what the public repository is for
+
+To the session's proposal (what runs is freed of the maps' names, about 1,750 lines, mostly by a script whose method is reviewed once and shown on one example; the made-up examples in tests and the comments stay as they are; the renaming by a script; about 30 to 45 tasks, a GUESS, in place of 90 to 125), the GM: "Yes, please do that."
+
+What next week is for, told in the session's words since this file is public. It takes the place of "when it is wanted" above where they differ: the GM's sessions elsewhere will READ the public repository, its process decisions and its documents on where a task's time goes, on saving tokens and the like, and carry the findings over to projects of other kinds. They will not run `karo` there, so nothing here sets it up on another machine. They are glad for the documents to say, in a sentence or two, that some of this is particular to this project and laptop while other parts are general practice, found by experiment, for Claude Code projects that work this way.
