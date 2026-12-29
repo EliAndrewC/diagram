@@ -557,6 +557,37 @@ fn a_run_s_pid_is_waited_for_while_it_lives() {
     );
 }
 
+// Catches a tree handed on at the same commit given the plan-review answer of the task it held before, since T= may be left out.
+// Asserts BUILDER_TREES_FROM_POOL.task_left_out.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
+#[test]
+fn a_plan_review_asked_in_the_same_words_is_another_once_the_tree_is_held_for_another_task() {
+    check(
+        "held-for",
+        r#"
+        mkdir -p git/worktrees/b1; echo ../.. > git/worktrees/b1/commondir
+        dir=$PWD/git/worktrees/b1 top=/t/b1 hand=''
+        pool() { echo '{"trees":[{"tree":"/t/b2","feature":"9","tasks":["T9"]},{"tree":"/t/b1","feature":"9","tasks":["'$1'"]}]}' > git/builder-pool.json; }
+        goals=decide
+        asked_as decide | tail -n +2
+        pool T1; asked_as decide | tail -n +2
+        pool T2; asked_as decide | tail -n +2
+        echo "$PWD/git" > git/worktrees/b1/commondir; asked_as decide | tail -n +2
+        goals=rust-test; asked_as rust-test | tail -n +2
+        "#,
+        &[
+            "decide",
+            "decide",
+            r#"["9",["T1"]]"#,
+            "decide",
+            r#"["9",["T2"]]"#,
+            "decide",
+            r#"["9",["T2"]]"#,
+            "rust-test",
+        ],
+    );
+}
+
 // `b` builds on `a` and `d`; `c` stands apart; `a/in` stands in a directory of its own under `a`. A check of `a` reads `b`, built on it,
 // and `d`, which `b` builds on; a `rust-test` of it reads `a` alone.
 // Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.

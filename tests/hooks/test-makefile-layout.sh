@@ -115,6 +115,37 @@ own='scripts/(hooks/l7r-guard|gates/(l7r-gate|last-run|builder-green|meets-stagi
 RC=0; OUT=$(cat "$SRC/Makefile" "$SRC"/scripts/make/*.mk | grep -v '^#' | grep -nE "\"([$][$](top|root)|[$][$]\(git rev-parse --show-toplevel\))/$own|&& ([$]\(UNBUILT\) )?$own" | cut -c1-120)
 ok "no recipe starts the tree's own copy of the tools' script" '[ -z "$OUT" ]'
 
+echo "case: a target about the tree's own task takes the T= and F= left out from the pool's registry (S2903)"
+# Asserts BUILDER_TREES_FROM_POOL.task_left_out.
+# Catches a target that refuses though the tree is held for a task, one that takes what the caller named another way, one whose T= is another
+# task given the tree's own, and a refusal lost where the registry settles nothing. $T/held is what the tool answers.
+O="$T/own"; g clone -q "$M" "$O"; mkdir -p "$O/bin"
+cat > "$O/scripts/gates/l7r-gate.sh" <<EOF
+#!/usr/bin/env bash
+case "\$1 \${2:-}" in "log "*) exit 0 ;; "builder-tree left-out") echo "asked [\$3] [\$4] [\$5]" >> "$T/own-calls"; cat "$T/held"; exit 0 ;; esac
+echo "ran \$*" >> "$T/own-calls"
+EOF
+own() { rm -f "$T/own-calls"; run "$O" "$@"; CALLS=$(paste -sd'|' "$T/own-calls" 2>/dev/null); }
+says() { ok "$1" '[ "$CALLS" = "'"$2"'" ]'; [ "$CALLS" = "$2" ] || echo "          calls: $CALLS"; }
+echo "standalone S1,S2" > "$T/held"
+own decide; says "make decide with neither: every task of the tree" "asked [] [] []|ran plan decide standalone S1,S2"
+own plan-section; says "make plan-section too" "asked [] [] []|ran plan section standalone S1,S2"
+own section-sha F=9 T=T1; says "both given: nothing asked" "ran plan section-sha 9 T1"
+own task-start T=S7; says "a standalone task's feature is known: nothing asked" "ran task-start standalone S7"
+echo "9 " > "$T/held"
+own plan-delta; says "make plan-delta: the feature alone" "asked [feature] [] []|ran plan delta 9"
+own plan-section STEP=3; says "a plan's step: the feature, and no task" "asked [feature] [] []|ran plan section 9 Step 3"
+own plan-section STEP=3 SPECIFY_FEATURE=8-x; says "a step of the feature exported: nothing asked" "ran plan section 8-x Step 3"
+echo "9 T1" > "$T/held"
+own decide T=T1; says "the feature alone left out" "asked [T1] [] []|ran plan decide 9 T1"
+own decide T=T1 SPECIFY_FEATURE=9-x; says "the feature exported is handed on" "asked [T1] [] [9-x]|ran plan decide 9 T1"
+own task-move TO=8; says "a target whose T= is another task: nothing asked" ""
+ok "...and refused as before" '[ "$RC" != 0 ]'
+own procedure-hold; says "the close-out's own: nothing asked" ""
+: > "$T/held"
+own decide; says "a tree held for nothing: asked, nothing run" "asked [] [] []"
+ok "...and refused as before" '[ "$RC" != 0 ] && [[ $OUT == *"T=<task id> are required"* ]]'
+
 echo "case 6: make tiers reads the knobs unbuilt (495 T35: a tree on staging ahead of develop built l7r-gate for it, 4.9 min)"
 answer 0; run "$C" tiers
 ok "a read: the tools' kept build, else the tree's own as it stands" \

@@ -96,6 +96,31 @@ SCRATCH_TREES = "$(TOOLS_AT)/scripts/hooks/l7r-guard.sh" --scratch-sweep trees <
 # still passes the setting over where the task changed no tool.
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
 UNBUILT = $(if $(L7R_GATE_OWN_BUILD),,L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1)
+
+# PROCESS: BUILDER_TREES_FROM_POOL.task_left_out
+# THE TASK LEFT OUT IS THE TREE'S OWN (S2903): these targets are about the task a builder's tree is held for, so one run there with no T=
+# or no F= takes them from the pool's registry, and the tool says which it took. Not here, since their T= is another task or their F= alone
+# means something: land, land-batch, builder-brief, builder-tree and its kin, task-move, prioritize, claims-carry, found-by, task-time's
+# and procedure-*, whose tree is held for the close-out and not for the task T= names. A run of any other goal beside them takes nothing.
+OWN_TASK_GOALS = decide plan-section builder-done verify tick task-start task-unstart task-withdraw task-tag approach-withdraw section-sha
+OWN_FEATURE_GOALS = plan-delta
+OWN_GOALS := $(if $(filter-out $(OWN_TASK_GOALS) $(OWN_FEATURE_GOALS),$(MAKECMDGOALS)),,$(MAKECMDGOALS))
+OWN_ASK :=
+ifeq ($(filter $(OWN_TASK_GOALS),$(OWN_GOALS)),)
+OWN_ASK := $(if $(OWN_GOALS),$(if $(F),,feature))
+else ifneq ($(STEP)$(HEADING),)
+OWN_ASK := $(if $(T)$(F)$(SPECIFY_FEATURE),,feature)
+else
+OWN_ASK := $(if $(and $(T),$(F)),,task)
+endif
+ifneq ($(OWN_ASK),)
+OWN_TOOK := $(shell $(UNBUILT) "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" builder-tree left-out "$(if $(filter feature,$(OWN_ASK)),feature,$(T))" "$(F)" "$(SPECIFY_FEATURE)")
+ifneq ($(OWN_TOOK),)
+override export F := $(firstword $(OWN_TOOK))
+override export T := $(if $(filter feature,$(OWN_ASK)),$(T),$(word 2,$(OWN_TOOK)))
+endif
+endif
+
 # A STEP TIMED INTO ITS PHASE LINE (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes"):
 # $(call TIMED,<src>,<step>,<command>) runs the command, then hands its span and exit to the one Phase writer, and exits as it did
 # (its lines feed the task time breakdown, make task-time, 451 T243)

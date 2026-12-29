@@ -400,12 +400,23 @@ command_asked() {
 hand_words() { grep -vE '^(BUILDER_[A-Z0-9_]*|CRATE|ONLY|RUST_OWN|DEFER_FORM_OK|L7R_(RUST|TESTS|GATE)_[A-Z0-9_]*)='; }
 # The words $@, the directory and the knobs: with the code and the files beside it they ran on, the key's parts.
 asked_as() { if [ -n "$hand" ]; then asked_words "$@" | hand_words; else asked_words "$@"; fi; }
+# What the pool's registry holds the tree for, where the goals ask the plan review, whose task make takes from there when T= is left out
+# (S2903): a tree handed on at the same commit would else be given the answer of the task before.
+# PROCESS: BUILDER_TREES_FROM_POOL.task_left_out
+held_for() {
+  local common=''
+  [[ " ${goals:-} " =~ \ (decide|plan-delta)\  ]] || return 0
+  read -r common < "$dir/commondir" || return 0
+  case $common in /*) ;; *) common=$dir/$common ;; esac
+  jq -c --arg tree "$top" '.trees[] | select(.tree == $tree) | [.feature, .tasks]' "$common/builder-pool.json"
+} 2> /dev/null
 asked_words() {
   local n v w
   local -a had sorted
   printf '%q\n' "$PWD"
   for w in "$@"; do case $w in CRATE=*) w="CRATE=$(in_order "${w#*=}")" ;; esac; printf '%q\n' "$w"; done
   for n in $(knobs); do case $n in CRATE) v=$(in_order "$CRATE") ;; *) v=${!n} ;; esac; printf '%s=%q\n' "$n" "$v"; done
+  held_for
   if [ -n "$hand" ]; then
     mapfile -d '' -t had < <(env -0 | grep -zE '^(T|F|MSG|GUARD|ALSO|MOVED|RULED|REVERTED|ARBITER_FIX|NOTE|TEST|ALREADY_BUILT|WAITS|ONTO_STAGING|SPECIFY_FEATURE)=')
     in_byte_order "${had[@]}"
