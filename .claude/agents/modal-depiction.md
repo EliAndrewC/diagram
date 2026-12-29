@@ -3,7 +3,7 @@ name: modal-depiction
 description: Judges a map modal's Depiction tab against the glyph as drawn, the drawing pages and the engine's own research claims - COVERAGE, TRUTH and LINKS - run on the modals `make record-owed` names, from `make modal-bundle FOR=modal-depiction`.
 tools: Read, Grep
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 ---
 
