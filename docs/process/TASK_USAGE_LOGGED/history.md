@@ -124,3 +124,11 @@
 - **Rejected**: a line in `usage.jsonl` for each read: every reader of the log would have to pass over them.
 - **Rejected**: a guess for a read stopped at its time limit, which gives no reply: its tokens are unknown, and `make token-spend` says so.
 - **Reopens**: the trigger's case, a read kept and in no hour, or a second file holding the flag.
+
+## 2026-12-29: three tasks of one evening read turn by turn (S2770)
+
+- **Weighed**: at the GM's word, the dearest task, the 90th percentile and the middle one, and each finding counted over the evening's 106.
+- **Taken**: no rule changed. S2771 is filed: a builder that waits over five minutes writes its whole context again, 25% of the 90th-percentile task,
+  some 5 to 10 M of price a day: `measurements/2026-12-29/s2770-three-tasks/results.md`.
+- **Rejected**: an hour's cache for builders, which over the same calls would have cost 35.4 M against 25.4 M.
+- **Reopens**: another evening whose dearest tasks are dear for a cause named nowhere in that file.

@@ -216,6 +216,14 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2770"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2771"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "494 T84"
     },
     {
@@ -501,6 +509,98 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/results.md",
       "name": "S2596"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/more.py",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2466"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2477"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2546"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2550"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2552"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2560"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2570"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2660"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2685"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2709"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2736"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2770"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "S2771"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "532 T22"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "532 T24"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "532 T38"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/results.md",
+      "name": "532 T47"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/three.py",
+      "name": "S2570"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/three.py",
+      "name": "532 T22"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-29/s2770-three-tasks/three.py",
+      "name": "532 T24"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
