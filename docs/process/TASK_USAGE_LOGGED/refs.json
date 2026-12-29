@@ -504,6 +504,10 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "name": "rust/guard/shared/lane_facts/src/short_reads.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
       "name": "S137"
     },
     {
@@ -529,6 +533,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
       "name": "S2535"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
+      "name": "S2735"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/why.md",
