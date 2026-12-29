@@ -17,7 +17,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/pair_hooks/review.rs refuses a review's dispatch with no green gate or an unmet prerequisite; pair_hooks.rs lets the gate run as typed"
+      "what": "rust/maps/guards/src/guards/pair_hooks/review.rs refuses a review's dispatch with no green gate or an unmet prerequisite; pair_hooks.rs lets the gate run as typed"
     },
     {
       "kind": "tool",
@@ -52,11 +52,11 @@
       "why": "plumbing: how a snapshot's record is read, whether it is whole, and which git directory holds it; asserts no rule of this card but those its tests name"
     },
     {
-      "tests": "rust/guard/run_state/src/guards/pair_hooks/state/tests.rs",
+      "tests": "rust/maps/guards/src/guards/pair_hooks/state/tests.rs",
       "why": "plumbing: the pairing state's file, the clock, the engine key asked each time, and the count of rounds, ROUND_ARBITER_RULES_AT_TRIPWIRE's; asserts no rule of this card but those its tests name"
     },
     {
-      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "tests": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
       "why": "the pair guard's other rules: the step-back, the plan's decisions, one unit an agent, the glyph hour, the round cap, a dropped dispatch; asserts no rule of this card but those its tests name"
     },
     {

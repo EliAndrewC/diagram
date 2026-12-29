@@ -110,7 +110,7 @@ pub struct Reply {
 // over a printed text, which they carry. A printed text beside a notice or a rewrite is said with them, first among the notices.
 // A write kept for the call's passing is applied only where nothing refused or held the call.
 pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
-    let (reply, on_pass) = judged(event, guards);
+    let (reply, on_pass) = asked(event, guards, "");
     for write in on_pass {
         (write.apply)(&write.with);
     }
@@ -120,6 +120,15 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
 // [`run`] with what the guards would write now that the call has passed handed back and not written; nothing of a call they refused or
 // held. For a program whose caller has guards of its own still to ask.
 pub fn judged(event: &mut Event, guards: &[Guard]) -> (Reply, Vec<OnPass>) {
+    // its time is a part of the guard that started it, whose run records the whole
+    asked(event, guards, "listed-hooks/")
+}
+
+// The key on the input of `l7r-guard --only <guard>` for a guard that a listed program holds: which of its guards the program asks.
+pub const ONLY: &str = "only_guard";
+
+// [`judged`], the rows of its guards' times named with `part_of` before them.
+fn asked(event: &mut Event, guards: &[Guard], part_of: &str) -> (Reply, Vec<OnPass>) {
     let (mut refusals, mut notices, mut held, mut printed) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let mut shown: Vec<String> = Vec::new();
@@ -129,7 +138,9 @@ pub fn judged(event: &mut Event, guards: &[Guard]) -> (Reply, Vec<OnPass>) {
     let takers: Vec<&Guard> = guards.iter().filter(|g| g.takes(event)).collect();
     // the session's facts, read once for every guard
     let session = Session::from_input(&event.input);
-    let corpus = l7r_text::env::opt("L7R_MESSAGE_CORPUS");
+    // the program asked for one guard of its own keeps what that guard said, under that guard's name
+    let corpus =
+        l7r_text::env::opt("L7R_MESSAGE_CORPUS").filter(|_| event.input.get(ONLY).is_none());
     let timed = timing::timed();
     let mut timings = Vec::new();
     for guard in takers {
@@ -140,11 +151,14 @@ pub fn judged(event: &mut Event, guards: &[Guard]) -> (Reply, Vec<OnPass>) {
         let answers = (guard.decide)(event, &session);
         let parts = timing::parts();
         if timed {
-            timings.push((guard.name.to_owned(), began.elapsed().as_secs_f64()));
+            timings.push((
+                format!("{part_of}{}", guard.name),
+                began.elapsed().as_secs_f64(),
+            ));
             timings.extend(
                 parts
                     .into_iter()
-                    .map(|(p, took)| (format!("{}/{p}", guard.name), took)),
+                    .map(|(p, took)| (format!("{part_of}{}/{p}", guard.name), took)),
             );
         }
         for answer in answers {

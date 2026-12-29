@@ -67,7 +67,7 @@ ledger-owed:     ## [project] every check pass logged in this repository with no
 
 # PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered
 dispatch-dropped: ## [project] record that a dispatch a guard refused is no longer wanted, so the turn may end (feature 385 T22)   TYPE=<agent type> BUNDLE=<path> WHY="<reason>"
-	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" dropped drop --root "$$(git rev-parse --show-toplevel)" --type "$(TYPE)" --bundle "$(BUNDLE)" --why "$$WHY"
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" dispatch-dropped drop --root "$$(git rev-parse --show-toplevel)" --type "$(TYPE)" --bundle "$(BUNDLE)" --why "$$WHY"
 
 review-cost:     ## [project] a finished review agent's wall time and tokens - the ledger's cost cells (feature 294)   AGENT=<agent id>
 ##  AGENT=<id>  the agent id the Agent tool's result names

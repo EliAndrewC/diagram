@@ -39,7 +39,8 @@ fn found(pattern: &Regex, text: &str) -> bool {
 const HELD_WHOLE_TREE: &str = "sync-with-main.sh";
 // The registry of the tools that record their runs, which the gate run in that suite's fixtures reads.
 const REGISTRY: &str = "rust/gate/crates/checks/tool-registry.json";
-// A suite that drives `l7r-guard` tests the binary built from these, which the name index over scripts/ and tests/hooks/ never sees.
+// A suite that drives `l7r-guard` tests the binary built from these, and the program of the project's own guards, which
+// its names place: the name index over scripts/ and tests/hooks/ never sees them.
 const RUST_GUARD: &[&str] = &[
     "rust/guard",
     "rust/gate",
@@ -417,6 +418,8 @@ impl Tree {
         self.rust_files.get_or_init(|| {
             let mut found: Vec<PathBuf> = RUST_GUARD
                 .iter()
+                .copied()
+                .chain(l7r_paths::guard_files::own_folder())
                 .flat_map(|r| {
                     let at = self.root.join(r);
                     if at.is_file() {

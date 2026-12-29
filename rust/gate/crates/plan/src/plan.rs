@@ -19,7 +19,6 @@ mod bundle;
 pub mod checklist;
 mod defer;
 mod elsewhere;
-mod engine_edit;
 pub mod filed;
 pub mod folded;
 pub mod hand_fix;
@@ -812,7 +811,7 @@ fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
 }
 
 // The usage line `answer` gives for words it does not take, the three verbs `l7r_gate_plan_procedure` answers above it among them.
-pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | record | record-task | record-task-second | record-rule | record-blocks | hand-fix keep <commit> <answers> | hand-fix bundle <commit> | hand-fix record <commit> <json> --as <who> | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] [--lists] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-sort <ident> <verdict> <new> | procedure-apply <ident> <verdict>\n";
+pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | record | record-task | record-task-second | record-rule | record-blocks | hand-fix keep <commit> <answers> | hand-fix bundle <commit> | hand-fix record <commit> <json> --as <who> | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] [--lists] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-sort <ident> <verdict> <new> | procedure-apply <ident> <verdict>\n";
 
 #[expect(
     clippy::too_many_lines,
@@ -830,7 +829,6 @@ fn answer(
     match (verb, n) {
         ("door", _) => door(&words[1..]),
         ("approach", _) => approach_verb(&words[1..], root, env),
-        ("engine-edit", 1) => engine_edit::cli(stdin),
         ("arbiter-accept", 3) => match dir_of(&words[1], root, "arbiter-accept") {
             Err(r) => r,
             Ok(dir) => match record::arbiter_accept(&dir, &words[2], None) {

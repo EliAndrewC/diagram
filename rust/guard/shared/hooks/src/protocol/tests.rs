@@ -477,3 +477,25 @@ fn a_kept_write_waits_for_the_call_to_pass() {
     assert_eq!(passed.code, 0);
     assert_eq!(std::fs::read_to_string(&at).unwrap(), "kept");
 }
+
+// Catches a program's guard timed twice, on its own and as the time of the guard that starts it, and a message of the one guard a suite
+// asked of a program kept under the asking guard's name too, where no review of it is owed.
+#[test]
+fn a_listed_program_s_guards_are_a_part_of_the_guard_that_asks_it() {
+    let d = l7r_os::tempdir::TempDir::new("protocol-part");
+    l7r_text::env::set("GUARD_LOG_DIR", d.path());
+    let stop = |more: Value| Event {
+        name: "Stop".to_owned(),
+        input: more,
+    };
+    let (said, _) = super::judged(&mut stop(json!({})), &[guard(refuse)]);
+    assert_eq!(said.code, 2);
+    let rows = std::fs::read_to_string(d.join("stop-timing.tsv")).unwrap();
+    let names: Vec<&str> = rows.lines().filter_map(|l| l.split('\t').nth(2)).collect();
+    assert_eq!(names, ["listed-hooks/g"]);
+    l7r_text::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
+    run(&mut stop(json!({ super::ONLY: "x" })), &[guard(refuse)]);
+    assert!(!d.join("m").exists());
+    run(&mut stop(json!({})), &[guard(refuse)]);
+    assert!(d.join("m/messages.jsonl").is_file());
+}

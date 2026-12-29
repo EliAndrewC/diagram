@@ -5,11 +5,13 @@
 // protocol, as `l7r-guard` does itself.
 
 pub mod guards;
+mod worst;
 
 use std::io::Read;
+use std::path::Path;
 
-use l7r_hooks::guards::listed_hooks::ON_PASS;
-use l7r_hooks::protocol::{judged, Event, Guard, Reply};
+use l7r_hooks::guards::listed_hooks::{CALLED_IN, ON_PASS, WORST};
+use l7r_hooks::protocol::{judged, Event, Guard, Reply, ONLY};
 use serde_json::{json, Value};
 
 // The program's name, its `[[bin]]`.
@@ -19,7 +21,7 @@ pub const NAME: &str = "l7r-maps-guards";
 // PROCESS: NONE - sysexits' own code for a wrong command line.
 const USAGE: i32 = 64;
 
-// The guards, in the order `l7r-guard` asks them in.
+// The guards, in the order they are asked in: `pair_hooks` first, and `check_bundle_hooks` after `record_edit_hooks`.
 #[must_use]
 pub fn all() -> Vec<Guard> {
     vec![
@@ -38,19 +40,52 @@ pub fn all() -> Vec<Guard> {
     ]
 }
 
-// The command line `judge`, a hook's input on `stdin`; its usage for any other, by which the build that is kept is known to start.
-pub fn answer(args: &[String], stdin: &mut dyn Read) -> Reply {
+// The command line `judge`, a hook's input on `stdin`, or `dropped drop`, which `make dispatch-dropped` runs; the usage for any other, by
+// which the build that is kept is known to start. `stand` moves the process to the directory that the hook was called in.
+pub fn answer(args: &[String], stdin: &mut dyn Read, stand: &dyn Fn(&str)) -> Reply {
+    if args.first().is_some_and(|a| a == "dropped") {
+        return guards::pair_hooks::dropped::cli(&args[1..]);
+    }
     if args != ["judge"] {
-        let usage = format!("usage: {NAME} judge < <a hook's input>\n");
+        let usage = format!("usage: {NAME} judge < <a hook's input> | dropped drop\n");
         return reply(USAGE, String::new(), usage);
     }
     let mut text = String::new();
     let read = stdin.read_to_string(&mut text).map_err(|e| e.to_string());
-    let input = read.and_then(|_| serde_json::from_str(&text).map_err(|e| e.to_string()));
-    match input {
-        Ok(input) => judge(input, &all()),
-        Err(why) => reply(1, String::new(), format!("{NAME}: the input: {why}")),
+    let input = read.and_then(|_| serde_json::from_str::<Value>(&text).map_err(|e| e.to_string()));
+    let input = match input {
+        Ok(input) => input,
+        Err(why) => return reply(1, String::new(), format!("{NAME}: the input: {why}")),
+    };
+    if let Some(at) = input[CALLED_IN].as_str() {
+        stand(at);
     }
+    match asked(input) {
+        Ok((input, guards)) => judge(input, &guards),
+        Err(name) => reply(
+            USAGE,
+            String::new(),
+            format!("{NAME}: no guard named {name}"),
+        ),
+    }
+}
+
+// The guards that `input` asks: all, or the one a suite names ([`ONLY`]), whatever tool the call is of. Its name is the error where this
+// program has none of it.
+fn asked(mut input: Value) -> Result<(Value, Vec<Guard>), String> {
+    let only = input.as_object_mut().and_then(|i| i.remove(ONLY));
+    let Some(only) = only else {
+        return Ok((input, all()));
+    };
+    let one = all().into_iter().find(|g| only == g.name);
+    let one = one.ok_or_else(|| only.to_string())?;
+    Ok((
+        input,
+        vec![Guard {
+            matcher: "*",
+            ..one
+        }],
+    ))
 }
 
 // The answer of `guards` to the hook's `input`. What one of them would write once the call has passed is handed back as `onPass`, since
@@ -63,6 +98,14 @@ fn judge(input: Value, guards: &[Guard]) -> Reply {
             guards::check_bundle_hooks::passed(with);
         }
         return reply(0, String::new(), String::new());
+    }
+    if name == WORST {
+        let root = Path::new(input["root"].as_str().unwrap_or_default());
+        return reply(
+            0,
+            json!({"messages": worst::worst(root)}).to_string(),
+            String::new(),
+        );
     }
     let mut event = Event {
         name: name.to_owned(),

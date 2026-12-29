@@ -81,8 +81,14 @@ unsafe impl GlobalAlloc for Bounded {
 #[must_use]
 pub fn bound(first: Option<&str>, set: Option<&str>) -> Option<usize> {
     let hook = first.is_some_and(|f| f == "--only" || f.starts_with(|c: char| c.is_uppercase()));
+    hook.then(|| most(set))
+}
+
+// The bound of a hook's call, `set` as [`bound`] has it: a program that is a project's own guards is started by nothing else.
+#[must_use]
+pub fn most(set: Option<&str>) -> usize {
     let set = set.and_then(|s| s.parse::<usize>().ok());
-    hook.then(|| set.map_or(MOST, |mb| mb << 20))
+    set.map_or(MOST, |mb| mb << 20)
 }
 
 #[cfg(test)]

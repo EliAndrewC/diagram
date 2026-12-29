@@ -2,38 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "rust/gate/crates/plan/src/plan/engine_edit.rs",
-      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
-      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
-      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.own_tree_alone"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
-      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.review_unfinished"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
-      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
-      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
-      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.stalled_stopped_first"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
-      "citation": "// PROCESS: `REVIEWED_TREE_FROZEN`"
-    },
-    {
       "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
       "citation": "// PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits"
     },
@@ -60,6 +28,10 @@
     {
       "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
       "citation": "// PROCESS: `REVIEWED_TREE_FROZEN`"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks/engine_edit.rs",
+      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits"
     }
   ],
   "named_by": [
@@ -77,10 +49,10 @@
     "docs/process/audits/citation-trials/524-T49.md",
     "docs/process/claims-index.json",
     "map-data/CLAUDE.md",
-    "rust/gate/crates/plan/src/plan/engine_edit.rs",
-    "rust/gate/crates/plan/src/plan/engine_edit/tests.rs",
-    "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
-    "rust/guard/run_state/src/guards/engine_freeze_hooks/tests.rs",
+    "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
+    "rust/maps/guards/src/guards/engine_freeze_hooks/engine_edit.rs",
+    "rust/maps/guards/src/guards/engine_freeze_hooks/engine_edit/tests.rs",
+    "rust/maps/guards/src/guards/engine_freeze_hooks/tests.rs",
     "tests/hooks/test-engine-freeze-hooks.sh"
   ],
   "names": [
@@ -122,15 +94,11 @@
     },
     {
       "file": "docs/process/REVIEWED_TREE_FROZEN/ident.json",
-      "name": "rust/gate/crates/plan/src/plan/engine_edit.rs"
+      "name": "rust/maps/guards/src/guards/engine_freeze_hooks.rs"
     },
     {
       "file": "docs/process/REVIEWED_TREE_FROZEN/ident.json",
-      "name": "rust/gate/crates/plan/src/plan/engine_edit/tests.rs"
-    },
-    {
-      "file": "docs/process/REVIEWED_TREE_FROZEN/ident.json",
-      "name": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs"
+      "name": "rust/maps/guards/src/guards/engine_freeze_hooks/engine_edit/tests.rs"
     }
   ],
   "rules": [
@@ -167,51 +135,51 @@
       "rule": "REVIEWED_TREE_FROZEN.roll_freezes_tree"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/engine_edit.rs",
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
       "rule": "REVIEWED_TREE_FROZEN.engine_edit_waits"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/engine_edit/tests.rs",
-      "rule": "REVIEWED_TREE_FROZEN.engine_edit_waits"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
-      "rule": "REVIEWED_TREE_FROZEN.engine_edit_waits"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
       "rule": "REVIEWED_TREE_FROZEN.own_tree_alone"
     },
     {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
       "rule": "REVIEWED_TREE_FROZEN.review_unfinished"
     },
     {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
       "rule": "REVIEWED_TREE_FROZEN.roll_freezes_tree"
     },
     {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks.rs",
       "rule": "REVIEWED_TREE_FROZEN.stalled_stopped_first"
     },
     {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks/tests.rs",
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks/engine_edit.rs",
       "rule": "REVIEWED_TREE_FROZEN.engine_edit_waits"
     },
     {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks/tests.rs",
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks/engine_edit/tests.rs",
+      "rule": "REVIEWED_TREE_FROZEN.engine_edit_waits"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks/tests.rs",
+      "rule": "REVIEWED_TREE_FROZEN.engine_edit_waits"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks/tests.rs",
       "rule": "REVIEWED_TREE_FROZEN.own_tree_alone"
     },
     {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks/tests.rs",
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks/tests.rs",
       "rule": "REVIEWED_TREE_FROZEN.review_unfinished"
     },
     {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks/tests.rs",
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks/tests.rs",
       "rule": "REVIEWED_TREE_FROZEN.roll_freezes_tree"
     },
     {
-      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks/tests.rs",
+      "file": "rust/maps/guards/src/guards/engine_freeze_hooks/tests.rs",
       "rule": "REVIEWED_TREE_FROZEN.stalled_stopped_first"
     },
     {

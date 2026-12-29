@@ -98,10 +98,9 @@ pub fn places() -> &'static [&'static str] {
     &ALL
 }
 
-// Every directory a guard's module may stand in: the family crates, the shared crates that hold guards the gate reads, and two
-// where guards stood before, the binary's own directory and `queue`, so that an older commit still names its guard. The suite
-// selection, the bench, the lane's attribution and the audit register all read this one list.
-pub const MODULE_DIRS: &[&str] = &[
+// Every directory of the tools a guard's module may stand in: the family crates, the shared crates that hold guards the gate reads, and
+// two where guards stood before, the binary's own directory and `queue`, so that an older commit still names its guard.
+const MODULE_DIRS: &[&str] = &[
     "rust/guard/run_state/src/guards/",
     "rust/guard/command_rules/src/guards/",
     "rust/guard/upkeep/src/guards/",
@@ -115,6 +114,18 @@ pub const MODULE_DIRS: &[&str] = &[
     "rust/guard/shared/set_down/src/guards/",
     "rust/guard/src/guards/",
 ];
+
+// [`MODULE_DIRS`], and last that of the project's own guards. The suite selection, the bench, the lane's attribution and the audit register
+// all read this one list.
+#[must_use]
+pub fn module_dirs() -> &'static [String] {
+    static ALL: LazyLock<Vec<String>> = LazyLock::new(|| {
+        let own = own_folder().map(|own| format!("{own}/src/guards/"));
+        let tools = MODULE_DIRS.iter().map(|dir| (*dir).to_owned());
+        tools.chain(own).collect()
+    });
+    &ALL
+}
 
 #[cfg(test)]
 mod tests;

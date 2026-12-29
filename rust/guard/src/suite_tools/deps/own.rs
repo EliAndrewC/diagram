@@ -7,7 +7,7 @@
 //
 // - the hook itself: a file of `scripts/` or `tests/hooks/` with the guard's name (its shim link among them);
 // - its suite: `tests/hooks/test-<stem>.sh`, or a shard `test-<stem>.<k>.sh`;
-// - its Rust module, in a directory of `guard_files::MODULE_DIRS` (the families' and the shared crates'): the entry whose name is the
+// - its Rust module, in a directory of `guard_files::module_dirs` (the families', the shared crates' and the project's own guards'): the entry whose name is the
 //   guard's words (`pool-idle-hooks.sh`: `pool_idle`) followed by `_` or `.rs` - its `.rs`, its directory, a resource beside it. A
 //   longer module sharing the words (`gate_write_hooks` for `gate-hooks.sh`) selects it too: an over-run, the safe side;
 // - a helper or fixture under `scripts/` or `tests/hooks/` that is no roster hook and no suite: the guards whose hook or suite
@@ -27,7 +27,7 @@ use std::path::Path;
 
 use super::Tree;
 use l7r_hooks::protocol::Reply;
-use l7r_paths::guard_files::MODULE_DIRS;
+use l7r_paths::guard_files::module_dirs;
 
 // The harness every suite runs under: a change to it selects every suite.
 const HARNESS: [&str; 2] = ["hookrun.sh", "guard-shim.sh"];
@@ -63,8 +63,8 @@ pub(super) fn suite_of(name: &str, stem: &str) -> bool {
 fn module_of(path: &str, guard: &str) -> bool {
     let snake = stem(guard).replace('-', "_");
     let words = snake.strip_suffix("_hooks").unwrap_or(&snake);
-    MODULE_DIRS.iter().any(|dir| {
-        path.strip_prefix(dir)
+    module_dirs().iter().any(|dir| {
+        path.strip_prefix(dir.as_str())
             .and_then(|rest| rest.split('/').next())
             .is_some_and(|entry| {
                 entry == format!("{words}.rs") || entry.starts_with(&format!("{words}_"))
@@ -74,7 +74,7 @@ fn module_of(path: &str, guard: &str) -> bool {
 
 // The entries of `guard`'s Rust module under `root` (its `.rs`, its directory, a longer module sharing its words), by repository path.
 fn module_entries(root: &Path, guard: &str) -> Vec<String> {
-    MODULE_DIRS
+    module_dirs()
         .iter()
         .flat_map(|dir| {
             std::fs::read_dir(root.join(dir))

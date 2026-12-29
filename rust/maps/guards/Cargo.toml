@@ -1,5 +1,5 @@
 # The map project's guards on Claude Code's tool calls, a program of its own that `l7r-guard` starts by `.settings/project/guards.toml`
-# (F532.T63). It builds on what the guards share and on no crate of the gate, so that a tool call pays for a small program.
+# (F532.T63). It builds on what the guards share, and on one crate of the gate: the list of engine paths (`l7r_gate_tree::delta`).
 [package]
 name = "l7r_maps_guards"
 version = "0.1.0"
@@ -11,6 +11,7 @@ fancy-regex = { workspace = true }
 l7r_base = { path = "../../guard/shared/base" }
 l7r_check_rounds = { path = "../../guard/shared/check_rounds" }
 l7r_event_log = { path = "../../guard/shared/event_log" }
+l7r_gate_tree = { path = "../../gate/crates/tree" }
 l7r_hooks = { path = "../../guard/shared/hooks" }
 l7r_lane_facts = { path = "../../guard/shared/lane_facts" }
 l7r_os = { path = "../../guard/shared/os" }
@@ -22,6 +23,7 @@ serde_json = { workspace = true }
 
 [dev-dependencies]
 # one feature set a library in every test build (feature 451 T325): named for `testkit` alone
+l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
 l7r_os = { path = "../../guard/shared/os", features = ["testkit"] }
 l7r_held_git = { path = "../../guard/shared/held_git" }
 

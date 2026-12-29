@@ -11,9 +11,10 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::record::repo::{git_out, git_show};
 
 // The guard a file belongs to, by which its suite under `tests/hooks/` is named: the first name under `src/guards/` in any crate of
-// `rust/guard/`, so that a guard moved to another crate keeps its suite.
+// `rust/guard/` or in the package of the project's own guards, so that a guard moved to another crate keeps its suite.
 fn guard(file: &str) -> Option<&str> {
-    let within = file.strip_prefix("rust/guard/")?;
+    let own = || file.strip_prefix(l7r_project::here().folder("guards")?);
+    let within = file.strip_prefix("rust/guard/").or_else(own)?;
     let (_, module) = within.split_once("src/guards/")?;
     let name = module.split('/').next()?;
     Some(name.trim_end_matches(".rs"))
@@ -156,11 +157,16 @@ mod tests {
             ("rust/guard/shared/queue/src/handout.rs", ""),
             ("tests/hooks/test-handout.sh", ""),
             ("rust/quiet.rs", ""),
+            ("tests/hooks/test-own-hooks.sh", ""),
         ] {
             let p = dir.join(rel);
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(p, text).unwrap();
         }
+        // a guard of the project's own, by its path alone: its suite is one of the tools' harness
+        let own = l7r_project::here().folder("guards").unwrap();
+        let guard = format!("{own}/src/guards/own_hooks/part.rs");
+        assert_eq!(of(&dir, &[guard]), ["tests/hooks/test-own-hooks.sh"]);
         let code: Vec<String> = [
             "rust/a/cites.rs",
             "rust/m/mod.rs",

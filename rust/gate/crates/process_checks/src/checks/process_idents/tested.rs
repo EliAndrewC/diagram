@@ -20,7 +20,7 @@
 // files), never from the stored `refs.json`. A file that names the ident on `Asserts` lines alone is no such code file. In a builder's tree that file stays as the base had it until the hand-in writes it again,
 // so a test the work had just brought in would pass unread. `l7r_gate_comments::test_files` finds them, as it does for a conversion's
 // scope: a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`, and for a
-// guard's file, one under the `src/guards/` of a crate of `rust/guard/`, its suite `tests/hooks/test-<guard>.sh`.
+// guard's file, one under the `src/guards/` of a crate of `rust/guard/` or of the project's own guards, its suite `tests/hooks/test-<guard>.sh`.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;

@@ -146,10 +146,6 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named"
     },
     {
-      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
-    },
-    {
       "file": "rust/guard/session/src/guards/review_round_hooks.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
@@ -330,6 +326,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task"
     },
     {
+      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
     },
@@ -508,7 +508,6 @@
     "rust/gate/crates/tree/src/state.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs",
-    "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",
     "rust/guard/session/src/guards/review_round_hooks/count.rs",
     "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
@@ -543,6 +542,7 @@
     "rust/guard/shared/records/src/features/rulings.rs",
     "rust/guard/shared/records/src/features/rulings/tests.rs",
     "rust/guard/shared/records/src/procedure/tests.rs",
+    "rust/maps/guards/src/guards/pair_hooks/review.rs",
     "scripts/make/gate.mk",
     "scripts/make/plans.mk",
     "tests/hooks/test-checks-hooks.sh",
@@ -1015,10 +1015,6 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/run_state/src/guards/pair_hooks/review.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "rust/guard/session/src/guards/review_round_hooks.rs"
     },
     {
@@ -1192,6 +1188,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "rust/guard/shared/queue/src/handout/tests.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/maps/guards/src/guards/pair_hooks/review.rs"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -2076,10 +2076,6 @@
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named"
     },
     {
-      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
-    },
-    {
       "file": "rust/guard/session/src/guards/review_round_hooks.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
@@ -2246,6 +2242,10 @@
     {
       "file": "rust/guard/shared/records/src/features/rulings/tests.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/pair_hooks/review.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
       "file": "scripts/make/gate.mk",

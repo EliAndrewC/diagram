@@ -17,7 +17,7 @@
     {"kind": "looks", "task": "S1310", "rule": "plan_text_held", "figures": {"works": {"by_hand": "the session: refusals in make guard-log GUARD=record-edit EVENT=blocked FULL=1 whose context holds 'voids its verdict' and '(escape'; 4 of 4 from 2026-12-09 to 12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: the other refusals of the same listing whose context names no escape; 0 of 375 from 2026-12-09 to 12-26, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: refusals in that listing of a held section, with those of make guard-log GUARD=check-bundle EVENT=blocked FULL=1 that say 'is already ruled'; 4 and 13 from 2026-12-09 to 12-26, below 1 at the third look is a miss"}}}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs and rust/guard/run_state/src/guards/pair_hooks/review.rs refuse a check before its task's decisions"},
+    {"kind": "tool", "what": "rust/maps/guards/src/guards/check_bundle_hooks.rs and rust/maps/guards/src/guards/pair_hooks/review.rs refuse a check before its task's decisions"},
     {"kind": "tool", "what": "rust/guard/shared/check_rounds/src/checks/rounds.rs and rounds/freeze.rs hold the page and the round, and close a silent check"},
     {"kind": "tool", "what": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs asks the page and the round again for make apply-edits (rust/gate/crates/record/src/record/apply_edits/frozen.rs), before it writes a block"},
     {"kind": "tool", "what": "rust/guard/shared/check_rounds/src/checks/planhold.rs holds a plan section under review and restores it"}
@@ -31,9 +31,9 @@
     {"tests": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs", "why": "the check state's counts, the red gate and the arbiter's holds, ROUND_ARBITER_RULES_AT_TRIPWIRE's; asserts no rule of this card but those its tests name"},
     {"tests": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs", "why": "the counting of rounds, waves and the cascade, ROUND_ARBITER_RULES_AT_TRIPWIRE's; asserts no rule of this card but those its tests name"},
     {"tests": "rust/guard/shared/check_rounds/src/checks/rounds/tests/", "why": "the round cap and what a rounded dispatch keeps; asserts no rule of this card but those its tests name"},
-    {"tests": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs", "why": "which bundle a check is given and owes, RECORD_CHECKS_OWED_BY_WORDS's; asserts no rule of this card but those its tests name"},
+    {"tests": "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs", "why": "which bundle a check is given and owes, RECORD_CHECKS_OWED_BY_WORDS's; asserts no rule of this card but those its tests name"},
     {"tests": "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs", "why": "plumbing: how an event's state is found and read; asserts no rule of this card but those its tests name"},
-    {"tests": "rust/guard/tree_rules/src/guards/record_edit_hooks/tests.rs", "why": "the re-aiming of an edit at the fragment holding its text; asserts no rule of this card but those its tests name"},
+    {"tests": "rust/maps/guards/src/guards/record_edit_hooks/tests.rs", "why": "the re-aiming of an edit at the fragment holding its text; asserts no rule of this card but those its tests name"},
     {"tests": "tests/hooks/test-pair-hooks.sh", "why": "the review checks' gate, units and hours, REVIEW_ON_GREEN_GATE's and its siblings'; asserts no rule of this card but those its tests name"},
     {"tests": "tests/hooks/test-check-bundle-hooks.sh", "why": "which bundle a check is given and owes, RECORD_CHECKS_OWED_BY_WORDS's; asserts no rule of this card but those its tests name"},
     {"tests": "tests/hooks/test-checks-hooks.sh", "why": "a reversal's hold, ROUND_ARBITER_RULES_AT_TRIPWIRE's; asserts no rule of this card but those its tests name"},

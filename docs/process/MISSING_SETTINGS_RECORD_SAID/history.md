@@ -129,3 +129,14 @@
 - **Rejected**: one landing: all 12 would be unasked from the guard's build to the program's. The files moved now with `l7r-guard` built on them: what tells that a
   guard is out of date looks in `rust/guard/` alone.
 - **Reopens**: the program not kept an hour after its landing; or F532.T77 landed and a call of those minutes that went unjudged.
+
+## 2026-12-29: the map project's 12 guards are asked in their own program alone (532 T77, F532.T77)
+
+- **Weighed**: a further attempt after F532.T63, not enough because it stopped by plan: with no program kept, the 12 would have gone unasked. It is kept since 06:36Z that day.
+- **Taken**: `guard_unanswered_said`, unchanged: it now covers the 12 at `PreToolUse` and `Stop`.
+- **Taken**: `make dispatch-dropped` asks a listed command, as `switches` is asked (`program_unstarted_said`).
+- **Taken**: a list of `SubagentStart` alone, F532.T63's, has its program asked at a call and a turn's end too, so a tree that has not taken
+  this landing keeps its 12 guards. It goes by F532.T87, once no tree holds such a list.
+- **Rejected**: older trees left unjudged until they take develop: a map under review could be edited there with nothing said. The new lines
+  landed first beside the built-in guards: each call judged and counted twice, and a still older tree unjudged all the same.
+- **Reopens**: a tree found days later with such a list; or a call that waited on the program.

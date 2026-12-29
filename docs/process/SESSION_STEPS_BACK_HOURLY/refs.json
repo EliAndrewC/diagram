@@ -70,10 +70,6 @@
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
-      "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
-      "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour"
-    },
-    {
       "file": "rust/maps/guards/src/guards/pair_hooks.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
@@ -116,8 +112,8 @@
     "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
     "rust/gate/crates/checkpoint/src/feature_clock.rs",
     "rust/gate/crates/checkpoint/src/feature_clock/tests.rs",
-    "rust/guard/run_state/src/guards/pair_hooks.rs",
-    "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+    "rust/maps/guards/src/guards/pair_hooks.rs",
+    "rust/maps/guards/src/guards/pair_hooks/tests.rs",
     "scripts/make/switches.mk",
     "scripts/make/upkeep.mk",
     "tests/hooks/test-pair-hooks.sh"
@@ -165,11 +161,11 @@
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
-      "name": "rust/guard/run_state/src/guards/pair_hooks.rs"
+      "name": "rust/maps/guards/src/guards/pair_hooks.rs"
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
-      "name": "rust/guard/run_state/src/guards/pair_hooks/tests.rs"
+      "name": "rust/maps/guards/src/guards/pair_hooks/tests.rs"
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
@@ -250,11 +246,11 @@
       "rule": "SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
-      "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
+      "file": "rust/maps/guards/src/guards/pair_hooks.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
-      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "file": "rust/maps/guards/src/guards/pair_hooks/tests.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {

@@ -61,7 +61,7 @@ PROVISIONED="${SETUP_STAMP_DIR:-$HOME/.cache}/l7r-dev-env.stamp"
 # `tools_which` says the tree's own. <ask>, what kind of call this is:
 # - `hook`: develop's in any tree, and never a compile. Not a print-fresh call or one that sets its build limit (a suite's).
 # - `state`: a command on the state the hooks read and write runs the hooks' guard, develop's, in any tree (477 T357, T361): the owed
-#   list (`--escalation`), `permit grant`, `dropped drop`, `--builder-status`, `--agent-stall`, `--finished-run` and the sweeps by hand.
+#   list (`--escalation`), `permit grant`, `--builder-status`, `--agent-stall`, `--finished-run` and the sweeps by hand.
 # - `own`: L7R_GUARD_OWN_BUILD=1, as `L7R_GATE_OWN_BUILD=1` for the gate: this tree's own, the build waited for, said and logged.
 #   A builder's way to try the guard they are changing. No hook's call takes it.
 # A FAILED BUILD OF DEVELOP'S CHANGES NOTHING HERE: `good` is the last build that passed, and it goes on. Until 2026-12-24 such a failure
@@ -78,7 +78,7 @@ if [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" ]; then
   if [ -n "$HOOK" ]; then ask=hook
   else
     case "$EVENT:${2:-}" in
-      --escalation:* | permit:grant | dropped:drop | --builder-status:* | --agent-stall:* | --finished-run:* | \
+      --escalation:* | permit:grant | --builder-status:* | --agent-stall:* | --finished-run:* | \
         --scratch-sweep:now | --scratch-sweep:dry | --scratch-sweep:cache | --scratch-sweep:cache-dry | --scratch-sweep:audit | \
         --scratch-sweep:hourly) ask=state ;;
     esac
@@ -94,7 +94,7 @@ through() {
   exit 0
 }
 # PROCESS: HOOK_AND_GUARD_BRANCH.over_bound_passes
-# past_bound: a guard that ended at its memory bound (exit 97, `OVER` in rust/guard/src/bounded.rs) is asked again through no other copy:
+# past_bound: a guard that ended at its memory bound (exit 97, `OVER` in rust/guard/shared/os/src/bounded.rs) is asked again through no other copy:
 # on 2026-12-26 the second, given the same input, took 6.4 GB after the first's 5.2 (S1833). $INPUT is the hook's input, for the log
 past_bound() {
   local said="the guard passed its memory bound on $EVENT, and no other copy was asked (S1833)"

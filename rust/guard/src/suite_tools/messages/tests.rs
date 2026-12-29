@@ -501,7 +501,7 @@ fn past_its_budget_a_wording_passes_only_on_a_review_that_ruled_every_word_neede
 }
 
 // A message that grows with a list is held at its worst case, many items, not at the few its suite renders. Each is within its kind's
-// budget and keeps its fix command and escape, and shows few of its many items, but for the two whose list is the fix command's argument.
+// budget and keeps its fix command and escape, and shows few of its many items, but for static-runs', whose list is the fix command's argument.
 // Asserts GUARD_MESSAGE_TERSE.worst_case_held.
 #[test]
 fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
@@ -511,7 +511,7 @@ fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
         .map(|i| format!("rust/gate/crates/crate_{i:02}"))
         .collect();
     let said = super::worst::worst(&crates, &d);
-    assert_eq!(said.len(), 10);
+    assert_eq!(said.len(), 6);
     for (m, keyed) in &said {
         let budget = if m.kind == "notice" {
             NOTICE_BUDGET
@@ -524,15 +524,6 @@ fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
         if m.guard == "static-runs-hooks" {
             assert!(m.text.contains("crate_40\"\n") && m.text.contains("STATIC_OK"));
             assert!(keyed.contains("CRATE=\"rust/a rust/b rust/c\""));
-        } else if m.guard == "check-bundle-hooks" {
-            // the pop-ups' batch refusal names every pop-up, its list its fix command's argument
-            assert!(
-                m.text.contains("common40\" FOR=modal-depiction, batched")
-                    && m.text.contains("BATCH_OK="),
-                "{}",
-                m.text
-            );
-            assert_eq!(&m.text, keyed);
         } else {
             assert!(m.text.contains(" more: `"), "{}", m.text);
             // a run with no output file is held here, a line no suite renders; its words are run_state's own tests' to pin, never copied
@@ -571,9 +562,9 @@ fn a_worktree_s_worst_cases_keep_their_lists_in_the_common_dir() {
     let lists = common.canonicalize().unwrap().join("l7r-lists");
     let kept: Vec<_> = said
         .iter()
-        .filter(|(m, _)| m.guard == "pair-hooks" || m.guard == "finished-run-hooks")
+        .filter(|(m, _)| m.guard == "finished-run-hooks")
         .collect();
-    assert_eq!(kept.len(), 3);
+    assert_eq!(kept.len(), 1);
     for (m, _) in kept {
         assert!(m.text.contains(&lists.display().to_string()), "{}", m.text);
     }
@@ -605,7 +596,7 @@ fn the_worst_cases_are_checked_in_the_tree_holding_the_record() {
     assert_eq!(first.code, 1);
     assert!(
         first.stderr.contains("make crate-checks CRATE=\"rust/x\"")
-            && first.stderr.contains("10 of 10 wordings"),
+            && first.stderr.contains("6 of 6 wordings"),
         "{}",
         first.stderr
     );
@@ -927,4 +918,39 @@ fn a_recorded_wording_no_suite_renders_is_named_and_pruned_once_nothing_is_owed(
     let counted = got.starts_with("guard-messages: 7 recorded");
     assert!(counted && shown, "{got}");
     assert!(got.contains("  and 2 more\n"), "{got}");
+}
+
+// The longest messages of a project's own guards are asked of the program that holds them, once however many lines name it; one that does
+// not answer fails the check, which would else hold none of them and let `prune` drop their verdicts.
+// Asserts GUARD_MESSAGE_TERSE.worst_case_held.
+#[test]
+fn the_worst_cases_of_a_project_s_guards_are_asked_of_their_program() {
+    use std::os::unix::fs::PermissionsExt;
+    let d = TempDir::new("messages-listed");
+    assert!(l7r_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]).ok());
+    for dir in [".settings/project", ".tooling/logs", "c"] {
+        std::fs::create_dir_all(d.join(dir)).unwrap();
+    }
+    let list = "PreToolUse = \"./guard\"\nStop = \"./guard\"\n";
+    std::fs::write(d.join(".settings/project/guards.toml"), list).unwrap();
+    let does = |script: &str| {
+        let at = d.join("guard");
+        std::fs::write(&at, format!("#!/bin/sh\n{script}\n")).unwrap();
+        std::fs::set_permissions(&at, std::fs::Permissions::from_mode(0o755)).unwrap();
+        super::worst::listed(&d)
+    };
+    let one = r#"{"messages": [{"guard": "x-hooks", "kind": "refuse", "text": "no"}]}"#;
+    let said = does(&format!("grep -q WorstMessages && echo '{one}'")).unwrap();
+    let got: Vec<_> = said
+        .iter()
+        .map(|(m, k)| (m.guard.as_str(), m.kind.as_str(), k.as_str()))
+        .collect();
+    assert_eq!(got, [("x-hooks", "refuse", "no")]);
+    assert!(does("exit 0").unwrap().is_empty());
+    let why = does("echo broken >&2; exit 3").err().unwrap_or_default();
+    assert!(why.contains("exit 3: broken"), "{why}");
+    let at = |p: &str| d.join(p).to_string_lossy().into_owned();
+    let red = run(&["check", &at("c"), &at(".tooling/logs/guard-messages.tsv")]);
+    assert_eq!(red.code, 1);
+    assert!(red.stderr.contains("exit 3: broken"), "{}", red.stderr);
 }

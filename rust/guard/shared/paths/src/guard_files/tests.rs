@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::{named, places, source};
+use super::{module_dirs, named, places, source};
 
 #[test]
 fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
@@ -74,6 +74,7 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
 fn the_projects_own_guards_are_held_as_the_tools_are() {
     let own = l7r_project::here().folder("guards").unwrap();
     assert!(places().contains(&own));
+    assert_eq!(module_dirs().last().unwrap(), &format!("{own}/src/guards/"));
     for (rest, held) in [
         ("src/guards/a.rs", true),
         ("Cargo.toml", true),
