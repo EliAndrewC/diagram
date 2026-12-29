@@ -11,25 +11,25 @@ publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-karo_gate_core = { path = "../../gate/crates/core" }
-karo_gate_checkpoint = { path = "../../gate/crates/checkpoint" }
+karo_gate_core = { workspace = true }
+karo_gate_checkpoint = { workspace = true }
 l7r_gate_pool = { path = "../../gate/crates/pool" }
-karo_gate_program = { path = "../../gate/programs/common" }
-karo_gate_reviews = { path = "../../gate/crates/reviews" }
+karo_gate_program = { workspace = true }
+karo_gate_reviews = { workspace = true }
 karo_maps_agent_sync = { path = "../agent_sync" }
-karo_text = { path = "../../guard/shared/text" }
-karo_os = { path = "../../guard/shared/os" }
-karo_base = { path = "../../guard/shared/base" }
-karo_records = { path = "../../guard/shared/records" }
-karo_check_rounds = { path = "../../guard/shared/check_rounds" }
-karo_hooks = { path = "../../guard/shared/hooks" }
+karo_text = { workspace = true }
+karo_os = { workspace = true }
+karo_base = { workspace = true }
+karo_records = { workspace = true }
+karo_check_rounds = { workspace = true }
+karo_hooks = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-karo_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
-karo_gate_review_worlds = { path = "../../gate/crates/review_worlds" }
-karo_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
-karo_held_git = { path = "../../guard/shared/held_git" }
+karo_gate_core = { workspace = true, features = ["testkit"] }
+karo_gate_review_worlds = { workspace = true }
+karo_gate_task_base = { workspace = true, features = ["testkit"] }
+karo_held_git = { workspace = true }
 
 [[bin]]
 name = "karo-maps-reviews"

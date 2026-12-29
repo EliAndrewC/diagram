@@ -14,15 +14,15 @@ reads = [".claude/agents/", "map-data/interactive/modals.md", "map-data/interact
 
 [dependencies]
 fancy-regex = { workspace = true }
-karo_gate_core = { path = "../../gate/crates/core" }
-karo_gate_reviews = { path = "../../gate/crates/reviews" }
-karo_text = { path = "../../guard/shared/text" }
+karo_gate_core = { workspace = true }
+karo_gate_reviews = { workspace = true }
+karo_text = { workspace = true }
 
 [dev-dependencies]
-karo_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
-karo_gate_review_worlds = { path = "../../gate/crates/review_worlds" }
-karo_os = { path = "../../guard/shared/os" }
-karo_held_git = { path = "../../guard/shared/held_git" }
+karo_gate_core = { workspace = true, features = ["testkit"] }
+karo_gate_review_worlds = { workspace = true }
+karo_os = { workspace = true }
+karo_held_git = { workspace = true }
 
 [lints]
 workspace = true

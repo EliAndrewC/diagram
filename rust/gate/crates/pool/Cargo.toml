@@ -28,15 +28,15 @@ counters = []
 serde_json = { workspace = true }
 # the generation cache's digests (`karo_base::sha256`) and its lock (`karo_os::tool::flock_within`), feature 449 T221: the guard's shared
 # crate is the base every gate crate and the building-map engine already build on (451 T58), so naming it pulls nothing new into either
-karo_text = { path = "../../../guard/shared/text" }
-karo_os = { path = "../../../guard/shared/os" }
-karo_base = { path = "../../../guard/shared/base" }
-karo_event_log = { path = "../../../guard/shared/event_log" }
+karo_text = { workspace = true }
+karo_os = { workspace = true }
+karo_base = { workspace = true }
+karo_event_log = { workspace = true }
 
 # the tests' fake engines and gate scripts written by `write_executable` (451 T160: one written in process failed "Text file busy" under
 # load); `core` builds on nothing of the pool, and a dev-dependency reaches no consumer's build
 [dev-dependencies]
-karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_core = { workspace = true, features = ["testkit"] }
 
 # the counting run's program (`karo-gate.sh rust hamlet --crate rust/gate/crates/pool` with `HAMLET_BIN=l7r-pool`), and the walk,
 # index and map as commands; the gate reaches the same commands in process as `karo-gate pool ...`

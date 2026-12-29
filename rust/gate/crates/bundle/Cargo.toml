@@ -7,28 +7,28 @@ publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-karo_gate_core = { path = "../core" }
+karo_gate_core = { workspace = true }
 l7r_gate_owed = { path = "../owed" }
 l7r_gate_pool = { path = "../pool" }
 l7r_gate_registry = { path = "../registry" }
 l7r_gate_research = { path = "../research" }
-karo_gate_round_marks = { path = "../round_marks" }
-karo_text = { path = "../../../guard/shared/text" }
-karo_os = { path = "../../../guard/shared/os" }
-karo_base = { path = "../../../guard/shared/base" }
+karo_gate_round_marks = { workspace = true }
+karo_text = { workspace = true }
+karo_os = { workspace = true }
+karo_base = { workspace = true }
 karo_maps_record = { path = "../../../maps/record" }
 # the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
-karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
-karo_event_log = { path = "../../../guard/shared/event_log" }
+karo_check_rounds = { workspace = true }
+karo_event_log = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_core = { workspace = true, features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }
-karo_held_git = { path = "../../../guard/shared/held_git" }
+karo_held_git = { workspace = true }
 
 [lints]
 workspace = true

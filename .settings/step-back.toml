@@ -1,5 +1,0 @@
-# The hourly step-back: `off` suspends it, and with no entry it runs, the default. Set by `make step-back-off` and `make step-back-on`.
-state = "off"
-why = "the GM 2026-10-21: let's suspend but not remove the hourly step-back arbiter for now (405 amendment 4)"
-who = "Eli Courtwright"
-utc = "2026-10-21T10:27:04Z"

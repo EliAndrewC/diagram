@@ -40,14 +40,14 @@ fancy-regex = { workspace = true }
 geo = { workspace = true }
 # not called: named so its pin (`rust/Cargo.toml`) holds the version `geo` builds on (feature 449 T175)
 i_overlay = { workspace = true }
-karo_gate_core = { path = "../gate/crates/core" }
+karo_gate_core = { workspace = true }
 l7r_gate_pool = { path = "../gate/crates/pool" }
 l7r_gate_registry = { path = "../gate/crates/registry" }
 l7r_gate_research = { path = "../gate/crates/research" }
-karo_text = { path = "../guard/shared/text" }
-karo_os = { path = "../guard/shared/os" }
-karo_base = { path = "../guard/shared/base" }
-karo_records = { path = "../guard/shared/records" }
+karo_text = { workspace = true }
+karo_os = { workspace = true }
+karo_base = { workspace = true }
+karo_records = { workspace = true }
 jpeg-encoder = { workspace = true }
 png = { workspace = true }
 resvg = { workspace = true }
@@ -57,7 +57,7 @@ roxmltree = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-karo_gate_core = { path = "../gate/crates/core", features = ["testkit"] }
+karo_gate_core = { workspace = true, features = ["testkit"] }
 l7r_gate_registry = { path = "../gate/crates/registry", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_research = { path = "../gate/crates/research", features = ["testkit"] }

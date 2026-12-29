@@ -7,16 +7,16 @@ publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-karo_gate_core = { path = "../core" }
-karo_text = { path = "../../../guard/shared/text" }
-karo_os = { path = "../../../guard/shared/os" }
-karo_base = { path = "../../../guard/shared/base" }
+karo_gate_core = { workspace = true }
+karo_text = { workspace = true }
+karo_os = { workspace = true }
+karo_base = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-karo_gate_core = { path = "../core", features = ["testkit"] }
-karo_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { workspace = true, features = ["testkit"] }
+karo_held_git = { workspace = true }
 
 [lints]
 workspace = true

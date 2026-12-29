@@ -9,41 +9,11 @@ why = "the GM, 2026-12-25 2:16 PM ET: I'd like research tasks turned off at the 
 who = "Eli Courtwright"
 utc = "2026-12-25T19:17:29Z"
 
-[lane-dispatch]
-state = "runner"
-why = "the GM, 2026-12-27: 'Then once it's built, turn it on'"
-who = "Eli Courtwright"
-utc = "2026-12-27T15:32:33Z"
-
-[check-tier-checks]
-state = "rust-changed"
-why = "ask:check-3479-frozen: hooks reds environmental, held until 501 T01 lands"
-who = "Eli Courtwright"
-utc = "2026-12-21T12:29:31Z"
-
-[review-tier]
-state = "builder"
-why = "477 T290, the builder pre-review trial on the GM's proposal of 2026-12-09 (477 request.md): each builder's plan reviewed before it hands in, measured against 477 T289's baseline at 2 days or 25 landings and 7 days or 100 (docs/process/BUILDER_PRE_REVIEW)"
-who = "Eli Courtwright"
-utc = "2026-12-09T14:00:00Z"
-
 [map-work]
 state = "off"
 why = "477 T697, the GM 2026-12-16 (F489/request.md): 'we know for a fact that we are not working on our mapping right now ... I think that we could still turn off all compilation and all tests and all of that stuff, like our, our static checks and whatnot, for the mapping code' - 'This would not be a long-term thing because once we nail our process down, then of course we will want to turn all of this back on'"
 who = "Eli Courtwright"
 utc = "2026-12-17T00:00:00Z"
-
-[session-restart]
-state = "on"
-why = "the GM, 2026-12-20, knowing a restart closes an attached terminal: 'I want to use this as an opportunity to test the process'"
-who = "Eli Courtwright"
-utc = "2026-12-20T20:37:30Z"
-
-[compiler-places]
-state = "12"
-why = "the GM, 2026-12-29: 'Like, literally just raise it and see what happens'; from 01:00Z to 17:00Z builds waited 339 minutes with 7 to 9 compilers running at most looks and the processor waited for 16% of that time; 12 with 8 builders (2026-12-21) was before the crates were split"
-who = "Eli Courtwright"
-utc = "2026-12-29T17:16:38Z"
 
 [research-trees]
 state = "9"
@@ -51,38 +21,3 @@ why = "the GM's nine research sessions at once (2026-12-24), kept until now by a
 who = "the builder of the runner's research hand-out"
 utc = "2026-12-24T21:55:00Z"
 
-[other-cpu-cores]
-state = "4"
-why = "S168: no slower builds measured at 2 to 4 cores; the GM, 2026-12-21: adjust the threshold"
-who = "Eli Courtwright"
-utc = "2026-12-25T17:58:03Z"
-
-[builders-light]
-state = "15"
-why = "the GM, 2026-12-28 1:16 PM ET: 'There is no point in making our token savings tasks take longer to land on develop'"
-who = "Eli Courtwright"
-utc = "2026-12-28T18:17:52Z"
-
-[builder-effort]
-state = "low"
-why = "the GM, 2026-12-28 2:25 PM ET: 'it seems like just moving over to low effort for the builders might just be the way to go'"
-who = "Eli Courtwright"
-utc = "2026-12-28T19:23:02Z"
-
-[builders]
-state = "6"
-why = "the GM, 2026-12-29: why not six, the designated work costs the same now or later"
-who = "Eli Courtwright"
-utc = "2026-12-29T15:04:33Z"
-
-[builds-outside]
-state = "b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 check check-develop"
-why = "the GM, 2026-12-29: 'the promotion maybe should run on the external drive if we measure it and find that that works better' and 'I thought we wanted to move promotion builds to the external drive'; S2855's ten rounds of a crate promotion compiles: 33.7 s outside, 32.1 on the laptop, slower in 5 of 10, so not slower, and 170 MB of writes a compile off the laptop, whose writes wait 62 ms against 1.5; back on the laptop by itself if the drive goes"
-who = "Eli Courtwright"
-utc = "2026-12-29T17:54:28Z"
-
-[sonnet-builder-effort]
-state = "low"
-why = "the GM, 2026-12-29: nothing measured says medium is better than low; low for every builder and agent"
-who = "Eli Courtwright"
-utc = "2026-12-29T16:19:42Z"

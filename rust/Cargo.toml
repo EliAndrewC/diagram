@@ -1,0 +1,207 @@
+# The Rust tools as one workspace (feature 449 T001): the hamlet stages (feature 444) and the guards (feature 449 phase 1), one
+# crate a phase's tools, sharing one lockfile and the build profile below; `scripts/gates/rust_checks.py` checks each member.
+# The gate is a binary over crates (feature 449 T92, the GM 2026-11-11): `gate/crates/*`, so an edit recompiles one crate and what
+# depends on it, not all 74,199 lines. `browser` is the one browser crate (feature 449 T146, `ask:449-phase4-slices` Q4), its own
+# binary `l7r-browser`: no gate or guard crate depends on it, so their builds never compile it. `embed` is the embedder (feature 449
+# T138, `ask:449-phase4-slices` Q11), its own binary `l7r-embed` for the same reason: ONNX Runtime's bindings and the tokenizer stay out
+# of the gate's and the guard's builds. `building_maps` is the engine of the building and compound maps (feature 449 T168, the engine port's step 1), its own binary
+# `l7r-building-maps` for the same reason: the geometry and rendering crates it will pull stay out of the gate's and the guard's builds.
+[workspace]
+members = ["browser", "building_maps", "embed", "gate/crates/archive", "gate/crates/bundle", "gate/crates/claims", "gate/crates/downloads", "gate/crates/owed", "gate/crates/pages", "gate/crates/pool", "gate/crates/record", "gate/crates/registry", "gate/crates/research", "gate/crates/semantic", "gate/crates/uncited", "maps/agent_sync", "maps/bundles", "maps/checks", "maps/commands", "maps/guards", "maps/landing", "maps/lane", "maps/measures", "maps/record", "maps/reviews", "maps/shared", "maps/tasks", "phases"]
+resolver = "2"
+
+# PROCESS: RUST_BUILD_SETTINGS.one_feature_set
+# ONE FEATURE SET FOR EVERY OUTSIDE CRATE (feature 449 T92): a gate crate names an outside dependency only as `{ workspace = true }`, so
+# testing one crate never rebuilds an OUTSIDE crate another built with other features. A crate of the gate names another by its `path`,
+# which the Rust checks read to know what a crate depends on (`karo-gate rust`, `rustc.rs`).
+# ONE FEATURE SET FOR EVERY WORKSPACE CRATE TOO, IN A TEST BUILD (feature 451 T325): this table never covered a path crate's own
+# features, and `testkit` - on where a dev-dependency named it, off elsewhere - had a library compiled again for each combination
+# (after a touch of `core`, 75 rustc runs for the 58 targets of the 28 gate manifests' test builds, measured 2026-11-26,
+# `docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/`). Each crate's `[dev-dependencies]` now names that feature on
+# every crate of its
+# build that has one, itself included; `checks`' test `guard_deps/feature_sets.rs` fails, with the line to add, on a crate that does not.
+[workspace.dependencies]
+# the factory's, from the running build of its tools (`make running-build`)
+karo_base = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/base" }
+karo_check_rounds = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/check_rounds" }
+karo_event_log = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/event_log" }
+karo_gate_checkpoint = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/checkpoint" }
+karo_gate_cohort = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/cohort" }
+karo_gate_comments = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/comments" }
+karo_gate_core = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/core" }
+karo_gate_land_base = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/land_base" }
+karo_gate_lane_base = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/lane_base" }
+karo_gate_lane_dispatch = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/lane_dispatch" }
+karo_gate_measure_where = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/measure_where" }
+karo_gate_places = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/places" }
+karo_gate_plan = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/plan" }
+karo_gate_process_claims = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/process_claims" }
+karo_gate_program = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/programs/common" }
+karo_gate_review_ledger = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/review_ledger" }
+karo_gate_review_worlds = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/review_worlds" }
+karo_gate_reviews = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/reviews" }
+karo_gate_round_marks = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/round_marks" }
+karo_gate_task_base = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/task_base" }
+karo_gate_task_tree = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/task_tree" }
+karo_gate_tree = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/tree" }
+karo_gate_trials = { path = "/home/agent/.cache/l7r-tools/running/source/rust/gate/crates/trials" }
+karo_held_git = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/held_git" }
+karo_hooks = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/hooks" }
+karo_lane = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/lane" }
+karo_lane_facts = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/lane_facts" }
+karo_os = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/os" }
+karo_project = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/project" }
+karo_queue = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/queue" }
+karo_records = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/records" }
+karo_text = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/text" }
+karo_tree_walk = { path = "/home/agent/.cache/l7r-tools/running/source/rust/guard/shared/tree_walk" }
+fancy-regex = "0.14"
+serde = "1"
+# A TRANSCRIPT'S MARKED LINES FOUND IN ONE PASS (feature 462 T621): `make task-time` finds the words `read_subagents` reads for by
+# `memmem` finders over each transcript's whole text (`measure/where_time/columns/marked.rs`). Already in the lock as the guard's and
+# `regex`'s, at this version, so naming it builds nothing new.
+memchr = "=2.8.3"
+# PINNED TO UNICODE 16.0 (feature 449 T145): `quote_verbatim`'s squeeze folds by NFC and NFKC, and 0.1.24's tables gave CPython 3.14.4's
+# `unicodedata` (16.0.0) on every code point where 0.1.26 (a later Unicode) differed on 69 (observed 2026-11-16, scratchpad t145/encprobe)
+unicode-normalization = "=0.1.24"
+# FLOATS READ AS PYTHON READS THEM (feature 449 T139, `ask:449-phase3-remainder`): serde_json's default float parse is best effort, and
+# it read 509 of 6,000 floats one place off where Python's `json.loads` reads the nearest double (observed 2026-11-13, method: the long
+# floats of `pool/hamlets/kashikawa/kashikawa.json` and 3,000 random ones through `karo-gate json-field`, against Python's `repr`); every
+# port compared against its Python reads JSON, so `float_roundtrip` is on for all of them. The guard names the same set.
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+# AN XML PARSER FOR WHAT PYTHON READ WITH `xml.etree` (feature 449 T174): `make size-table`'s Python read the plan with `ET.fromstring`, which
+# decodes entities and character references in an attribute, takes single quotes and refuses a sheet that is not well formed; the crate's
+# own tokenizer (`building_maps/src/sheet.rs`, `interactive/sheet.py`'s) does none of that, so a plan that differs from it there would read
+# otherwise. roxmltree has no dependencies; its accept-or-refuse matched expat's on 28 of 30 probed forms, the other two
+# (`xmlns:p=""`, an undefined entity in an attribute under an external DTD) followed in `building_maps/src/etree.rs` (observed 2026-11-17,
+# method: the same forms through CPython 3.14.4's `ET.fromstring` and roxmltree 0.20.0, scratchpad t174/xmlprobe).
+# PINNED (feature 449 T174), so that no update of `rust/Cargo.lock` moves it: `building_maps/src/etree.rs` rests on this version's refusals and on where it
+# places an unknown entity's error, so a later 0.20.x could move what the size table accepts
+roxmltree = "=0.20.0"
+# A PURE-RUST GEOMETRY FOR WHAT PYTHON ASKED OF SHAPELY (feature 449 T175): the audit's garden sun (`building_maps/src/audit/sun.rs`,
+# `pack_audit/sun.py`) unions each half hour's shadows and takes the bed's unshaded area; `geo`'s boolean ops (over `i_overlay`) do it
+# with no C library. PINNED, as roxmltree is, and its overlay crate with it (`building_maps/Cargo.toml`):
+# 0.33 asks rustc 1.88 and the toolchain is 1.87; the default features (a triangulator, a mesher, rayon's threads) are off, the sun
+# asking none of them. Where its float area differs from GEOS's, the lit verdict it feeds is held exactly by the crate's lockstep
+# (`building_maps/src/parse/lockstep_checks.rs`), the difference measured there.
+geo = { version = "=0.32.0", default-features = false }
+# the overlay crate `geo`'s boolean ops run on, pinned at the version 0.32.0 resolved to (observed 2026-11-17, `rust/Cargo.lock`): its
+# integer snapping is what an area differs from GEOS's by, so a later 4.0.x could move what the lockstep measured
+i_overlay = { version = "=4.0.7", default-features = false }
+# THE PAGE'S PICTURE ENCODED IN PROCESS (feature 449 T150, the engine port's step 2): the Python pasted resvg's PNG tiles and wrote the
+# picture as a JPEG in a PIL child (`interactive/raster.py`, deleted by T150's part B); `building_maps/src/raster/encode.rs` decodes the tiles with `png` and writes the
+# JPEG with `jpeg-encoder` (quality 90, 4:4:4, its scalar path: the `simd` feature off). The renderer is the `resvg` crate below, whose PNGs
+# were the binary's byte for byte, so the id map's PNG is the Python's; the picture's pixels differ from PIL's by the encoders' rounding, measured by part A's
+# lockstep (within one level). PINNED, as roxmltree and geo are: 0.18.1 and 0.7.1 build on the 1.87 toolchain (their
+# declared minimums 1.73 and 1.87, read from the crates index 2026-11-18), and a later release could move the bytes or the pixels that
+# lockstep measured.
+png = { version = "=0.18.1", default-features = false }
+jpeg-encoder = { version = "=0.7.1", default-features = false, features = ["std"] }
+# THE GLOSSARY'S TERMS FOUND IN ONE PASS (feature 449 T150): the page's `glossary_for` asks whether each of the glossary's 5,396
+# variants stands as a whole word in the modals' text; one substring search per variant took 0.35 s a page (observed 2026-11-18, method:
+# the page lockstep's cases timed), one Aho-Corasick pass over the text a few milliseconds. Already in the lock as `regex`'s, at this version.
+# its default features by name, as `regex-automata` asks them: by `default` they were another set, and the roots that name it (gate, measure,
+# building_maps) and every other compiled each library above it twice (489 T47)
+aho-corasick = { version = "=1.1.5", default-features = false, features = ["std", "perf-literal"] }
+# THE RENDERER AS A LIBRARY (feature 449 T150, FR-001's phase-4 paragraph; `ask:449-phase4-slices` Q7 as amended by `ask:449-engine-order`):
+# the page's picture and class id map drawn by the `resvg` crate in process, pinned to the version of the binary the Python ran (`resvg
+# --version`: 0.46.0, observed 2026-11-18), its default features as the binary was built (text, system fonts, raster images), so with the
+# same fonts loaded it draws what the binary drew. Its declared minimum is the toolchain's 1.87 (the crates index, 2026-11-18).
+resvg = { version = "=0.46.0" }
+# EVERY FORMAT HEAD'S PIL READ AND WROTE THAT A PURE-RUST CRATE HANDLES (feature 449 T150): `make picture-diff` reads and `make page-lit
+# --out` writes them through the `image` crate. 0.25.9 is the last release whose minimum (1.85) the 1.87 toolchain meets, and it shares
+# `png` 0.18, `gif` 0.14 and `zune-jpeg` 0.5 with `resvg` (the crates index, 2026-11-18). AVIF, EXR, HDR and DDS are off: HEAD's PIL read
+# none of them (AVIF needs a plugin), and AVIF's encoder pulls a C toolchain.
+image = { version = "=0.25.9", default-features = false, features = ["png", "jpeg", "gif", "bmp", "tiff", "webp", "ico", "pnm", "tga", "qoi"] }
+# THE TWO TIFF FORMS THE `image` CRATE REFUSES (feature 449 T183, T150's finding): `make picture-diff` reads PIL's gray-with-alpha (`LA`)
+# and 8-bit palette (`P`) TIFFs through the `tiff` decoder the `image` crate itself runs on (`building_maps/src/diagnostics/image.rs`). Already in
+# the lock as `image`'s, at this version, so naming it builds nothing new.
+tiff = { version = "=0.10.3", default-features = false }
+
+# THE STATUS LINE'S TEMPLATE (502 T02): its format file does ifs, comparisons and arithmetic in Jinja, read by this crate rather than by a
+# syntax of our own. Measured 2026-12-22 at load 80 in a scratch crate: 35 s wall and 30 s of processor at opt-level 0, once a target
+# directory (67 s and 148 s at 2, so 0 below); a render's own time is not measured. It has no dependencies with these features. PINNED:
+# its error texts are asserted by the segment's tests.
+minijinja = { version = "=3.1.0", default-features = false, features = ["builtins", "macros", "std_collections"] }
+
+# PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
+# THE COVERAGE BUILD'S CFG IS EXPECTED (feature 449 T116): `cargo llvm-cov` builds with `--cfg=coverage`, and a whole-tree test leaves that
+# build by it
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage)"] }
+
+# PROCESS: RUST_BUILD_SETTINGS.few_lints_allowed
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+# PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap
+too_many_lines = "deny"
+allow_attributes_without_reason = "deny"
+# ONE COMMENT FORM, PLAIN // (477 T576, T580): clippy reads no doc from a `//` comment, so it cannot see the `// # Errors` and
+# `// # Panics` sections the sweep kept; these two pedantic lints were red on every crate (807 and 20 sites, lane-530 attempt 1)
+# PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# TWO PEDANTIC LINTS ALLOWED (477 T680, a deliberate deviation from clippy's pedantic set): of the 46 lint sites the lane's lint fix
+# left over 2026-12-14..17, 4 were similar_names (two bindings a letter apart, renamed by hand for nothing) and 3
+# case_sensitive_file_extension_comparisons (`ends_with(".md")` - the tree's files are named in lower case), each a fix-up
+# builder's (477 T672, docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/results.md); the guard's crates
+# allow the same
+similar_names = "allow"
+case_sensitive_file_extension_comparisons = "allow"
+
+# PROCESS: RUST_BUILD_SETTINGS.own_crates_unoptimized
+# THE WORKSPACE'S OWN CRATES BUILT UNOPTIMIZED, EVERY DEPENDENCY AND THE MAP CRATES OPTIMIZED (477 T691). `cargo test` and
+# `cargo llvm-cov` both build this profile, and llvm-cov instruments before optimizing. At opt-level 2 everywhere (set 2026-11-07
+# for the map crates, the GM: "There's no way anything should be running for that long": unoptimized, the hamlet stages' own tests
+# took about 17.6 minutes, most of it the row seating's geometry), the lane, land and task crates' clean test build took 792 s;
+# at 0, every dependency kept at 2, 159 s (their unit time -85%), their suites no slower (serial 1.02, 1.02, 1.09) and a warm
+# signature edit of `karo_shared` no faster (477 T661,
+# `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/results.md`). Its
+# cost: the tests that are their own code's compute, `karo_shared`'s and `karo_guard`'s, about 2-3x (477 T655,
+# `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-compile-time/results.md`). The map crates, measured in neither trial, stay at 2.
+[profile.dev]
+opt-level = 0
+# PROCESS: RUST_BUILD_SETTINGS.no_debug_info
+# LINE TABLES ONLY (feature 449 T96, measured 2026-11-11, scratchpad/t96/bench.py, each edit and its revert): full debug info made a
+# gate crate's test binary 136 MB and its link 1.2-15 s under GNU ld; line tables keep a panic's file and line and the coverage
+# report (llvm-cov reads its own mapping, not DWARF: claims' and core's reports the same line for line), and halved the target.
+# `[profile.test]` inherits this; `release` and `tool` (the hamlet engine, karo-gate, karo-guard) do not.
+# NO DEBUG INFO AT ALL (451 T246, measured 2026-11-25 on a `git archive` of HEAD, fresh targets, two runs each under a loaded machine,
+# scratchpad/trial/t246-build.sh): `debug = 0` made karo_guard's test target 399 MB against line tables' 693 MB, its cold build 54/84 s
+# against 69/50 s, a one-file rebuild 2.5/5.1 s against 10.1/2.6 s and its test run 5.5/8.1 s against 12.9/5.9 s - within the noise -
+# and l7r_gate_pool's coverage build 271 MB against 447 MB (27 s against 33 s) with its llvm-cov report the same file for file. A
+# panic's file and line come from its `Location`, not DWARF: the same failing test printed the same `tests.rs:230:5` under both. Lost:
+# file and line in a RUST_BACKTRACE frame (nothing here sets it) and a debugger's source view. Do not add line tables back for a panic's
+# location or the coverage report; neither needs them.
+debug = 0
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# the status line's template alone runs in it, once a refresh (502 T02, its line above)
+[profile.dev.package.minijinja]
+opt-level = 0
+
+[profile.dev.package.l7r_phases]
+opt-level = 2
+
+[profile.dev.package.l7r_building_maps]
+opt-level = 2
+
+# The guard's crates are at 0 as well (S1594, S1906): do not raise one for a time bar, which `stop_budget.rs` asks of the shipped guard.
+
+# PROCESS: RUST_BUILD_SETTINGS.tools_incremental
+# THE TOOLS BUILD INCREMENTALLY (feature 449 T95, the GM 2026-11-11, `request.md` "the Rust tooling's efficiency"): `karo-gate`, `karo-rust`
+# and `karo-guard` build this profile (`scripts/gates/karo-gate.sh`, `scripts/hooks/karo-guard.sh`), into `<target>/tool/`. Cargo's release
+# default has incremental off, so a one-line edit of a gate crate rebuilt the whole binary: 38-45 s after core, 8-9 s after claims; with
+# incremental on, 1.6-2.6 s for core, tree, plan, claims or owed, the tools' output byte for byte the same and their run times within noise
+# (observed 2026-11-11, method: scratchpad/t95/bench.py, each edit and its revert). Do NOT add `codegen-units` (incremental already
+# defaults to 256; measured the same), `lto = "off"` (no faster to build, 15-40% slower to run) or `opt-level = 1` (0.3-0.5 s off a
+# rebuild, 30-60% slower to run). `[profile.release]` stays cargo's own (the hamlet engine builds `tool` since 470 T46).
+[profile.tool]
+inherits = "release"
+incremental = true
+
+[profile.tool.package.minijinja]
+opt-level = 0

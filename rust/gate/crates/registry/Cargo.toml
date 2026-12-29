@@ -11,10 +11,10 @@ publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-karo_gate_core = { path = "../core" }
+karo_gate_core = { workspace = true }
 l7r_gate_research = { path = "../research" }
-karo_text = { path = "../../../guard/shared/text" }
-karo_os = { path = "../../../guard/shared/os" }
+karo_text = { workspace = true }
+karo_os = { workspace = true }
 serde_json = { workspace = true }
 
 [features]
@@ -22,11 +22,11 @@ serde_json = { workspace = true }
 testkit = []
 
 [dev-dependencies]
-karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_core = { workspace = true, features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_registry = { path = ".", features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
-karo_held_git = { path = "../../../guard/shared/held_git" }
+karo_held_git = { workspace = true }
 
 [lints]
 workspace = true

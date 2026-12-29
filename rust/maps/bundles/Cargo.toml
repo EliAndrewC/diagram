@@ -12,23 +12,23 @@ fancy-regex = { workspace = true }
 l7r_gate_bundle = { path = "../../gate/crates/bundle" }
 l7r_gate_claims = { path = "../../gate/crates/claims" }
 karo_maps_landing = { path = "../landing" }
-karo_gate_core = { path = "../../gate/crates/core" }
+karo_gate_core = { workspace = true }
 karo_maps_record = { path = "../record" }
 l7r_gate_owed = { path = "../../gate/crates/owed" }
 l7r_gate_pool = { path = "../../gate/crates/pool" }
-karo_gate_program = { path = "../../gate/programs/common" }
-karo_gate_round_marks = { path = "../../gate/crates/round_marks" }
-karo_text = { path = "../../guard/shared/text" }
-karo_base = { path = "../../guard/shared/base" }
+karo_gate_program = { workspace = true }
+karo_gate_round_marks = { workspace = true }
+karo_text = { workspace = true }
+karo_base = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-karo_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+karo_gate_core = { workspace = true, features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325): named for `testkit` alone
-karo_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
+karo_gate_task_base = { workspace = true, features = ["testkit"] }
 l7r_gate_registry = { path = "../../gate/crates/registry", features = ["testkit"] }
 l7r_gate_research = { path = "../../gate/crates/research", features = ["testkit"] }
-karo_held_git = { path = "../../guard/shared/held_git" }
+karo_held_git = { workspace = true }
 
 [[bin]]
 name = "karo-maps-bundles"

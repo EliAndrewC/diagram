@@ -15,18 +15,18 @@ publish = false
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_archive = { path = "../archive" }
-karo_gate_core = { path = "../core" }
+karo_gate_core = { workspace = true }
 l7r_gate_research = { path = "../research" }
-karo_text = { path = "../../../guard/shared/text" }
-karo_os = { path = "../../../guard/shared/os" }
-karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_text = { workspace = true }
+karo_os = { workspace = true }
+karo_lane_facts = { workspace = true }
 karo_maps_record = { path = "../../../maps/record" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 l7r_gate_archive = { path = "../archive", features = ["testkit"] }
-karo_gate_core = { path = "../core", features = ["testkit"] }
-karo_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { workspace = true, features = ["testkit"] }
+karo_held_git = { workspace = true }
 
 [lints]
 workspace = true
