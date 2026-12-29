@@ -216,3 +216,13 @@
 - **Rejected**: the empty places cut from the open tasks' files: builders at work hold those files, and each cut would meet their edits.
 - **Rejected**: the places forgotten by the code: a note already written would be read as part of the answer above it, and pass for one.
 - **Reopens**: a second trial of the lists, which would need notes of its own.
+
+## The GM's yes to an example is asked where taste decides (2026-12-28)
+
+- **Weighed**: whether every overhaul waits for the GM's yes to one finished example, as the list signed on 2026-12-22 had it. The case: F532's
+  scripted removal of the maps' names from the factory's code, which a build, the tests and a count can judge.
+- **Taken**: `overhaul_proven_before_rollout` asks for the yes only where the result is a matter of taste or has to read well to them. The GM, 2026-12-28: "that
+  would be a really good idea when what we are producing has a lot of taste and opinions baked into it, like our process decision write-ups ... But I
+  think it's fine for things like this".
+- **Rejected**: the example itself dropped: one is still made and checked before the rest, since a fault found after a rollout is redone in every piece.
+- **Reopens**: an overhaul rolled out on its checks alone whose result the GM would have refused at the example.

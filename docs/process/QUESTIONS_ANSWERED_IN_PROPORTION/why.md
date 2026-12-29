@@ -39,6 +39,7 @@ item ticked without a thought, which makes the list useless, or one item setting
   its guides. Its limit: the tooling does not know a feature's shape, so whoever runs the feature has to name it.
 - `overhaul_proven_before_rollout`: a fault found after a rollout is redone in every piece. The rewriting of about 100 process decisions
   showed it: 14 trials in a row each needed a fix to the procedure, and when, after trial 11, one script ran the existing tools over every
-  remaining piece, it found three new faults in about 35 minutes (history.md).
+  remaining piece, it found three new faults in about 35 minutes (history.md). The GM is asked for a yes only where taste decides, since that
+  overhaul was of pages they have to find legible, and a scripted change of names is right or is not.
 
 Whether this is the right amount of care is not known; the first twenty tasks (a GUESS) that carry a list are to show it.

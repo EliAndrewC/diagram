@@ -56,7 +56,9 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
 - `shape_asked_once_a_phase`: the ten questions of an overhaul or of a changeover are answered once for the feature, at the gate where
   each phase ends. A changeover replaces the way something works while work goes on: settle the new way, build it, move over,
   delete the old. A task answers its own types' questions and what the phase adds.
-- `overhaul_proven_before_rollout`: an overhaul, one change made many times over, goes design, one reference change the GM has said yes
-  to, trials one at a time under a stopping rule agreed before the first, then the rollout on his word.
+- `overhaul_proven_before_rollout`: an overhaul, one change made many times over, goes design, one reference change, trials
+  one at a time under a stopping rule set before the first, then the rollout. The GM's yes to the reference change and to the rollout is asked
+  where the result is a matter of taste or has to read well to them. Where a build, a test or a count can say that it is right, that decides,
+  and they are told only of trouble that changes the plan or of a cost far past what they were told.
 
 The tool sees that something is named, not that it is right. A list missing by mistake is added to the task's file by hand.

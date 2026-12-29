@@ -54,6 +54,8 @@ round of ten conversions, it has had 14 more trials, and each of the 14 needed a
 
 ## 3. Has the GM seen one finished example and said yes to it?
 
+- **ASKED ONLY WHERE** the result is a matter of taste or has to read well to him, as a page's form does. Where a build, a test or a count can
+  say that the example is right, name that check and its result, and go on (the GM, 2026-12-28).
 - **SETTLED BY**: the example, and the date and words of his yes.
 - **DEEPER WHEN**: the form changes after that. Then show him the change, and list the pieces already done that now have to be
   done again.
@@ -105,7 +107,7 @@ round of ten conversions, it has had 14 more trials, and each of the 14 needed a
 
 ## 8. Has the stopping rule been met, and has the GM said go?
 
-- **SETTLED BY**: the trials that meet the rule, by number, and his words. For the conversions the rule is three in a row that
+- **SETTLED BY**: the trials that meet the rule, by number, and, where question 3 was asked of him, his words. For the conversions the rule is three in a row that
   need no fix to the procedure or to anything general, and then he is asked.
 - **DEEPER WHEN**: a trial's result is in doubt. Then it does not count, and another is run.
 - **What happened**: loosening the rule was proposed after trial 14, and he declined. A fault that wastes time in many conversions
