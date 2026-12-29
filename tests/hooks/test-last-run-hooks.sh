@@ -18,7 +18,7 @@ mkdir -p "$W/s/subagents" "$T/scripts/gates/last-run"
 jq -nc --arg b "BUILDER-BRIEF 470 T06 KIND=fix JOBS=1 TREE=$T" '{type:"user",message:{role:"user",content:$b}}' > "$W/s/subagents/agent-a1.jsonl"
 cp "$HERE/../../scripts/gates/last-run.sh" "$T/scripts/gates/"
 cp "$HERE/../../scripts/gates/last-run/make" "$T/scripts/gates/last-run/"
-printf 'rust-test:\n\t@echo ran >> %s/count; echo one; echo two\n' "$W" > "$T/Makefile"
+printf 'rust-test:\n\t@echo ran >> %s/count; echo one; echo two\ndecide:\n\t@echo the finding; echo its fix; exit 1\n' "$W" > "$T/Makefile"
 
 run() {  # run <agent or ""> <event> <mode> <command>
   OUT=$(jq -nc --arg a "$1" --arg e "$2" --arg c "$4" --arg cwd "$T" --arg tp "$W/s.jsonl" \
@@ -52,6 +52,17 @@ ok says 'with no reason'
 run a1 PreToolUse pretool 'make plan-section T=T06'; ok silent
 run "" PreToolUse pretool 'make rust-test CRATE=a'; ok silent
 run a9 PreToolUse pretool 'make rust-test CRATE=a'; ok silent
+
+# --- a red whose top a pipe cut off comes whole with the same call; an asking again is counted
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole.
+asked 'make decide T=T06 2>&1 | tail -1' > /dev/null
+run a1 PostToolUse posttool 'make decide T=T06 2>&1 | tail -1'
+ok says 'the finding'
+ok says 'was red (exit 2)'
+asked 'make decide T=T06 2>&1 | grep fix' > /dev/null
+run a1 PostToolUse posttool 'make decide T=T06 2>&1 | grep fix'
+ok says 'the finding'
+ok grep -rqF 'red-read-again' "$W/log"
 
 echo "test-last-run-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

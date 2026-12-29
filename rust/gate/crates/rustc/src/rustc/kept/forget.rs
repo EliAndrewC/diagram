@@ -20,6 +20,7 @@ const GREENS: &[&str] = &[
     "cover-binary",
     "part",
     "parted",
+    super::reached::REACHED,
 ];
 
 // After a red `cmd` of the crate of `manifest`: its kept test greens gone, where the run was a fresh one of its tests.

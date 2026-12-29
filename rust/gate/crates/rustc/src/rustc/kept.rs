@@ -2,7 +2,7 @@
 // manifests and what its tests declare they read - and, for the tests, a second key over the compiled test binaries, asked only when
 // the first moved. A check whose key stands is not run again.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::LazyLock;
@@ -25,6 +25,7 @@ pub(super) mod outside;
 pub(super) mod part;
 pub(super) mod program;
 mod reach;
+pub(super) mod reached;
 mod readers;
 mod run_key;
 mod said;
@@ -230,17 +231,7 @@ pub(super) fn verdict_key_with(
         Vec::new()
     };
     let own = rel_dir(manifest, root);
-    let dirs: Vec<String> = all
-        .iter()
-        .map(|m| rel_dir(m, root))
-        .chain(std::iter::once(own.clone()))
-        .collect();
-    let owner = |p: &str| {
-        dirs.iter()
-            .filter(|d| p.starts_with(d.as_str()))
-            .max_by_key(|d| d.len())
-            .cloned()
-    };
+    let dirs = dirs_of(root, manifest, all);
     let mut hash: Vec<u8> = format!("{cmd}\n{compiler}\n").into_bytes();
     // WHAT THE LINT RUNS: its passes, so a pass changed in `lint.rs` moves the key; no other check's key moves
     if cmd == "lint" {
@@ -251,14 +242,14 @@ pub(super) fn verdict_key_with(
     let taken: BTreeSet<&str> = views
         .iter()
         .flat_map(|v| v.2)
-        .filter(|(from, _)| owner(from).as_ref() == Some(&own))
+        .filter(|(from, _)| owner(&dirs, from) == Some(own.as_str()))
         .flat_map(|(_, files)| files.iter().map(String::as_str))
         .collect();
     for (path, id) in keyed {
         let read = declared.iter().any(|d| under(path, d));
         // THE DEPENDENCIES' INTERFACE: a lint key reads a file of a crate this one builds from by its interface
         let theirs =
-            cmd == "lint" && !taken.contains(path) && owner(path).is_some_and(|o| o != own);
+            cmd == "lint" && !taken.contains(path) && owner(&dirs, path).is_some_and(|o| o != own);
         let view = views.map(|(code, interface, _, _)| if theirs { interface } else { code });
         let id = view
             .and_then(|v| v.get(path))
@@ -529,6 +520,19 @@ pub(super) fn executables(stdout: &str) -> BTreeSet<String> {
         .collect()
 }
 
+// The directories of the crates `all` and of `manifest`'s, each with its slash.
+fn dirs_of(root: &Path, manifest: &Path, all: &[PathBuf]) -> HashSet<String> {
+    let all = all.iter().map(PathBuf::as_path);
+    all.chain([manifest]).map(|m| rel_dir(m, root)).collect()
+}
+
+// The one of `dirs` that `path` belongs to: a crate's that holds it most nearly, since the gate's `crates/*` sit inside the binary's. Only the
+// path's own folders are looked up: every file of the tree tried against every crate was most of what a key took to make.
+fn owner<'p>(dirs: &HashSet<String>, path: &'p str) -> Option<&'p str> {
+    let mut held = path.rmatch_indices('/').map(|(end, _)| &path[..=end]);
+    held.find(|dir| dirs.contains(*dir))
+}
+
 // The `(path, content id)` pairs a check of this crate depends on.
 fn inputs<'a>(
     root: &Path,
@@ -550,20 +554,11 @@ fn inputs<'a>(
     let mine: Vec<String> = std::iter::once(rel_dir(manifest, root))
         .chain(others.iter().map(|m| rel_dir(m, root)))
         .collect();
-    let dirs: Vec<String> = all
-        .iter()
-        .map(|m| rel_dir(m, root))
-        .chain(std::iter::once(rel_dir(manifest, root)))
-        .collect();
-    // a path belongs to the crate whose directory holds it most nearly: the gate's `crates/*` sit inside the binary's
-    let owner = |p: &str| {
-        dirs.iter()
-            .filter(|d| p.starts_with(d.as_str()))
-            .max_by_key(|d| d.len())
-    };
+    let dirs = dirs_of(root, manifest, all);
     ids.iter()
         .filter(|(path, _)| {
-            (owner(path).is_some_and(|o| mine.contains(o)) && !super::changed::notes(path))
+            (owner(&dirs, path).is_some_and(|o| mine.iter().any(|m| m == o))
+                && !super::changed::notes(path))
                 || WORKSPACE.contains(&path.as_str())
                 || (reads == Reads::Own && RUSTFMT.contains(&path.as_str()))
                 || declared.iter().any(|d| under(path, d))

@@ -14,6 +14,9 @@
 // from, but another crate's file that a `#[path]` makes a module of it, which is read as its own; a declared read moved where it names no readers; a test outside its library (`library_tests_only`); a changed line of any crate
 // here that no rule names; or where every test is picked, so that its green is kept as the crate's.
 //
+// A CRATE WHOSE LAST GREEN STANDS IS NOT PICKED FOR (`kept/reached.rs`): that is asked of each before the scan, and where every crate's
+// stands the run ends there, before any lock or slot.
+//
 // WHERE THE CHANGE IS OF COMMENTS ALONE NOTHING IS PICKED, BUILT OR TESTED (`comments.rs`), and the run ends before any lock or slot. In a
 // light tree any other change is refused, as every step that compiles is (`light.rs`).
 //
@@ -37,7 +40,7 @@ pub(super) const FLAG: &str = "--reaching";
 // checks did, one after the other. So `make builder-checks` starts both at once, and `--after <file>` names the pipe its checks answer
 // on. The run picks its tests, then waits there, before it takes a lock or a slot: a red compiles nothing, and no slot is held for the
 // wait. The checks' end says `go`, or `go again` where they wrote a file, which the file [`WROTE`] names lists, a line each. Where
-// one is an input of a crate the run tests or builds on, or none is told, the tests are picked afresh over what stands now, and otherwise the pick stands: 45 of 175 runs read the tree twice for a
+// one is an input of a crate the run tests, as its test key reads them, or none is told, the tests are picked afresh over what stands now, and otherwise the pick stands: 45 of 175 runs read the tree twice for a
 // list of a process decision, 3.8 s each and nothing beside it (2026-12-28).
 // Anything else, a pipe closed by a killed run too, is no leave to go on.
 const AFTER: &str = "--after";
@@ -176,8 +179,14 @@ fn beyond(
     changed::owns(inputs, (root, cmd), manifest, (&rest, shift))
 }
 
-// The changed names and each crate's pick.
-type Picks = (Vec<String>, Vec<Pick>);
+// The changed names, each crate's pick by its manifest, the lines of the crates left out since their last green stands, and the commit
+// the change was taken from, where the run's green may be kept for it ([`as_read`]).
+struct Picks {
+    names: Vec<String>,
+    each: Vec<(PathBuf, Pick)>,
+    stood: String,
+    base: Option<String>,
+}
 
 // Why there is no pick.
 enum Unpicked {
@@ -207,6 +216,27 @@ fn picked(world: &World, found: &[PathBuf]) -> (Option<Kept>, Result<Picks, Unpi
     (read, picks)
 }
 
+// Whether the files that `inputs` was read from stand as in the reading of the tree handed on ([`TREE`]), where there is one. The change is
+// taken from that reading and the keys from the disk, so after an edit between the two a key holds code that no test was picked for.
+fn as_read(root: &Path, inputs: &Kept) -> bool {
+    let Some(tree) = l7r_base::untracked::read_tree(root) else {
+        return true;
+    };
+    let moved = l7r_base::untracked::moved(root);
+    let paths: Vec<&str> = moved.iter().map(String::as_str).collect();
+    let args = [&["ls-tree", "-z", &tree, "--"][..], &paths].concat();
+    let rows = kept::git_z(root, &args);
+    let ids: BTreeMap<&str, &str> = rows
+        .iter()
+        .filter_map(|row| row.split_once('\t'))
+        .filter_map(|(meta, path)| Some((path, meta.split(' ').nth(2)?)))
+        .collect();
+    let read = |p: &String| ids.get(p.as_str()).copied().unwrap_or_default();
+    moved
+        .iter()
+        .all(|p| inputs.ids.get(p).is_some_and(|id| id == read(p)))
+}
+
 fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Result<Picks, Unpicked> {
     let root: &Path = &world.root;
     let base = base_of(root);
@@ -216,8 +246,35 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
         return Err(Unpicked::Unbuilt(said));
     }
     let inputs = &*read.insert(Kept::read(world, "test", kept::Reads::Tests, found));
+    let mut stood = String::new();
+    let (mut owed, mut standing) = (Vec::new(), Vec::new());
+    for m in found {
+        if let Some(line) = kept::reached::stands(world, m, &base, inputs) {
+            stood.push_str(&line);
+            standing.push(m);
+        } else {
+            owed.push(m.clone());
+        }
+    }
+    if owed.is_empty() && !standing.is_empty() {
+        return Err(Unpicked::Unbuilt(Reply {
+            stdout: format!("{stood}rust-checks: no test picked, and nothing built: nothing that the {} crate(s) named read has moved since\n", found.len()),
+            stderr: String::new(),
+            code: 0,
+        }));
+    }
+    let found = &owed[..];
     // a crate a named one builds from that the delta changed, in its own files or in one it loads, starts the closure too, named or not
     let mut starts = found.to_vec();
+    // and one that stands whose changed file an owed one loads, or the scan could not follow that file
+    let taken: BTreeSet<String> = found
+        .iter()
+        .flat_map(|m| loaded(root, inputs, m, &files))
+        .collect();
+    starts.extend(standing.into_iter().cloned().filter(|m| {
+        let src = format!("{}src/", rel_dir(m, root));
+        taken.iter().any(|f| f.starts_with(&src))
+    }));
     for up in found.iter().flat_map(|m| depended(root, m, &inputs.all)) {
         let src = format!("{}src/", rel_dir(up, root));
         if !starts.contains(up)
@@ -241,7 +298,7 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
             "{at} changed outside every function and item, so what it reaches cannot be told"
         ))
     })?;
-    let picks = found
+    let picks: Vec<Pick> = found
         .iter()
         .zip(each)
         .map(|(m, (_, tests))| {
@@ -271,11 +328,17 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
             }
         })
         .collect();
-    Ok((names, picks))
+    Ok(Picks {
+        names,
+        each: owed.into_iter().zip(picks).collect(),
+        stood,
+        base: as_read(root, inputs).then_some(base),
+    })
 }
 
 // Whether the pick `first` of the crates `found` holds though the checks beside it wrote files since: they are named, and none is an input
-// of one of the crates or of one it builds from, so that no key and no test of theirs reads it.
+// of one of the crates or of one it builds from, so that no key of theirs reads it. What the tests of a crate built from declare they
+// read is in no key of the crates above it: read as theirs, a list of a process decision had the tests of most crates picked twice.
 fn stands(
     world: &World,
     found: &[PathBuf],
@@ -288,10 +351,13 @@ fn stands(
         return false;
     };
     let shift = changed::Shift::default();
-    let reads = |m: &PathBuf| changed::owns(inputs, (root, "test"), m, (&wrote, &shift));
-    !found
-        .iter()
-        .any(|m| reads(m) || depended(root, m, &inputs.all).into_iter().any(reads))
+    let reads = |cmd: &str, m: &Path| changed::owns(inputs, (root, cmd), m, (&wrote, &shift));
+    !found.iter().any(|m| {
+        reads("test", m)
+            || depended(root, m, &inputs.all)
+                .into_iter()
+                .any(|up| reads("lint", up))
+    })
 }
 
 // A `test --reaching` run: one run over every crate it tests, each with its own filters or none, the crates none of whose tests it runs
@@ -330,7 +396,12 @@ fn tested(
         read,
         ..part(Vec::new())
     };
-    let (names, picks) = match got {
+    let Picks {
+        names,
+        each: picks,
+        stood,
+        base,
+    } = match got {
         Ok(got) => got,
         Err(Unpicked::Unbuilt(said)) => return said,
         Err(Unpicked::Whole(why)) => {
@@ -345,15 +416,19 @@ fn tested(
             return whole;
         }
     };
+    let count = picks.len();
     let names = if names.is_empty() {
         "nothing a test can see".to_owned()
     } else {
         first_three(&names)
     };
-    let mut stdout = format!("rust-checks: test over the {} crate(s) named, their own tests reaching what changed since the tree's own start, else develop's merge base (489 T80, 490 T43): {names}\n", dirs.len());
+    let mut stdout = format!("rust-checks: test over the {count} crate(s) named, their own tests reaching what changed since the tree's own start, else develop's merge base (489 T80, 490 T43): {names}\n{stood}");
     let (mut tests, mut beside) = (Vec::new(), Vec::new());
     let mut each = BTreeMap::new();
-    for ((manifest, dir), pick) in found.into_iter().zip(dirs).zip(picks) {
+    let mut asked = Vec::new();
+    for (manifest, pick) in picks {
+        let dir = shown(&world, &manifest);
+        asked.push((manifest.clone(), matches!(pick, Pick::Compiled(_))));
         let _ = match pick {
             Pick::Whole(why) => {
                 each.insert(manifest, Vec::new());
@@ -372,16 +447,21 @@ fn tested(
             }
         };
     }
-    let mut reply = if tests.is_empty() {
-        run(&world, "check", &beside)
+    // with no crate to test, the others are the run's own and none stands beside them
+    let (cmd, dirs, beside) = if tests.is_empty() {
+        ("check", beside, Vec::new())
     } else {
-        let world = World {
-            each,
-            beside,
-            ..world
-        };
-        run(&world, "test", &tests)
+        ("test", tests, beside)
     };
+    let world = World {
+        each,
+        beside,
+        ..world
+    };
+    let mut reply = run(&world, cmd, &dirs);
+    if let Some(base) = base {
+        kept::reached::keep(&world, &base, &asked);
+    }
     reply.stdout.insert_str(0, &stdout);
     reply
 }

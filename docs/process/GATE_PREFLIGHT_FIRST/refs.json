@@ -94,6 +94,10 @@
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/reached.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -228,6 +232,7 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/delta_reads.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/refresh.rs",
     "rust/gate/crates/rustc/src/rustc/given_back.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/reached.rs",
     "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
     "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
     "rust/gate/crates/rustc/src/rustc/kept/sources.rs",
@@ -330,6 +335,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S2821"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2898"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -605,6 +614,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S2898"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "525 T03"
     },
     {
@@ -698,6 +711,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "S2658"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "S2688"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
@@ -1003,6 +1020,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/given_back.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/reached.rs",
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
