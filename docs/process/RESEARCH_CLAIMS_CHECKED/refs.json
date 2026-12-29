@@ -280,6 +280,22 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "rust/maps"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "rust/maps/measures"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "rust/maps/reviews"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "S65"
     },
     {
@@ -383,6 +399,14 @@
       "name": "528 T61"
     },
     {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "532 T64"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "532 T72"
+    },
+    {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history/01.md",
       "name": "405 T36"
     },
@@ -393,6 +417,10 @@
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history/01.md",
       "name": "446 T02"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": ".settings/project/names.toml"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
@@ -476,6 +504,10 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/maps"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
       "name": "scripts/gates/claims-gate.sh"
     },
     {
@@ -485,6 +517,10 @@
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
       "name": "S1910"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "532 T72"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",

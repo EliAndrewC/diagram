@@ -126,6 +126,10 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.record_read_at_close"
     },
     {
+      "file": "rust/maps/checks/src/question_size.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
       "file": "scripts/hooks/lib/guardlog.sh",
       "citation": "# PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     }

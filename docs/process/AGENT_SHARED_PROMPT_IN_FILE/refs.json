@@ -136,6 +136,10 @@
     {
       "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
       "citation": "// PROCESS: `AGENT_SHARED_PROMPT_IN_FILE`"
+    },
+    {
+      "file": "rust/maps/agent_sync/src/lib.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
     }
   ],
   "named_by": [

@@ -42,7 +42,7 @@
       "rule": "verdict_fingerprinted",
       "figures": {
         "works": {
-          "by_hand": "the session: rows of docs/generated/claims-index.json that a commit on develop since the last look drops whole for a file that stands there and still holds 'Research:', by git show of the index before and after each; 0 from 2026-12-13 to 12-27, above 0 is a miss; beside it the count of its rows, 3706 on 2026-12-27, a fall of 50 or more in one commit looked into (a GUESS)",
+          "by_hand": "the session: rows of docs/generated/claims-index.json that a commit on develop since the last look drops whole for a file that stands there and still holds 'Research:', files the walk leaves out aside (`walked` in units.rs: 105 rows under rust/maps/ dropped by F532.T72), by git show of the index before and after each; 0 from 2026-12-13 to 12-27, above 0 is a miss; beside it the count of its rows, 3706 on 2026-12-27, a fall of 50 or more in one commit looked into (a GUESS)",
           "ongoing": true
         },
         "unbroken": {
@@ -50,6 +50,27 @@
         },
         "used": {
           "by_hand": "the session: commits on develop since the last look that change docs/generated/claims-index.json or docs/process/claims-index.json; 124 from 2026-12-20 to 12-27; at 0 the other two say nothing"
+        }
+      }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T72",
+      "rule": "every_decision_claimed",
+      "figures": {
+        "works": {
+          "by_hand": "the session: problems `make claims-coverage` lists and rows of docs/generated/claims-index.json, both for files in a folder of the project's own tool programs (`tools` of .settings/project/names.toml); 486 and 105 on 2026-12-28, 0 and 0 after; above 0 is a miss",
+          "no_command": "claims-coverage prints no number where it finds nothing, and which folder holds tools alone is a reading of a new crate"
+        },
+        "unbroken": {
+          "target": "claims-report",
+          "figure": "claims: ([0-9]+) in scope",
+          "below": 3500,
+          "before": 3705
+        },
+        "used": {
+          "by_hand": "the session: commits on develop since the last look that change a .rs file under rust/maps/; at 0 the other two say nothing",
+          "no_command": "the count is of the git history since the look before, which no make target takes"
         }
       }
     }

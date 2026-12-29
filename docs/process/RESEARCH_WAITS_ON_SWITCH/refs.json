@@ -94,6 +94,10 @@
       "citation": "// PROCESS: `RESEARCH_WAITS_ON_SWITCH`"
     },
     {
+      "file": "rust/maps/checks/src/research_boxes.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered, RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
+    },
+    {
       "file": "scripts/make/switches.mk",
       "citation": "# PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
     }
@@ -362,6 +366,10 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
       "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
     {

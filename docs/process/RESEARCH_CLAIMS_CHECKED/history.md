@@ -167,3 +167,12 @@
   the place the tool names, keeps its rows; a moved claim's row waits for the rekey. The rule's words stand.
 - **Rejected**: the save refused: the reply being recorded would be lost to its session until another tool was built.
 - **Reopens**: rows lost for some of a document's sections while others of it were read, which the look at a whole file does not see.
+
+## 2026-12-28: the map project's own tool programs hold no claims (532 T72)
+
+- **Weighed**: a further attempt at the trouble of the entry of 2026-11-07, whose `Reopens` came true: the split moved tools from `rust/gate`
+  to `rust/maps/`, off the list, and `make claims-coverage` found 486 units there with no claim. Each moved file given a module claim, against the folder on the list.
+- **Taken**: the folder on the list (`walked` in `units.rs`, built by 532 T64). Here the 105 index rows recorded for `rust/maps/measures`
+  and `rust/maps/reviews` before that are dropped, since nothing reads them.
+- **Rejected**: a module claim in each file: a line saying `NONE` in most of the 111 there, each owed a check, of code that decides nothing about a place.
+- **Reopens**: a tool's crate outside the list found owing claims, or a program under `rust/maps/` found deciding something about a place.

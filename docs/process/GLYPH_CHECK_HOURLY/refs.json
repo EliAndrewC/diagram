@@ -38,6 +38,74 @@
       "citation": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused"
     },
     {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.other_checks_unheld"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.other_checks_unheld"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed/cli.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.waiting_named"
+    },
+    {
       "file": "scripts/gates/review-gate.sh",
       "citation": "# PROCESS: GLYPH_CHECK_HOURLY.landing_due"
     },

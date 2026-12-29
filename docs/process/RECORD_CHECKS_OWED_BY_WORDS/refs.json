@@ -266,6 +266,10 @@
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
     },
     {
+      "file": "rust/maps/checks/src/research_boxes.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered, RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
+    },
+    {
       "file": "scripts/gates/entry-gate.sh",
       "citation": "# PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
     },
@@ -710,6 +714,10 @@
     {
       "file": "docs/instructions/page-session-rules.md",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
     },
     {
       "file": "docs/process/claims-index.json",

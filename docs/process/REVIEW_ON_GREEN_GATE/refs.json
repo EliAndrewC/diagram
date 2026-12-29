@@ -94,6 +94,10 @@
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.unbuilt_passes"
     },
     {
+      "file": "rust/maps/checks/src/settlement_review_contract.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads"
+    },
+    {
       "file": "rust/maps/reviews/src/reviews/prereq.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.figures_recorded"
     },
