@@ -158,6 +158,10 @@
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
     },
     {
+      "file": "rust/gate/crates/owed/src/answer_code.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
+    },
+    {
       "file": "rust/gate/crates/owed/src/record/owed.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered"
     },
@@ -342,6 +346,8 @@
     "rust/gate/crates/core/src/record/units/tests.rs",
     "rust/gate/crates/lane_batch/src/run/unowned.rs",
     "rust/gate/crates/lane_batch/src/run/unowned/tests.rs",
+    "rust/gate/crates/owed/src/answer_code.rs",
+    "rust/gate/crates/owed/src/answer_code/tests.rs",
     "rust/gate/crates/owed/src/record/owed.rs",
     "rust/gate/crates/owed/src/record/owed/answers.rs",
     "rust/gate/crates/owed/src/record/owed/answers/bundled.rs",
@@ -527,6 +533,10 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/owed/src/answer_code/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/gate/crates/owed/src/record/owed.rs"
     },
     {
@@ -588,10 +598,6 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "scripts/gates/entry-gate.sh"
-    },
-    {
-      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
-      "name": "tests/hooks/test-check-bundle-hooks.sh"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/measurements/2026-12-25/511-t56-record-owed-day/results.md",
@@ -922,6 +928,14 @@
     {
       "file": "rust/gate/crates/lane_batch/src/run/unowned/tests.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/answer_code.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/answer_code/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed.rs",

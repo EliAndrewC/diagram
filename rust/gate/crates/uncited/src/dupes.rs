@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use l7r_records::consulted::{self, norm};
+use l7r_maps_record::consulted::{self, norm};
 
 use crate::entries::{entry_holding, merge};
 use crate::lists::{field, read, unkeep};

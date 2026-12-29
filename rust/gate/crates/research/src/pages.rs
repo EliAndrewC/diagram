@@ -3,13 +3,13 @@
 // parts (`page.txt`, or `page.p1.txt` ...) and `meta.json`.
 //
 // [`CachedPages`] asks the cache first, stores what it fetches, and reads the archive behind a page that cannot be read. The ledger of what
-// was read is `l7r_records::consulted`.
+// was read is `l7r_maps_record::consulted`.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::consulted::{self, norm};
+use l7r_maps_record::consulted::{self, norm};
 use l7r_text::py_text::{strip, SPACE_CLASS};
 use l7r_text::pyjson::{dumps, loads, py_str, truthy};
 use serde_json::{json, Map, Value};
@@ -48,7 +48,7 @@ pub fn bot_check(text: &str) -> bool {
     text.chars().count() <= BOT_CHECK_MAX && BOT_CHECK.is_match(text).unwrap_or(false)
 }
 
-fn fault(f: l7r_os::blocked::Fault) -> Error {
+fn fault(f: l7r_maps_record::blocked::Fault) -> Error {
     Error::new(f.kind, f.message)
 }
 
@@ -396,11 +396,11 @@ impl CachedPages {
     // The blocked list or the cache unreadable, a store that failed, or a URL `urlsplit` refuses.
     pub fn get(&mut self, url: &str) -> Result<Got> {
         // PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused
-        let rules = l7r_os::blocked::domains(&self.record_dir).map_err(fault)?;
-        if let Some(rule) = l7r_os::blocked::blocked(url, &rules) {
+        let rules = l7r_maps_record::blocked::domains(&self.record_dir).map_err(fault)?;
+        if let Some(rule) = l7r_maps_record::blocked::blocked(url, &rules) {
             let mut got = Got::state(
                 "UNFETCHABLE",
-                &l7r_os::blocked::refusal(url, rule, "a fetch"),
+                &l7r_maps_record::blocked::refusal(url, rule, "a fetch"),
             );
             got.blocked = true;
             return Ok(got);

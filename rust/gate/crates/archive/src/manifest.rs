@@ -263,7 +263,7 @@ pub fn now_iso() -> String {
 // The folder that holds the working copy, its lock and the page cache; `L7R_SOURCES_HOME` moves them all.
 #[must_use]
 pub fn home_of(root: &Path) -> PathBuf {
-    l7r_records::consulted::home(root)
+    l7r_maps_record::consulted::home(root)
 }
 
 fn strings(v: &[String]) -> Value {

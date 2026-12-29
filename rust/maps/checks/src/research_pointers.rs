@@ -111,7 +111,7 @@ const FIXTURES: &[&str] = &[
     "rust/gate/crates/uncited/src/",
     "rust/gate/crates/core/src/kit_tests.rs",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
-    "rust/guard/shared/records/src/attempts/tests.rs",
+    "rust/maps/record/src/attempts/tests.rs",
     // the site build's tests, their scratch record and the pages they expect
     "rust/gate/crates/research/src/",
     "rust/gate/crates/research/src/fixture.rs",

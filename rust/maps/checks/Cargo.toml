@@ -14,6 +14,7 @@ fancy-regex = { workspace = true }
 l7r_gate_claims = { path = "../../gate/crates/claims" }
 l7r_gate_core = { path = "../../gate/crates/core" }
 l7r_gate_downloads = { path = "../../gate/crates/downloads" }
+l7r_gate_owed = { path = "../../gate/crates/owed" }
 l7r_gate_program = { path = "../../gate/programs/common" }
 l7r_gate_registry = { path = "../../gate/crates/registry" }
 l7r_gate_research = { path = "../../gate/crates/research" }

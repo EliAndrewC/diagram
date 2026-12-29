@@ -1,11 +1,11 @@
 // The one writer of the filter's three lists: `research/not-kept.jsonl`, the kept list and the import check. They have one writer so
 // that every line is added the same way: under the sources ledger's lock, so that two agents never interleave half lines, and only
-// once its URL has passed the blocked list. The attempts log has a writer of its own, `l7r_records::attempts`.
+// once its URL has passed the blocked list. The attempts log has a writer of its own, `l7r_maps_record::attempts`.
 
 use std::io::Write as _;
 use std::path::Path;
 
-use l7r_records::consulted::{self, norm};
+use l7r_maps_record::consulted::{self, norm};
 use l7r_text::pyjson::{dumps, py_str, truthy, value_repr};
 use serde_json::{json, Map, Value};
 
@@ -71,7 +71,7 @@ fn url_of(x: &Value) -> Result<String> {
 // # Errors
 // A blocked URL, a line with no URL, the attempts log given as `rel`, the lock or the write.
 pub fn write(root: &Path, lines: &[Value], rel: &str) -> Result<()> {
-    if rel == l7r_records::attempts::LOG {
+    if rel == l7r_maps_record::attempts::LOG {
         return Err(Error::new(
             "ValueError",
             "the attempts log is written by `add` (l7r-gate record attempts add), its one writer",
@@ -143,7 +143,7 @@ pub fn field(x: &Value, k: &str) -> Result<String> {
 // A file that is not UTF-8.
 pub fn read(root: &Path, rel: &str) -> Result<Vec<Value>> {
     let rel = l7r_gate_core::spec_dir::found(&base(root), rel);
-    Ok(l7r_records::attempts::read(root, &rel)?)
+    Ok(l7r_maps_record::attempts::read(root, &rel)?)
 }
 
 // Moves a page from the kept list to the not-kept list, where it turns out to be a duplicate or to have been kept in error. An
@@ -224,7 +224,7 @@ pub fn get<'v>(x: &'v Value, k: &str) -> Result<Option<&'v Value>> {
             "AttributeError",
             format!(
                 "'{}' object has no attribute 'get'",
-                l7r_os::blocked::type_name(other)
+                l7r_maps_record::blocked::type_name(other)
             ),
         )),
     }

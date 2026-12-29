@@ -61,7 +61,7 @@ pub struct Reach<'a> {
 
 // The folder that holds the archive's working copy, the downloaded model and the fetched source pages.
 fn home_of(root: &Path) -> PathBuf {
-    l7r_records::consulted::home(root)
+    l7r_maps_record::consulted::home(root)
 }
 
 // `l7r-gate record semantic <build|find> ...` from `cwd`'s repository, with the real working copy and embedder.
@@ -113,7 +113,7 @@ pub fn archiving(step: &dyn Fn() -> Reply, cwd: &Path) -> Reply {
 // [`cli`] with what it reaches handed in.
 #[must_use]
 pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
-    let root = l7r_records::consulted::repo_root(Some(cwd));
+    let root = l7r_maps_record::consulted::repo_root(Some(cwd));
     let home = home_of(&root);
     let rest = args.get(1..).unwrap_or(&[]);
     match args.first().map(String::as_str) {
@@ -310,7 +310,7 @@ pub fn search_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
             2,
         );
     }
-    let root = l7r_records::consulted::repo_root(Some(cwd));
+    let root = l7r_maps_record::consulted::repo_root(Some(cwd));
     let home = home_of(&root);
     let dir = (reach.store)(&root, false).dir;
     if !questions.is_empty() && !crate::index_dir(&dir).is_dir() {

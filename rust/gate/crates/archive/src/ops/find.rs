@@ -6,8 +6,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_records::attempts::{self, Ask, More};
-use l7r_records::consulted::norm;
+use l7r_maps_record::attempts::{self, Ask, More};
+use l7r_maps_record::consulted::norm;
 use l7r_text::pyjson::py_str;
 use serde_json::Value;
 

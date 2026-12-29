@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_archive::fetch::Fetched;
-use l7r_records::consulted;
+use l7r_maps_record::consulted;
 use serde_json::json;
 
 use crate::lists::{line, not_kept};

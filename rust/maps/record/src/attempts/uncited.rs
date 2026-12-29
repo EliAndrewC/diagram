@@ -9,8 +9,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde_json::{json, Value};
 
 use super::{base, UNCITED};
+use crate::blocked::Fault;
 use crate::consulted::{self, norm};
-use l7r_os::blocked::Fault;
 
 // The kept list, in the tree's own git directory.
 const KEPT: &str = "uncited-urls.json";

@@ -35,7 +35,7 @@ pub struct Pair {
 
 // `x[k]` of a pair's row, as Python indexes it.
 fn side(row: &Value, k: &str) -> Result<String> {
-    let kind = l7r_os::blocked::type_name(row);
+    let kind = l7r_maps_record::blocked::type_name(row);
     match row {
         Value::Object(m) => m
             .get(k)
@@ -72,7 +72,7 @@ pub fn load(record_dir: &Path) -> Result<Vec<Pair>> {
         Value::Object(m) => m.keys().map(|k| Value::from(k.as_str())).collect(),
         Value::String(t) => t.chars().map(|c| Value::from(c.to_string())).collect(),
         other => {
-            let kind = l7r_os::blocked::type_name(other);
+            let kind = l7r_maps_record::blocked::type_name(other);
             return Err(Error::new(
                 "TypeError",
                 format!("'{kind}' object is not iterable"),

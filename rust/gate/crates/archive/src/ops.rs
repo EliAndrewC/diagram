@@ -17,8 +17,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use l7r_base::cited_url::clean;
-use l7r_records::attempts;
-use l7r_records::consulted::{self, norm};
+use l7r_maps_record::attempts;
+use l7r_maps_record::consulted::{self, norm};
 use l7r_text::pyjson::{dumps, py_str};
 use serde_json::{json, Map, Value};
 
@@ -90,7 +90,7 @@ pub fn field(x: &Value, k: &str) -> Result<String> {
             "TypeError",
             format!(
                 "'{}' object is not subscriptable",
-                l7r_os::blocked::type_name(other)
+                l7r_maps_record::blocked::type_name(other)
             ),
         )),
     }
@@ -107,7 +107,7 @@ pub fn get_text(x: &Value, k: &str) -> Result<String> {
             "AttributeError",
             format!(
                 "'{}' object has no attribute 'get'",
-                l7r_os::blocked::type_name(other)
+                l7r_maps_record::blocked::type_name(other)
             ),
         )),
     }
@@ -353,7 +353,7 @@ fn entry_mut<'a>(
             "TypeError",
             format!(
                 "'{}' object does not support item assignment",
-                l7r_os::blocked::type_name(other)
+                l7r_maps_record::blocked::type_name(other)
             ),
         )),
     }

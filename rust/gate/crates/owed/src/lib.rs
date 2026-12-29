@@ -13,6 +13,8 @@ pub mod record {
     pub mod triage;
 }
 
+pub mod answer_code;
+
 use l7r_gate_core::{checks, checks_door, logs, Reply};
 
 // the git in memory its tests ask through `l7r_git_seam` (S2363)

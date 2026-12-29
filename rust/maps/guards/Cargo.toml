@@ -14,6 +14,7 @@ l7r_event_log = { path = "../../guard/shared/event_log" }
 l7r_gate_tree = { path = "../../gate/crates/tree" }
 l7r_hooks = { path = "../../guard/shared/hooks" }
 l7r_lane_facts = { path = "../../guard/shared/lane_facts" }
+l7r_maps_record = { path = "../record" }
 l7r_os = { path = "../../guard/shared/os" }
 l7r_records = { path = "../../guard/shared/records" }
 l7r_text = { path = "../../guard/shared/text" }

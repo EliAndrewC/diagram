@@ -519,7 +519,7 @@ fn waiting_outcome(w: &World) -> Value {
 fn kept_three(w: &World) {
     let kept: String = ["https://k.org/1", "https://k.org/2", "https://j.org/3"]
         .iter()
-        .map(|u| json!({"url": l7r_records::consulted::norm(u), "raw": u}).to_string() + "\n")
+        .map(|u| json!({"url": l7r_maps_record::consulted::norm(u), "raw": u}).to_string() + "\n")
         .collect();
     l7r_gate_research::fixture::put(&w.root, KEPT, &kept);
 }

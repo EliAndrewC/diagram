@@ -1,0 +1,22 @@
+# The research record's own files as the map project's guards and its research crates read them: the blocked sites, the sources
+# consulted, what was tried for each source. A library of the map project's, out of `l7r_os` and `l7r_records` (F532.T65).
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+[package]
+name = "l7r_maps_record"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fancy-regex = { workspace = true }
+l7r_os = { path = "../../guard/shared/os" }
+l7r_text = { path = "../../guard/shared/text" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+# one feature set a library in every test build (feature 451 T325): named for `testkit` alone
+l7r_os = { path = "../../guard/shared/os", features = ["testkit"] }
+l7r_held_git = { path = "../../guard/shared/held_git" }
+
+[lints]
+workspace = true

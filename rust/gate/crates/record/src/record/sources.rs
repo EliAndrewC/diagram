@@ -4,7 +4,7 @@
 //   pass of `make record`, `make sources-import`);
 // - `l7r-gate record attempts show | add | seed | seen` (`make attempts`).
 //
-// The ledger and the log themselves are `l7r_records::consulted` and `l7r_records::attempts`, and the page cache is the
+// The ledger and the log themselves are `l7r_maps_record::consulted` and `l7r_maps_record::attempts`, and the page cache is the
 // `research` crate's `pages`. A page read that is then cited is archived at once.
 
 use std::collections::{BTreeMap, HashSet};
@@ -15,10 +15,10 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::number_ranges;
 use l7r_gate_research::pages::{cached, put, Stored};
-use l7r_os::blocked::Fault;
+use l7r_maps_record::attempts::{self, Ask, More};
+use l7r_maps_record::blocked::Fault;
+use l7r_maps_record::consulted::{self, norm};
 use l7r_os::html_text::unescape;
-use l7r_records::attempts::{self, Ask, More};
-use l7r_records::consulted::{self, norm};
 use l7r_text::py_text::repr;
 use l7r_text::pyjson::{dumps, loads, py_str, truthy};
 use serde_json::{json, Map, Value};

@@ -74,8 +74,8 @@ impl From<l7r_gate_research::Error> for Error {
     }
 }
 
-impl From<l7r_os::blocked::Fault> for Error {
-    fn from(f: l7r_os::blocked::Fault) -> Self {
+impl From<l7r_maps_record::blocked::Fault> for Error {
+    fn from(f: l7r_maps_record::blocked::Fault) -> Self {
         Self::new(f.kind, f.message)
     }
 }

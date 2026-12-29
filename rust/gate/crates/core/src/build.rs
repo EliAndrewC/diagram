@@ -134,75 +134,8 @@ pub fn dirty(build: &Value) -> Map<String, Value> {
 
 // THE CODE THAT CAN RUN IN AN ANSWER. `l7r-gate` is one executable holding every crate, so an uncommitted file it was built
 // from need not have touched the answer: the claims crate's code, or a Markdown document, is nothing a `record` verb runs. An
-// answer is mixed only by a dirty file its own verbs can run: the crates a closure names, read with [`runs_in`].
-//
-// A RECORD answer (`record-checked`, `apply-edits`, the modal triage; its bundle `check-bundle`'s or `modal-bundle`'s): the
-// `owed` crate records and triages, the `bundle` crate builds the bundle, and their path dependencies are what they call.
-// `rust/gate/src` hands the verb to `rust/gate/programs/rest`, which dispatches `record` (a file there counts by [`runs_in`]'s
-// last case); the `record` crate dispatches each of its verbs, and holds `apply_edits` and the entity table `rust/guard/shared`
-// includes. The `record` crate's other dependencies (such as archive, downloads and pages) serve other verbs and are left out.
-pub const RECORD: &[&str] = &[
-    "rust/gate/crates/bundle",
-    "rust/gate/crates/core",
-    "rust/gate/crates/owed",
-    "rust/gate/crates/pool",
-    "rust/gate/crates/record",
-    "rust/gate/crates/registry",
-    "rust/gate/crates/research",
-    "rust/gate/crates/round_marks",
-    "rust/gate/src",
-    "rust/guard/shared/base",
-    "rust/guard/shared/check_rounds",
-    "rust/guard/shared/event_log",
-    "rust/guard/shared/git_seam",
-    "rust/guard/shared/hooks",
-    "rust/guard/shared/lane_facts",
-    "rust/guard/shared/os",
-    "rust/guard/shared/project",
-    "rust/guard/shared/records",
-    "rust/guard/shared/text",
-    "rust/guard/shared/tree_walk",
-];
-// The crates [`RECORD`] is the path-dependency closure of; what it holds beside that closure is [`RECORD_BESIDE`].
-pub const RECORD_ROOTS: &[&str] = &["rust/gate/crates/bundle", "rust/gate/crates/owed"];
-// [`RECORD`]'s entries no `Cargo.toml` of its roots names: the two that hand the verb on.
-pub const RECORD_BESIDE: &[&str] = &["rust/gate/crates/record", "rust/gate/src"];
-
-// A CLAIMS answer (a triage clear; its bundle is the claims crate's own): the `claims` crate and its path dependencies,
-// `rust/gate/src`, which hands the verb on, and the one file of the `record` crate that `rust/guard/shared` includes.
-pub const CLAIMS: &[&str] = &[
-    "rust/gate/crates/claims",
-    "rust/gate/crates/comments",
-    "rust/gate/crates/core",
-    "rust/gate/crates/owed",
-    "rust/gate/crates/plan",
-    "rust/gate/crates/process_claims",
-    "rust/gate/crates/record/src/record/html5_entities.tsv",
-    "rust/gate/crates/registry",
-    "rust/gate/crates/research",
-    "rust/gate/crates/reviews",
-    "rust/gate/crates/tree",
-    "rust/gate/src",
-    "rust/guard/shared/base",
-    "rust/guard/shared/check_rounds",
-    "rust/guard/shared/git_seam",
-    "rust/guard/shared/hooks",
-    "rust/guard/shared/lane",
-    "rust/guard/shared/lane_facts",
-    "rust/guard/shared/os",
-    "rust/guard/shared/project",
-    "rust/guard/shared/records",
-    "rust/guard/shared/text",
-    "rust/guard/shared/tree_walk",
-];
-// The crate [`CLAIMS`] is the path-dependency closure of.
-pub const CLAIMS_ROOTS: &[&str] = &["rust/gate/crates/claims"];
-// [`CLAIMS`]'s entries no `Cargo.toml` of its root names: the one that hands the verb on, and the file included from outside
-// the closure.
-pub const CLAIMS_BESIDE: &[&str] = &[
-    "rust/gate/crates/record/src/record/html5_entities.tsv",
-    "rust/gate/src",
-];
+// answer is mixed only by a dirty file its own verbs can run: the crates a closure names, read with [`runs_in`]. The tables of
+// closures are the project's, beside the answers they judge.
 
 // Can the uncommitted file `path` of a build change what the verbs of `closure` do? In order:
 // - a directory's `CLAUDE.md`: no, a session's notes on the code, never compiled in;
@@ -512,14 +445,14 @@ pub mod closure {
         for dir in &reached {
             if !table.contains(&dir.as_str()) {
                 out.push(format!(
-                    "{dir} is a path dependency of {} and the table does not name it: add it to the table in rust/gate/crates/core/src/build.rs",
+                    "{dir} is a path dependency of {} and the table does not name it: add it to the table",
                     roots.join(", ")
                 ));
             }
             for file in included(root, dir) {
                 if !super::runs_in(&file, table) {
                     out.push(format!(
-                        "{file} is included by {dir} and does not count in the table: add it to the table and its BESIDE list in rust/gate/crates/core/src/build.rs"
+                        "{file} is included by {dir} and does not count in the table: add it to the table and its BESIDE list"
                     ));
                 }
             }
@@ -533,26 +466,6 @@ pub mod closure {
             }
         }
         out
-    }
-
-    // Both tables held to the tree at `root`: [`gaps`]' lines, of the `check tree-scans` scan `build-closure`.
-    #[must_use]
-    pub fn scan(root: &Path) -> Vec<String> {
-        [
-            gaps(
-                root,
-                super::RECORD,
-                super::RECORD_ROOTS,
-                super::RECORD_BESIDE,
-            ),
-            gaps(
-                root,
-                super::CLAIMS,
-                super::CLAIMS_ROOTS,
-                super::CLAIMS_BESIDE,
-            ),
-        ]
-        .concat()
     }
 }
 
@@ -571,9 +484,16 @@ mod tests {
 
     use super::{
         closure, current, landing, mixed, parse, refreshed, runs_in, same, with, within, Own,
-        CLAIMS, CLAIMS_BESIDE, CLAIMS_ROOTS, DELETED, RECORD, RECORD_BESIDE, RECORD_ROOTS,
+        DELETED,
     };
     use crate::ci::fixtures::{commit_all, git, held_repo, put};
+
+    // A closure to judge an answer by, as a project's table names one: two crates and the code that hands their verbs on.
+    const CLOSURE: &[&str] = &[
+        "rust/gate/crates/a",
+        "rust/gate/crates/other/src/t.tsv",
+        "rust/gate/src",
+    ];
 
     // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
@@ -591,73 +511,35 @@ mod tests {
         let mut landing_blobs =
             |c: &str, p: &str, b: &str| c == "c1" && p == "rust/a.rs" && b == "b1";
         assert_eq!(
-            mixed(Some(&b), RECORD, &mut landing_blobs),
+            mixed(Some(&b), CLOSURE, &mut landing_blobs),
             vec!["rust/b.rs".to_owned()]
         );
-        assert!(mixed(None, RECORD, &mut landing_blobs).is_empty());
-        assert!(mixed(Some(&json!({"commit": "c"})), RECORD, &mut landing_blobs).is_empty());
+        assert!(mixed(None, CLOSURE, &mut landing_blobs).is_empty());
+        assert!(mixed(Some(&json!({"commit": "c"})), CLOSURE, &mut landing_blobs).is_empty());
         assert!(same(Some(&b), Some(&b.clone())));
         assert!(!same(Some(&b), Some(&json!({"commit": "c1"}))));
         assert!(!same(None, Some(&b)) && !same(Some(&b), None));
     }
 
-    // A record answer is not mixed by the claims crate's code or a Markdown document, and is by the bundle crate's.
+    // A dirty file mixes the answers its own closure's code can run in: a Markdown file the closure holds, a manifest of any crate and a
+    // path of no known crate, and never a `CLAUDE.md` or another crate's code.
     // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
     fn a_dirty_file_mixes_only_the_answers_its_code_can_run_in() {
-        let claims = "rust/gate/crates/claims/src/claims/index.rs";
-        let check = "rust/gate/crates/bundle/src/record/bundle/check.rs";
-        for (path, record, in_claims) in [
-            (claims, false, true),
-            (
-                "rust/gate/crates/claims/src/claims/commands/tests.rs",
-                false,
-                true,
-            ),
-            ("rust/gate/CLAUDE.md", false, false),
-            ("rust/gate/crates/owed/NOTES.md", true, true),
-            ("rust/gate/crates/claims/NOTES.md", false, true),
-            ("rust/gate/crates/claims/CLAUDE.md", false, false),
-            ("rust/gate/crates/owed/CLAUDE.md", false, false),
-            ("docs/guards.md", false, false),
-            (check, true, false),
-            ("rust/gate/crates/owed/src/record/owed/tests.rs", true, true),
-            (
-                "rust/gate/crates/record/src/record/apply_edits.rs",
-                true,
-                false,
-            ),
-            (
-                "rust/gate/crates/record/src/record/html5_entities.tsv",
-                true,
-                true,
-            ),
-            ("rust/gate/crates/round_marks/src/lib.rs", true, false),
-            ("rust/gate/crates/tree/src/delta.rs", false, true),
-            ("rust/gate/crates/corex/src/lib.rs", false, false),
-            ("rust/gate/src/lib.rs", true, true),
-            ("rust/guard/shared/base/src/difflib.rs", true, true),
-            ("rust/guard/src/main.rs", false, false),
-            ("rust/gate/crates/claims/Cargo.toml", true, true),
-            ("rust/guard/Cargo.toml", true, true),
-            ("rust/gate/Cargo.toml", true, true),
-            ("rust/Cargo.lock", true, true),
-            (".cargo/config.toml", true, true),
-            ("rust/gate/x.rs", true, true),
+        for (path, runs) in [
+            ("rust/gate/crates/a/src/lib.rs", true),
+            ("rust/gate/crates/a/NOTES.md", true),
+            ("rust/gate/crates/a/CLAUDE.md", false),
+            ("rust/gate/crates/ax/src/lib.rs", false),
+            ("rust/gate/crates/other/src/t.tsv", true),
+            ("rust/gate/crates/other/src/lib.rs", false),
+            ("rust/gate/crates/other/Cargo.toml", true),
+            ("rust/guard/src/main.rs", false),
+            ("docs/guards.md", false),
+            ("rust/Cargo.lock", true),
         ] {
-            assert_eq!((path, runs_in(path, RECORD)), (path, record));
-            assert_eq!((path, runs_in(path, CLAIMS)), (path, in_claims));
+            assert_eq!((path, runs_in(path, CLOSURE)), (path, runs));
         }
-        let build = json!({"commit": "c1", "dirty": {claims: "b1", "rust/gate/CLAUDE.md": "b2", check: "b3"}});
-        let mut other = |_: &str, _: &str, _: &str| false;
-        assert_eq!(
-            mixed(Some(&build), RECORD, &mut other),
-            vec![check.to_owned()]
-        );
-        assert_eq!(
-            mixed(Some(&build), CLAIMS, &mut other),
-            vec![claims.to_owned()]
-        );
     }
 
     // A stamped blob an earlier commit of the landing's delta holds, and HEAD no longer, is the landing's own code; so is the
@@ -669,9 +551,9 @@ mod tests {
         let dir = held_repo("build-own");
         let root = dir.path();
         let (file, born, gone) = (
-            "rust/gate/crates/owed/src/a.rs",
-            "rust/gate/crates/owed/src/born.rs",
-            "rust/gate/crates/owed/src/gone.rs",
+            "rust/gate/crates/a/src/a.rs",
+            "rust/gate/crates/a/src/born.rs",
+            "rust/gate/crates/a/src/gone.rs",
         );
         let blob = |p: &str| git(root, &["rev-parse", &format!("HEAD:{p}")]);
         put(root, file, "base\n");
@@ -692,7 +574,7 @@ mod tests {
         let build = json!({"commit": "c1", "dirty": {file: first, born: never}});
         let mut own = Own::at(root);
         assert_eq!(
-            mixed(Some(&build), RECORD, &mut |c, p, b| own.holds(c, p, b)),
+            mixed(Some(&build), CLOSURE, &mut |c, p, b| own.holds(c, p, b)),
             vec![born.to_owned()]
         );
         for (path, blob, held) in [
@@ -706,8 +588,8 @@ mod tests {
             (born, DELETED, true),
             (gone, DELETED, true),
             (gone, gone_at_base.as_str(), true),
-            ("rust/gate/crates/owed/src/never.rs", DELETED, true),
-            ("rust/gate/crates/owed/src/never.rs", never, false),
+            ("rust/gate/crates/a/src/never.rs", DELETED, true),
+            ("rust/gate/crates/a/src/never.rs", never, false),
         ] {
             assert_eq!(
                 (path, blob, own.holds("c1", path, blob)),
@@ -725,7 +607,7 @@ mod tests {
         assert!(!own.holds("--all", file, &first) && own.holds(&tip, file, &head));
         let since = json!({"commit": base, "dirty": {file: first, born: never}});
         assert_eq!(
-            mixed(Some(&since), RECORD, &mut |c, p, b| own.holds(c, p, b)),
+            mixed(Some(&since), CLOSURE, &mut |c, p, b| own.holds(c, p, b)),
             vec![born.to_owned()]
         );
         // no base to be found and no commit of the build's: HEAD alone counts
@@ -734,7 +616,7 @@ mod tests {
         assert!(own.holds("c1", file, &head) && !own.holds("c1", file, &first));
         assert!(!own.holds("c1", file, &at_base) && own.holds(&base, file, &first));
         assert_eq!(
-            mixed(Some(&build), RECORD, &mut |c, p, b| own.holds(c, p, b)),
+            mixed(Some(&build), CLOSURE, &mut |c, p, b| own.holds(c, p, b)),
             vec![file.to_owned(), born.to_owned()]
         );
     }
@@ -760,24 +642,6 @@ mod tests {
         assert_eq!(refreshed(all, root), json!({"commit": "c1", "dirty": {}}));
         let clean = json!({"commit": "c1"});
         assert_eq!(refreshed(clean.clone(), root), clean);
-    }
-
-    // Would catch a table the scan leaves out: over an empty tree each table's every entry but its roots and those beside is reached by
-    // nothing. The real tree is asked by `make static` (`check tree-scans`).
-    #[test]
-    fn the_scan_holds_both_tables_to_the_tree() {
-        let dir = crate::checks::scratch("build-closure-scan");
-        let said = closure::scan(dir.path());
-        let unreached = |table: &[&str], roots: &[&str], beside: &[&str]| {
-            let named = |e: &&&str| !roots.contains(*e) && !beside.contains(*e);
-            table.iter().filter(named).count()
-        };
-        let record = unreached(RECORD, RECORD_ROOTS, RECORD_BESIDE);
-        assert!(record > 0 && said[0].contains("is in the table and no Cargo.toml of"));
-        assert_eq!(
-            said.len(),
-            record + unreached(CLAIMS, CLAIMS_ROOTS, CLAIMS_BESIDE)
-        );
     }
 
     // A dependency added without the table following fails, as does an entry nothing reaches and an include from outside.

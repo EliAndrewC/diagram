@@ -80,7 +80,7 @@ pub fn load(record_dir: &Path) -> Result<Table> {
                 "AttributeError",
                 format!(
                     "'{}' object has no attribute 'get'",
-                    l7r_os::blocked::type_name(&other)
+                    l7r_maps_record::blocked::type_name(&other)
                 ),
             ))
         }

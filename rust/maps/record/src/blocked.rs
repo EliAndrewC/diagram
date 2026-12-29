@@ -152,7 +152,7 @@ pub fn domains(record_dir: &Path) -> Result<Vec<Rule>, Fault> {
 }
 
 // The URL's host, in lower case; a URL written without its scheme is read as https.
-pub use super::url_host::host;
+pub use l7r_os::url_host::host;
 
 // PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused
 // The rule a URL falls under: its host is the domain or a subdomain of it, never a name that merely ends with the same letters.

@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::attempts::{self, Ask, More};
-use l7r_records::consulted;
+use l7r_maps_record::attempts::{self, Ask, More};
+use l7r_maps_record::consulted;
 use serde_json::{Map, Value};
 
 use crate::pages::{parts, wrapped, CachedPages, PART};
@@ -35,7 +35,7 @@ static BLOB: LazyLock<Regex> =
 static HOST_CHARS: LazyLock<Regex> = LazyLock::new(|| re(r"[^a-z0-9.-]+"));
 static NUMBERED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+)-"));
 
-fn fault(f: l7r_os::blocked::Fault) -> Error {
+fn fault(f: l7r_maps_record::blocked::Fault) -> Error {
     Error::new(f.kind, f.message)
 }
 

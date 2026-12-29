@@ -13,7 +13,7 @@ use fancy_regex::Regex;
 use l7r_gate_archive::backfill::lanes;
 use l7r_gate_archive::fetch::fetch;
 use l7r_gate_research::pages::{cached, entry_dir, put, Stored};
-use l7r_records::consulted::{self, norm};
+use l7r_maps_record::consulted::{self, norm};
 use l7r_text::pyjson::py_str;
 use serde_json::{json, Value};
 

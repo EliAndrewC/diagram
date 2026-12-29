@@ -6,7 +6,7 @@ use super::{digit_value, json, read, Error};
 fn an_error_prints_its_message_and_a_fault_becomes_one() {
     let e = Error::new("ValueError", "bad");
     assert_eq!(e.to_string(), "bad");
-    let f: Error = l7r_os::blocked::Fault::new("BlockedListError", "x".to_owned()).into();
+    let f: Error = l7r_maps_record::blocked::Fault::new("BlockedListError", "x".to_owned()).into();
     assert_eq!((f.kind, f.message.as_str()), ("BlockedListError", "x"));
     assert!(json("{").is_err());
     assert_eq!(json("[1]").unwrap(), serde_json::json!([1]));

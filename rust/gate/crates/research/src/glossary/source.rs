@@ -227,7 +227,7 @@ pub fn term_files(base: &Path) -> Result<Vec<Map<String, Value>>> {
                 "AttributeError",
                 format!(
                     "'{}' object has no attribute 'get'",
-                    l7r_os::blocked::type_name(&entry)
+                    l7r_maps_record::blocked::type_name(&entry)
                 ),
             ));
         };

@@ -30,7 +30,8 @@
    "why": "how two stores' files are merged and which cannot be; the one test of the links they keep states its rule"
   },
     {"tests": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs", "why": "which units a drawing page's bundle lists, the intro bundle's text and the modals a question is drawn on: what a bundle holds, not whether it is owed"},
-    {"tests": "rust/gate/crates/core/src/build.rs", "why": "the tables of the crates a record or claims answer runs in, held to the manifests; the tests that judge an answer's build state their rule"},
+    {"tests": "rust/gate/crates/core/src/build.rs", "why": "a table of crates held to the manifests; the tests that judge an answer's build state their rule"},
+    {"tests": "rust/gate/crates/owed/src/answer_code/tests.rs", "why": "the project's two tables, each asked by the scan; the test that judges an answer's build states its rule"},
     {"tests": "rust/gate/crates/core/src/record/units/tests.rs", "why": "the parsing of a page, its notes files and its originals beneath the units"},
     {"tests": "rust/gate/crates/lane_batch/src/run/unowned/tests.rs", "why": "the lane's other rows that name no change of the batch; the one row read from the record gate states its rule"},
     {"tests": "rust/gate/crates/owed/src/record/owed/tests.rs", "why": "the file stands at the 1,000-line bar, so no line stating a rule can be added until it is split (filed); the seven tests nearest a rule state theirs"},
@@ -41,7 +42,6 @@
     {"tests": "rust/gate/crates/owed/src/record/owed/tests/ruled.rs", "why": "what one ruling's commit costs to read, and a commit with no merge base"},
     {"tests": "rust/gate/crates/pages/src/runner/work/tests.rs", "why": "the page queue's sessions, retries, environment and filing; the call that answers its accepted rounds states its rule"},
     {"tests": "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs", "why": "the wait on a task's decisions and the round counter, CHECKS_DECIDE_THEN_FREEZE's and ROUND_ARBITER_RULES_AT_TRIPWIRE's, which the same guard file holds"},
-    {"tests": "tests/hooks/test-check-bundle-hooks.sh", "why": "the wait on a task's decisions, CHECKS_DECIDE_THEN_FREEZE's, which the same guard holds"},
     {"tests": "rust/maps/checks/src/research_boxes.rs", "why": "which boxes a ticked physical task owes by its feature's number, which files the scan reads and the deferral's answer; the box answered none owed is asserted beside them"},
     {"tests": "rust/guard/shared/lane_facts/src/research_boxes.rs", "why": "the deferral's answer, RESEARCH_WAITS_ON_SWITCH's, and how a line is cut at its boxes; the box answered none owed is asserted beside them"}
   ]

@@ -18,8 +18,8 @@ use l7r_base::number_ranges;
 use l7r_gate_pages::escape_log::{escape, Env};
 use l7r_gate_research::record::source_tags::{load_vocabulary, parse};
 use l7r_gate_research::resolve;
+use l7r_maps_record::consulted;
 use l7r_os::tooling_home;
-use l7r_records::consulted;
 use l7r_text::py_text::{fmt_g, repr, strip};
 use l7r_text::pyjson::{dumps, py_str};
 use serde_json::{json, Value};
@@ -57,7 +57,7 @@ fn os_error(e: std::io::Error) -> Refused {
     raised("OSError", e.to_string())
 }
 
-fn from_fault(f: l7r_os::blocked::Fault) -> Refused {
+fn from_fault(f: l7r_maps_record::blocked::Fault) -> Refused {
     raised(f.kind, f.message)
 }
 
@@ -162,7 +162,7 @@ fn ledger_rows(mirror: &Path) -> Result<Vec<serde_json::Map<String, Value>>, Ref
                 "AttributeError",
                 format!(
                     "'{}' object has no attribute 'get'",
-                    l7r_os::blocked::type_name(&other)
+                    l7r_maps_record::blocked::type_name(&other)
                 ),
             )),
         })
@@ -192,7 +192,7 @@ fn prefix_of(row: &serde_json::Map<String, Value>, default: i64) -> Result<i64, 
             "TypeError",
             format!(
                 "int() argument must be a string, a bytes-like object or a real number, not '{}'",
-                l7r_os::blocked::type_name(other)
+                l7r_maps_record::blocked::type_name(other)
             ),
         )),
     }

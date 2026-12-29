@@ -18,7 +18,7 @@ use l7r_gate_research::verbatim::{
     judge,
 };
 use l7r_gate_research::{record::notes::render_note, record::site_notes, record::store};
-use l7r_records::consulted;
+use l7r_maps_record::consulted;
 use l7r_text::py_text::repr;
 use l7r_text::pyjson::dumps;
 use serde_json::{json, Map, Value};

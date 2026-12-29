@@ -21,7 +21,6 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-tree-scans";
 pub(super) const SCANS: &[Scan] = &[
     ("agent-models", documents::agent_models::scan),
     ("agent-waves", documents::agent_waves::scan),
-    ("build-closure", l7r_gate_core::build::closure::scan),
     ("claude-md-quotes", documents::claude_md_quotes::scan),
     ("constant-tiers", documents::constant_tiers::scan),
     ("derived-quick", documents::derived_quick::scan),

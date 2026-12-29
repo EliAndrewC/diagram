@@ -595,7 +595,7 @@ impl<'a> Landing<'a> {
         let own = &mut self.own;
         l7r_gate_core::build::mixed(
             was.get("build"),
-            l7r_gate_core::build::CLAIMS,
+            l7r_gate_owed::answer_code::CLAIMS,
             &mut |c, p, b| own.holds(c, p, b),
         )
     }

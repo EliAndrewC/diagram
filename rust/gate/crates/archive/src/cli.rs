@@ -114,13 +114,13 @@ fn archive_one_from(
             format!(" for {key}")
         }
     );
-    let more = l7r_records::attempts::More {
+    let more = l7r_maps_record::attempts::More {
         key,
         route: "archive",
-        ..l7r_records::attempts::More::default()
+        ..l7r_maps_record::attempts::More::default()
     };
     // PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
-    l7r_records::attempts::add(root, url, "unknown", &sought, "unknown", &more, &research)?;
+    l7r_maps_record::attempts::add(root, url, "unknown", &sought, "unknown", &more, &research)?;
     let text = |k: &str| {
         row.get(k)
             .map_or_else(String::new, l7r_text::pyjson::py_str)
@@ -188,7 +188,7 @@ pub fn inbox_cli(root: &Path, args: &[String]) -> Reply {
 // [`cli`] with what it reaches given by the caller.
 #[must_use]
 pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
-    let root = l7r_records::consulted::repo_root(Some(cwd));
+    let root = l7r_maps_record::consulted::repo_root(Some(cwd));
     let rest = args.get(1..).unwrap_or(&[]);
     let start = reach.start;
     match args.first().map(String::as_str) {

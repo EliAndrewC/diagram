@@ -106,7 +106,7 @@ pub fn beside<T>(
 // embedding a book takes minutes and the capture is already kept. A failure to add is said and changes no exit code: [`note`] counts
 // the page until a build adds it. Where there is no index, none is begun.
 pub fn after(step: &dyn Fn() -> Reply, cwd: &Path, reach: &Reach<'_>) -> Reply {
-    let root = l7r_records::consulted::repo_root(Some(cwd));
+    let root = l7r_maps_record::consulted::repo_root(Some(cwd));
     let dir = (reach.store)(&root, false).dir;
     let before: BTreeSet<String> = archived(&dir).into_iter().map(|f| f.rel).collect();
     let mut reply = step();
@@ -122,7 +122,7 @@ pub fn after(step: &dyn Fn() -> Reply, cwd: &Path, reach: &Reach<'_>) -> Reply {
     if !told.is_empty() {
         (reach.say)(told.strip_suffix('\n').unwrap_or(&told));
     }
-    let mut embed = (reach.embed)(&root, &l7r_records::consulted::home(&root));
+    let mut embed = (reach.embed)(&root, &l7r_maps_record::consulted::home(&root));
     let mut say = |line: &str| (reach.say)(line);
     if let Err(e) = add(&dir, &new, embed.as_mut(), (reach.when)(), &mut say) {
         say(&format!(

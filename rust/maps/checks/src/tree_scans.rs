@@ -8,6 +8,7 @@ use l7r_gate_tree::scans::{run, told, Scan};
 use crate::Outcome;
 
 const SCANS: &[Scan] = &[
+    ("build-closure", l7r_gate_owed::answer_code::scan),
     ("citation-inventory", crate::citation_inventory::scan),
     ("item-labels", item_labels),
     ("modal-files", l7r_gate_registry::scan::files),

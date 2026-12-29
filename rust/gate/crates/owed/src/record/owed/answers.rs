@@ -495,7 +495,9 @@ impl<'a> Judged<'a> {
         let rec = read_answer(store_dir, &u.slug);
         let judge = rec.get("builds").and_then(|b| b.get(&u.fingerprint));
         let own = &mut self.own;
-        let paths = build::mixed(judge, build::RECORD, &mut |c, p, b| own.holds(c, p, b));
+        let paths = build::mixed(judge, crate::answer_code::RECORD, &mut |c, p, b| {
+            own.holds(c, p, b)
+        });
         (!paths.is_empty()).then(|| {
             format!(
                 "answered by an l7r-gate built with other builders' uncommitted code ({}), not this landing's: re-judge it here (451 T197)",

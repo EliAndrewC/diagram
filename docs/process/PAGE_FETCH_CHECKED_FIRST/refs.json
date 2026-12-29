@@ -62,40 +62,40 @@
       "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
     },
     {
-      "file": "rust/guard/shared/os/src/blocked.rs",
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
       "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
     },
     {
-      "file": "rust/guard/shared/os/src/blocked.rs",
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
+      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
+      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
+    },
+    {
+      "file": "rust/maps/record/src/attempts.rs",
+      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
+    },
+    {
+      "file": "rust/maps/record/src/attempts.rs",
+      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
+    },
+    {
+      "file": "rust/maps/record/src/attempts.rs",
+      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
+    },
+    {
+      "file": "rust/maps/record/src/blocked.rs",
+      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
+    },
+    {
+      "file": "rust/maps/record/src/blocked.rs",
       "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.gm_adds_a_domain"
     },
     {
-      "file": "rust/guard/shared/records/src/attempts.rs",
+      "file": "rust/maps/record/src/consulted.rs",
       "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
-    },
-    {
-      "file": "rust/guard/shared/records/src/attempts.rs",
-      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
-    },
-    {
-      "file": "rust/guard/shared/records/src/attempts.rs",
-      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
-    },
-    {
-      "file": "rust/guard/shared/records/src/consulted.rs",
-      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
-      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
-      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
-      "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
     }
   ],
   "named_by": [
@@ -126,14 +126,14 @@
     "rust/gate/crates/research/src/source_pages/tests.rs",
     "rust/gate/crates/uncited/src/lists.rs",
     "rust/gate/crates/uncited/src/lists/tests.rs",
-    "rust/guard/shared/os/src/blocked.rs",
-    "rust/guard/shared/os/src/blocked/tests.rs",
-    "rust/guard/shared/records/src/attempts.rs",
-    "rust/guard/shared/records/src/attempts/tests.rs",
-    "rust/guard/shared/records/src/consulted.rs",
-    "rust/guard/shared/records/src/consulted/tests.rs",
     "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
     "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
+    "rust/maps/record/src/attempts.rs",
+    "rust/maps/record/src/attempts/tests.rs",
+    "rust/maps/record/src/blocked.rs",
+    "rust/maps/record/src/blocked/tests.rs",
+    "rust/maps/record/src/consulted.rs",
+    "rust/maps/record/src/consulted/tests.rs",
     "tests/hooks/test-blocked-fetch-hooks.sh"
   ],
   "names": [
@@ -207,22 +207,6 @@
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
-      "name": "rust/guard/shared/os/src/blocked.rs"
-    },
-    {
-      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
-      "name": "rust/guard/shared/os/src/blocked/tests.rs"
-    },
-    {
-      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
-      "name": "rust/guard/shared/records/src/attempts/tests.rs"
-    },
-    {
-      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
-      "name": "rust/guard/shared/records/src/consulted/tests.rs"
-    },
-    {
-      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
       "name": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs"
     },
     {
@@ -231,7 +215,19 @@
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
-      "name": "tests/hooks/test-blocked-fetch-hooks.sh"
+      "name": "rust/maps/record/src/attempts/tests.rs"
+    },
+    {
+      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
+      "name": "rust/maps/record/src/blocked.rs"
+    },
+    {
+      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
+      "name": "rust/maps/record/src/blocked/tests.rs"
+    },
+    {
+      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
+      "name": "rust/maps/record/src/consulted/tests.rs"
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/measurements/CLAUDE.md",
@@ -384,80 +380,80 @@
       "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
     },
     {
-      "file": "rust/guard/shared/os/src/blocked.rs",
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
       "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
     },
     {
-      "file": "rust/guard/shared/os/src/blocked.rs",
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
+    },
+    {
+      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
+    },
+    {
+      "file": "rust/maps/record/src/attempts.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
+    },
+    {
+      "file": "rust/maps/record/src/attempts.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
+    },
+    {
+      "file": "rust/maps/record/src/attempts.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
+    },
+    {
+      "file": "rust/maps/record/src/attempts/tests.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
+    },
+    {
+      "file": "rust/maps/record/src/attempts/tests.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
+    },
+    {
+      "file": "rust/maps/record/src/attempts/tests.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
+    },
+    {
+      "file": "rust/maps/record/src/blocked.rs",
+      "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
+    },
+    {
+      "file": "rust/maps/record/src/blocked.rs",
       "rule": "PAGE_FETCH_CHECKED_FIRST.gm_adds_a_domain"
     },
     {
-      "file": "rust/guard/shared/os/src/blocked/tests.rs",
+      "file": "rust/maps/record/src/blocked/tests.rs",
       "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
     },
     {
-      "file": "rust/guard/shared/os/src/blocked/tests.rs",
+      "file": "rust/maps/record/src/blocked/tests.rs",
       "rule": "PAGE_FETCH_CHECKED_FIRST.gm_adds_a_domain"
     },
     {
-      "file": "rust/guard/shared/records/src/attempts.rs",
+      "file": "rust/maps/record/src/consulted.rs",
       "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
     },
     {
-      "file": "rust/guard/shared/records/src/attempts.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
-    },
-    {
-      "file": "rust/guard/shared/records/src/attempts.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
-    },
-    {
-      "file": "rust/guard/shared/records/src/attempts/tests.rs",
+      "file": "rust/maps/record/src/consulted/tests.rs",
       "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
-    },
-    {
-      "file": "rust/guard/shared/records/src/attempts/tests.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
-    },
-    {
-      "file": "rust/guard/shared/records/src/attempts/tests.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
-    },
-    {
-      "file": "rust/guard/shared/records/src/consulted.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
-    },
-    {
-      "file": "rust/guard/shared/records/src/consulted/tests.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_never_stored"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told"
-    },
-    {
-      "file": "rust/maps/guards/src/guards/blocked_fetch_hooks/tests.rs",
-      "rule": "PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
     },
     {
       "file": "tests/hooks/test-blocked-fetch-hooks.sh",

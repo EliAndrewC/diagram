@@ -1,0 +1,11 @@
+// The research record's own files, read and written by the map project's guards in their own process and by its research crates: the
+// blocked sites, the sources consulted, and what was tried for each source.
+// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+
+pub mod attempts;
+pub mod blocked;
+pub mod consulted;
+
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;

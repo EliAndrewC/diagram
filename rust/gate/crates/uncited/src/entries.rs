@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::consulted::{self, norm};
+use l7r_maps_record::consulted::{self, norm};
 use l7r_text::pyjson::{dumps, py_str, value_repr};
 use serde_json::{json, Map, Value};
 
@@ -91,7 +91,7 @@ fn sub<'v>(e: &'v Value, k: &str) -> Result<&'v Value> {
             "TypeError",
             format!(
                 "'{}' object is not subscriptable",
-                l7r_os::blocked::type_name(other)
+                l7r_maps_record::blocked::type_name(other)
             ),
         )),
     }
@@ -111,7 +111,7 @@ fn draft_line(
                 "TypeError",
                 format!(
                     "cannot use '{t}' as a dict key (unhashable type: '{t}')",
-                    t = l7r_os::blocked::type_name(id)
+                    t = l7r_maps_record::blocked::type_name(id)
                 ),
             ));
         }

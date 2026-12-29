@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_archive::ops::{head, py_int};
 use l7r_gate_core::record::args::{parse_with, Parsed, Spec};
-use l7r_records::consulted;
+use l7r_maps_record::consulted;
 use l7r_text::pyjson::dumps;
 
 use crate::bundles::{apply, bundle, draft_bundles, score, Contracts};
@@ -284,7 +284,7 @@ fn run(
             let mut seen = std::collections::HashSet::new();
             for u in pool {
                 if seen.insert(u.clone())
-                    && !done.contains(&l7r_records::consulted::norm(&u))
+                    && !done.contains(&l7r_maps_record::consulted::norm(&u))
                     && imported(&home, &u)?.is_some()
                     && wellformed(&u)
                 {

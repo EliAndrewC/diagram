@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use super::{archived, clone_of, decide, fetch_of, judge, Ctx};
 use l7r_base::sha256;
 use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::blocked::host;
+use l7r_maps_record::blocked::host;
 use l7r_os::session::Session;
 
 const LIST: &str = r#"{"domains": [{"domain": "Bad.Example.", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;

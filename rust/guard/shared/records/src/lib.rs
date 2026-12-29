@@ -2,8 +2,6 @@
 // them. The checks' rounds and replies are in `l7r_check_rounds`; the walk of what a command does to the tree, with the parked stages it
 // reads, is in `l7r_tree_walk`.
 
-pub mod attempts;
-pub mod consulted;
 pub mod features;
 pub mod gm_questions;
 pub mod ledger;

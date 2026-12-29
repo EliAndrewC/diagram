@@ -1,6 +1,6 @@
 // The attempts log: what each source was tried for and what came of it, `research/source-attempts.jsonl`, one JSON line an
-// attempt, appended under the sources-consulted ledger's lock. It stands in the guard's shared code because the blocked-fetch
-// guard asks it at every fetch, in its own process, and the guard cannot build on the gate's crates. The gate's commands (`make
+// attempt, appended under the sources-consulted ledger's lock. It stands apart from the research crates because the
+// blocked-fetch guard asks it at every fetch, in its own process, and is built on none of them. The gate's commands (`make
 // attempts`, `make source-outcome`, `make source-pages` and the `uncited` crate's) call these same functions, so the log has
 // one implementation.
 
@@ -12,8 +12,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
+use crate::blocked::{blocked, domains, type_name, Fault};
 use crate::consulted::{self, get, norm, text};
-use l7r_os::blocked::{blocked, domains, type_name, Fault};
 use l7r_os::html_text::unescape;
 use l7r_text::py_text::{repr, strip};
 use l7r_text::pyjson::{dumps, loads, py_str, truthy};

@@ -239,7 +239,7 @@ fn write_row(ledger: &Path, row: &str) -> Result<PathBuf, String> {
             .map_err(|e| e.to_string())?;
         return Ok(ledger.to_path_buf());
     }
-    l7r_records::ledger::folder::append(ledger, row, &l7r_records::attempts::today())
+    l7r_records::ledger::folder::append(ledger, row, &l7r_gate_core::record::bundle::today())
         .map_err(|e| format!("{}: {e}", ledger.display()))
 }
 

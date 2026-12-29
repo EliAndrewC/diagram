@@ -39,13 +39,13 @@ mod testkit;
 // The list of the pages kept, which the archive reads too.
 pub const KEPT: &str = l7r_gate_archive::ops::KEPT;
 // The pages not kept, each with its reasons. Every clone appends to this file, so git merges it by keeping both sides' lines.
-pub const NOT_KEPT: &str = l7r_records::attempts::NOT_KEPT;
+pub const NOT_KEPT: &str = l7r_maps_record::attempts::NOT_KEPT;
 // What the check of the imported copies found, and the verdicts that a reader then let stand ([`imports`]).
 pub const MISFILED: &str = "specs/312-uncited-source-catalog/import-check.jsonl";
 // The registry.
 pub const SOURCES: &str = "research/sources";
 // The uncited works' group of the registry.
-pub const UNCITED: &str = l7r_records::attempts::UNCITED;
+pub const UNCITED: &str = l7r_maps_record::attempts::UNCITED;
 // The reasons a not-kept line may give.
 pub const REASONS: [&str; 6] = [
     "off-topic",
@@ -117,13 +117,13 @@ pub fn tokens(text: &str) -> usize {
 // The local date, as `YYYY-MM-DD`.
 #[must_use]
 pub fn today() -> String {
-    l7r_records::attempts::today()
+    l7r_maps_record::attempts::today()
 }
 
 // The tree whose `research/` holds the record's lists: the clone, or `L7R_ATTEMPTS_ROOT` where a test sets it.
 #[must_use]
 pub fn base(root: &Path) -> PathBuf {
-    l7r_records::attempts::base(root)
+    l7r_maps_record::attempts::base(root)
 }
 
 // The directory whose blocked list a URL is checked against.

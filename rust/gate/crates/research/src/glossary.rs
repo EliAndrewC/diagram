@@ -32,7 +32,7 @@ pub fn load(tree: &Path) -> Result<Vec<Term>> {
             "AttributeError",
             format!(
                 "'{}' object has no attribute 'items'",
-                l7r_os::blocked::type_name(&data)
+                l7r_maps_record::blocked::type_name(&data)
             ),
         ));
     };

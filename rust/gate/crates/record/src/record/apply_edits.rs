@@ -339,7 +339,7 @@ fn apply_term(root: &Path, b: &Term, dry: bool) -> Result<String, String> {
         url: "",
         tags: "",
         command: std::env::args().collect::<Vec<_>>().join(" "),
-        var: &l7r_records::consulted::var,
+        var: &l7r_maps_record::consulted::var,
     };
     match reserve(&ask) {
         Ok(path) => Ok(format!(

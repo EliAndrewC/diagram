@@ -18,6 +18,6 @@ fn over_an_empty_repository_only_the_item_labels_are_green() {
     let all = said.code == 1
         && said
             .stderr
-            .contains(": 8 of 9 scans red: citation-inventory, ");
+            .contains(": 9 of 10 scans red: build-closure, citation-inventory, ");
     assert!(all, "{}", said.stderr);
 }

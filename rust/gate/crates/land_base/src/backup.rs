@@ -445,7 +445,12 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     }
     said(
         branch,
-        push(cwd, branch, unix_now(), &l7r_records::consulted::now()),
+        push(
+            cwd,
+            branch,
+            unix_now(),
+            &l7r_os::iso::utc(unix_now()).replace('Z', "+00:00"),
+        ),
     )
 }
 

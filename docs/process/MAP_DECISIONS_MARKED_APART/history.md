@@ -1,3 +1,12 @@
+## 2026-12-29: The record's blocked sites, sources consulted and attempts leave the guards' shared libraries (F532.T65)
+
+- **Weighed**: a further attempt after F532.T09 to F532.T26, F532.T64, F532.T66, F532.T68, F532.T71, F532.T75, F532.T77, F532.T79 and F532.T82, not enough because each moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: the library `rust/maps/record`, one reader for the map project's guards and its research crates.
+- **Taken**: the tables of the crates behind a recorded answer go beside the answers, `answer_code.rs` of `owed`, and their scan `build-closure` to the map project's `tree-scans`. The judging by a table stays in `core`.
+- **Rejected**: the tables given by a file of `.settings/project/`: their two users are the map project's own code.
+- **Rejected**: `check_rounds`, `set_down` and `backfill_parts` in the same change: too large for one builder. F532.T89, F532.T90 and F532.T91 take them.
+- **Reopens**: a file of the record's found in a shared library of the guards at a look, but for those the three tasks name.
+
 ## 2026-12-29: The spare dev-dependencies on the research record's crates deleted (F532.T82)
 
 - **Weighed**: a further attempt after F532.T09, F532.T11, F532.T14, F532.T16, F532.T18, F532.T19, F532.T22, F532.T25, F532.T26, F532.T64, F532.T66, F532.T68, F532.T75 and F532.T79, not enough because each moved other code and some left the line that had matched it. The cause is the one F532.T24 names: the tools were written for one project.

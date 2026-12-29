@@ -12,7 +12,7 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_records::consulted;
+use l7r_maps_record::consulted;
 use l7r_text::pyjson::{dumps, py_str, truthy, value_repr};
 use serde_json::{json, Map, Value};
 
@@ -274,7 +274,7 @@ fn ids_of(d: &Path) -> Result<Map<String, Value>> {
             "TypeError",
             format!(
                 "argument of type '{}' is not a container or iterable",
-                l7r_os::blocked::type_name(&other)
+                l7r_maps_record::blocked::type_name(&other)
             ),
         )),
     }
@@ -314,7 +314,7 @@ pub fn read_verdicts(d: &Path) -> Result<Verdicts> {
                     "TypeError",
                     format!(
                         "cannot use '{t}' as a dict key (unhashable type: '{t}')",
-                        t = l7r_os::blocked::type_name(&pid)
+                        t = l7r_maps_record::blocked::type_name(&pid)
                     ),
                 ));
             }
@@ -364,7 +364,7 @@ fn reasons_ok(reasons: Option<&Value>) -> Result<bool> {
             "TypeError",
             format!(
                 "'{}' object is not iterable",
-                l7r_os::blocked::type_name(other)
+                l7r_maps_record::blocked::type_name(other)
             ),
         )),
     }
@@ -452,7 +452,7 @@ pub fn score(d: &Path, answers: &Value) -> Result<Value> {
             "AttributeError",
             format!(
                 "'{}' object has no attribute 'items'",
-                l7r_os::blocked::type_name(answers)
+                l7r_maps_record::blocked::type_name(answers)
             ),
         )
     })?;

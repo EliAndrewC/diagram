@@ -1,8 +1,8 @@
 // The sources-consulted ledger: the normalized URL, the `.tooling/` directory that holds the ledger and the page cache, the
 // feature, clone and session a line is written under, the polled lock, and the ledger's lines read, appended and shown. It
-// stands in the guard's shared code because the blocked-fetch guard writes its attempts in its own process
-// ([`crate::attempts`]), under this ledger's lock, and the guard cannot build on the gate's crates. The gate's `l7r-gate record
-// sources` and `source-pages` call the same functions.
+// stands apart from the research crates because the blocked-fetch guard writes its attempts in its own process
+// ([`crate::attempts`]), under this ledger's lock, and is built on none of them. The gate's `l7r-gate record sources` and
+// `source-pages` call the same functions.
 
 use std::fs::File;
 use std::io::Write as _;
@@ -12,7 +12,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use l7r_os::blocked::{blocked, domains, refusal, type_name, Fault};
+use crate::blocked::{blocked, domains, refusal, type_name, Fault};
 use l7r_text::py_text::{strip, SPACE_CLASS};
 use l7r_text::pyjson::{dumps, loads, py_str, truthy};
 
