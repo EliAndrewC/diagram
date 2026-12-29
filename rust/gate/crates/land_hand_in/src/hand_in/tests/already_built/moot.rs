@@ -180,14 +180,17 @@ fn a_refused_tick_leaves_the_moot_and_says_the_tick_owed() {
     assert!(!held(&root));
 }
 
-// A tick refused on a task that is not the feature's last box (here a `research: physical` task with a research box open): the
-// moot stands, the refusal names it a moot repair's task, and the tick is owed.
+// A tick refused on a task that is not the feature's last box (here a `research: physical` task with a research box open, for
+// which its project's listed program refuses it): the moot stands, the refusal names it a moot repair's task, and the tick is owed.
 #[test]
 fn a_refused_tick_of_a_box_not_the_last_names_it_a_moot_repair_s_task() {
     let (_dir, root, tree) = repair_world("moot-boxes");
     let own = root.join(HOME).join("tasks/F9001.T01.md");
     l7r_records::features::task_view::set_field(&own, "research", "physical").unwrap();
     l7r_gate_core::ci::fixtures::task_text(&root, HOME, "T01", "      - [ ] a source read\n");
+    let open = "T01 has a box unticked";
+    let boxes = serde_json::json!({"open": open, "held": "", "lines": ["      - [x] a source read"], "answered": false});
+    l7r_gate_task_base::testkit::listed(&root, "boxes", &format!("echo '{boxes}'"));
     commit(&root, "T01 a physical task", &[]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let was = tip(&root);

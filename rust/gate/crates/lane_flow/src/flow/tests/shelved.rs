@@ -231,6 +231,13 @@ fn a_hand_in_leaves_an_owed_claims_round_to_the_session() {
     put(&w.tree, "rust/phases/src/lib.rs", &code);
     git(&w.tree, &["add", "-A"]);
     git(&w.tree, &["commit", "-qm", "900: the reach"]);
+    // the project lists its implementation check, answering what the real one finds missing here
+    let owed = l7r_gate_claims::claims::impl_check::missing_each(&[&w.tree.join(OPEN)]).unwrap();
+    assert!(!owed[0].is_empty());
+    let owed = serde_json::json!(owed);
+    l7r_gate_task_base::testkit::listed(&w.tree, "close-owed", &format!("echo '{owed}'"));
+    git(&w.tree, &["add", "-A"]);
+    git(&w.tree, &["commit", "-qm", "900: the project's list"]);
     let tip = git(&w.tree, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &tip]);
     let said = w.hand_in();
