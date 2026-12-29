@@ -187,8 +187,9 @@ check "T220's form: python3 - rewriting a hook by a bound name" blocked "cd /x &
 p='scripts/hooks/a-hooks.sh'; s=open(p).read()
 open(p,'w').write(s)
 EOF"
-# a tree that is no builder's: a builder's own guard sources are asked their reason at its hand-in alone (S2220)
-HELD=/diagram/.worktrees/coordinator
+# a tree that is no builder's: a builder's own guard sources are asked their reason at its hand-in alone (S2220). The main checkout of
+# this repository, wherever it stands: a case that names a folder needs it on the disk, and a path written out had none in a copy (F532.T92)
+HELD=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 # Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
 check "S2220: a guard source in a builder's tree" ok      "cd /diagram/.worktrees/b6; sed -i 's/a/b/' rust/guard/src/lib.rs"
 check "S2541: a piece of the Makefile there"     ok      "cd /w/.worktrees/b6; sed -i 's/a/b/' scripts/make/a.mk"

@@ -53,7 +53,7 @@ unrenamed clone of that commit.
 | `check file-scale` | 6,683 and 6,683 | red under the old names too, for 18 files; one more is over 1,000 lines by the formatter, `rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs`, 1,004 |
 | `check tree-scans` | 16,485 and 16,485 | red under the old names too, the same findings line for line; F532.T73 mended them on develop |
 | `rust dead` | - | red under the old names too, one function: F532.T85 |
-| `rust lint` | - | no result: it was still waiting for compiler places when it was stopped, 90 minutes in. It is red under the old names too: two `needless_for_each` in `rust/guard/shared/project/src/lib.rs` |
+| `rust lint` | - | run to its end by F532.T92, 33 minutes: red, 1,015 findings in 85 crates, 49 of them functions over 100 lines, which a longer name can cause. The unrenamed copy was not linted beside it, so whose each is stands open: F532.T99 |
 | `rust cover` | - | red: 84 crates name lines that no test reaches. In three measured under the old names (`project`, `lane_facts`, `rust/maps/tasks`) they are the same lines, 15 files each; the other 81 are not compared. Whole-tree coverage last ran on develop's code on 2026-12-22. Two tests failed: one of `land_carry`, under the old names too (F532.T85), and a 60 s wait of `os`, which passed in the first round |
 
 The files are the same ones on both sides, name for name, not only as many.
@@ -64,11 +64,23 @@ run again alone:
 - The renaming's own, mended, green under both names: `gate.17` (it expected the packages in the order of the old names) and `gate.20` (it matched a program by `l7r-` alone). Before them `gate.14` and `one-build`.
 - Green alone, 107 of 107 under both names: `pair-hooks`, whose programs were still being built. Green alone in the copy: `entry-gate`, `guard-log`, `parts.3` (the trial's home lacked the user-level hook).
 - As many failing cases as under the old names: `cohort-gate`, `gate.1` (in a main checkout; a linked worktree gets the cheap build, and ten more fail), `gate.3`, `gate.6`, `gate.13`, `guard-file-hooks`, `set-down-hooks`.
-- `make-only-hooks`: 27 cases fail under the old names and 30 under the new, three of them S2091's; not traced.
-- Not settled, F532.T92: `karo-guard`, whose failing cases change with the machine's load (21, 11, then 4 beside 3 under the old names); `land-tooling`, cut at its 1,200 s on the copy and green under the old names;
-  `review-gate`, 30 cases on the copy, whose fixture found no rule for `map`, not yet compared.
+- `make-only-hooks` (F532.T92): 27 cases failed under both names since the copy stood in `/tmp`, where the guard takes a guard file for scratch: with `CLONE_MAIN=<the copy>` they pass.
+  Three more, S2091's, failed under the new names alone: they named `/karo/.worktrees/coordinator`, which no copy has. They read the main checkout of their own repository now, 174 of 174 under both names.
+- The four that F532.T74 left, run again on copies of 556e37b845 (2026-12-29, F532.T92), and what each red came from:
+  - `review-gate`: 51 of 136 cases on the renamed copy, 25 under the old names. The renaming's own are the 26 others: the suite writes the engine cache's read table, whose first line `# l7r pool read table 1`
+    was renamed in the suite and not in the engine's code. The 25 were develop's, since F532.T26: the suite's made-up tree listed no program that answers the port switch. Both mended, 136 of 136 under both names.
+  - `cohort-gate`, seen beside it: 9 of 19 under the old names, the same want of `.settings/project/`; mended, 19 of 19 under both.
+  - `karo-guard`: the trial's own `BUILD_SLOT_DIR` made the suite's made-up cargo wait for the machine's compiler places, past every short limit, so its failing cases changed with the load; and five to ten cases
+    want the gate's `log` program built. With neither fault: 242 of 242 under both names.
+  - `land-tooling`: it builds the gate inside the suite where the copy has none, and that took the 1,200 s. 67 of 67 on the renamed copy, in 1,591 s with that build; under the old names 67 of 67 too (F532.T74's log).
+- Red under the old names too, and not the renaming's: `gate.13` (S2822), `gate.3` (a home with no embedding model), and one case of `set-down-hooks`, on parked stages, on which another tree was at work that day.
 
-F532.T39's trial runs all three commands again. Give it a copy whose programs are built first and a home with the user-level hooks.
+F532.T39's trial runs all three commands again. Give it:
+
+- a copy whose programs are built first: run a suite that is red or cut for want of one once more;
+- a home of its own with the user-level hooks, and in it `.cache/karo-build-slots` as a link to the machine's `~/.cache/l7r-build-slots`, so that its builds take the machine's compiler places;
+- never `KARO_BUILD_SLOT_DIR`, which makes a suite's made-up cargo wait for those places too;
+- for a copy in `/tmp`, `CLONE_MAIN=<the copy>`.
 
 ## What keeps an old name, and why
 
@@ -80,6 +92,9 @@ F532.T39's trial runs all three commands again. Give it a copy whose programs ar
 - `l7r.diagram`, `l7r/diagram`, `skills/diagram`: old paths of the engine, looked up in commits made under them.
 - The map project's packages and programs: whatever its `Cargo.toml` files name, but for those at `rust/<folder>/<package>` that the launcher runs, the five of `rust/maps/`:
   it makes their names from the tooling's and the folder.
+- `l7r pool` (the first line of the engine cache's read table) and `DIAGRAM_SKIP_RENDER`: the map project's code writes and reads them, and the factory's `review-gate.sh` and its suite name them (F532.T92).
+  Every quoted string with an old name was compared between the renamed tree and the one before (2026-12-29, records and saved measurements apart): 11 stay in one file
+  and change in another, and only these two are read across. The nine others are a side's own paths, names and test data.
 - The name of any file that stays, wherever it is written: `CLAUDE.diagram.md` is so called in the list of sizes too.
 - A bare `L7R`: the game's name.
 
@@ -98,7 +113,6 @@ In the tree, after the program:
 - Two places know a crate of this repository by the prefix `l7r_`, and after the renaming know the tooling's alone: `same_kind` of `rust/gate/crates/land_carry/src/carry/deleted.rs`
   (a merge that moved a path into one of the map project's crates is left to a person) and `rust/guard/shared/queue/src/builder_queue/policy/held.rs` (a crate of its own is known by its
   folder and whole name, not by the short one). Neither passes anything wrong, so the map project's copy may keep both.
-- Three cases of `tests/hooks/test-make-only-hooks.sh` read `/karo/.worktrees/coordinator`: they are red till the checkout stands at `/karo`.
 
 Outside the tree, in the pause:
 

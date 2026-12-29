@@ -72,6 +72,9 @@ chmod +x "$CARGO_TARGET_DIR/tool/l7r-guard"
 EOF
 chmod +x "$W/cargo"
 
+# a named slot directory makes the fake cargo too queue for the machine's compiler tokens, minutes under load: past every short limit
+# below, so that other cases failed at each run of a trial that exported it (F532.T92). The cases of the queue name one of their own
+unset L7R_BUILD_SLOT_DIR
 export L7R_GUARD_TARGET="$W/target" L7R_GUARD_CARGO="$W/cargo" CALLS="$W/cargo.calls" GUARD_LOG_DIR="$W/log"
 # the container setup's stamp (467 T27) read from the scratch tree, never this machine's ~/.cache
 export SETUP_STAMP_DIR="$W/setup"

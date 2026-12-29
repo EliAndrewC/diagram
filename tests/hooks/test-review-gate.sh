@@ -10,6 +10,7 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GATE="$HERE/../../scripts/gates/review-gate.sh"
+source "$HERE/makefile.sh"  # project_copy
 PASS=0; FAIL=0
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -52,6 +53,7 @@ mkrepo() {
   [ "${2:-}" = withmap ] && { echo '{}' > "$POOL/m.spec.json"; echo '{"v":1,"ink_classes":{"farmhouse":1}}' > "$POOL/m.json"; echo "notes" > "$POOL/m.notes.md"; }
   # GUARD_EDIT_OK: feature 444 FR-023 - the cases below are the integrated port's; case_4 throws the switch to rust-only
   mkdir -p .settings .tooling/logs; mkdir -p .settings && printf '[port]\nstate = "integrated"\n' > .settings/switches.toml
+  project_copy "$HERE/../.." .  # the port is answered by a program that the project lists: without it every case read as integrated
   treed "$1"; mkdir -p "$POOL" specs/open/features/900-x .tooling/logs  # (git carries no empty directory into the tree)
   # GUARD_EDIT_OK: feature 449 T230 - the map drawn as the base holds it, so a case that owes nothing reads a current drawing
   [ "${2:-}" = withmap ] && drawn '{"v":1,"ink_classes":{"farmhouse":1}}'

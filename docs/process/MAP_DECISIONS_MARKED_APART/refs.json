@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind -->"
     },
     {
+      "file": ".settings/split/CLAUDE.md",
+      "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.names_renamed_by_program -->"
+    },
+    {
       "file": "docs/instructions/CLAUDE.md",
       "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind -->"
     },
@@ -252,6 +256,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/project"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/project/bundles.toml"
     },
     {
@@ -297,6 +305,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "rust/maps/tasks"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "tests/hooks/makefile.sh"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -412,11 +424,19 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T92"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T95"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T98"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T99"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
@@ -796,6 +816,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": ".settings/project"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": ".settings/project/bundles.toml"
     },
     {
@@ -825,6 +849,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": ".settings/split/by-hand.json"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": ".settings/split/renaming.json"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -1237,6 +1265,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T91"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T92"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -1735,6 +1767,10 @@
     {
       "file": ".settings/split/CLAUDE.md",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": ".settings/split/CLAUDE.md",
+      "rule": "MAP_DECISIONS_MARKED_APART.names_renamed_by_program"
     },
     {
       "file": "docs/instructions/CLAUDE.md",

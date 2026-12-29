@@ -21,10 +21,12 @@ research tools too.
   names that a test makes up, that any program writes or that git reads. Such a name after a folder of the map project is a tie still.
   Under `own names` are `l7r` and `diagram`, the names of this repository: every crate bears the one, so they are no ties, and `TIES=names` tells
   them apart. Under `root` is the folder it stands in, `/diagram`: any path written out from there is a tie of the kind `paths`.
+<!-- PROCESS: MAP_DECISIONS_MARKED_APART.names_renamed_by_program -->
 - `renaming.json` - for `make split-rename`, the move's renaming: the new name (`to`), the names that stay everywhere (`kept names`), the files it leaves
   (`kept files`), the folders and ends of paths that hold records (`records`), and how the lines of a record begin that a program reads to
   find a file of today, which are renamed (`record fields`). No row is needed for the name of a file that stays, kept wherever it is written, nor for the
   project's own packages: they stay, but for those at `rust/<folder>/<package>` that the launcher runs by the tooling's name and that folder.
+  A text that the project's code writes and a file of the factory's reads, or the other way, does need one in `kept names`: it is renamed on one side alone else.
 - `branches.json` - the repository's branches, by which `TIES=one-project` tells one written out in the factory's code. One that ends in `/` begins many
   names. Under `in full` are those whose bare name says other things too, told only as `refs/heads/main` or `origin/main`.
 

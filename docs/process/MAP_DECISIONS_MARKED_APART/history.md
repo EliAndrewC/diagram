@@ -88,3 +88,17 @@
 - **Rejected**: the launcher reading each program's name from its `Cargo.toml`: it is asked at every call of a hook.
 - **Measurements**: `specs/*/features/532-factory-own-project/renaming.md`, "The checks on a renamed copy".
 - **Reopens**: a check that is red in a renamed tree and green in the tree it was made from, or one that reads another number of files there.
+
+## 2026-12-29: The reds of a renamed copy that F532.T74 left untraced (F532.T92)
+
+- **Weighed**: a further attempt after F532.T38 and F532.T74, not enough because T74 left four suites and `rust lint` without a cause. The cause is the one T74 names, a name judged by where it stands and
+  never by what reads it: here a text that the map project's code writes and the factory's reads.
+- **Taken**: `l7r pool` and `DIAGRAM_SKIP_RENDER` are `kept names`. Every quoted string with an old name was compared before and after; no other is read across.
+- **Taken**: `test-make-only-hooks.sh` takes the main checkout of its own repository, not a path written out.
+- **Taken**: found beside it, red under the old names too since F532.T26: the made-up trees of the review gate's and the cohort gate's suites lacked `.settings/project/`, so both gates read a question not answered as `integrated`.
+  They copy it now (`project_copy` of `tests/hooks/makefile.sh`).
+- **Taken**: how a copy is to be set up, in `renaming.md`: two of the four suites were red for the trial's own settings.
+- **Taken**: `rust lint` run to its end on the renamed copy. It is red, and it is not yet known which of its findings are the renaming's: F532.T99.
+- **Rejected**: the program told to find such texts by itself: `DIAGRAM_ALLOW_MAIN` stands on both sides too and is the factory's, so a person has to say.
+- **Measurements**: `specs/*/features/532-factory-own-project/renaming.md`, "The checks on a renamed copy".
+- **Reopens**: a suite red in a renamed copy set up as `renaming.md` says and green in the tree it was made from.
