@@ -117,6 +117,35 @@ fn a_writer_s_refusal_is_a_stop() {
     );
 }
 
+// Would catch a carried finding lost: its row put back in the landing's tree, no program having filed it.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging.
+#[test]
+fn a_carry_is_filed_and_one_no_program_filed_is_a_stop() {
+    let fx = fx("carry-filed-carried");
+    let spec = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
+    put(&fx.root, "specs/open/features/449-x/spec.md", spec);
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "a spec"]);
+    git(&fx.root, &["update-ref", STAGING, "HEAD"]);
+    let rows = |key: &str| {
+        put(
+            &fx.root,
+            CARRIED,
+            &format!("{{\"task\": \"T9\", \"keys\": [\"{key}\"]}}\n"),
+        );
+        assert_eq!(fx.land.file_records(&paths(), "m"), Ok(()));
+        fx.said().1
+    };
+    has(
+        &rows("silent"),
+        ": no program of the project's filed the carried findings)",
+    );
+    let warned = fx.said().1;
+    assert_eq!(rows("k"), warned);
+    let row = git(&fx.root, &["show", &format!("{STAGING}:{CARRIED}")]);
+    assert!(row.contains("[\"k\"]"), "{row}");
+}
+
 #[test]
 fn no_scratch_tree_is_a_stop() {
     let fx = staged("carry-filed-no-scratch");

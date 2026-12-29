@@ -22,14 +22,12 @@ fn commit<'a>(tree: &'a Path, tasks: &'a [String]) -> Commit<'a> {
     }
 }
 
-fn owed_of(n: usize) -> Vec<Owed> {
-    (0..n)
-        .map(|i| Owed {
-            key: format!("rust/phases/src/field/landuse.rs::f{i}#c"),
-            why: "code changed".to_owned(),
-            by: vec!["rust/phases/src/field/landuse.rs".to_owned()],
-        })
-        .collect()
+fn owed_of(n: usize) -> Result<Vec<Owed>, String> {
+    let owed = (0..n).map(|i| Owed {
+        key: format!("rust/phases/src/field/landuse.rs::f{i}#c"),
+        why: "code changed".to_owned(),
+    });
+    Ok(owed.collect())
 }
 
 // A commit's 2 owed claims are written as one owed line of the lane's log that asks the session to act (no `info`), naming the
@@ -66,7 +64,7 @@ fn nothing_owed_says_nothing_and_an_unwritable_line_is_said() {
     let dir = TempDir::new("hand-in-claims-none");
     let t = tasks();
     let c = commit(dir.path(), &t);
-    assert_eq!(notice(&c, Some(dir.path()), &[]), "");
+    assert_eq!(notice(&c, Some(dir.path()), &owed_of(0)), "");
     assert!(!lane_dir(dir.path()).join(LANE_LOG).exists());
     let said = notice(&c, None, &owed_of(5));
     assert!(said.contains("::f2#c and 2 more)"), "{said}");
@@ -74,11 +72,29 @@ fn nothing_owed_says_nothing_and_an_unwritable_line_is_said() {
     assert!(unwritten, "{said}");
 }
 
-// The commit's owed claims are read from its files against its base; a tree with no engine owes none, and a base git cannot read
-// gives no files.
+// What the commit owes is the project's to say, given the files it changed; none where the project lists none. An answer that does
+// not read, or none, is said and never taken for nothing owed.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
-fn a_commit_in_a_tree_with_no_engine_owes_nothing() {
+fn the_owed_claims_are_the_project_s_and_no_answer_is_said() {
+    use l7r_gate_core::ci::fixtures::put;
     let dir = TempDir::new("hand-in-claims-read");
     let t = tasks();
-    assert!(owed(&commit(dir.path(), &t)).is_empty());
+    let c = commit(dir.path(), &t);
+    assert_eq!(owed(&c), Ok(Vec::new()));
+    let line = format!("claims-owed = \"sh {}/owed.sh\"\n", dir.display());
+    put(&dir, ".settings/project/landing.toml", &line);
+    put(
+        &dir,
+        "owed.sh",
+        "echo '[{\"key\": \"k\", \"why\": \"new\"}]'\n",
+    );
+    let (key, why) = ("k".to_owned(), "new".to_owned());
+    assert_eq!(owed(&c), Ok(vec![Owed { key, why }]));
+    for (script, why) in [("echo no", "no answer that reads"), ("exit 1", "failed: ")] {
+        put(&dir, "owed.sh", script);
+        let said = notice(&c, None, &owed(&c));
+        let held = said.contains("could not be read") && said.contains(why);
+        assert!(held, "{said}");
+    }
 }

@@ -107,25 +107,14 @@ pub fn rows_and_index(
     ))
 }
 
-// The open findings a Rust stage's landing answers for, and the rest in the files it changes: `make land`'s question.
-//
-// `_root` and `_seam` are not read. They and the result type stand because the landing's call has that form
-// (`rust/gate/crates/land_run/src/inproc.rs`).
-//
-// # Errors
-//
-// None.
-pub fn scope_split(
-    _root: &Path,
-    report: &str,
-    changed: &[String],
-    _seam: &[String],
-) -> Result<(Vec<String>, Vec<String>), crate::record::repo::Fail> {
-    Ok(seam::split(report, changed))
+// Those of `report`'s open findings that stand in a Rust file of `changed`, which a Rust stage's landing answers for.
+#[must_use]
+pub fn open_in(report: &str, changed: &[String]) -> Vec<String> {
+    seam::split(report, changed).0
 }
 
 // `keys` filed as a carry into feature directory `d` - a new open box where `task` is "", its row in the carry record: the
-// landing's replay of a carry onto `staging` (`rust/gate/crates/land_run/src/carry_filed.rs`).
+// landing's replay of a carry onto `staging` (`rust/maps/landing/src/claims.rs`).
 //
 // # Errors
 //

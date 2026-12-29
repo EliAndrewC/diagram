@@ -68,6 +68,15 @@
 - **Rejected**: the calls into `claims` in the same change: too large for one builder. F532.T79 takes them.
 - **Reopens**: a landing stopped by one of the three programs, 1 at a look.
 
+## The landing and the hand-in ask the project for its claims (2026-12-29, F532.T79)
+
+- **Weighed**: a further attempt after F532.T26, not enough because it left the claims for want of room, and after the tasks it names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: seven more lines of `.settings/project/landing.toml`, answered by `rust/maps/landing/src/claims.rs`; a filed closing asks `close-owed` of `tasks.toml`, which stood.
+- **Taken**: a program that cannot start stops a landing, and at a hand-in is said and passed by, so that its own mend can be handed in. An answer of `claims` that is no pass is shown, for a program that failed looks the same.
+- **Taken**: the memo of a clean commit's claims (S1847) goes: each closing judged is a program of its own, 0.3 to 0.5 s more for a commit that differs under `specs/` alone.
+- **Rejected**: a line for each command of `l7r-gate claims`: `claims` takes its words.
+- **Reopens**: a landing or a hand-in that says one of the seven failed, 1 at a look.
+
 ## The round arbiter asks the project for what the maps add (2026-12-28, F532.T25)
 
 - **Weighed**: a further attempt after F532.T09, F532.T10, F532.T11, F532.T14, F532.T18, F532.T19, F532.T22, F532.T24 and F532.T68, not enough because other: they moved map code, names and general helpers, and the arbiter called code that is

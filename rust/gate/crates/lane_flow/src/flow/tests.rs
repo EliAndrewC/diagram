@@ -180,6 +180,19 @@ fn close_owed(dir: &Path) -> Result<Vec<String>, String> {
     l7r_gate_cohort::close_check::owed(dir, l7r_gate_claims::claims::impl_check::missing_each)
 }
 
+// The project's program `name` of its list `kind`, on `staging` and in `w`'s tree: a shell script beside the clone.
+fn listed(w: &World, (kind, name): (&str, &str), script: &str) {
+    let at = w.root.parent().unwrap().join(format!("{name}.sh"));
+    std::fs::write(&at, script).unwrap();
+    let line = format!("{name} = \"sh {}\"\n", at.display());
+    let list = format!(".settings/project/{kind}.toml");
+    put(&w.tree, &list, &line);
+    git(&w.tree, &["add", "-A"]);
+    git(&w.tree, &["commit", "-qm", "the project's list"]);
+    let tip = git(&w.tree, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &tip]);
+}
+
 impl World {
     pub fn new(tag: &str) -> Self {
         l7r_records::features::ask_close_check(close_owed);

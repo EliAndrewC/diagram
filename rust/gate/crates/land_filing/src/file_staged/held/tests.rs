@@ -255,3 +255,27 @@ fn a_batch_s_newly_closed_features_that_owe_are_named_with_the_commit_that_close
     assert_eq!(turned(dir.path(), &closing, &to, &[to.clone()]), Ok(vec![]));
     assert!(turned(dir.path(), "0123abc", &to, &chain).is_err());
 }
+
+// What the project asks of a closing is asked by its list, in the tree of the commit judged; one that cannot answer is an error. Would
+// catch a feature filed closed with its implementation check owed.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
+#[test]
+fn a_closing_owes_what_the_project_s_program_says() {
+    use super::super::turned;
+    let dir = repo("held-close-owed");
+    let spec = |status: &str| format!("# F\n\n**Status**: {status}\n");
+    let head = || git(&dir, &["rev-parse", "HEAD"]);
+    put(&dir, "specs/open/features/409-c/spec.md", &spec("Open"));
+    put(&dir, "specs/open/features/409-c/report.md", "# Report\n");
+    put(&dir, "owed.sh", "echo '[[\"its check is owed\"]]'\n");
+    let list = "close-owed = \"sh owed.sh\"\n";
+    commit(&dir, ".settings/project/tasks.toml", list);
+    let from = head();
+    commit(&dir, "specs/open/features/409-c/spec.md", &spec("Done"));
+    let to = head();
+    let found = turned(dir.path(), &from, &to, std::slice::from_ref(&to)).unwrap();
+    assert_eq!(found[0].reasons, ["its check is owed"]);
+    commit(&dir, "owed.sh", "exit 1\n");
+    let to = head();
+    assert!(turned(dir.path(), &from, &to, std::slice::from_ref(&to)).is_err());
+}

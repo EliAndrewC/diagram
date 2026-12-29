@@ -329,7 +329,7 @@ fn into_open(
 
 // `keys` filed into feature directory `d`: into its open `task`, or a new one's own file where `task` is "" - the task and the carry
 // record written; what was done. The landing replays a carry onto `staging` through it
-// (`rust/gate/crates/land_run/src/carry_filed.rs`).
+// (`rust/maps/landing/src/claims.rs`).
 //
 // # Errors
 //

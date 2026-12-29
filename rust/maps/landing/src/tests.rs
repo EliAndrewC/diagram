@@ -4,7 +4,7 @@ use l7r_gate_core::ci::fixtures::scratch;
 
 use super::*;
 
-fn ask(root: &Path, words: &[&str], mut input: &[u8]) -> Reply {
+pub fn ask(root: &Path, words: &[&str], mut input: &[u8]) -> Reply {
     let words: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
     run(root, &words, &mut input)
 }
@@ -32,19 +32,23 @@ fn the_engine_s_files_among_the_changed_are_named() {
     let said = ask(&root, &["landing", "engine-files"], changed.as_bytes());
     let engine = "pool/hamlets/a/a.json\nrust/phases/src/lib.rs";
     assert_eq!((said.code, said.stdout.as_str()), (0, engine));
-    let broken = ask(&root, &["landing", "engine-files"], b"\xff");
-    assert!(broken.code == 1 && broken.stderr.starts_with("its input cannot be read"));
+    for verb in ["engine-files", "claims-rekey"] {
+        let broken = ask(&root, &["landing", verb], b"\xff");
+        assert!(broken.code == 1 && broken.stderr.starts_with("its input cannot be read"));
+    }
 }
 
 #[test]
 fn the_cohort_and_the_budget_answer_and_no_other_word() {
     let root = scratch("landing-verbs");
     assert_eq!(ask(&root, &["landing", "cohort", "nope"], b"").code, 2);
+    let claims = ask(&root, &["landing", "claims", "nope"], b"");
+    assert_eq!(claims.code, 2);
     let view = ask(&root, &["landing", "work-budget-view"], b"");
     assert!(view.stdout.starts_with("work budget: no standing record"));
     for words in [&[][..], &["landing"], &["landing", "nope"], &["cohort"]] {
         let said = ask(&root, words, b"");
-        let usage = "usage: l7r-maps-landing landing cohort|engine-files|work-budget-view\n";
+        let usage = "usage: l7r-maps-landing landing cohort|engine-files|work-budget-view|claims|claims-carry|claims-in-flight|claims-owed|claims-rekey|open-claims|follow-ups\n";
         assert_eq!((said.code, said.stderr.as_str()), (2, usage));
     }
     assert_eq!(dispatch(&[]).unwrap().code, 2);

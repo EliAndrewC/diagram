@@ -1,5 +1,5 @@
 // A hand-in that owes a claims check says so on the lane's owed line at once. Where the work's commit bears on a claim the claims
-// gate would refuse as owed (`l7r_gate_claims::claims::owed_in`, the gate's own reading), the hand-in writes one `owed` line to the
+// gate would refuse as owed (the project's `claims-owed`, the gate's own reading), the hand-in writes one `owed` line to the
 // lane's log, which `make lane-wait` and the prompt hook show the session as soon as it is written, naming the change, its claims
 // and the round's commands.
 //
@@ -9,9 +9,8 @@
 
 use std::path::Path;
 
-use serde_json::json;
-
-use l7r_gate_claims::claims::Owed;
+use l7r_project::listed::LANDING;
+use serde_json::{json, Value};
 
 use crate::must;
 
@@ -23,6 +22,13 @@ const NAMED: usize = 3;
 const ROUND: &str =
     "make claims-triage; make claims-bundle OWED=1; make claims-triaged; make claims-checked";
 
+// A claim owed a check: the gate's key, and why.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct Owed {
+    key: String,
+    why: String,
+}
+
 // The hand-in's commit: its tree, its base and its sha; its feature and tasks.
 pub(super) struct Commit<'a> {
     pub tree: &'a Path,
@@ -33,20 +39,38 @@ pub(super) struct Commit<'a> {
 }
 
 // The claims the commit owes a check - by a unit file it changed or a question page it edited that a claim's check reads - read in its
-// tree before the keep releases it; none where it owes none or the reading fails (the gate's own refusal still stands behind it).
-pub(super) fn owed(c: &Commit<'_>) -> Vec<Owed> {
-    let files: Vec<String> = must(c.tree, &["diff", "--name-only", c.base, c.sha])
-        .unwrap_or_default()
-        .lines()
-        .map(str::to_owned)
-        .collect();
-    l7r_gate_claims::claims::owed_in(c.tree, &files).unwrap_or_default()
+// tree before the keep releases it; none where it owes none, or the project lists no claims.
+//
+// # Errors
+// The project's program gave no answer that reads. The hand-in goes on: the gate's own refusal still stands behind it.
+pub(super) fn owed(c: &Commit<'_>) -> Result<Vec<Owed>, String> {
+    let files = must(c.tree, &["diff", "--name-only", c.base, c.sha]).unwrap_or_default();
+    let said = l7r_os::listed::told(c.tree, (LANDING, "claims-owed"), &files)?;
+    let Some(said) = said else {
+        return Ok(Vec::new());
+    };
+    let rows: Vec<Value> = serde_json::from_str(&said)
+        .map_err(|e| format!("the project's `claims-owed` gave no answer that reads: {e}"))?;
+    let text = |row: &Value, of: &str| row[of].as_str().unwrap_or_default().to_owned();
+    let one = |row: &Value| Owed {
+        key: text(row, "key"),
+        why: text(row, "why"),
+    };
+    Ok(rows.iter().map(one).collect())
 }
 
 // The NOTICE for the `owed` claims of the commit, kept, its owed line written to the lane's log of `common`; "" where it owes none. A
-// line that cannot be written is said in the notice, which then asks the builder to name the claims in its report's FOR THE SESSION.
+// claims that could not be read are said, and a line that cannot be written is said in the notice, which then asks the builder to name the claims in its report's FOR THE SESSION.
 // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told
-pub(super) fn notice(c: &Commit<'_>, common: Option<&Path>, owed: &[Owed]) -> String {
+pub(super) fn notice(
+    c: &Commit<'_>,
+    common: Option<&Path>,
+    owed: &Result<Vec<Owed>, String>,
+) -> String {
+    let owed = match owed {
+        Ok(owed) => owed,
+        Err(why) => return format!("hand-in: NOTICE (the work is handed in): what it owes a check could not be read, so that is not known before the landing's gate: {why}\n"),
+    };
     if owed.is_empty() {
         return String::new();
     }

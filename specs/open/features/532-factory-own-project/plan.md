@@ -96,14 +96,4 @@ Python project proves it afterwards (D18).
 
 T29 is withdrawn (D11). T46 and T47, filed twice, were withdrawn too. T12 is at work; T18, T19, T20, T38 and T42 are the next that can start.
 
-<!-- plan-archive: T21 to T21 moved to plan-done.md, 2026-12-29 (feature 375 FR-044) -->
-
-### T71 repair r764 (check-4773: two tests of crates T71 did not change read a rule it moved to the project)
-
-**Small change.** T71 has the tick ask the project's list for the boxes under a task (`boxes`) and for what a closing feature owes (`close-owed`); a project that lists neither has nothing refused. Two tests make a project of their own that lists neither, and still expected the old answers: a tick refused for an open box (`land_hand_in`, `already_built/moot.rs`) and a claims round filed at a close (`lane_flow`, `flow/tests/shelved.rs`). T71's builder ran the tests of the crates it changed alone, so these ran first at the correctness tier. Each test's project now lists a program. The first answers a refusal; the second answers what the real check, `impl_check::missing_each`, finds missing in the test's own commit, so the words the filing reads stay the real ones. No code that runs is changed. The tier ran every crate built on the changed ones and these two alone were red, so no other test shares the cause.
-
-**Aims.** (1) No complaint: two red tests in check-4773. (2) It counts nothing; two test projects lacked a list. (3) The missing lists are the cause and are added; the rule itself stands, as `.settings/project/tasks.toml` lists both programs.
-
-### T71 Approach (checklist part A)
-
-The small change above. Found and left: for the minutes between the refresh of develop's gate and that of the kept `l7r-maps-tasks`, a verb the old build does not know reads as a refusal. Filed as a task of this feature.
+<!-- plan-archive: T21 to T71 moved to plan-done.md, 2026-12-29 (feature 375 FR-044) -->

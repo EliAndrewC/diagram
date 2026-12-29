@@ -322,6 +322,7 @@ fn a_carry_that_names_no_feature_is_filed_into_this_one() {
 
 // A batch of three features whose first ask passes asks the claims once, and one whose asks are refused asks each feature. It would
 // catch the ask of every feature of a batch, which read every claim of the tree each time.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
 fn a_batch_s_carries_are_settled_by_the_first_ask_that_passes() {
     let fx = fx("cheap-carry-batch");
@@ -345,6 +346,11 @@ fn a_batch_s_carries_are_settled_by_the_first_ask_that_passes() {
     assert_eq!(
         asked(2),
         ["449", "450", "451"].map(|n| format!("claims carry --feature {n}"))
+    );
+    // an answer that is no pass is shown, since a program that failed looks the same
+    has(
+        &fx.said().1,
+        "land: claims carry --feature 451, exit 2: claims-carry: said",
     );
 }
 
@@ -402,6 +408,19 @@ fn a_phase_task_lands_only_with_its_checklist_ticked() {
     );
 }
 
+// A claims program that cannot start stops a landing, and at a hand-in is said and passed by: the mend of that program is handed in too.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn a_claims_program_that_cannot_start_stops_a_landing_and_no_hand_in() {
+    let fx = fx("cheap-claims-gone");
+    *fx.answers.claims_gone.borrow_mut() = true;
+    let why = "it could not be started";
+    assert_eq!(fx.land.claims(&["known"]), Err(why.to_owned()));
+    *fx.land.hand_in.borrow_mut() = Some("HEAD".to_owned());
+    assert_eq!(fx.land.claims(&["known"]), Ok((1, why.to_owned())));
+    has(&fx.said().1, why);
+}
+
 #[test]
 fn a_rust_stage_lands_with_no_open_claim_in_its_own_code() {
     // Asserts RESEARCH_CLAIMS_CHECKED.phase_task_clean.
@@ -428,10 +447,8 @@ fn a_rust_stage_lands_with_no_open_claim_in_its_own_code() {
     assert!(why.starts_with("T1 is a Rust stage's landing with 6 open claim finding(s)"));
     assert!(why.ends_with(" and 1 more"));
     let asked = fx.answers.asked.borrow();
-    let split_no_seam = asked
-        .iter()
-        .any(|a| a.starts_with("split") && a.ends_with(" 0"));
-    assert!(split_no_seam, "{asked:?}");
+    let of = "open {\"base\":\"\",\"changed\":[\"";
+    assert!(asked.iter().any(|a| a.starts_with(of)), "{asked:?}");
 }
 
 #[test]
@@ -731,7 +748,7 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     assert!(show("specs/open/features/405-engine/claims-carried.jsonl")
         .contains("\"keys\": [\"a.rs::b#c\"]"));
     let own = show("specs/open/features/405-engine/tasks/F405.T08.md");
-    assert!(own.contains("title: Carried by the claims gate"), "{own}");
+    assert!(own.contains("title: Carried by the stand-in"), "{own}");
     // the drift's row stands in its own task's file
     assert!(show("specs/open/features/449-x/tasks/F449.T1.md").contains("k#c"));
     let said = fx.said().0;

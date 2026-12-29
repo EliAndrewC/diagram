@@ -10,7 +10,6 @@ testkit = ["dep:l7r_git_seam"]
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_claims = { path = "../claims" }
 l7r_gate_cohort = { path = "../cohort" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_land_base = { path = "../land_base" }

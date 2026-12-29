@@ -4,8 +4,8 @@
 // refuses the whole batch with nothing to eject. A closing no filing brought (a hand-in's, by a status line) is asked by the promotion
 // ([`turned`]).
 //
-// The judgment is the push's own: `cohort`'s [`closing_owed`], the state and reasons `close-check --push` asks, with the claims crate's
-// implementation check. It is asked only of a touched directory that reads closed in the filing's scratch copy. One that reads closed
+// The judgment is the push's own: `cohort`'s [`closing_owed`], the state and reasons `close-check --push` asks, with what the
+// project asks of a closing (`close-owed` of its tasks' list; here the implementation check). It is asked only of a touched directory that reads closed in the filing's scratch copy. One that reads closed
 // only by its box for the GM's review reads so only where its close check passes, so it owes nothing. The judgment is made in a detached
 // worktree of the commit `staging` would move to, since the implementation check reads the code's claims and the feature's commits, which
 // the scratch copy of the spec directories does not hold. Adding a worktree of the whole repository takes seconds (3.4 s measured), and
@@ -51,7 +51,7 @@ fn owing(tree: &Path, to: &str, closed: &[String]) -> Result<Vec<(String, Vec<St
     let found = closing_owed(
         at,
         &closed.iter().map(|d| at.join(d)).collect::<Vec<PathBuf>>(),
-        l7r_gate_claims::claims::impl_check::missing_each_committed,
+        l7r_gate_task_base::project::close_owed,
     );
     Ok(found?
         .into_iter()

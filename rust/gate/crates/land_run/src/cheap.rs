@@ -71,15 +71,35 @@ pub(super) const AFTER_GATE: [&str; 2] = ["gate-stamp selftest", "gate-stamp"];
 pub(super) const OWN_FORM: [&str; 1] = ["ledger-owed"];
 
 impl Land {
-    // `l7r-gate claims --root <root> --delta-base=<base> <args>`, in process: the hand-in's base, or an empty one. This process
-    // is never handed the `L7R_DELTA_BASE` the gates are, so the base is always given: an export of that variable then never
+    // `l7r-gate claims --root <root> --delta-base=<base> <args>`, asked of the project's list: the hand-in's base, or an empty one. This
+    // process is never handed the `L7R_DELTA_BASE` the gates are, so the base is always given: an export of that variable then never
     // narrows a landing.
-    pub fn claims(&self, args: &[&str]) -> (i32, String) {
+    pub fn claims(&self, args: &[&str]) -> Result<(i32, String), String> {
         let root = self.root.to_string_lossy().into_owned();
         let base = self.hand_in.borrow().clone().unwrap_or_default();
         let mut all = vec!["--root".to_owned(), root, format!("--delta-base={base}")];
         all.extend(args.iter().map(|a| (*a).to_owned()));
-        said(self.inproc.claims(&all))
+        match self.inproc.claims(&all, &self.root) {
+            Ok(reply) => {
+                let (code, out) = said(reply);
+                // a program that ran and failed exits like one that refuses, so every such answer is shown
+                // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+                if code != 0 {
+                    self.warn(&format!(
+                        "land: claims {}, exit {code}: {}",
+                        args.join(" "),
+                        out.trim()
+                    ));
+                }
+                Ok((code, out))
+            }
+            // a hand-in goes on, so that the mend of a program that cannot start has a way in; the gate still judges the work
+            Err(why) if self.hand_in.borrow().is_some() => {
+                self.warn(&format!("land: {why}"));
+                Ok((1, why))
+            }
+            Err(why) => Err(why),
+        }
     }
 
     // `l7r-gate reviews ledger-owed <args>`, in process, run from the root as the command is.
@@ -135,7 +155,7 @@ impl Land {
     pub(super) fn file_carries(&self, d: &Path) -> Result<bool, String> {
         let name = name_of(d);
         let num = name.split('-').next().unwrap_or_default();
-        let (rc, out) = self.claims(&["carry", "--feature", num]);
+        let (rc, out) = self.claims(&["carry", "--feature", num])?;
         if rc == 0 && out.contains("filed into") {
             self.say(&format!("land: {}", strip(&out)));
             // a delta that holds no engine code has its findings filed into the claims feature, which the reply names
@@ -167,7 +187,7 @@ impl Land {
     // `staging`. The claims gate admits a known drift once `make claims-known` has recorded it, so the landing runs that itself.
     // PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded
     pub(super) fn file_known(&self) -> Result<(), String> {
-        let (rc, out) = self.claims(&["known"]);
+        let (rc, out) = self.claims(&["known"])?;
         // ...not its "no known drift is unrecorded"
         if rc == 0 && out.contains("claims-known: recorded") {
             self.say(&format!("land: {}", strip(&out)));
@@ -593,9 +613,10 @@ impl Land {
         if changed.is_empty() {
             return Ok(String::new());
         }
-        // no seam: a Rust stage reads no Python unit at run time
-        let out = self.claims(&["report"]).1;
-        let (own, _left) = self.inproc.scope_split(&self.root, &out, &changed, &[])?;
+        let base = self.hand_in.borrow().clone().unwrap_or_default();
+        let of = serde_json::json!({"base": base, "changed": changed}).to_string();
+        let said = self.inproc.told(&self.root, "open-claims", &of)?;
+        let own: Vec<&str> = said.lines().collect();
         if own.is_empty() {
             return Ok(String::new());
         }

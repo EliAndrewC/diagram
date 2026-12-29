@@ -29,6 +29,8 @@ fn claims(root: &std::path::Path, args: &[&str]) -> String {
 #[test]
 fn a_hand_in_owing_a_claims_check_says_so_at_once_and_is_held_before_the_gate_until_the_round() {
     let w = World::new("flow-claims-owed");
+    let row = format!("echo '[{{\"key\": \"{KEY}\", \"why\": \"new\"}}]'\n");
+    super::listed(&w, ("landing", "claims-owed"), &row);
     put(&w.tree, LIB, CODE);
     let said = w.hand_in();
     handed(&said);

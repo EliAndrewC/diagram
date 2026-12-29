@@ -109,3 +109,13 @@ T44 tries the new container as soon as Host has made it, with a task of `karo`'s
 the old container, so the session and Host pick the time; the trees are on the laptop and outlive it. That stop is the remake's, not the pause of FR-015.
 The sample is added later by D16's link; its mount comes with the next remake after that, which the session looks at then (SC-015).
 
+<!-- plan-archive: archived 2026-12-29 -->
+### T71 repair r764 (check-4773: two tests of crates T71 did not change read a rule it moved to the project)
+
+**Small change.** T71 has the tick ask the project's list for the boxes under a task (`boxes`) and for what a closing feature owes (`close-owed`); a project that lists neither has nothing refused. Two tests make a project of their own that lists neither, and still expected the old answers: a tick refused for an open box (`land_hand_in`, `already_built/moot.rs`) and a claims round filed at a close (`lane_flow`, `flow/tests/shelved.rs`). T71's builder ran the tests of the crates it changed alone, so these ran first at the correctness tier. Each test's project now lists a program. The first answers a refusal; the second answers what the real check, `impl_check::missing_each`, finds missing in the test's own commit, so the words the filing reads stay the real ones. No code that runs is changed. The tier ran every crate built on the changed ones and these two alone were red, so no other test shares the cause.
+
+**Aims.** (1) No complaint: two red tests in check-4773. (2) It counts nothing; two test projects lacked a list. (3) The missing lists are the cause and are added; the rule itself stands, as `.settings/project/tasks.toml` lists both programs.
+
+### T71 Approach (checklist part A)
+
+The small change above. Found and left: for the minutes between the refresh of develop's gate and that of the kept `l7r-maps-tasks`, a verb the old build does not know reads as a refusal. Filed as a task of this feature.

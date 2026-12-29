@@ -294,8 +294,10 @@ fn moved(root: &Path, path: &str) {
 #[test]
 fn a_failed_rekey_is_said_after_a_carry_that_asks_none() {
     let (_dir, root, t01, _t02) = two("staged-rekey");
-    let index = "docs/generated/claims-index.json";
-    super::commit(&root, "an index no tool reads", &[(index, "no object\n")]);
+    let list = ".settings/project/landing.toml";
+    let line = "claims-rekey = \"sh rekey.sh\"\n";
+    let files = [(list, line), ("rekey.sh", "exit 1\n")];
+    super::commit(&root, "a rekey that fails", &files);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     git(&t01, &["checkout", "-q", "--detach", STAGING]);
     put(&t01, "rust/hamlet/src/a.rs", "fn a() {}\n");
@@ -487,4 +489,26 @@ fn a_swap_git_refuses_on_a_held_lock_leaves_the_work_for_the_next_run_to_land() 
     assert_eq!(done(&root), (was, "rust/a.rs".to_owned()));
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
     assert!(!holds(&root, SCRATCH));
+}
+
+// A decision left to look up whose task the project's program cannot file is said, and the hand-in goes on, so that a mend of that
+// program can be handed in; what one files is said as it said it. Would catch a hand-in stopped by it, or the failure dropped.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn a_hand_in_goes_on_where_no_follow_up_can_be_filed() {
+    for (script, said) in [
+        ("exit 1\n", "the UNRESEARCHED decisions have no task yet"),
+        ("echo S1 filed\n", "hand-in: S1 filed\n"),
+    ] {
+        let (_dir, root, t01, _t02) = two("staged-follow-ups");
+        let line = "follow-ups = \"sh follow.sh\"\n";
+        let list = ".settings/project/landing.toml";
+        super::commit(&root, "a list", &[(list, line), ("follow.sh", script)]);
+        git(&root, &["update-ref", STAGING, "HEAD"]);
+        git(&t01, &["checkout", "-q", "--detach", STAGING]);
+        put(&t01, "rust/a.rs", "// UNRESEARCHED\nfn a() {}\n");
+        let got = handed(&t01, &clear);
+        landed(&got);
+        has(&got.stdout, said);
+    }
 }

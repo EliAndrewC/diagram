@@ -2,7 +2,7 @@
 // tracked file onto main. The first pass and the claims wait run `claims carry` and `claims known` in the landing's tree, which
 // write their rows there (`claims-carried.jsonl` with a new open task's own file, a drift's with its task). Each row
 // HEAD lacks is then read off, those files are put back as HEAD holds them, and the rows are written again by the same writers
-// (`claims::carry_keys`, `rulings::append`) in a scratch tree at `staging`'s tip, so a new task takes the next id of
+// (the project's `claims-carry`, `rulings::append`) in a scratch tree at `staging`'s tip, so a new task takes the next id of
 // `staging`'s tasks and not of the landing's. That commit goes onto `staging` by the filing's own steps
 // (`file_staged::file_rows`) and reaches main with the next batch.
 //
@@ -23,7 +23,7 @@ use super::Land;
 // The ref the rows are filed onto.
 const STAGING: &str = "refs/heads/staging";
 // The carry record's name (`claims`' `carry::RECORD`).
-const CARRIED: &str = "claims-carried.jsonl";
+pub(super) const CARRIED: &str = "claims-carried.jsonl";
 
 impl Land {
     // The rows the carry or the known drifts wrote into `paths` (relative to the root), filed onto `staging` under `message` and the
@@ -74,6 +74,19 @@ impl Land {
         match stop {
             None => self.say(&format!("land: {message} - its rows in {named} filed onto staging by the filing's own route, not main (486 T25, plan D7)")),
             Some(why) => self.warn(&format!("land: {message} - its rows in {named} could not be filed onto staging ({why}) - put back, not main; the claims gate refuses them unfiled (486 T25, plan D7)")),
+        }
+        Ok(())
+    }
+
+    // The findings `keys` filed as a new task of the feature at `d` by the project's program, which says what it filed: a silent one, or
+    // none listed, filed nothing.
+    fn carried(&self, d: &Path, keys: &[String], ruling: &str) -> Result<(), String> {
+        let of = serde_json::json!({"dir": d, "keys": keys, "ruling": ruling});
+        let said = self
+            .inproc
+            .told(&self.root, "claims-carry", &of.to_string())?;
+        if said.is_empty() {
+            return Err("no program of the project's filed the carried findings".to_owned());
         }
         Ok(())
     }
@@ -153,7 +166,7 @@ impl Land {
                 if keys.is_empty() {
                     continue; // a row carrying no key files nothing
                 }
-                l7r_gate_claims::claims::carry_keys(&d, "", &keys, ruling).map(drop)
+                self.carried(&d, &keys, ruling)
             } else {
                 rulings::append(&d, row, &l7r_text::pyjson::dumps(row, None, false)).map(drop)
             };

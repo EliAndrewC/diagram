@@ -430,11 +430,11 @@ fn a_hand_in_that_changes_the_lists_writer_has_its_own_tree_write_them_once() {
 #[test]
 fn a_hand_in_whose_rekey_fails_goes_on_and_says_it() {
     let w = World::new("flow-hand-in-rekey");
-    put(&w.root, "docs/generated/claims-index.json", "no object\n");
-    git(&w.root, &["add", "-A"]);
-    git(&w.root, &["commit", "-qm", "an index no tool reads"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    super::listed(
+        &w,
+        ("landing", "claims-rekey"),
+        "echo JSONDecodeError >&2; exit 1\n",
+    );
     put(&w.tree, "rust/hamlet/src/a.rs", "fn a() {}\n");
     let said = w.hand_in();
     handed(&said);

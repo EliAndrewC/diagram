@@ -276,19 +276,15 @@ fn the_inline_audit_runs_from_the_command_line() {
     assert!(!got.stdout.contains("x.py"));
 }
 
-// What a landing asks of the claims tools in process: the split of the findings it answers for from the rest, and the live flight marks.
+// What a landing asks of the claims: the open findings it answers for, and the live flight marks.
 #[test]
-fn the_land_asks_in_process() {
+fn a_landing_is_told_its_open_findings_and_the_checks_in_flight() {
     let root = fixture("claims-in-process");
     assert_eq!(
-        super::scope_split(
-            &root,
+        super::open_in(
             "  DRIFTED        rust/phases/src/lib.rs::GAP#x - y\n",
-            &["rust/phases/src/lib.rs".to_owned()],
-            &[]
-        )
-        .unwrap()
-        .0,
+            &["rust/phases/src/lib.rs".to_owned()]
+        ),
         vec!["DRIFTED        rust/phases/src/lib.rs::GAP#x - y"]
     );
     assert_eq!(super::flight_live(&root), Ok(Vec::new()));

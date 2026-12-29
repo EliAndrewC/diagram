@@ -208,6 +208,7 @@
     "rust/maps/checks/src/research_boxes.rs",
     "rust/maps/checks/src/switches.rs",
     "rust/maps/checks/src/switches/tests.rs",
+    "rust/maps/landing/src/claims/tests.rs",
     "rust/maps/tasks/src/boxes.rs",
     "rust/maps/tasks/src/boxes/tests.rs",
     "rust/maps/tasks/src/briefed.rs",
@@ -607,6 +608,10 @@
     {
       "file": "rust/maps/checks/src/switches/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
+    },
+    {
+      "file": "rust/maps/landing/src/claims/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.follow_up_filed"
     },
     {
       "file": "rust/maps/tasks/src/boxes.rs",

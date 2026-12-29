@@ -1,5 +1,5 @@
-// What the landing asks of other crates in its own process: the review ledger's owed rows, the active task's hold, and the
-// claims' commands, scope split and checks in flight. They stand behind one trait so that the landing's tests can hand in answers
+// What the landing asks of other crates in its own process: the review ledger's owed rows and the active task's hold;
+// and of the project by its list, `.settings/project/landing.toml`: its claims, its engine's files. They stand behind one trait so that the landing's tests can hand in answers
 // a scratch tree cannot give, such as a claims round or a ledger pass. Each real answer is the function the command runs, so the
 // reply and the usage line are the command's.
 
@@ -11,8 +11,8 @@ use crate::Reply;
 
 // The landing's in-process questions.
 pub(super) trait Inproc {
-    // `l7r-gate claims <args>`.
-    fn claims(&self, args: &[String]) -> Reply;
+    // `l7r-gate claims <args>`, answered by the project's `claims` at `root`; nothing where it lists none.
+    fn claims(&self, args: &[String], root: &Path) -> Result<Reply, String>;
     // `l7r-gate reviews ledger-owed <args>`, run from `root`.
     fn ledger(&self, args: &[String], root: &Path) -> Reply;
     // PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
@@ -20,16 +20,6 @@ pub(super) trait Inproc {
     fn holding(&self, dir: &str, ticks: &str, root: &Path) -> Reply;
     // What the program `name` that the project lists for a landing prints, given `input`; "" where it lists none.
     fn told(&self, root: &Path, name: &str, input: &str) -> Result<String, String>;
-    // The claims bundles in flight.
-    fn in_flight(&self, root: &Path) -> Result<Vec<String>, String>;
-    // The open findings a Rust stage's landing answers for, and the rest.
-    fn scope_split(
-        &self,
-        root: &Path,
-        report: &str,
-        changed: &[String],
-        seam: &[String],
-    ) -> Result<(Vec<String>, Vec<String>), String>;
 }
 
 // The functions the commands themselves run; `home` is the landing's `HOME`, whose transcripts the ledger prices its passes from.
@@ -39,8 +29,14 @@ pub(super) struct Real {
 }
 
 impl Inproc for Real {
-    fn claims(&self, args: &[String]) -> Reply {
-        l7r_gate_claims::claims::cli(args)
+    // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+    fn claims(&self, args: &[String], root: &Path) -> Result<Reply, String> {
+        let said = l7r_os::listed::named(root, (LANDING, "claims"), args)?.unwrap_or_default();
+        Ok(Reply {
+            stdout: said.out,
+            stderr: said.err,
+            code: said.code,
+        })
     }
 
     fn ledger(&self, args: &[String], root: &Path) -> Reply {
@@ -57,20 +53,6 @@ impl Inproc for Real {
         let said = l7r_os::listed::told(root, (LANDING, name), input)?;
         Ok(said.unwrap_or_default())
     }
-
-    fn in_flight(&self, root: &Path) -> Result<Vec<String>, String> {
-        l7r_gate_claims::claims::flight_live(root)
-    }
-
-    fn scope_split(
-        &self,
-        root: &Path,
-        report: &str,
-        changed: &[String],
-        seam: &[String],
-    ) -> Result<(Vec<String>, Vec<String>), String> {
-        l7r_gate_claims::claims::scope_split(root, report, changed, seam)
-    }
 }
 
 #[cfg(test)]
@@ -79,19 +61,14 @@ pub mod tests {
     use l7r_gate_core::ci::fixtures::put;
     use l7r_gate_land_base::testkit::held::bare as repo;
 
-    // Each real answer is its command's, on a scratch tree with no claims, no ledger row owed and no active task.
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
+    // Each real answer is its command's, on a scratch tree with no ledger row owed and no active task.
     #[test]
     fn each_real_answer_is_its_port_s() {
         let dir = repo("inproc-real");
         // the scratch tree is the coordinator's tree the pool's registry names
         crate::testkit::coordinator(&dir);
         let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-        assert_eq!(
-            Real::default()
-                .claims(&args(&["--root", &dir.to_string_lossy(), "nope"]))
-                .code,
-            2
-        );
         put(&dir, ".tooling/logs/review-ledger.md", "| a |\n");
         let ledger = dir
             .join(".tooling/logs/review-ledger.md")
@@ -110,8 +87,26 @@ pub mod tests {
             &dir,
         );
         assert_eq!((held.code, held.stdout.as_str()), (0, ""));
-        assert_eq!(Real::default().in_flight(&dir), Ok(Vec::new()));
-        let _ = Real::default().scope_split(&dir, "", &[], &[]);
+    }
+
+    // The project's `claims` is given the words, and its exit is its answer; nothing where the project lists none, and one that cannot
+    // start is an error. Would catch a refusal of the claims read as passed.
+    // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+    #[test]
+    fn the_claims_answer_by_their_exit_and_a_program_that_cannot_start_is_an_error() {
+        let dir = repo("inproc-claims");
+        let words = ["carry".to_owned(), "x".to_owned()];
+        let ask = || Real::default().claims(&words, &dir);
+        let of = |r: crate::Reply| (r.code, r.stdout, r.stderr);
+        assert_eq!(ask().map(of), Ok((0, String::new(), String::new())));
+        let line = format!("claims = \"sh {}/asked.sh\"\n", dir.display());
+        put(&dir, ".settings/project/landing.toml", &line);
+        put(&dir, "asked.sh", "echo \"$*\"; echo no >&2; exit 1\n");
+        let said = (1, "carry x\n".to_owned(), "no\n".to_owned());
+        assert_eq!(ask().map(of), Ok(said));
+        let gone = "claims = \"no-such-program\"\n";
+        put(&dir, ".settings/project/landing.toml", gone);
+        assert!(ask().is_err());
     }
 
     // What the project's listed program says of a landing, "" where it lists none; one that fails stops the landing, and is never read
@@ -152,44 +147,6 @@ pub mod tests {
         assert_eq!(said.code, 0, "{}", said.stderr);
         let rows = std::fs::read_to_string(&ledger).unwrap();
         assert!(rows.contains("| 42 s |"), "{rows}");
-    }
-
-    // A claims round dispatched from a builder's pool tree is seen in flight by a landing asked from another tree of the same
-    // clone: `make claims-bundle` marks it under its own tree's `git rev-parse --git-common-dir` (`claims/flight.rs`'s `dir`),
-    // which every linked worktree shares. Catches a mark kept in a worktree's private `--git-dir`, which the lane's tree would
-    // not see. A separate clone sees none.
-    #[test]
-    fn a_claims_round_marked_in_a_builder_s_tree_is_in_flight_from_the_lane_s_tree() {
-        use l7r_gate_core::ci::fixtures::git;
-        let dir = repo("inproc-flight");
-        put(&dir, "a", "a\n");
-        git(&dir, &["add", "-A"]);
-        git(&dir, &["commit", "-qm", "base"]);
-        let builder = dir.join("pool-tree");
-        let lane = dir.join("lane-tree");
-        for tree in [&builder, &lane] {
-            git(
-                &dir,
-                &["worktree", "add", "-q", "--detach", &tree.to_string_lossy()],
-            );
-        }
-        let common = std::path::PathBuf::from(git(
-            &builder,
-            &["rev-parse", "--path-format=absolute", "--git-common-dir"],
-        ));
-        let marks = common.join("claims-in-flight");
-        std::fs::create_dir_all(&marks).unwrap();
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_secs_f64();
-        let mark = format!("{{\"bundle\": \"/tmp/l7r-claims/t05\", \"at\": {now}}}");
-        std::fs::write(marks.join("0123456789abcdef.json"), mark).unwrap();
-        let seen = Ok(vec!["/tmp/l7r-claims/t05".to_owned()]);
-        assert_eq!(Real::default().in_flight(&lane), seen);
-        assert_eq!(Real::default().in_flight(&dir), seen);
-        let other = repo("inproc-flight-other");
-        assert_eq!(Real::default().in_flight(&other), Ok(Vec::new()));
     }
 
     // The first pass's own ask (`cheap.rs`'s `--refuse --landing --tasks`), through the real ledger, lands past a record pass of

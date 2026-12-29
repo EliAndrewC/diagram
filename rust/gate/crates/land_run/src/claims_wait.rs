@@ -89,9 +89,10 @@ pub(super) fn claims_stop_line(why: &str) -> String {
 }
 
 impl Land {
-    // The claims checks in flight, in process.
+    // The claims checks in flight, as the project says them.
     pub fn in_flight(&self) -> Result<Vec<String>, String> {
-        self.inproc.in_flight(&self.root)
+        let said = self.inproc.told(&self.root, "claims-in-flight", "")?;
+        Ok(said.lines().map(str::to_owned).collect())
     }
 
     // '' once the claims gate passes and the tree is clean - the claims round recorded and committed beside the gate - else the

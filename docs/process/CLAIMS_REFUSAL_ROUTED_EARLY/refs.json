@@ -235,10 +235,6 @@
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs"
-    },
-    {
-      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests"
     },
     {

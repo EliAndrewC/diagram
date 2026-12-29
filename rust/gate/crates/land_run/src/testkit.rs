@@ -85,6 +85,8 @@ pub struct Answers {
     pub holding_by: RefCell<HashMap<String, String>>,
     pub flight: RefCell<Vec<String>>,
     pub flight_fails: RefCell<bool>,
+    // Whether the project's claims program cannot start.
+    pub claims_gone: RefCell<bool>,
     pub own: RefCell<Vec<String>>,
     pub asked: RefCell<Vec<String>>,
     // The `--delta-base=` each in-process claims call was given.
@@ -108,8 +110,34 @@ fn reply(code: i32, stdout: &str) -> Reply {
     }
 }
 
+// The project's `claims-carry` in the fixtures: the row and its task's file written, and said; nothing for the key `silent`.
+fn carried(input: &str) -> String {
+    let of: serde_json::Value = serde_json::from_str(input).unwrap();
+    if of["keys"][0] == "silent" {
+        return String::new();
+    }
+    let dir = Path::new(of["dir"].as_str().unwrap());
+    let name = dir.file_name().unwrap().to_string_lossy();
+    let feature = name.split('-').next().unwrap();
+    // the next id over the feature's open tasks
+    let open = l7r_records::features::task_view::open_tasks(dir);
+    let ids = open.lines().filter_map(|l| l.strip_prefix("- [ ] T"));
+    let ids = ids.filter_map(|l| l.split(' ').next()?.parse::<u32>().ok());
+    let n = ids.max().unwrap_or(0) + 1;
+    let task =
+        format!("---\nid: F{feature}.T{n:02}\ntitle: Carried by the stand-in\ntype: Lane\n---\n");
+    put(dir, &format!("tasks/F{feature}.T{n:02}.md"), &task);
+    let row = serde_json::json!({"task": format!("T{n:02}"), "keys": of["keys"]});
+    let row = l7r_text::pyjson::dumps(&row, None, false);
+    put(dir, super::carry_filed::CARRIED, &format!("{row}\n"));
+    "claims-carry: filed".to_owned()
+}
+
 impl Inproc for Fake {
-    fn claims(&self, args: &[String]) -> Reply {
+    fn claims(&self, args: &[String], _root: &Path) -> Result<Reply, String> {
+        if *self.0.claims_gone.borrow() {
+            return Err("it could not be started".to_owned());
+        }
         // the base the landing gives its in-process claims, kept apart from what it asked
         let (bases, args): (Vec<&String>, Vec<&String>) =
             args.iter().partition(|a| a.starts_with("--delta-base="));
@@ -128,7 +156,7 @@ impl Inproc for Fake {
             .get(&verb)
             .cloned()
             .unwrap_or((0, String::new()));
-        reply(code, &out)
+        Ok(reply(code, &out))
     }
 
     fn ledger(&self, args: &[String], _root: &Path) -> Reply {
@@ -166,8 +194,20 @@ impl Inproc for Fake {
         reply(0, &self.0.holding.borrow())
     }
 
-    // the files the fixtures' project counts as engine code, and what it says of its budget
+    // the claims in flight and open, a carry filed, the files the fixtures' project counts as engine code, and what it says of its budget
     fn told(&self, _root: &Path, name: &str, input: &str) -> Result<String, String> {
+        match name {
+            "claims-in-flight" if *self.0.flight_fails.borrow() => {
+                return Err("a flight mark that is no JSON".to_owned());
+            }
+            "claims-in-flight" => return Ok(self.0.flight.borrow().join("\n")),
+            "open-claims" => {
+                self.0.asked.borrow_mut().push(format!("open {input}"));
+                return Ok(self.0.own.borrow().join("\n"));
+            }
+            "claims-carry" => return Ok(carried(input)),
+            _ => {}
+        }
         if name == "work-budget-view" {
             let fails = *self.0.budget_fails.borrow();
             let said = Ok("work budget: its standing".to_owned());
@@ -186,27 +226,6 @@ impl Inproc for Fake {
                 || (f.starts_with("pool/") && f.ends_with(".json"))
         };
         Ok(input.lines().filter(engine).collect::<Vec<_>>().join("\n"))
-    }
-
-    fn in_flight(&self, _root: &Path) -> Result<Vec<String>, String> {
-        if *self.0.flight_fails.borrow() {
-            return Err("a flight mark that is no JSON".to_owned());
-        }
-        Ok(self.0.flight.borrow().clone())
-    }
-
-    fn scope_split(
-        &self,
-        _root: &Path,
-        report: &str,
-        changed: &[String],
-        seam: &[String],
-    ) -> Result<(Vec<String>, Vec<String>), String> {
-        self.0
-            .asked
-            .borrow_mut()
-            .push(format!("split [{report}] {changed:?} {}", seam.len()));
-        Ok((self.0.own.borrow().clone(), Vec::new()))
     }
 }
 

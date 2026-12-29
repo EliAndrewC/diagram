@@ -1,7 +1,17 @@
 # What a landing asks of this project, `<name> = "<program and its words>"` (F532.T26); what each does is `rust/maps/landing/`.
 # `cohort` answers `l7r-gate cohort <word>...`, given its words. `engine-files` is given the changed files, a path a line, and prints those
 # that are engine code: a landing that has any asks the cohort, and shows `work-budget-view` once it is pushed.
+# The claims (F532.T79): `claims` is `l7r-gate claims <word>...`, and the exits of it and of `claims-rekey` are their answers; any other
+# line's exit but 0 is a failure. `claims-in-flight` prints the checks that run, a line each; `claims-owed`, `claims-rekey <base>` are given
+# the changed files, a path a line; `open-claims`, `claims-carry` and `follow-ups` read JSON (`rust/maps/landing/src/claims.rs`).
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 cohort = "scripts/gates/l7r-gate.sh project rust/maps/landing landing cohort"
 engine-files = "scripts/gates/l7r-gate.sh project rust/maps/landing landing engine-files"
 work-budget-view = "scripts/gates/l7r-gate.sh project rust/maps/landing landing work-budget-view"
+claims = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims"
+claims-carry = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims-carry"
+claims-in-flight = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims-in-flight"
+claims-owed = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims-owed"
+claims-rekey = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims-rekey"
+open-claims = "scripts/gates/l7r-gate.sh project rust/maps/landing landing open-claims"
+follow-ups = "scripts/gates/l7r-gate.sh project rust/maps/landing landing follow-ups"

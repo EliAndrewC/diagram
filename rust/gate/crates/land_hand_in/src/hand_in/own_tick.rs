@@ -137,8 +137,13 @@ fn unresearched(hand: &Hand, staged: &[String]) -> String {
         return String::new();
     }
     let from = format!("{} {}", hand.f.feature(), hand.f.tasks().join(", "));
-    match l7r_gate_claims::claims::backlog::filed(&hand.tree, Some(staged), &from) {
-        Ok(said) => said.iter().map(|s| format!("hand-in: {s}\n")).collect(),
+    let work = serde_json::json!({"from": from, "files": staged}).to_string();
+    let listed = (l7r_project::listed::LANDING, "follow-ups");
+    match l7r_os::listed::told(&hand.tree, listed, &work) {
+        Ok(said) => {
+            let said = said.unwrap_or_default();
+            said.lines().map(|s| format!("hand-in: {s}\n")).collect()
+        }
         Err(why) => format!("hand-in: the UNRESEARCHED decisions have no task yet, make research-backlog FILE=1 files them - {}\n", why.trim_end()),
     }
 }

@@ -38,6 +38,14 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/inproc.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/inproc.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
@@ -136,6 +144,10 @@
     "rust/gate/crates/core/src/cohort.rs",
     "rust/gate/crates/core/src/cohort/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
+    "rust/gate/crates/land_run/src/cheap.rs",
+    "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/land_run/src/inproc.rs",
     "rust/gate/crates/land_run/src/tests.rs",
     "rust/gate/crates/measure/src/measure.rs",
@@ -633,6 +645,22 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {

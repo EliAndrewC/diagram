@@ -188,10 +188,14 @@ fn a_refused_tick_of_a_box_not_the_last_names_it_a_moot_repair_s_task() {
     let own = root.join(HOME).join("tasks/F9001.T01.md");
     l7r_records::features::task_view::set_field(&own, "research", "physical").unwrap();
     l7r_gate_core::ci::fixtures::task_text(&root, HOME, "T01", "      - [ ] a source read\n");
-    let open = "T01 has a box unticked";
-    let boxes = serde_json::json!({"open": open, "held": "", "lines": ["      - [x] a source read"], "answered": false});
-    l7r_gate_task_base::testkit::listed(&root, "boxes", &format!("echo '{boxes}'"));
-    commit(&root, "T01 a physical task", &[]);
+    // the project's own word on the boxes refuses the tick
+    let list = ".settings/project/tasks.toml";
+    let line = "boxes = \"sh boxes.sh\"\n";
+    let files = [
+        (list, line),
+        ("boxes.sh", "echo a box is open >&2; exit 2\n"),
+    ];
+    commit(&root, "T01 a physical task", &files);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let was = tip(&root);
     let said = repair_ran(&tree, &|_, _| moot_on(&root, "9001 T01", "origin/main"));

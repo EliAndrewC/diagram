@@ -107,10 +107,6 @@
     {
       "tests": "rust/gate/crates/claims/src/claims/owed_in/tests.rs::specs_alone_and_a_tree_with_no_engine_owe_nothing",
       "why": "plumbing: files no claim can bear on"
-    },
-    {
-      "tests": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs::a_commit_in_a_tree_with_no_engine_owes_nothing",
-      "why": "plumbing: a tree with no engine has no claim to owe"
     }
   ]
 }

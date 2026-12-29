@@ -1,4 +1,4 @@
-# What a landing asks of the map project: the seed cohort, which files are engine code, the work budget's standing. A program of the map
+# What a landing asks of the map project: the seed cohort, which files are engine code, the work budget's standing, the claims it owes. A program of the map
 # project's, started by the lines of `.settings/project/landing.toml` and built on by no crate of the gate (F532.T26).
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 [package]
@@ -9,6 +9,7 @@ publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
+l7r_gate_claims = { path = "../../gate/crates/claims" }
 l7r_gate_core = { path = "../../gate/crates/core" }
 l7r_gate_plan = { path = "../../gate/crates/plan" }
 l7r_gate_program = { path = "../../gate/programs/common" }
