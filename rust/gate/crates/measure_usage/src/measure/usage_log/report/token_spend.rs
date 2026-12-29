@@ -68,13 +68,13 @@ fn starts(common: &Path, home: &Path) -> Vec<Start> {
 }
 
 // The weight of every source in the hour's line `row`, added to `all`.
-fn weight(all: &mut Week, row: &Row) -> f64 {
+pub(super) fn weight(all: &mut Week, row: &Row) -> f64 {
     let each = SOURCES.map(|name| all.source(row, name));
     each.iter().sum()
 }
 
 // The hour lines by the hour's start, a rewritten hour's last.
-fn lines(rows: &[Row]) -> BTreeMap<&str, &Row> {
+pub(super) fn lines(rows: &[Row]) -> BTreeMap<&str, &Row> {
     let held = rows.iter().filter(|r| r.contains_key("hour"));
     held.map(|r| (text(r, "hour"), r)).collect()
 }
@@ -147,6 +147,23 @@ fn a_point(out: &mut String, rows: &[Row], starts: &[Start], hi: f64) {
     );
 }
 
+// Why no number is given of a stretch with no whole hour.
+pub(super) const NO_HOUR: &str =
+    "no whole finished hour lies in the stretch: the log's lines are whole clock hours'";
+
+// The whole finished hours of the stretch at `now`, from the first's start to the last's end; none lies in it where the two are not in
+// that order. An hour is in the log only once it is over and quiet.
+pub(super) fn whole((since, until): (f64, f64), now: f64) -> (f64, f64) {
+    let lo = (since / HOUR).ceil() * HOUR;
+    (lo, hour_of(until.min(now - QUIET_S)))
+}
+
+// Why no number is given where the log has no line for the hours `missing`.
+pub(super) fn unlogged(missing: &[String]) -> String {
+    let missing = missing.join(", ");
+    format!("the usage log has no line for {missing}, so what was spent is unknown ({FILL})")
+}
+
 // The report of the log's `rows` over the stretch at `now`, and why it gives no number where it gives none.
 fn render(
     rows: &[Row],
@@ -154,9 +171,7 @@ fn render(
     (since, until): (f64, f64),
     now: f64,
 ) -> (String, Option<String>) {
-    let lo = (since / HOUR).ceil() * HOUR;
-    // an hour is in the log only once it is over and quiet
-    let hi = hour_of(until.min(now - QUIET_S));
+    let (lo, hi) = whole((since, until), now);
     let mut out = format!(
         "# The tokens spent, {} to {}\n\nIn millions weighted by price, a fresh token of {BASE} the unit, whichever account or API key \
          paid.\n\n",
@@ -164,9 +179,7 @@ fn render(
         iso_of(until)
     );
     if lo >= hi {
-        let why =
-            "no whole finished hour lies in the stretch: the log's lines are whole clock hours'";
-        return (out, Some(why.to_owned()));
+        return (out, Some(NO_HOUR.to_owned()));
     }
     let _ = writeln!(
         out,
@@ -205,11 +218,7 @@ fn render(
     }
     out.push_str(LEFT_OUT);
     if !all.missing.is_empty() {
-        let missing = all.missing.join(", ");
-        let why = format!(
-            "the usage log has no line for {missing}, so what was spent is unknown ({FILL})"
-        );
-        return (out, Some(why));
+        return (out, Some(unlogged(&all.missing)));
     }
     let rate = millions(total / ((hi - lo) / HOUR));
     let _ = writeln!(out, "NUMBER {rate} WORK {}", tasks.len());

@@ -3,6 +3,7 @@
 // research box may carry. Nothing here names the lane.
 
 pub mod agent;
+pub mod at_work;
 pub mod builder_brief;
 pub mod builds_outside;
 pub mod busy_day;

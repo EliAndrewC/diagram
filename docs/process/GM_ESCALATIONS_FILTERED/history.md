@@ -169,3 +169,18 @@
 - **Taken**: nothing changes in `complaint_proved`; the task is withdrawn, and S2743 holds the look that reads too early.
 - **Rejected**: a further attempt at the rule: from 23:00Z the same command read 0.0%, under the line of 5.
 - **Reopens**: a later look at S2733 that reads the share past 5.
+
+## The complaint of the week's usage has a third number, the tokens spent in six builder-hours (2026-12-29, S2780)
+
+- **Weighed**: a further attempt after S2584 and S2733, not enough because other: each is a rate by the clock, which idle hours lower with no task made
+  cheaper. 2026-12-27T03Z to 24Z passed both, at 0.62 and 5.72.
+- **Taken**: `complaint_proved` served: `make throttle-spend`, all that was spent over the hours code builders were at work, times six, the GM's word for full
+  throttle, with the tasks finished in as many. A builder is at work from the first dated
+  line of its transcript to the last (`rust/guard/shared/lane_facts/src/at_work.rs`); before the transcripts still kept, some ten days, there is no number.
+- **Rejected**: the busy hours alone: before the second complaint 3.1 to 4.8 builders were at work, and the GM took it for full throttle. The builder count in
+  force: lowering it would move the figure.
+- **Rejected**: the lane's own records of starts and ends: they hold no builder started by hand on a key, nearly all of them from 12-21 to 12-23, and an end
+  stood up to two hours late where the runner was down.
+- **Measurements**: measured 2026-12-29 by `make throttle-spend`: 16.12 million and 9.7 tasks over 2026-12-28 12Z to 17Z, 25.52 and 17.2 over 23Z to 04Z, 44.72
+  and 23.4 over the idle stretch, in 53.2, 19.2 and 16.1 builder-hours.
+- **Reopens**: a way found to lower the figure with the week used up as fast, or the GM raising it again while it stands within its bar.

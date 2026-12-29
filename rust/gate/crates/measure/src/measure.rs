@@ -115,6 +115,8 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("week-usage") => usage_log::report::rate::cli(rest, now_secs()),
         // the tokens spent an hour, whichever account or key paid, from that log
         Some("token-spend") => usage_log::report::token_spend::cli(rest, now_secs(), &home()),
+        // the tokens spent in six builder-hours, from that log and the builders' transcripts
+        Some("throttle-spend") => usage_log::report::throttle_spend::cli(rest, now_secs(), &home()),
         // the builder pre-review trial's five figures
         Some("pre-review") => pre_review::cli(
             rest,
@@ -173,7 +175,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
     }
 }
 
-const USAGE: &str = "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n";
+const USAGE: &str = "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n";
 
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 // The report `name` of the project's own list, started with the words `rest`; `usage` where the project lists none of that name either, and
