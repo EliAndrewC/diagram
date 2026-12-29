@@ -11,6 +11,7 @@ A feature's time is booked by task and piece, compile time by what it compiled, 
 - `compile_by_crate`: a run's build phases, less their waits on a build slot, are its compile time, whatever the run, and the rest stays
   its own piece. A build that runs on over several calls of its check is cut over them. `make task-time` lists each landed task's
   compiles with crates and seconds.
+  `make builders-table` sets each task's compile requests beside the compiler runs they made.
 - `noop_told`: a compile is told a no-op check, not a real build, by cargo's own count of the crates built, and by a span under
   `NOOP_BELOW_S` (1.0 s, a GUESS) only where the line has no count.
 - `units_named`: a compile's line, a tool build's among them, also names each crate cargo built, its seconds, profile, features and

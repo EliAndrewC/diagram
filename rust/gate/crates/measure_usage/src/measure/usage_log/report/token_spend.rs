@@ -211,11 +211,7 @@ fn render(
     by_source(&mut out, &all);
     on_key(&mut out, starts, (lo, hi));
     a_point(&mut out, rows, starts, hi);
-    if !all.unpriced.is_empty() {
-        let named: Vec<&str> = all.unpriced.iter().map(String::as_str).collect();
-        let named = named.join(", ");
-        let _ = writeln!(out, "No price is known for {named}: weighed as {BASE}.");
-    }
+    all.name_unpriced(&mut out);
     out.push_str(LEFT_OUT);
     if !all.missing.is_empty() {
         return (out, Some(unlogged(&all.missing)));

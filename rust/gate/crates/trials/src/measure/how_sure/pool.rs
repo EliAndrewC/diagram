@@ -8,7 +8,8 @@ use std::io::{BufRead, BufReader};
 use std::path::Path;
 
 use l7r_gate_core::record::repo::git_out;
-use l7r_gate_measure_usage::measure::usage_log::price;
+use l7r_gate_measure_usage::measure::usage_log::list_prices::{self, Unlisted};
+use l7r_gate_measure_usage::measure::usage_log::price::{self, Cost};
 use l7r_os::iso::epoch;
 use l7r_text::builder_pool::is_light;
 use l7r_text::names::POOL_LOG;
@@ -40,8 +41,23 @@ pub struct HandIn {
     pub task: String,
     // The tokens it took, weighed by price; none where no log holds them.
     pub price: Option<f64>,
+    // Its models that took another's price.
+    pub unlisted: Unlisted,
     // Promotion put it out for a red.
     pub red: bool,
+}
+
+impl HandIn {
+    fn cost(&mut self, cost: Option<Cost>) {
+        self.price = cost.as_ref().map(|c| c.tokens);
+        self.unlisted = cost.map(|c| c.unlisted).unwrap_or_default();
+    }
+}
+
+// Names each model of `all` whose price is another's, a line each.
+pub fn unpriced(all: &[HandIn]) -> String {
+    let each = all.iter().flat_map(|h| h.unlisted.clone());
+    list_prices::told(&each.collect())
 }
 
 // The event of a log line, read without parsing the rest.
@@ -78,6 +94,7 @@ pub fn hand_ins(lines: impl Iterator<Item = String>) -> Vec<HandIn> {
                 light: is_light(Path::new(&tree)),
                 task: text("detail"),
                 price: None,
+                unlisted: Unlisted::new(),
                 red: false,
             });
         }
@@ -112,6 +129,7 @@ pub fn researched(lines: impl Iterator<Item = String>) -> Vec<HandIn> {
                 light: false,
                 task: tree,
                 price: None,
+                unlisted: Unlisted::new(),
                 red: false,
             })
         })
@@ -121,7 +139,7 @@ pub fn researched(lines: impl Iterator<Item = String>) -> Vec<HandIn> {
 // Gives each hand-in its price and says which of them the lane's lines put out for a red. A task handed in twice cost what it cost once, and
 // that is its last hand-in's.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind
-pub fn weighed(hand_ins: &mut [HandIn], mut prices: HashMap<String, f64>, lane: &[String]) {
+pub fn weighed(hand_ins: &mut [HandIn], mut prices: HashMap<String, Cost>, lane: &[String]) {
     let out: HashSet<String> = lane
         .iter()
         .filter(|l| event(l) == "eject")
@@ -130,7 +148,7 @@ pub fn weighed(hand_ins: &mut [HandIn], mut prices: HashMap<String, f64>, lane: 
         .filter_map(|v| v["change"].as_str().map(str::to_owned))
         .collect();
     for h in hand_ins.iter_mut().rev() {
-        h.price = prices.remove(&h.task);
+        h.cost(prices.remove(&h.task));
         h.red = out.contains(&h.commit);
     }
 }
@@ -168,7 +186,11 @@ pub fn read(common: &Path) -> Result<Vec<HandIn>, String> {
 pub fn researched_for(projects: &Path, hand_ins: &mut [HandIn]) {
     for h in hand_ins.iter_mut().filter(|h| !h.task.is_empty()) {
         if let (Kind::Research, Some(minutes)) = (h.kind, h.minutes) {
-            h.price = price::of_session(projects, &h.task, (h.at - minutes * 60.0, h.at));
+            h.cost(price::of_session(
+                projects,
+                &h.task,
+                (h.at - minutes * 60.0, h.at),
+            ));
         }
     }
 }

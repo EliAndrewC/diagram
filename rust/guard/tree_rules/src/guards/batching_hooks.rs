@@ -86,12 +86,20 @@ struct State {
 const LINE_WIDTH: usize = 100;
 
 impl State {
-    fn read(c: &Config, sid: &str) -> Self {
+    fn read(c: &Config, input: &serde_json::Value) -> Self {
         // PROCESS: TOOL_CALLS_BATCHED.window_per_session
-        let name: String = sid
+        // an agent's calls carry its session's id, so its own id joins the name
+        let sid = Some(field(input, "session_id"))
+            .filter(|s| !s.is_empty())
+            .unwrap_or("nosession");
+        let who = match field(input, "agent_id") {
+            "" => sid.to_owned(),
+            agent => format!("{sid}.{agent}"),
+        };
+        let name: String = who
             .chars()
             .map(|ch| {
-                if ch.is_ascii_alphanumeric() || ch == '_' || ch == '-' {
+                if ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-' | '.') {
                     ch
                 } else {
                     '_'
@@ -171,10 +179,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 
 pub(crate) fn judge(event: &Event, session: &Session, c: &Config) -> Vec<Answer> {
     let _ = std::fs::create_dir_all(&c.dir);
-    let sid = Some(field(&event.input, "session_id"))
-        .filter(|s| !s.is_empty())
-        .unwrap_or("nosession");
-    let mut st = State::read(c, sid);
+    let mut st = State::read(c, &event.input);
     let text = event.input.to_string();
     match event.name.as_str() {
         "PreToolUse" => pretool(event, session, c, &mut st, &text),

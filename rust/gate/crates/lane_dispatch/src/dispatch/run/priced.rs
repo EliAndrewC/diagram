@@ -19,6 +19,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
+use l7r_gate_measure_usage::measure::usage_log::list_prices::aside;
 use l7r_gate_measure_usage::measure::usage_log::report::spend::{since, Spend};
 use l7r_lane::pool_hold::{self, came_of, on};
 use l7r_queue::builder_queue::{policy, spec_texts};
@@ -162,12 +163,13 @@ impl Row {
             |h| format!("heading for {h:.0}"),
         );
         format!(
-            "{:.1} points spent (the price: {}), {} of its {} known tasks done ({:.0}%), {heading}",
+            "{:.1} points spent (the price: {}), {} of its {} known tasks done ({:.0}%), {heading}{}",
             s.points,
             self.price.words,
             s.finished.len(),
             s.finished.len() + self.open,
-            100.0 * self.done(s)
+            100.0 * self.done(s),
+            aside(&s.unlisted)
         )
     }
 }

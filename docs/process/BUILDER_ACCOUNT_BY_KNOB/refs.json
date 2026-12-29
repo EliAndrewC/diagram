@@ -58,6 +58,10 @@
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved, BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
+    },
+    {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.account_by_knob`"
     }
@@ -68,6 +72,7 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/why.md",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/history/05.md",
@@ -87,13 +92,28 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/account.rs",
     "rust/gate/crates/lane_dispatch/src/offer.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/soft_cap.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/price.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs"
   ],
   "names": [
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "S1079"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
       "name": "S2203"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "S2830"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "S2865"
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
@@ -138,9 +158,17 @@
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "S1079"
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
+    },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
@@ -244,6 +272,18 @@
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/soft_cap.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/price.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
     },
     {
       "file": "rust/guard/shared/lane/src/tiers.rs",

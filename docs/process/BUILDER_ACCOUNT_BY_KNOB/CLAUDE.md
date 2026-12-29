@@ -15,7 +15,8 @@ The lane's runner starts a builder on the account a setting names: the login, or
 - `refused_not_login`: with every key passed over, the file or `HOME` missing, or the account named lacking its key, workspace or budget,
   no builder starts and the refusal says what to add. It never falls back to the login. Instead: mend the file, or set `inherit`.
 - `spend_from_transcripts`: a key's spending is counted from the transcripts of the builders the runner started on it in this calendar
-  month (UTC), each whole, and of their sub-agents, at API prices, plus the `L7R_SPENT_BEFORE_<ACCOUNT>` its file gives.
+  month (UTC), each whole, and of their sub-agents, at API prices, plus the `L7R_SPENT_BEFORE_<ACCOUNT>` its file gives. A model version
+  with no listed price is counted at its family's newest listed one, and a refused start names it.
 - `soft_cap_not_for_keys`: while builders run on a key with budget left, the runner writes no pause when the login reaches its weekly soft
   cap, and a pause recorded as the soft cap's (the runner's, or `make pool-pause SOFT_CAP=1`) holds none of them. Any other pause does.
 
