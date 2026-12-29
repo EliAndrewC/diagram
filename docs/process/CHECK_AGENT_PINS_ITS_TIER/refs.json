@@ -1229,11 +1229,35 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S72"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": "S1280"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S1852"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S1919"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": "S2121"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2258"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2308"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2310"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
@@ -1242,6 +1266,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": "S2430"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2484"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
@@ -1373,7 +1401,19 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2751"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": "S2778"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "532 T60"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "532 T62"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/results/2026-12-23T17-31-51Z/commands.txt",
