@@ -3,7 +3,7 @@ name: escalation-check
 description: Judges a draft for the GM item by item (KEEP / CUT / REWRITE) - run before any findings, question or decision reach the GM.
 tools: Read, Grep, Bash
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 ---
 
