@@ -1,5 +1,9 @@
 # Implementation Plan: `karo`, the factory, sorted from the maps by a program, and new ties refused
 
+**Price**: 3 to 5 points, told 2026-12-29T01:00Z
+
+**Price**: 13 to 15 points, told 2026-12-29T15:55Z
+
 **Spec**: [spec.md](spec.md) | **Date**: 2026-12-28
 
 ## Summary
