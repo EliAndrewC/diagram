@@ -163,3 +163,12 @@
 - **Rejected**: the kept verdict as the answer key. Worked by hand, 3 of the 40 kept as a miss or a damage had been neither, and a fourth is none by the page as it is now.
 - **Reopens**: a miss or a damage it read as good, found later on more than one figure in twenty of those looked at.
 - **Measurements**: `measurements/2026-12-28/s2644-low-measure-reader/results.md`.
+
+## `session-desk` at low, ahead of its reading (2026-12-29, S2778, `downgrade_after_trial`)
+
+- **Weighed**: a further step after S2644, which left the other agents to this task: replay first, as there, against the move first.
+- **Taken**: the move first. The desk files, holds and closes things in the live lane, so no case can be run again. S2782 reads 100 live runs at low against
+  94 at medium.
+- **Rejected**: the other agents in the same change: one at a time, so that a fault has one cause. They are S2783's.
+- **Reopens**: S2782's figures: over 5% serious faults or 20% edge cases, or a run that costs no less.
+- **Measurements**: `measurements/2026-12-29/s2778-low-session-desk/results.md`.
