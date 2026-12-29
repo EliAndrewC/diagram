@@ -37,8 +37,9 @@ turn's first call, before it can know whether a second is coming, so a batch's f
 `bar_rearmed` keeps the refusal a reminder: a session in a long chain of dependent reads was stopped once every 14 turns. The bar stops at 6
 because above the window's length it could never be reached. That it doubles going up and falls by 1 a call is a GUESS.
 
-`window_per_session` keeps one session's reads from refusing another's. It goes by the session id alone; what that means for the
-agents a session runs, whose calls carry the session's id, no source weighs.
+`window_per_session` keeps one reader's reads from refusing another's. An agent's calls carry its session's id, so by that id alone a
+session and its agents filled one window: an agent was refused on its first call for reads it never made, and the calls of two agents
+within 3 s passed for one batch. An agent chooses its own turns and can batch no other's reads.
 
 `wake_count_logged` is there so that a rise or a fall in turns a wake can be seen without reading a transcript. Turns cost most there:
 notifications from builders and the lane caused 75 to 87% of the coordinating session's model calls, at 8.6 to 10.1 calls each, and
