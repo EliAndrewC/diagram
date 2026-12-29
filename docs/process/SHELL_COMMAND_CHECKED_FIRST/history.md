@@ -94,3 +94,20 @@
 - **Rejected**: a hint picked by the name sought: a name read wrongly would send the search to the wrong folder.
 - **Rejected**: running the search over the known folders in its place: the answer would look like one for the whole disk.
 - **Reopens**: the firings still over ten a day at the looks, or most of them for a kind of file the refusal does not name.
+
+## 2026-12-29: the other forms that stop on a permission prompt are refused (S1047)
+
+- **Weighed**: a further attempt after 497 T83 and S2007, not enough because their rule held `$$(` alone. Of 65 Bash calls denied after a prompt from 2026-12-19 to 12-28,
+  read from the transcripts, 34 did not hold it. About 200 commands were given to
+  bypass sessions of Claude Code 2.1.358 to find what raises the prompt: `measurements/2026-12-29/permission-prompts/`.
+- **Taken**: `heredoc_prompt` refuses `$${` and `$$[` as it does `$$(`, and two forms that prompt alone, a `{` in an expansion's
+  default and a `$` that ends a continued line. `rm_prompt` is new: an `rm` whose target could be `/*` or a whole folder. Each refusal names a spelling that
+  ran in the trials.
+- **Rejected**: following a variable's value, as Claude Code does, to pass `S=/tmp/x; rm -f $S/*`: whether it does depends on the `cd`s and
+  loops around, and `${S:?}` is right everywhere.
+- **Rejected**: the setting that lets such an `rm` run without a prompt: it would take away the care with the wait.
+- **Rejected**: a rule for each of the 10 denied calls left: each is a form seen once, as a subshell or a loop inside `$(...)`; an `rm` of one
+  quoted `"$(cat f)"` was refused at first, but `rm "$(ls -t a/* | head -1)"` runs.
+- **Measurements**: the new rules asked of the 22,263 calls that hold `rm`, a doubled dollar or a like form, of the 324,346 Bash calls in the transcripts: caught 24 of
+  the 34 denied that hold no `$$(`; stopped 6 of 20,289 that ran.
+- **Reopens**: a prompt raised by a spelling a refusal names, a form of the 10 seen again, or a Claude Code version that no longer asks.
