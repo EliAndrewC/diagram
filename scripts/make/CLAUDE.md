@@ -18,7 +18,7 @@ its recipe there (`grep -n -A12 '^<target>:' scripts/make/<file>`), never the wh
 | file | what it holds | targets |
 |---|---|---|
 | `project.mk` | Which of these files are the project's own: `budgets.mk`, `maps.mk`, `record.mk`, `sources.mk`. | |
-| `budgets.mk` | The hamlet stages' work budgets: set, changed, accepted, reviewed. | budget-* work-* |
+| `budgets.mk` | The hamlet stages' work budgets: set, changed, accepted, reviewed. | budget-* work-budget* |
 | `gate.mk` | The whole gate and what it runs: make done, make static, make quick, make verify, the push's conditions. | _doc-checks _quick _reference builder-status bypass-audit ci-status diff-run doc-checks done engine-key fresh-tally gated-check guard idle-tests page-check preflight quick rust-tooling static verify verify-wait |
 | `rust.mk` | The Rust crates' tests, lint, format and compile checks, and what a crate's split would save. | counters-inert crate-* format lint-* rust-changed rust-compiles rust-recheck rust-test test-times under-load |
 | `switches.mk` | The iteration switches and the validation tiers' settings; the agents' models; the hourly step-back turned off and on. | _switch agent-model builders-set claims-clean claims-report-only port-* research-deferred research-open step-back-* switches tiers |
@@ -33,7 +33,7 @@ its recipe there (`grep -n -A12 '^<target>:' scripts/make/<file>`), never the wh
 | `plans.mk` | The plan sections and their review, the round arbiter, the procedures. | arbiter-* archive-split decide hand-fix plan-* procedure-* request-split speed-aims |
 | `lane.mk` | The landing lane: its runner, watchdog, holds, repairs, and the landing. | land land-batch land-stop lane-* repair-moot status-line watchdog watchdog-* |
 | `trees.mk` | The builder trees: taken, released, moved; a project added to the container; the running build of the tools. | builder-tree builder-tree-* builder-trees layout-* paperwork-* project-add running-build |
-| `builders.mk` | A builder's brief, hand-in, steps and restarts. | builder-brief builder-done builder-step-judged builder-steps builder-steps-cost builders-start restart-* run-stop |
+| `builders.mk` | A builder's brief, hand-in, steps and restarts. | builder-brief builder-done builder-step-judged builder-steps builder-steps-cost builders-start restart-* run-stop work-price |
 | `queue.mk` | The builder queue and pool: order, holds, pauses, the next builder. | builder-next designate feature-rank lane open-tasks pool-hold pool-pause pool-resume pool-run prioritize queue |
 | `tiers.mk` | The tiers between staging and main: checks, reviews, carries, filings. | carry carry-stacked check-tier develop-fix file-* promotion-mend tier-carry tier-findings tier-review tiers-init |
 | `reviews.mk` | The reviewers' bundles, verdicts, waits and costs. | check-bundle coverage-* dispatch-dropped ledger-owed modal-* note-mark note-marks review-accept review-census review-cost review-discharge review-fixed review-paired-gate review-verdict reviewer-calibration wait-reply |

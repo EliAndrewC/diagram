@@ -33,7 +33,7 @@ pub(super) fn of(env: Env) -> Result<Vec<String>, Reply> {
 }
 
 // The task `name`, its box line's words `title`, filed from the tree at `root` as come of `parents`, or just tagged: marked in the record
-// under `common`, and whether it is in, said. Nothing where no work is designated.
+// under `common`, and whether it is in, said. What it came of is kept whatever stands; no more is done where no work is designated.
 //
 // # Errors
 // The record's path and the error, where it cannot be written.
@@ -43,6 +43,8 @@ pub(crate) fn marked(
     (name, title): (&str, &str),
     parents: &[String],
 ) -> Result<String, String> {
+    // PROCESS: WORK_PRICED_BEFORE_START.spend_beside_share
+    l7r_lane::pool_hold::came_of::record(common, name, parents)?;
     if read(common).is_none() {
         return Ok(String::new());
     }

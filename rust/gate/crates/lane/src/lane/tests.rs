@@ -639,6 +639,9 @@ fn the_restart_override_and_the_restart_reviews_are_asked_of_the_clone() {
     let r = said("restart-reviews");
     let counted = r.stdout.contains("1 STOP") && r.stdout.contains("0 overridden");
     assert!(counted, "{}", r.stdout);
+    // and each feature's spend beside its price, of which this clone has no plan
+    let r = said("work-price");
+    assert!(r.stderr.starts_with("work-price: "), "{}", r.stderr);
 }
 
 // Under the staged tiers the tools follow `develop`, read among the one listing's refs.

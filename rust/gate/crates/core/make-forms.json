@@ -19,6 +19,7 @@
     "lane segment",
     "lane status",
     "lane tiers",
+    "lane work-price",
     "lane wait",
     "lane watchdog passed-over",
     "lane watchdog report",

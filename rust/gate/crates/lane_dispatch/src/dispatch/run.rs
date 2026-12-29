@@ -813,7 +813,7 @@ pub fn ends_until(
     let stood = stood.unwrap_or(finished::FINAL_S);
     let at = || restart::At { common, env, now };
     let run = || l7r_lane::tiers::run_dispatches(common);
-    let steps: [&dyn Fn() -> Vec<Value>; 11] = [
+    let steps: [&dyn Fn() -> Vec<Value>; 12] = [
         &|| finished::reap(common, now, proc, &home, stood),
         &|| moves::ended(common, env, now, proc),
         // the GM's corrections, whose two days run whatever the knob says
@@ -822,6 +822,8 @@ pub fn ends_until(
         &|| complaints::sweep(at(), proc),
         // and the look at finished tasks, which shows what slows the builders
         &|| pace::sweep(at(), proc),
+        // and the features held to the price the GM was told
+        &|| priced::sweep(at()),
         // and the readers of the builders' steps that landed on staging, whose verdicts promotion would else wait for
         &|| step_readers::sweep(at(), proc),
         // and the spec cycles asked for, which run whatever the knob says
@@ -1041,6 +1043,8 @@ pub mod misses;
 pub mod complaints;
 // the look at finished tasks every four hours, and its reader
 pub mod pace;
+// each feature's spend beside its price
+pub mod priced;
 pub mod trials;
 // the restarts past the runner's own, each a fresh reviewer's to decide
 pub mod restart;

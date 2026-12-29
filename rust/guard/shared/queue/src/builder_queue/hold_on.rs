@@ -23,6 +23,8 @@ pub fn unmet(clone: &Path, common: &Path, word: &str) -> Option<String> {
             .filter(|on| *on)
             .map(|_| word.to_owned()),
         Cond::Session => Some(SESSION.to_owned()),
+        // the runner takes the hold off itself, once a new price stands
+        Cond::Price => Some("a new price".to_owned()),
         // held only while the question is open: once it is answered, or where no question has that id, nothing is waited for
         Cond::Gm(id) => gm_questions::open(clone)
             .into_iter()

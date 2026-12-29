@@ -45,6 +45,7 @@ mod hand_ins;
 mod held;
 mod memory;
 pub mod rate;
+pub mod spend;
 pub mod throttle_spend;
 pub mod token_spend;
 

@@ -9,6 +9,7 @@ were given. What they object to is a piece of work that takes far more than it s
   session has the feature before it and can still hold work back.
 - `told_on_course`: told once the price is passed, the GM can only accept it. Told on the way, they can cut the work down or stop it. The
   division assumes that the rest costs what the part done did. It is rough, most of all early on, which is why it brings a message and no stop.
+  The runner does it because the session, which kept it by hand, did not look for a night.
 - `stop_past_price`: up to there the miss may be an ordinary error of the estimate, and a stop costs the hours until the GM is back. One and a
   half is a guess at where that turns. Work already begun is finished because half of it is worth nothing.
 - `new_price_is_told`: a price raised in silence would never be passed.

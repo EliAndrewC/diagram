@@ -120,12 +120,16 @@ pub fn read(common: &Path) -> Vec<Held> {
     held
 }
 
-// [`read`] as it stands over a tree already held: a category whose hold says that its work goes on holds nothing there.
+// [`read`] as it stands over a tree already held: a category whose hold says that its work goes on holds nothing there, nor does a
+// feature's stop past its price ([`on::PRICE`]).
 // PROCESS: BUILDER_SCHEDULING_POLICY.category_held
+// PROCESS: WORK_PRICED_BEFORE_START.stop_past_price
 #[must_use]
 pub fn read_at_work(common: &Path) -> Vec<Held> {
     let mut held = read(common);
-    held.retain(|h| !h.covers.as_ref().is_some_and(|c| c.goes_on));
+    held.retain(|h| {
+        !h.covers.as_ref().is_some_and(|c| c.goes_on) && !h.on.iter().any(|w| w == on::PRICE)
+    });
     held
 }
 
@@ -711,6 +715,7 @@ fn held_or_joined(
     )))
 }
 
+pub mod came_of;
 pub mod category;
 pub mod reviewer;
 

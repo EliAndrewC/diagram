@@ -9,6 +9,7 @@
 // run            until no run list stands (make pool-run)
 // pause          until the pool's pause is over (make pool-pause), one a standing run list lifted counting as not over yet
 // filings        until make pool-hold FILINGS=off
+// price          until a feature is within its price again: the lane's runner alone sets it, and takes it off
 // session        the session's own work: no event ends it, make pool-hold CLEAR=1 does
 // ```
 
@@ -21,6 +22,10 @@ pub const FILINGS: &str = "filings";
 
 // The session's own work, held from every builder.
 pub const SESSION: &str = "session";
+
+// The stop of a feature past its price (`lane_dispatch`'s `priced.rs`).
+// PROCESS: WORK_PRICED_BEFORE_START.stop_past_price
+pub const PRICE: &str = "price";
 
 // One word of `ON=`, read.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -36,6 +41,7 @@ pub enum Cond {
     Run,
     Pause,
     Filings,
+    Price,
     Session,
 }
 
@@ -57,6 +63,7 @@ pub fn read(word: &str) -> Option<Cond> {
         RUN => return Some(Cond::Run),
         PAUSE => return Some(Cond::Pause),
         FILINGS => return Some(Cond::Filings),
+        PRICE => return Some(Cond::Price),
         _ => {}
     }
     if let Some(id) = word.strip_prefix("GM:") {

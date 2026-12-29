@@ -31,7 +31,7 @@ use crate::supervised::Which;
 use crate::wake;
 use crate::watchdog::apart;
 
-const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|screen-turns|screen-drawn|passed-over|slow-run]|hold|release|end|eject|develop-fix|promotion-mend|quiet-job|desk|spec-cycle|builders-start|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=] [WORDS=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make promotion-mend C= [BATCH=] [ANSWERS=], make quiet-job SCRIPT= WHAT=, make desk ASK=|EVERY=, make spec-cycle F= WHAT= HEADING=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|screen-turns|screen-drawn|passed-over|slow-run]|hold|release|end|eject|develop-fix|promotion-mend|quiet-job|desk|spec-cycle|builders-start|run-stop|restart-override|restart-reviews|work-price|segment|tiers [set <knob>=<value> --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=] [WORDS=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make promotion-mend C= [BATCH=] [ANSWERS=], make quiet-job SCRIPT= WHAT=, make desk ASK=|EVERY=, make spec-cycle F= WHAT= HEADING=, make restart-override T= F= REASON=, make restart-reviews, make work-price, make tiers [SET=<knob>=<value> REASON=], make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
 
 // The coordinator watchdog's verbs: the watch itself, one read of its own that it asks of a child of its program, its stop with the
 // session's reason, its restart, the share of its wakes acted on, and the session's turns a day.
@@ -165,9 +165,8 @@ pub(crate) fn cli_in(
                 reason.as_deref(),
             )
         }),
-        [verb @ ("builders-start" | "run-stop" | "restart-override" | "restart-reviews")] => {
-            in_clone(&|c| run_list(verb, c, env))
-        }
+        [verb @ ("builders-start" | "run-stop" | "restart-override" | "restart-reviews"
+        | "work-price")] => in_clone(&|c| run_list(verb, c, env)),
         // the correctness tier carried past a commit on the round arbiter's ruling, `make tier-carry C= REASON=`
         ["tier-carry"] => in_clone(&|c| {
             let (change, reason) = (env("C"), env("REASON"));
@@ -276,13 +275,14 @@ fn start(c: &Path, (exe, wait_s): (&Path, f64), one: Option<Which>) -> Reply {
 }
 
 // The session's verbs over the runner's run-list builders: `builders-start`, tasks started by name; `run-stop`, one ended, its task held and its clean tree freed;
-// `restart-override`, its word over a restart review's verdict; and `restart-reviews`, the reviews and overrides counted.
+// `restart-override`, its word over a restart review's verdict; `restart-reviews`, the reviews and overrides counted; and `work-price`, each feature's spend beside its price.
 fn run_list(verb: &str, c: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let now = l7r_gate_core::record::repo::utc_now();
     match verb {
         "builders-start" => crate::dispatch::run::named::cli(c, env, &now),
         "run-stop" => run_stop::cli(c, env, &now, Path::new("/proc")),
         "restart-override" => over::overrule(c, env, &now),
+        "work-price" => crate::dispatch::run::priced::cli(c, &now),
         _ => over::count(c),
     }
 }

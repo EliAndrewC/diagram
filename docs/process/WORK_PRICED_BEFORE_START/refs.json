@@ -12,6 +12,42 @@
     {
       "file": "docs/process/feature-work/part-1.md",
       "citation": "<!-- PROCESS: WORK_PRICED_BEFORE_START.price_told_first, WORK_PRICED_BEFORE_START.spend_beside_share, WORK_PRICED_BEFORE_START.stop_past_price -->"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs",
+      "citation": "// PROCESS: WORK_PRICED_BEFORE_START.price_told_first, WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs",
+      "citation": "// PROCESS: WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs",
+      "citation": "// PROCESS: WORK_PRICED_BEFORE_START.told_on_course, WORK_PRICED_BEFORE_START.stop_past_price, WORK_PRICED_BEFORE_START.new_price_is_told"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/spend.rs",
+      "citation": "// PROCESS: WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/designated.rs",
+      "citation": "// PROCESS: WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold.rs",
+      "citation": "// PROCESS: WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/came_of.rs",
+      "citation": "// PROCESS: WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/on.rs",
+      "citation": "// PROCESS: WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "scripts/make/builders.mk",
+      "citation": "# PROCESS: WORK_PRICED_BEFORE_START.spend_beside_share"
     }
   ],
   "named_by": [
@@ -23,9 +59,23 @@
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
-    "docs/process/feature-work/part-1.md"
+    "docs/process/feature-work/part-1.md",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/priced/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/spend.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/spend/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/designated.rs",
+    "rust/guard/shared/lane/src/pool_hold.rs",
+    "rust/guard/shared/lane/src/pool_hold/came_of.rs",
+    "rust/guard/shared/lane/src/pool_hold/came_of/tests.rs",
+    "rust/guard/shared/lane/src/pool_hold/on.rs",
+    "scripts/make/builders.mk"
   ],
   "names": [
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/CLAUDE.md",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs"
+    },
     {
       "file": "docs/process/WORK_PRICED_BEFORE_START/history.md",
       "name": "docs/process/placement-checklist.md"
@@ -73,6 +123,10 @@
     {
       "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/results/2026-12-29T16-13-21Z/commands.txt",
       "name": "S2865"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/results/2026-12-29T16-50-00Z/commands.txt",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/report/spend.rs"
     }
   ],
   "rules": [
@@ -115,6 +169,78 @@
     {
       "file": "docs/process/feature-work/part-1.md",
       "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs",
+      "rule": "WORK_PRICED_BEFORE_START.new_price_is_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs",
+      "rule": "WORK_PRICED_BEFORE_START.price_told_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs",
+      "rule": "WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs",
+      "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs",
+      "rule": "WORK_PRICED_BEFORE_START.told_on_course"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced/tests.rs",
+      "rule": "WORK_PRICED_BEFORE_START.new_price_is_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced/tests.rs",
+      "rule": "WORK_PRICED_BEFORE_START.price_told_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced/tests.rs",
+      "rule": "WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced/tests.rs",
+      "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/priced/tests.rs",
+      "rule": "WORK_PRICED_BEFORE_START.told_on_course"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/spend.rs",
+      "rule": "WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/spend/tests.rs",
+      "rule": "WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/designated.rs",
+      "rule": "WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold.rs",
+      "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/came_of.rs",
+      "rule": "WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/came_of/tests.rs",
+      "rule": "WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/on.rs",
+      "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "scripts/make/builders.mk",
+      "rule": "WORK_PRICED_BEFORE_START.spend_beside_share"
     }
   ]
 }

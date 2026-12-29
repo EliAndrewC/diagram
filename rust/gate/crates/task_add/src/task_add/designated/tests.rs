@@ -28,7 +28,10 @@ fn what_puts_a_filing_in_is_written_down_and_said() {
         assert_eq!(r.code, 0, "{}", r.stderr);
         r.stdout
     };
-    assert!(!file(&[], "before it", &[]).contains("designate:"));
+    assert!(!file(&[], "before it", &[("TASK_OF", "9001 T02")]).contains("designate:"));
+    // what it came of is kept with no work designated
+    let kept = pool_hold::came_of::read(&common);
+    assert_eq!(kept.values().collect::<Vec<_>>(), [&["9001 T02"]]);
     let d = designated::Designated {
         names: vec!["9001 T01".to_owned()],
         utc: UTC.to_owned(),

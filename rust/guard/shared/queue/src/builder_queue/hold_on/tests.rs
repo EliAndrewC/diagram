@@ -32,6 +32,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
     assert_eq!(on("F449").as_deref(), Some("feature 449"));
     assert_eq!(on("F999"), None);
     assert_eq!(on("session").as_deref(), Some("session"));
+    assert_eq!(on("price").as_deref(), Some("a new price"));
     // what a filing is held under
     assert_eq!((on("run"), on("pause"), on("filings")), (None, None, None));
     l7r_lane::pool_hold::pause(&common, "the GM stopped it", "t").unwrap();

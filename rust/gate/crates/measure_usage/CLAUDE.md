@@ -9,6 +9,7 @@ Paths are under `src/measure/`.
 | `usage_log/report.rs`, `report/held.rs`, `report/memory.rs` | `make task-time-turns-and-tokens`; its short table; its memory columns |
 | `usage_log/handed.rs` | the line of a task its hand-in ended, read from the pool's log |
 | `usage_log/report/rate.rs` | `make week-usage`: the week's points risen an hour, old figures and set-back weeks told apart |
+| `usage_log/report/spend.rs` | the points of the week a piece of work spent since a moment, for `make work-price` |
 | `usage_log/report/token_spend.rs` | `make token-spend`: the hours' tokens by price, whoever paid; the starts on a key; tokens a point of the week |
 | `usage_log/report/throttle_spend.rs` | `make throttle-spend`: the tokens in six builder-hours; the builders' hours are `at_work.rs`'s, of `lane_facts` |
 | `usage_log/report/busy_spend.rs` | `make busy-spend`: the tokens of the six busiest hours, beside the lesser of two paces of work; a task's lines come from `pace`'s `changed.rs` |

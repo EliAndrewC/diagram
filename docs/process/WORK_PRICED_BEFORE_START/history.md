@@ -1,3 +1,18 @@
+## A program holds the price (2026-12-29, S2865)
+
+- **Weighed**: a further attempt after S2866, not enough because nothing enforced the rule: the same day's rules were kept by the session's memory, and the trouble was a
+  feature's spend passing its price with nobody looking.
+- **Taken**: the lane's runner looks every quarter of an hour, tells the session once on course, and at one and a half times the price holds the feature and what
+  came of it until a new price stands. The points are the week's rise by the feature's share of the finished tasks' tokens, so the coordinating session's own tokens fall
+  to each piece of work by its share. What came of what is now kept at each filing, not only while work is designated.
+- **Rejected**: points from a fixed count of tokens a point: that count moves from day to day (`make token-spend`), and the GM reads the week's percentage.
+- **Rejected**: a hold that lifts itself once the count falls under the stop: the count is a share, which other work makes smaller.
+- **Rejected**: a brief refused for want of a price: trees would stand empty while the GM is away. The session is woken instead.
+- **Rejected**: a hold that also stops a builder at work: half a task is worth nothing.
+- **Reopens**: a priced feature that passes its price with the session not told before (`make work-price`, its `NUMBER`), or the GM finding the count far from theirs.
+- **Measurements**:
+  - `measurements/results/2026-12-29T16-50-00Z/`: 532 replayed from its price of 5 points: told after 1 hour at 2.1 points, stopped after 6.5 hours at 7.8; a builder saw it after 12.
+
 ## A price told first, and held to (2026-12-29, S2866)
 
 - **Weighed**: a first attempt. Feature 532 was told at 3 to 5 points for what was left before its move and took about 10; 24 tasks were planned

@@ -74,5 +74,10 @@ builders-start: ## [project] START BUILDERS ON THE TASKS NAMED, NOW (S2203): eac
 run-stop:       ## [project] STOP THE RUNNER'S BUILDER OF A RUN-LIST TASK (feature 494 T49): its task held for REASON until what ON= or UNTIL= names (make pool-hold's hold), its processes ended, the stop logged as the session's (the runner wakes no one for it, never resumes it and counts no attempt to a restart review), and its tree freed where git status lists no change, else left held with the command that frees it; refused, nothing written, where no run-list builder of the task is at work, its hand-in is under way or its tree is no longer its task's   T=<task, or its repair's r<n>> F=<feature> REASON="<why it is stopped>" ON="<conditions>" | UNTIL=<UTC time>
 	@"$(TOOLS_AT)/scripts/gates/l7r-gate.sh" lane run-stop
 
+.PHONY: work-price
+# PROCESS: WORK_PRICED_BEFORE_START.spend_beside_share
+work-price:     ## [project] each feature with a price told and tasks open (its plan.md's **Price** line): the points of the week it and what came of it spent since, its price, the share of its known tasks done, where that is heading and what follows of it; then the open features with no price; the lane's runner asks the same every quarter of an hour, tells the session once as one is on course to pass its price, and holds it from one and a half times that (S2865)
+	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" lane work-price
+
 restart-reviews: ## [project] COUNT THE RESTART REVIEWS (feature 489 T98): how many gave each verdict (CONTINUE, SPLIT, STOP, none) and how many the session overrode, then each with its reasons, oldest first
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" lane restart-reviews

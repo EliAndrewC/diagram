@@ -13,6 +13,7 @@ fn each_condition_is_read_by_its_form_and_any_other_word_is_none() {
         Some(Cond::Tools("b5cd556fc4".to_owned()))
     );
     assert_eq!(read("session"), Some(Cond::Session));
+    assert_eq!(read("price"), Some(Cond::Price));
     assert_eq!(read("run"), Some(Cond::Run));
     assert_eq!(read("pause"), Some(Cond::Pause));
     assert_eq!(read("filings"), Some(Cond::Filings));
