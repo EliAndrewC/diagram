@@ -104,7 +104,12 @@ fn a_new_constant_name_is_refused_a_moved_or_local_one_is_not() {
     assert_eq!(judged(&dir).code, 0, "{:?}", judged(&dir));
     put(
         &dir,
-        "rust/gate/crates/checks/src/checks/y.rs",
+        ".settings/project/names.toml",
+        "[lists]\ntools = [\"rust/shop\"]\n",
+    );
+    put(
+        &dir,
+        "rust/shop/stock/src/y.rs",
         "pub(super) const NEW_LIMIT: f64 = 2.5;\n",
     );
     let said = judged(&dir);

@@ -7,6 +7,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::measure::tool_inventory::{check_paths, hook_guards, registry};
+use l7r_project::listed;
 
 use super::Outcome;
 
@@ -76,8 +77,9 @@ fn unrecorded(root: &Path) -> Result<(Vec<String>, usize), String> {
     Ok((silent, paths.len()))
 }
 
-// Every tool name a usage-log call names, with the first file that names it.
-fn called(root: &Path) -> BTreeMap<String, String> {
+// Every tool name a usage-log call names, with the first file that names it, and the name each check that the project lists as its own is
+// recorded under, with the list.
+fn called(root: &Path) -> Result<BTreeMap<String, String>, String> {
     let mut files = Vec::new();
     walk(&root.join("scripts"), &mut files);
     files.retain(|p| {
@@ -124,13 +126,17 @@ fn called(root: &Path) -> BTreeMap<String, String> {
             });
         }
     }
-    out
+    for own in listed::read(root, listed::CHECKS)? {
+        out.entry(super::own_program::recorded_as(&own.name))
+            .or_insert_with(|| listed::file(listed::CHECKS));
+    }
+    Ok(out)
 }
 
 // The names recorded and the names registered that are not the same, and how many recorded names were read.
 fn mismatched(root: &Path) -> Result<(Vec<String>, usize), String> {
     let registry = registry(root)?;
-    let calls = called(root);
+    let calls = called(root)?;
     let lacks = calls.iter().filter(|(name, _)| !registry.contains_key(*name)).map(|(name, at)| format!("{at}: records `{name}`, which rust/gate/crates/checks/tool-registry.json lacks - add it with its kind and what it does"));
     let mut names: Vec<&String> = registry
         .keys()

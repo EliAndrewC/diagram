@@ -45,7 +45,7 @@ pub(super) const CHAIN: [&str; 8] = [
 // The scope whose numeric constants are read: the guard, the gate, the browser and the embedder, whose waits, caps, retries and bundle
 // sizes cost a session time or tokens. The engine's crates (`rust/building_maps`, `rust/phases`, `rust/parked`) are left out: their numbers that
 // pass the word filter are drawing rules (`MIN_TURN_DEG`, `GATE_MAX_FT`), held by the research claims and `make tunables`, and no cost of
-// the process.
+// the process. The project's own tools are read beside them ([`scope`]).
 const CONST_SCOPE: [&str; 4] = ["rust/guard/", "rust/gate/", "rust/browser/", "rust/embed/"];
 
 // The types a threshold constant is declared with: the integers, the floats and `Duration`.
@@ -165,8 +165,20 @@ pub(super) fn is_agent(path: &str) -> bool {
         .is_some_and(|f| !f.contains('/') && is_markdown(f))
 }
 
-// Is `path` a non-test Rust file of the constants' scope?
-pub(super) fn in_const_scope(path: &str) -> bool {
+// The constants' scope in the tree at `root`: [`CONST_SCOPE`], and the folders whose packages are the project's own tools.
+fn scope(root: &Path) -> Vec<String> {
+    let names = l7r_project::Names::at(root);
+    let own = names.list("tools").into_iter().map(|f| format!("{f}/"));
+    let own: Vec<String> = own.collect();
+    CONST_SCOPE
+        .map(str::to_owned)
+        .into_iter()
+        .chain(own)
+        .collect()
+}
+
+// Is `path` a non-test Rust file under a folder of `scope`?
+fn in_const_scope(path: &str, scope: &[&str]) -> bool {
     let tests = path
         .split('/')
         .any(|seg| seg == "tests" || seg == "testkit")
@@ -176,7 +188,7 @@ pub(super) fn in_const_scope(path: &str) -> bool {
     Path::new(path)
         .extension()
         .is_some_and(|e| e.eq_ignore_ascii_case("rs"))
-        && CONST_SCOPE.iter().any(|s| path.starts_with(s))
+        && scope.iter().any(|s| path.starts_with(s))
         && !tests
 }
 
@@ -333,29 +345,21 @@ fn added_paths(root: &Path, base: &str, head: &Head<'_>) -> Vec<String> {
 // The module-level numeric constant names of the scope at `rev` (None: the working tree, untracked files too), each with the first
 // file declaring it.
 fn scope_consts(root: &Path, rev: Option<&str>) -> BTreeMap<String, String> {
+    let scope = scope(root);
+    let scope: Vec<&str> = scope.iter().map(String::as_str).collect();
     // the scope's files are listed first, since only the paths tell which are tests, and the kept ones alone are grepped
     let listed = match rev {
-        Some(rev) => git(
-            root,
-            &[
-                "ls-tree",
-                "-r",
-                "--name-only",
-                rev,
-                "--",
-                CONST_SCOPE[0],
-                CONST_SCOPE[1],
-                CONST_SCOPE[2],
-                CONST_SCOPE[3],
-            ],
-        ),
-        None => l7r_base::untracked::with_tracked(root, &CONST_SCOPE)
+        Some(rev) => {
+            let tree = ["ls-tree", "-r", "--name-only", rev, "--"];
+            git(root, &[&tree, &scope[..]].concat())
+        }
+        None => l7r_base::untracked::with_tracked(root, &scope)
             .unwrap_or_default()
             .join("\n"),
     };
     let kept: Vec<&str> = listed
         .lines()
-        .filter(|p| in_const_scope(p) && (rev.is_some() || root.join(p).is_file()))
+        .filter(|p| in_const_scope(p, &scope) && (rev.is_some() || root.join(p).is_file()))
         .collect();
     if kept.is_empty() {
         return BTreeMap::new();
@@ -467,7 +471,7 @@ fn landing_phases(root: &Path, rev: Option<&str>) -> BTreeMap<String, String> {
         let path = rev
             .and_then(|r| line.strip_prefix(r)?.strip_prefix(':'))
             .unwrap_or(line);
-        if in_const_scope(path) {
+        if in_const_scope(path, &CONST_SCOPE) {
             for name in phase_names(&file_at(root, rev, path)) {
                 out.entry(name).or_insert_with(|| path.to_owned());
             }

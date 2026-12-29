@@ -15,7 +15,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::cite::{self, Citation, CITED};
+use super::cite::{self, Citation};
 
 // The baseline of what stood uncited when its rule was made: checklists here, settings in `settings.rs`.
 pub(super) const BASELINE: &str = "rust/gate/crates/process_checks/process-citation-baseline.jsonl";
@@ -48,9 +48,7 @@ fn is_checklist(path: &str) -> bool {
 
 // Whether `path` lies under one of `CITED`, where the walk reads its citations already.
 fn walked(path: &str) -> bool {
-    CITED
-        .iter()
-        .any(|c| path == *c || path.starts_with(&format!("{c}/")))
+    cite::under(path)
 }
 
 // The checklist rows of a baseline's text.

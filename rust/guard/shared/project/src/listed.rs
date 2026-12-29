@@ -15,6 +15,8 @@ use serde_json::{Map, Value};
 pub const MEASURES: &str = "measures";
 // The kind of the list that holds the project's commands.
 pub const COMMANDS: &str = "commands";
+// The kind of the list that holds the checks of the project's own work.
+pub const CHECKS: &str = "checks";
 // The kind of the list that holds the reviews of the project's own work.
 pub const REVIEWS: &str = "reviews";
 
@@ -48,6 +50,15 @@ impl Listed {
             false => PathBuf::from(program),
         };
         (path.to_string_lossy().into_owned(), words.collect())
+    }
+
+    // The folder of the package it is built from, where the gate's launcher starts it (`<launcher> project <folder> <word>...`); none for any
+    // other program.
+    #[must_use]
+    pub fn folder(&self) -> Option<&str> {
+        let mut words = self.command.split_whitespace().skip(1);
+        words.next().filter(|w| *w == "project")?;
+        words.next()
     }
 
     // What is said where it gave no answer that can be used.

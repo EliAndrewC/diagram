@@ -5,10 +5,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# What the tests read of the tree at run time (feature 449 T93): two settings files and the landing's step files (516 T09). Every rule about the whole tree is
+# What the tests read of the tree at run time (feature 449 T93): the settings files, the project's list of its checks and the landing's step files (516 T09). Every rule about the whole tree is
 # `check tree-scans`' to ask, a step of `make static` (491 T30), so a change elsewhere runs none of this crate's tests again.
 [package.metadata.l7r]
-reads = [".tooling/templates/spec-template.md", "rust/gate/crates/cohort/src/push.rs", "rust/gate/crates/land_run/src/lib.rs", "rust/gate/crates/land_run/src/cheap.rs", "rust/gate/crates/land_run/src/carry_done.rs", "rust/gate/crates/land_run/src/long_runs.rs"]
+reads = [".settings/project/checks.toml", ".tooling/templates/spec-template.md", "rust/gate/crates/cohort/src/push.rs", "rust/gate/crates/land_run/src/lib.rs", "rust/gate/crates/land_run/src/cheap.rs", "rust/gate/crates/land_run/src/carry_done.rs", "rust/gate/crates/land_run/src/long_runs.rs"]
 # The tests that read them (477 T122, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run.
 # A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
 # PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart
@@ -17,6 +17,7 @@ readers = [
   "checks::md_size::tests::a_features_open_plan_is_left_to_its_writer_s_roll_over_and_a_part_and_tasks_md_are_judged",
   "checks::md_size::tests::the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over",
   "checks::spec_figures::tests::the_spec_template_does_not_trip_it",
+  "checks::own_program::tests::this_project_s_checks_are_listed",
 ]
 
 [dependencies]
@@ -26,7 +27,6 @@ fancy-regex = { workspace = true }
 l7r_gate_claims = { path = "../claims" }
 l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
-l7r_gate_downloads = { path = "../downloads" }
 # the process checks, asked by name (their own crate since 499 T91)
 l7r_gate_process_checks = { path = "../process_checks" }
 l7r_gate_registry = { path = "../registry" }
@@ -43,6 +43,8 @@ l7r_paths = { path = "../../../guard/shared/paths" }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
+# the checks the project lists as its own (F532.T64)
+l7r_project = { path = "../../../guard/shared/project" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_hooks = { path = "../../../guard/shared/hooks" }
 serde = { workspace = true }

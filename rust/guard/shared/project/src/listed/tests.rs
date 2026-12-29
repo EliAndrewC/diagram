@@ -33,6 +33,9 @@ fn each_program_is_read_in_the_list_s_order() {
     let both = [listed("weigh", "tools/weigh all"), listed("add", "add")];
     assert_eq!(read(top, "checks").unwrap(), both);
     assert_eq!(both[1].program(), ("add".to_owned(), Vec::new()));
+    let built = listed("tell", "tools/start project rust/shop/stock tell");
+    assert_eq!(built.folder(), Some("rust/shop/stock"));
+    assert_eq!(both.map(|l| l.folder().is_some()), [false, false]);
 }
 
 // Catches a list that cannot be read taken for an empty one, each of whose checks would then pass unasked.

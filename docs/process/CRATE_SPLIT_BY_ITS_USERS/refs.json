@@ -110,6 +110,14 @@
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named"
     },
     {
+      "file": "rust/maps/agent_sync/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/maps/reviews/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
       "file": "scripts/gates/l7r-gate.sh",
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area"
     }

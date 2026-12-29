@@ -171,6 +171,7 @@ fn a_new_crate_under_rust_is_walked_with_nothing_declared() {
         ("phases/src/lib.rs", true),
         ("gate/crates/claims/src/claims.rs", false),
         ("guard/src/lib.rs", false),
+        ("maps/reviews/src/lib.rs", false),
         ("browser/src/lib.rs", false),
         ("embed/src/lib.rs", false),
         ("parked/x.rs", false),

@@ -98,6 +98,42 @@
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.unbuilt_passes"
     },
     {
+      "file": "rust/maps/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.figures_recorded"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.findings_answered"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.map_current"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.red_voids"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.state_named"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/prereq/scoped.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.state_named"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/prereq/tree.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/prereq/verdict.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.state_named"
+    },
+    {
       "file": "scripts/gates/review-tree.sh",
       "citation": "# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares"
     },

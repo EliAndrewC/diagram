@@ -51,7 +51,7 @@
     },
     "check-partial-citations": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/partial_citations.rs - a refusing check; each run recorded passed or refused"
+      "what": "the project's own check (.settings/project/checks.toml) of footnotes on sources no one can wholly read - a refusing check; each run recorded passed or refused"
     },
     "check-question-size": {
       "kind": "check",

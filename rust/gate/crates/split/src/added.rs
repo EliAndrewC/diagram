@@ -26,6 +26,8 @@ use crate::ties::place::document;
 use crate::ties::{Kind, Reader, Text, Tie};
 
 const USAGE: &str = "usage: l7r-gate check split-ties --delta ROOT\n";
+// The name its runs are recorded under in the `usage_log`.
+pub const USAGE_LOG_TOOL: &str = "check-split-ties";
 const KINDS: [Kind; 3] = [Kind::Dependencies, Kind::Paths, Kind::Words];
 
 // A code file that a change touches: the lines it adds, by their numbers in the file as it stands, and those it takes out, by the old

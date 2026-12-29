@@ -40,7 +40,7 @@ const PROCEDURES: &[&str] = &[
     "map-data/buildings/programs/magistracies.md",
     "map-data/buildings/programs/country-shrines.md",
 ];
-// The trees under `rust/` that hold no research claim: the tooling, whose tests write attributions as fixtures.
+// The trees under `rust/` that hold no research claim, the project's own tools beside them (`tools` of its names): the tooling, whose tests write attributions as fixtures.
 const NOT_CLAIMS: [&str; 5] = ["gate", "guard", "browser", "embed", "target"];
 const FIX: &str = "name the record that holds his words - F498/request.md (the feature's number), F498/gm-review.jsonl (a make gm-reviewed row) or a dated F498/rulings-YYYY-MM-DD.md; with none, it is not his ruling: say whose it is (F451/request.md, '2026-11-24: a ruling attributed to the GM names his recorded words')";
 
@@ -184,13 +184,17 @@ fn rust_files(root: &Path, dir: &Path, out: &mut Vec<String>) {
 
 fn claim_findings(root: &Path, out: &mut Vec<Found>) {
     let mut files = Vec::new();
+    let names = l7r_project::Names::at(root);
+    let tools = names.list("tools");
     for tree in sorted_dir(&root.join("rust")) {
         let name = tree
             .file_name()
             .unwrap_or_default()
             .to_string_lossy()
             .into_owned();
-        if tree.is_dir() && !NOT_CLAIMS.contains(&name.as_str()) {
+        let tooling =
+            NOT_CLAIMS.contains(&name.as_str()) || tools.contains(&format!("rust/{name}").as_str());
+        if tree.is_dir() && !tooling {
             rust_files(root, &tree, &mut files);
         }
     }

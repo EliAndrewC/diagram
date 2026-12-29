@@ -15,8 +15,8 @@ use fancy_regex::Regex;
 
 use crate::re;
 
-// Where a citation is read.
-pub const CITED: &[&str] = &[
+// Where a citation is read, the folders of the project's own tools beside them ([`places`]).
+const CITED: &[&str] = &[
     "rust/gate",
     "rust/guard",
     "scripts",
@@ -150,10 +150,24 @@ pub fn of(path: &str, text: &str) -> Vec<Citation> {
     out
 }
 
+// Every folder and file a citation is read in: [`CITED`], and the project's own tools (`tools` of its names).
+fn places() -> Vec<&'static str> {
+    [CITED, &l7r_project::here().list("tools")].concat()
+}
+
+// Whether the citations of `path` are read: it is one of [`places`], or lies in one.
+#[must_use]
+pub fn under(path: &str) -> bool {
+    places().iter().any(|place| {
+        path.strip_prefix(place)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+    })
+}
+
 // Every file under `CITED` at `root` of a kind that cites, tracked or untracked (not ignored), sorted.
 #[must_use]
 pub fn files(root: &Path) -> Vec<String> {
-    let mut paths = l7r_base::untracked::with_tracked(root, CITED).unwrap_or_default();
+    let mut paths = l7r_base::untracked::with_tracked(root, &places()).unwrap_or_default();
     paths.retain(|p| form(p).is_some());
     paths
 }

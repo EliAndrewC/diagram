@@ -53,7 +53,7 @@ static CITED: LazyLock<Regex> = LazyLock::new(|| {
     py(r"(?<![\w.#-])(?:(\d{4}-[a-z0-9-]+(?:\.drawing)?\.html)|(0\d{3})(?![\w-]|\.\d))")
 });
 // the crates under `rust/` that draw nothing: the tooling, and the stages set aside
-const DRAWS_NOTHING: [&str; 5] = ["gate", "guard", "browser", "embed", "parked"];
+const DRAWS_NOTHING: [&str; 6] = ["gate", "guard", "maps", "browser", "embed", "parked"];
 
 fn drop(pattern: &Regex, text: &str) -> String {
     pattern.replace_all(text, "").into_owned()

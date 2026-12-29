@@ -108,6 +108,12 @@ fn a_call_the_registry_lacks_and_an_entry_nothing_records_are_refused() {
     assert!(ask(&r)
         .stderr
         .contains("`ghost` is registered but no code records it"));
+    // a check the project lists is recorded by its name there
+    let r = clean();
+    put(&r, ".settings/project/checks.toml", "own = \"echo\"\n");
+    assert!(ask(&r).stderr.contains("checks.toml: records `check-own`"));
+    put(&r, ".settings/project/checks.toml", "own = 3\n");
+    assert!(ask(&r).stderr.contains("cannot be read"));
     let elsewhere = clean();
     let arg = vec!["--root".to_owned(), elsewhere.display().to_string()];
     assert_eq!(cli(&arg, Path::new("/nonexistent")).code, 0);

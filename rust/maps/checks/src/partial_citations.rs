@@ -3,7 +3,7 @@
 // WHY: a source that cannot be read is not cited, since no one can check what the note says of it. A footnote may still quote a passage
 // from the part that IS readable (an open abstract, a partial copy the GM holds): it stands when `quote-check` confirmed that passage
 // there, a confirmation recorded per footnote in `research/partial-confirmations.jsonl` (`{"key", "note": "<notes file>#<note id>",
-// "where", "date"}`). A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// "where", "date"}`).
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -12,11 +12,12 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::{py_lines, Outcome};
-use crate::record::access_tags;
-use crate::record::read_text;
+use l7r_gate_core::checks::py_lines;
+use l7r_gate_core::Reply;
+use l7r_gate_downloads::record::{access_tags, read_text};
 
-pub(super) const USAGE_LOG_TOOL: &str = "check-partial-citations";
+use crate::reply;
+
 const ACCESS: &str = "research/source-access.json";
 const CONFIRMED_NAME: &str = "partial-confirmations.jsonl";
 const UNREADABLE: [&str; 3] = ["paywalled", "gm-partial", "never-read"];
@@ -99,21 +100,21 @@ fn findings(
 }
 
 // `check partial-citations [ROOT]`.
-pub(super) fn cli(args: &[String]) -> Outcome {
+pub(super) fn cli(args: &[String]) -> Reply {
     let given = args.first().map_or(".", String::as_str);
     let root = std::fs::canonicalize(given).unwrap_or_else(|_| PathBuf::from(given));
     let found = match unreadable_keys(&root) {
         Ok(keys) => findings(&root, &keys, &confirmed(&root)),
-        Err(why) => return Outcome::refuse(format!("check-partial-citations: {why}\n")),
+        Err(why) => return reply(1, format!("check-partial-citations: {why}\n")),
     };
     if found.is_empty() {
-        return Outcome::out(String::new());
+        return reply(0, String::new());
     }
     let lines: Vec<String> = found
         .iter()
         .map(|l| format!("check-partial-citations: {l}\n"))
         .collect();
-    Outcome::refuse(lines.concat())
+    reply(1, lines.concat())
 }
 
 #[cfg(test)]

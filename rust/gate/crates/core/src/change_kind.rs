@@ -77,7 +77,8 @@ pub const DOMAIN_OPEN: &str = "[domain: ";
 // What a reviewer is told of the domain of a finding, by which the task it may become is filed ([`carried`]).
 pub const DOMAIN_ASKED: &str = "A finding whose text names no file, or files of the maps and of the tooling both, ends `[domain: map]` or `[domain: tooling]`, whichever its fix is work on.\n\n";
 
-// Where the work of each domain stands. A path in none of these says nothing of its domain.
+// Where the work of each domain stands, the project's own tools beside the tooling (`tools` of its names). A path in none of these says
+// nothing of its domain.
 const PLACES: [(&str, &[&str]); 2] = [
     (
         "map",
@@ -108,15 +109,18 @@ const PLACES: [(&str, &[&str]); 2] = [
     ),
 ];
 
-// The domain of the files `text` names, None where it names none of either's, or some of both.
-fn of_files(text: &str) -> Option<&'static str> {
+// The domain of the files `text` names in the tree at `root`, None where it names none of either's, or some of both.
+fn of_files(root: &Path, text: &str) -> Option<&'static str> {
+    let names = l7r_project::Names::at(root);
+    let tools = names.list("tools");
     let paths = || {
         text.split(|c: char| !(c.is_ascii_alphanumeric() || "/._-".contains(c)))
             .map(|w| w.trim_start_matches("./"))
     };
-    let mut named = PLACES
-        .iter()
-        .filter(|(_, places)| paths().any(|w| places.iter().any(|p| w.starts_with(p))));
+    let mut named = PLACES.iter().filter(|(domain, places)| {
+        let own: &[&str] = if *domain == "tooling" { &tools } else { &[] };
+        paths().any(|w| places.iter().chain(own).any(|p| w.starts_with(p)))
+    });
     match (named.next(), named.next()) {
         (Some((domain, _)), None) => Some(domain),
         _ => None,
@@ -166,7 +170,7 @@ pub fn carried(root: &Path, title: &str, parents: &[String]) -> Option<Tag> {
     let domain = std::iter::once(title)
         .chain(parents.iter().map(String::as_str))
         .find_map(|named| of_tasks(root, named))
-        .or_else(|| of_files(title))
+        .or_else(|| of_files(root, title))
         .or_else(|| of_word(title))?;
     Some(Tag {
         kind: &KINDS[2],

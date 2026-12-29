@@ -141,6 +141,9 @@ type Sources = BTreeMap<String, Source>;
 fn sources(top: &Path) -> Sources {
     let mut files = files_under(&top.join("rust/guard"), ".rs");
     files.extend(files_under(&top.join("rust/gate"), ".rs"));
+    for tools in l7r_project::Names::at(top).list("tools") {
+        files.extend(files_under(&top.join(tools), ".rs"));
+    }
     files.extend(files_under(&top.join("scripts"), ".sh"));
     files.extend(files_under(&top.join("scripts"), ".mk"));
     files.push(top.join("Makefile"));

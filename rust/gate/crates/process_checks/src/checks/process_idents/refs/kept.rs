@@ -145,11 +145,7 @@ pub(super) fn scan(
 impl Scan<'_> {
     // The citations `file` holds now, where it stands under a cited directory, each added to its idents' kept ones.
     fn cite(&mut self, root: &Path, file: &str) {
-        let under = |dir: &&str| {
-            file.strip_prefix(*dir)
-                .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
-        };
-        let cites = cite::CITED.iter().any(|dir| under(dir));
+        let cites = cite::under(file);
         let Some(kept) = self.kept.as_mut().filter(|_| cites) else {
             return;
         };

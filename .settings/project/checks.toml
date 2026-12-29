@@ -1,0 +1,6 @@
+# The checks of this project's own work, `<name> = "<program and its words>"` (F532.T64): `l7r-gate check <name> <word>...` starts the line's
+# program with those words after its own, records the run as `check-<name>`, and its exit and what it prints are the answer. What each
+# checks is `rust/maps/checks/`.
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+# A line of the form `scripts/gates/l7r-gate.sh project rust/<folder>/<package>` names a program that develop's refresh builds and keeps.
+partial-citations = "scripts/gates/l7r-gate.sh project rust/maps/checks check partial-citations"

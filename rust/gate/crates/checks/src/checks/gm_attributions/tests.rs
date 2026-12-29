@@ -24,6 +24,16 @@ fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
         "rust/gate/src/t.rs",
         "\"x - CANON: the GM's ruling\"\n",
     );
+    put(
+        &root,
+        "rust/shop/stock/src/t.rs",
+        "\"x - CANON: the GM's ruling\"\n",
+    );
+    put(
+        &root,
+        ".settings/project/names.toml",
+        "[lists]\ntools = [\"rust/shop\"]\n",
+    );
     put(&root, ".settings/x", "");
     put(
         &root,

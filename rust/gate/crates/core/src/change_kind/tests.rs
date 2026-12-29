@@ -83,6 +83,16 @@ fn a_carried_finding_is_a_local_fix_in_the_domain_of_the_change_it_names() {
         carried("a slip in `./rust/gate/src/a.rs`:4"),
         "local/tooling"
     );
+    let own = "a slip in rust/shop/stock/src/b.rs";
+    assert_eq!(carried(own), "none");
+    // a tree's names are read at its top, where its git directory stands
+    put(root, ".git/HEAD", "");
+    put(
+        root,
+        ".settings/project/names.toml",
+        "[lists]\ntools = [\"rust/shop\"]\n",
+    );
+    assert_eq!(carried(own), "local/tooling");
     assert_eq!(
         carried("(rust/phases/src/a.rs) [domain: tooling]"),
         "local/map"

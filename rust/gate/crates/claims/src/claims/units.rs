@@ -341,7 +341,7 @@ pub fn rel(path: &Path, root: &Path) -> String {
 }
 
 // Whether the claims walk reads a `.rs` file at `inner`, its path under `rust/`: every crate there but `target/`, the parked stages
-// and the tooling crates (the guard, the gate, the browser program and the embedder), which hold no research claims.
+// and the tooling crates (the guard, the gate, the programs of `rust/maps/`, the browser program and the embedder), which hold no research claims.
 //
 // A new crate is walked with no list to join, so that its claims are tracked from its first commit. From then on every unit of it
 // owes a claim: its own `Research:` line, or a module-level one that its units inherit (`- NONE` where the file decides nothing
@@ -351,7 +351,7 @@ pub fn rel(path: &Path, root: &Path) -> String {
 pub fn walked(inner: &str) -> bool {
     let parts: Vec<&str> = inner.split('/').collect();
     !(parts.contains(&"target")
-        || ["parked", "guard", "gate", "browser", "embed"].contains(&parts[0]))
+        || ["parked", "guard", "gate", "maps", "browser", "embed"].contains(&parts[0]))
 }
 
 // Every unit of every `.rs` file under `rust/` that the walk reads ([`walked`]), with its file's errors. With `reads`, each core

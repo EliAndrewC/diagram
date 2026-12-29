@@ -25,6 +25,11 @@ fn a_source_that_names_main_is_named_by_its_line_unless_a_mark_gives_the_reason(
         ("rust/gate/crates/a/src/a.rs", bare.as_str()),
         ("rust/gate/crates/a/src/a/tests.rs", &bare),
         ("rust/building_maps/src/c.rs", &bare),
+        ("rust/shop/stock/src/d.rs", &bare),
+        (
+            ".settings/project/names.toml",
+            "[lists]\ntools = [\"rust/shop\"]\n",
+        ),
         ("rust/gate/crates/b/src/one.rs", &one),
         ("rust/gate/crates/b/src/whole.rs", &whole),
         ("rust/gate/crates/lands/src/deep/b.rs", &bare),
@@ -43,6 +48,7 @@ fn a_source_that_names_main_is_named_by_its_line_unless_a_mark_gives_the_reason(
         [
             "rust/gate/crates/a/src/a.rs:2: names main",
             "rust/gate/crates/b/src/one.rs:4: names main",
+            "rust/shop/stock/src/d.rs:2: names main",
             "scripts/x.sh:2: names main",
         ]
     );

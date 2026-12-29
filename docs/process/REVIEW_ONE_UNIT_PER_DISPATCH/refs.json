@@ -54,6 +54,14 @@
       "citation": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded"
     },
     {
+      "file": "rust/maps/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.units_counted"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/snapshot.rs",
+      "citation": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
+    },
+    {
       "file": "scripts/gates/review-tree.sh",
       "citation": "# PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
     },

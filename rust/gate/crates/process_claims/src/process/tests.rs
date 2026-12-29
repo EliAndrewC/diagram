@@ -430,6 +430,19 @@ fn a_method_cites_from_itself_not_its_impl_and_a_placeholder_cites_nothing() {
     );
 }
 
+// Catches the citations of a project's own tools read by nobody once those stand in a folder of their own.
+#[test]
+fn the_project_s_own_tools_cite_as_the_tooling_does() {
+    let root = world("process-tools");
+    let tools = l7r_project::here().list("tools");
+    let rel = format!("{}/stock/src/a.rs", tools[0]);
+    put(&root, &rel, &format!("// {P} SLOW_RULE\nfn a() {{}}\n"));
+    let read = super::cite::read(&root);
+    assert!(read.iter().any(|c| c.path == rel));
+    assert!(super::cite::under(&rel) && super::cite::under("Makefile"));
+    assert!(!super::cite::under("rust/gateway/a.rs"));
+}
+
 #[test]
 fn a_judging_bundle_names_a_guess_beside_an_ident() {
     let root = world("process-guess");

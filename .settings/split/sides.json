@@ -163,8 +163,6 @@
     "rust/gate/crates/checks/src/checks/documents/research_boxes.rs",
     "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs",
     "rust/gate/crates/checks/src/checks/documents/source_tags_file.rs",
-    "rust/gate/crates/checks/src/checks/partial_citations*",
-    "rust/gate/crates/checks/src/checks/partial_citations/",
     "rust/gate/crates/checks/src/checks/question_size*",
     "rust/gate/crates/checks/src/checks/question_size/",
     "rust/gate/crates/checks/src/checks/research_pointers*",

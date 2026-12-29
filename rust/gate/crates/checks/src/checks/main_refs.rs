@@ -20,7 +20,7 @@ use super::marks::{marks, sign, Mark};
 // NAMES MAIN: the words this scan looks for
 const NAMES: [&str; 2] = ["origin/main", "refs/heads/main"];
 
-// Where the sources judged stand.
+// Where the sources judged stand, the folders of the project's own tools beside them (`tools` of its names).
 const JUDGED: [&str; 3] = ["rust/gate", "rust/guard", "scripts"];
 
 // What a mark opens with.
@@ -82,11 +82,13 @@ fn of_crate<'a>(path: &'a str, m: &Mark) -> Option<&'a str> {
 // Each line under `root` that names main to git with no mark over it, and each mark with no reason or over nothing that names main; a root
 // with no source to judge is told too, so that a scan that read nothing is not green.
 pub(super) fn scan(root: &Path) -> Vec<String> {
-    let mut sources = l7r_base::untracked::with_tracked(root, &JUDGED).unwrap_or_default();
+    let names = l7r_project::Names::at(root);
+    let places = [&JUDGED[..], &names.list("tools")].concat();
+    let mut sources = l7r_base::untracked::with_tracked(root, &places).unwrap_or_default();
     sources.retain(|p| judged(p));
     // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
     if sources.is_empty() {
-        return vec![format!("no source found under {}, so nothing was judged - run it at the root of a repository; if the sources moved, name where in JUDGED (rust/gate/crates/checks/src/checks/main_refs.rs)", JUDGED.join(", "))];
+        return vec![format!("no source found under {}, so nothing was judged - run it at the root of a repository; if the sources moved, name where in JUDGED (rust/gate/crates/checks/src/checks/main_refs.rs)", places.join(", "))];
     }
     // each crate a mark covers whole, by its directory: where the mark stands, and whether a line of the crate names main
     let mut crates: Vec<(String, String, bool)> = Vec::new();

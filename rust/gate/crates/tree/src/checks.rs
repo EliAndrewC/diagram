@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::Command;
 
+use l7r_project::listed;
 use l7r_records::features::splitlines;
 use l7r_text::py_text::strip;
 
@@ -141,7 +142,6 @@ fn reads(check: &str, path: &str) -> bool {
                     "research/partial-confirmations.jsonl",
                     "research/source-access.json",
                     "research/to-download.md",
-                    "rust/gate/crates/checks/src/checks/partial_citations.rs",
                     "rust/gate/crates/downloads/src/record/access_tags.rs",
                 ]
                 .contains(&path)
@@ -162,6 +162,13 @@ pub fn needs_run(check: &str, root: &Path) -> bool {
     needs(check, root) == 0
 }
 
+// The folder of the program that answers `check`, where the project of the tree at `root` lists it as its own; an edit there starts it.
+fn its_program(check: &str, root: &Path) -> Result<Option<String>, String> {
+    let all = listed::read(root, listed::CHECKS)?;
+    let one = all.iter().find(|l| l.name == check);
+    Ok(one.and_then(|l| Some(format!("{}/", l.folder()?))))
+}
+
 // Does this change hold a file `check` reads? Exit 0 to run it, and when there is no base to compare with. At a hand-in the base is
 // the one it names (`l7r_gate_core::delta_base`), so that only the work applied on it starts a check, not every batch staged before.
 #[must_use]
@@ -173,7 +180,11 @@ pub fn needs(check: &str, root: &Path) -> i32 {
     // a file moved to where the check reads nothing still starts it, by its old path
     let mut names = git_text(root, &["diff", "--no-renames", "--name-only", base.trim()]);
     names += &l7r_base::untracked::lines(root);
-    i32::from(!names.lines().any(|p| reads(check, p)))
+    let Ok(own) = its_program(check, root) else {
+        return 0; // the project's list cannot be read: cannot tell, so it runs, and says so
+    };
+    let own = |p: &str| own.as_deref().is_some_and(|f| p.starts_with(f));
+    i32::from(!names.lines().any(|p| own(p) || reads(check, p)))
 }
 
 #[cfg(test)]

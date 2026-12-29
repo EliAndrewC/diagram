@@ -3,7 +3,8 @@
 `src/checks.rs` hands each name to its module. Most names are their file's: `check md-size` is `checks/md_size.rs`, which opens with what
 the check refuses and why. The names that are not: `needs` is answered in `checks.rs` itself; `entry-headings` is the `registry` crate's
 `headings.rs`; `process-idents`, `process-coverage`, `process-self-assessment` and `decision-quiz` are the
-[`process_checks`](../process_checks/CLAUDE.md) crate's.
+[`process_checks`](../process_checks/CLAUDE.md) crate's; any other name is this project's own, a line of `.settings/project/checks.toml` started
+from [`rust/maps/checks`](../../../maps/checks/CLAUDE.md).
 
 What is not told by a file's name:
 

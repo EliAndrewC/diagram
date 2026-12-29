@@ -59,11 +59,7 @@ pub fn cited(diff: &str) -> BTreeSet<String> {
     }
     files
         .iter()
-        .filter(|(path, _)| {
-            super::cite::CITED
-                .iter()
-                .any(|root| path == root || path.starts_with(&format!("{root}/")))
-        })
+        .filter(|(path, _)| super::cite::under(path))
         .flat_map(|(path, text)| super::cite::of(path, text))
         .flat_map(|c| c.names)
         .filter(|n| ident_form(n))

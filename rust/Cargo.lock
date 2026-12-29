@@ -884,7 +884,6 @@ dependencies = [
  "l7r_gate_claims",
  "l7r_gate_comments",
  "l7r_gate_core",
- "l7r_gate_downloads",
  "l7r_gate_process_checks",
  "l7r_gate_registry",
  "l7r_gate_research",
@@ -897,6 +896,7 @@ dependencies = [
  "l7r_lane_facts",
  "l7r_os",
  "l7r_paths",
+ "l7r_project",
  "l7r_records",
  "l7r_text",
  "serde",
@@ -1809,6 +1809,7 @@ dependencies = [
  "l7r_held_git",
  "l7r_hooks",
  "l7r_os",
+ "l7r_project",
  "l7r_text",
  "serde_json",
 ]
@@ -2322,6 +2323,7 @@ dependencies = [
  "l7r_lane",
  "l7r_lane_facts",
  "l7r_os",
+ "l7r_project",
  "l7r_records",
  "l7r_text",
  "serde",
@@ -2628,6 +2630,21 @@ dependencies = [
  "l7r_gate_reviews",
  "l7r_os",
  "l7r_text",
+]
+
+[[package]]
+name = "l7r_maps_checks"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_gate_core",
+ "l7r_gate_downloads",
+ "l7r_gate_program",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "l7r_held_git",
+ "l7r_text",
+ "serde_json",
 ]
 
 [[package]]

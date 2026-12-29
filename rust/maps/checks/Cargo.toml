@@ -1,0 +1,28 @@
+# The map project's checks, a program of its own that the gate starts by `.settings/project/checks.toml` and is built on nowhere (F532.T64).
+[package]
+name = "l7r_maps_checks"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fancy-regex = { workspace = true }
+l7r_gate_core = { path = "../../gate/crates/core" }
+l7r_gate_downloads = { path = "../../gate/crates/downloads" }
+l7r_gate_program = { path = "../../gate/programs/common" }
+l7r_text = { path = "../../guard/shared/text" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325): named for `testkit` alone
+l7r_gate_registry = { path = "../../gate/crates/registry", features = ["testkit"] }
+l7r_gate_research = { path = "../../gate/crates/research", features = ["testkit"] }
+l7r_held_git = { path = "../../guard/shared/held_git" }
+
+[[bin]]
+name = "l7r-maps-checks"
+path = "src/main.rs"
+
+[lints]
+workspace = true

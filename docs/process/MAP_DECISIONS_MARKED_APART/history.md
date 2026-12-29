@@ -124,3 +124,12 @@
 - **Taken**: develop's refresh builds and keeps each program that a list starts by `l7r-gate.sh project <folder>`, as it does the search program, since a hook may not compile.
 - **Rejected**: `l7r-gate` built on the package while its parts are not: the factory would still be built on it.
 - **Reopens**: a review that a hook asked for got no answer because the program was not built, 1 at a look.
+
+## 2026-12-28: The checks of maps and research begin to be a program of the map project's (F532.T64)
+
+- **Weighed**: a further attempt after F532.T09, F532.T10, F532.T11, F532.T14, F532.T18, F532.T19, F532.T22, F532.T23 and F532.T24, not enough because each moved other code; the gate's checks of the project's own text stayed modules of its `checks` crate.
+  The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `rust/maps/checks`, with `partial_citations` first. `l7r-gate check <name>` starts a name that is not its own by `.settings/project/checks.toml`, and times and records the run, so no caller changed.
+- **Taken**: `rust/maps/`, the list `tools` of `.settings/project/names.toml`, joins the folders that hold no research claim, draw nothing, and whose limits owe an audit entry, as the gate's own code does: the programs moved there were judged so before the move.
+- **Rejected**: all the project's checks at once: F532.T66 and F532.T67 take the rest, by this way of starting one.
+- **Reopens**: a check of the project's that was asked for and gave no answer, 1 at a look.

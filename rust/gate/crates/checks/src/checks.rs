@@ -1,5 +1,8 @@
 // The checks the gate runs over text: `l7r-gate check <name> ...`. Each check is one module and its run is recorded; `needs`,
 // `claims-rekey` and `agent-models` are no checks of their own, and record none here.
+//
+// A name that is none of these is the project's own, by its line in `.settings/project/checks.toml`: its program is started with the words
+// given, its run is recorded as any other, and its answer is handed on whole (`own_program.rs`).
 
 use std::path::Path;
 
@@ -28,7 +31,7 @@ mod marks;
 mod md_size;
 mod measurement_doc;
 mod named_root;
-mod partial_citations;
+mod own_program;
 mod pipe_race;
 mod procedures;
 mod question_size;
@@ -89,6 +92,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     let began = l7r_event_log::guards::event_log_hooks::began();
     let spending = l7r_os::cpu::began();
+    let own;
+    #[rustfmt::skip] // an arm a line
     let (tool, outcome) = match args.first().map(String::as_str) {
         Some("file-scale") => (file_scale::USAGE_LOG_TOOL, file_scale::cli(rest)),
         Some("stale-dirs") => (stale_dirs::USAGE_LOG_TOOL, stale_dirs::cli(rest)),
@@ -113,11 +118,10 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         // the factory's ties to the project it works on that a change adds, by the code that counts them (F532)
         Some("split-ties") => {
             let said = l7r_gate_split::added::cli(rest);
-            ("check-split-ties", Outcome { stdout: said.stdout, stderr: said.stderr, code: said.code })
+            (l7r_gate_split::added::USAGE_LOG_TOOL, Outcome { stdout: said.stdout, stderr: said.stderr, code: said.code })
         }
         Some("tree-scans") => (tree_scans::USAGE_LOG_TOOL, tree_scans::cli(rest, root)),
         Some("pipe-race") => (pipe_race::USAGE_LOG_TOOL, pipe_race::cli(rest, root)),
-        Some("partial-citations") => (partial_citations::USAGE_LOG_TOOL, partial_citations::cli(rest)),
         Some("gm-attributions") => (gm_attributions::USAGE_LOG_TOOL, gm_attributions::cli(rest)),
         Some("process-coverage") => (process_coverage::USAGE_LOG_TOOL, process_coverage::cli(rest)),
         Some("process-idents") => (process_idents::USAGE_LOG_TOOL, process_idents::cli(rest)),
@@ -143,7 +147,13 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             let code = needs(rest.first().map_or("", String::as_str), root);
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
         }
-        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | feature-sets | make-lists | split-ties | coverage-marks | audit-register | research-pointers | house-style-delta | comment-form | ledger-readers | spec-paths | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | tree-scans | agent-models | claims-rekey [args]\n".to_owned(), code: 2 },
+        name => match own_program::answered(root, name, rest) {
+            Ok((recorded, outcome)) => {
+                own = recorded;
+                (own.as_str(), outcome)
+            }
+            Err(no_answer) => return no_answer,
+        },
     };
     timed(
         root,

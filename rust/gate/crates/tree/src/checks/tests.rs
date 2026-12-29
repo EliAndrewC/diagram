@@ -107,12 +107,27 @@ fn a_rust_only_change_starts_none_of_the_python_checks() {
         "scripts/gates/check-duplicate-defs.py",
         [true, true, false, false],
     );
+    // the program of a check that the project lists as its own; a list that cannot be read lets nothing pass unasked
     put(
         &dir,
-        "rust/gate/crates/checks/src/checks/partial_citations.rs",
-        "\n",
+        "rust/shop/stock/src/a.rs",
+        "
+",
     );
+    assert_eq!(ran(&dir), [false, false, false, false]);
+    let list = ".settings/project/checks.toml";
+    let line = "partial-citations = \"tools/start project rust/shop/stock\"
+";
+    put(&dir, list, line);
     assert_eq!(ran(&dir), [false, false, true, false]);
+    put(
+        &dir,
+        list,
+        "partial-citations = 3
+",
+    );
+    assert_eq!(ran(&dir), [true, true, true, true]);
+    std::fs::remove_file(dir.join(list)).unwrap();
     assert_eq!(needs("something-else", &dir), 0);
     assert_eq!(needs("function-cap", &repo("needs-base")), 0);
 }

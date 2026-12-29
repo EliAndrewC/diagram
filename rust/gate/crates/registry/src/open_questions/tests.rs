@@ -192,6 +192,7 @@ fn the_sources_that_say_what_the_maps_draw() {
     }
     for path in [
         "rust/gate/crates/registry/src/headings.rs",
+        "rust/maps/reviews/src/lib.rs",
         "rust/parked/src/law.rs",
         "rust/phases/src/seat/tests.rs",
         "rust/building_maps/src/caption_place/tests/angles.rs",
