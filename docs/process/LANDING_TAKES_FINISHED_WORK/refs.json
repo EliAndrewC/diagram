@@ -115,6 +115,7 @@
     "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
@@ -790,6 +791,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "rule": "LANDING_TAKES_FINISHED_WORK.trial_code_kept_off"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
