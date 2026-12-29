@@ -3,7 +3,7 @@ name: size-audit
 description: Researches the real size of a sized kind new to a building or compound sheet, or of a new building program's items, and rules on the drawn size against that independent anchor - run only on those occasions, after which the size is a band the registry enforces.
 tools: Read, Bash, WebSearch, WebFetch
 model: opus
-effort: high
+effort: low
 omitClaudeMd: true
 ---
 
