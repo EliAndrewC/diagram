@@ -40,3 +40,12 @@
   checks' folders would stop with an unplugged drive; and copying a folder as it moves, since what the drive last took may be half written.
 - **Reopens**: the same compiles no faster outside in like hours, when wear and free space decide; or a builder's build failed because its
   drive went away.
+
+## The first new container with both mounts (2026-12-28, 532 T44)
+
+- **Taken**: nothing changed. The trigger, a new container created, was looked at: both caches are mounted and hold files older than the
+  container, so neither started empty.
+- **Measurements**: a second run of its self-assessment.
+  - `measurements/results/2026-12-29T04-50-18Z/` - both caches mounted; of the files counted, 16,949 of 17,762 in the cargo cache and 7,087
+    of 7,329 in the tool builds are older than the container, so both were kept.
+- **Reopens**: as above.

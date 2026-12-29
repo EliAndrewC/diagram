@@ -86,14 +86,4 @@ what the GM was told (FR-036), it says so and the session stops for a talk with 
 The renaming is done by T38's program, on the copy first, then in the pause. What T38 finds left by hand is one
 more task at most (GUESS), filed by its builder. T39 writes how to go back at each step.
 
-### D15 What is asked of Host (T44; FR-022, FR-033)
-
-No task changes the container. The session asks Host for one remake, done once with the GM's word, tonight if it can be, for the external drive and the project mounts
-together. In the container made anew each project on T42's list is mounted at its own path, `/karo` and `/diagram` among them, with
-`/host-l7r-repo` and the caches it mounts today. `/karo` is an empty folder until T40. How the drive is used is planned with Host, not here.
-If the drive is wanted sooner, the container is remade for it then, and once more for the project mounts; the links are made again after the first.
-
-T44 tries the new container as soon as Host has made it, with a task of `karo`'s, and T40 waits for that. It does not wait for the rest. The remake ends what runs in
-the old container, so the session and Host pick the time; the trees are on the laptop and outlive it. That stop is the remake's, not the pause of FR-015.
-The sample is added later by D16's link; its mount comes with the next remake after that, which the session looks at then (SC-015).
-
+<!-- plan-archive: T44 to T44 moved to plan-done.md, 2026-12-29 (feature 375 FR-044) -->

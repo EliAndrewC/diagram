@@ -97,3 +97,15 @@ A builder waits for another only where it needs that one's work: T38 starts now,
 row is five tasks, such as T20, T27, T52, T39, T40. What the order costs: a tie or a Rust habit that only the sample would show is mended in `karo`
 once it is public, and the maps then take the newer build.
 
+<!-- plan-archive: archived 2026-12-29 -->
+### D15 What is asked of Host (T44; FR-022, FR-033)
+
+No task changes the container. The session asks Host for one remake, done once with the GM's word, tonight if it can be, for the external drive and the project mounts
+together. In the container made anew each project on T42's list is mounted at its own path, `/karo` and `/diagram` among them, with
+`/host-l7r-repo` and the caches it mounts today. `/karo` is an empty folder until T40. How the drive is used is planned with Host, not here.
+If the drive is wanted sooner, the container is remade for it then, and once more for the project mounts; the links are made again after the first.
+
+T44 tries the new container as soon as Host has made it, with a task of `karo`'s, and T40 waits for that. It does not wait for the rest. The remake ends what runs in
+the old container, so the session and Host pick the time; the trees are on the laptop and outlive it. That stop is the remake's, not the pause of FR-015.
+The sample is added later by D16's link; its mount comes with the next remake after that, which the session looks at then (SC-015).
+
