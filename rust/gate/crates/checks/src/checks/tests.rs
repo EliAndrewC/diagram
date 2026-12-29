@@ -67,26 +67,17 @@ fn each_check_answers_by_name_and_its_run_is_recorded() {
     assert_eq!(cli(&[], &dir).code, 2);
     assert_eq!(cli(&owned(&["needs", "duplicate-defs"]), &dir).code, 0);
     assert_eq!(cli(&owned(&["needs"]), &dir).code, 0);
-    // the claims' own command, answered by this program
-    let bad = cli(&owned(&["claims-rekey", "--root"]), &dir);
-    let claims = l7r_gate_claims::claims::cli(&["--root".to_owned()]);
-    assert_eq!((bad.code, bad.stderr), (claims.code, claims.stderr));
     for name in ["file-scale", "stale-dirs"] {
         assert_eq!(cli(&owned(&[name, "--selftest"]), &dir).code, 0, "{name}");
     }
 }
 
-// The self-tests that read a record, a registry or a delta of their own, by name. They stand apart from the test above because the two
+// The self-tests that read a record or a delta of their own, by name. They stand apart from the test above because the two
 // together ran past the tenth of a second a test may take.
 #[test]
-fn the_record_registry_and_delta_checks_answer_their_self_tests_by_name() {
+fn the_record_and_delta_checks_answer_their_self_tests_by_name() {
     let dir = repo("cli-selftests");
-    for name in [
-        "research-pointers",
-        "house-style-delta",
-        // the registry's check: a tree with no engine runs its form half
-        "entry-headings",
-    ] {
+    for name in ["research-pointers", "house-style-delta"] {
         assert_eq!(cli(&owned(&[name, "--selftest"]), &dir).code, 0, "{name}");
     }
 }
@@ -94,15 +85,9 @@ fn the_record_registry_and_delta_checks_answer_their_self_tests_by_name() {
 // The remaining checks by name, and each run recorded, apart from the tests above for the same limit. `file-scale` is asked here again
 // so that its run is recorded beside `rust-tooling`'s.
 #[test]
-fn a_tree_whose_registry_does_not_load_is_refused_and_each_run_is_recorded() {
+fn each_run_is_recorded() {
     let dir = repo("cli-recorded");
     assert_eq!(cli(&owned(&["file-scale", "--selftest"]), &dir).code, 0);
-    // a tree whose registry does not load is refused, and no run is recorded
-    let engine = repo("cli-engine");
-    std::fs::create_dir_all(engine.join("map-data")).unwrap();
-    let crashed = cli(&owned(&["entry-headings", "--selftest"]), &engine);
-    assert!(crashed.code == 1 && !engine.join(".git/tool-usage.jsonl").exists());
-    assert_eq!(cli(&owned(&["question-size"]), &dir).code, 0);
     assert_eq!(cli(&owned(&["rust-tooling"]), &dir).code, 0);
     let usage = std::fs::read_to_string(dir.join(".git/tool-usage.jsonl")).unwrap();
     assert!(

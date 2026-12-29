@@ -30,10 +30,6 @@
       "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.green_first -->"
     },
     {
-      "file": "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs",
-      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads"
-    },
-    {
       "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.gate_as_typed"
     },
@@ -188,12 +184,12 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
-    "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs",
     "rust/guard/run_state/src/guards/pair_hooks.rs",
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/run_state/src/guards/pair_hooks/state.rs",
     "rust/guard/run_state/src/guards/pair_hooks/state/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+    "rust/maps/checks/src/settlement_review_contract.rs",
     "rust/maps/reviews/src/reviews/prereq.rs",
     "rust/maps/reviews/src/reviews/prereq/scoped.rs",
     "rust/maps/reviews/src/reviews/prereq/tests.rs",
@@ -280,10 +276,6 @@
     },
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
       "name": "rust/guard/run_state/src/guards/pair_hooks/review.rs"
     },
     {
@@ -293,6 +285,10 @@
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
       "name": "rust/guard/run_state/src/guards/pair_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "rust/maps/checks/src/settlement_review_contract.rs"
     },
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
@@ -393,10 +389,6 @@
       "rule": "REVIEW_ON_GREEN_GATE.green_first"
     },
     {
-      "file": "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs",
-      "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
-    },
-    {
       "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
       "rule": "REVIEW_ON_GREEN_GATE.gate_as_typed"
     },
@@ -487,6 +479,10 @@
     {
       "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
       "rule": "REVIEW_ON_GREEN_GATE.unbuilt_passes"
+    },
+    {
+      "file": "rust/maps/checks/src/settlement_review_contract.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
     },
     {
       "file": "rust/maps/reviews/src/reviews/prereq.rs",

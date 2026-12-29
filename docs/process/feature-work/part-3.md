@@ -38,7 +38,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   `Done`, `Superseded by NNN` or `Withdrawn` with the evidence beside it.
 - Every task is `research: rendering` or `research: physical`; a physical task carries the boxes
   `research pass`, `source-reader confirmed`, `recorded and cited`, `quote-check confirmed` and
-  `source-applicability confirmed`, ticked before the task is (`rust/gate/crates/checks/src/checks/documents/research_boxes.rs`, the port of `tests/test_task_research_boxes.py`, feature 449 T131).
+  `source-applicability confirmed`, ticked before the task is (`rust/maps/checks/src/research_boxes.rs`, the port of `tests/test_task_research_boxes.py`, feature 449 T131).
 <!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks -->
 <!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands -->
 <!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held -->

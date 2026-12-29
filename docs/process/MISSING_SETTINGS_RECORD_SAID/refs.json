@@ -22,6 +22,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/tree_scans.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/crates/ci/src/ci/switches.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
@@ -96,6 +100,8 @@
     "rust/gate/crates/checkpoint/src/readings/tests.rs",
     "rust/gate/crates/checks/src/checks/own_program.rs",
     "rust/gate/crates/checks/src/checks/own_program/tests.rs",
+    "rust/gate/crates/checks/src/checks/tree_scans.rs",
+    "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/core/src/cohort.rs",
@@ -471,6 +477,14 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/own_program/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/tree_scans.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {

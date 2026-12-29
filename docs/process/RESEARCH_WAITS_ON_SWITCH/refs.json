@@ -18,10 +18,6 @@
       "citation": "| **research** | `open` (default) / `deferred` | whether an internet search for new sources starts unasked: a search pass, a page session or a task that searches (`research_switch_hooks.rs`, `RESEARCH_OK` escapes), and whether a physical task's boxes may answer `deferred: UNRESEARCHED` (feature 451 T244); while `deferred`, a port stage's end lists the `UNRESEARCHED` items it touched (`make research-backlog STAGE=<stage>`) and searches none <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.stage_end_lists --> | `make research-deferred REASON=...` / `make research-open REASON=...` |"
     },
     {
-      "file": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs",
-      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered, RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
-    },
-    {
       "file": "rust/gate/crates/ci/src/ci/switches.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
     },
@@ -137,7 +133,6 @@
     "docs/process/audits/citation-trials/524-T48.md",
     "docs/process/claims-index.json",
     "docs/process/switches.md",
-    "rust/gate/crates/checks/src/checks/documents/research_boxes.rs",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/claims/src/claims/backlog.rs",
@@ -162,6 +157,7 @@
     "rust/guard/shared/records/src/features/open_work/tests.rs",
     "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
     "rust/guard/tree_rules/src/guards/research_switch_hooks/tests.rs",
+    "rust/maps/checks/src/research_boxes.rs",
     "scripts/make/switches.mk",
     "tests/hooks/test-research-switch-hooks.sh"
   ],
@@ -260,10 +256,6 @@
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs"
-    },
-    {
-      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
       "name": "rust/gate/crates/ci/src/ci/switches.rs"
     },
     {
@@ -327,6 +319,10 @@
       "name": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs"
     },
     {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "name": "rust/maps/checks/src/research_boxes.rs"
+    },
+    {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/measurements/CLAUDE.md",
       "name": "scripts/pages/page-session.sh"
     },
@@ -369,10 +365,6 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
     {
-      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
-      "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "RESEARCH_WAITS_ON_SWITCH.coordinator_record"
     },
@@ -411,10 +403,6 @@
     {
       "file": "docs/process/switches.md",
       "rule": "RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs",
-      "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
     {
       "file": "rust/gate/crates/ci/src/ci/switches.rs",
@@ -567,6 +555,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/research_switch_hooks/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.waiter_asked"
+    },
+    {
+      "file": "rust/maps/checks/src/research_boxes.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
     {
       "file": "scripts/make/switches.mk",

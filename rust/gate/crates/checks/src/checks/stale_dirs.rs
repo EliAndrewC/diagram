@@ -145,7 +145,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
 // The check as a scan of the tree (`tree_scans.rs`): one that holds nothing but bytecode is removed, any other is a problem.
 pub(super) fn over(root: &Path) -> Vec<String> {
     let said = check(root);
-    super::tree_scans::told(Ok::<_, String>((said.code, said.stdout)))
+    l7r_gate_tree::scans::told(Ok::<_, String>((said.code, said.stdout)))
 }
 
 #[cfg(test)]

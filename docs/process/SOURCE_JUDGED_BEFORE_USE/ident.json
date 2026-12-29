@@ -20,7 +20,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs holds a physical research task's fifth box"
+      "what": "rust/maps/checks/src/research_boxes.rs holds a physical research task's fifth box"
     }
   ],
   "self_assessment": [

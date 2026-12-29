@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "l7r-gate check question-size (rust/gate/crates/checks/src/checks/question_size.rs), in make quick and make static"
+      "what": "l7r-gate check question-size (rust/maps/checks/src/question_size.rs), in make quick and make static"
     },
     {
       "kind": "reviewer",
@@ -27,7 +27,7 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/checks/src/checks/question_size/tests.rs",
+      "tests": "rust/maps/checks/src/question_size/tests.rs",
       "why": "the report's order and how --base is read; a test that asserts a rule of this card names it"
     }
   ]

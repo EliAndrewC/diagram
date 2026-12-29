@@ -7,6 +7,10 @@ Develop's refresh builds it and keeps it.
 | open (under `src/`) | when |
 |---|---|
 | `partial_citations.rs` | a footnote refused for citing a source no one can wholly read, with no confirmed passage |
+| `question_size.rs`, `question_size/` | a research page past its size cap, a page's own limit, an edit for size that changed a claim |
+| `tree_scans.rs` | the rules that a read of the whole tree asks, each a row: `citation_inventory.rs`, `modal_split_pointer.rs`, `research_boxes.rs`, `settlement_review_contract.rs`, and what other crates answer |
+
+`entry-headings` is the `registry` crate's `headings.rs`, `claims-rekey` the `claims` crate's.
 
 A new check: its module, its arm in `lib.rs`, its line in `.settings/project/checks.toml`, its row in
 `rust/gate/crates/checks/tool-registry.json`, and its caller. It judges the tree it is started in, or the one its words name.

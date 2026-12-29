@@ -31,11 +31,11 @@
     },
     {
       "file": "docs/process/SOURCE_JUDGED_BEFORE_USE/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs"
+      "name": "rust/gate/crates/research/src/record/site.rs"
     },
     {
       "file": "docs/process/SOURCE_JUDGED_BEFORE_USE/ident.json",
-      "name": "rust/gate/crates/research/src/record/site.rs"
+      "name": "rust/maps/checks/src/research_boxes.rs"
     }
   ],
   "rules": [

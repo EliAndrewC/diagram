@@ -365,6 +365,10 @@
       "name": "532 T71"
     },
     {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T75"
+    },
+    {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
       "name": ".settings/split"
     },
@@ -519,6 +523,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/checkpoint"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/checks/Cargo.toml"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -723,6 +731,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T64"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T66"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",

@@ -166,7 +166,7 @@ pub fn tick(text: &str, task: &str, note: &str, boxes: bool) -> Result<(String, 
 //
 // A box answered `deferred: UNRESEARCHED` on its line is no refusal while the research switch is `deferred` (`research_deferred`,
 // `l7r_lane_facts::switches`). While it is `open` the answer is refused, `--boxes` or not, since `--boxes` does not tick an answered box and the
-// standing rule (`checks`' `documents/research_boxes.rs`) accepts it whatever the switch says.
+// standing rule (the project's own scan `research-boxes`) accepts it whatever the switch says.
 //
 // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.box_none_owed
 // A check's box answered `none owed: <why>` (`l7r_lane_facts::research_boxes`) is no refusal, whatever the switch says.

@@ -5,9 +5,13 @@
       "kind": "check",
       "what": "rust/gate/crates/plan/src/plan/approach.rs - a refusing check; each run recorded passed or refused"
     },
+    "check-claims-rekey": {
+      "kind": "check",
+      "what": "the project's own command (.settings/project/checks.toml) that carries the claims' moved rows at a hand-in - each run recorded passed or refused"
+    },
     "check-entry-headings": {
       "kind": "check",
-      "what": "rust/gate/crates/registry/src/headings.rs (l7r-gate check entry-headings, feature 449 T149) - a refusing check; each run recorded passed or refused"
+      "what": "the project's own check (.settings/project/checks.toml) of each class entry's headings - a refusing check; each run recorded passed or refused"
     },
     "check-rust-tooling": {
       "kind": "check",
@@ -55,7 +59,7 @@
     },
     "check-question-size": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/question_size.rs - a refusing check; each run recorded passed or refused"
+      "what": "the project's own check (.settings/project/checks.toml) of a research question's size - a refusing check; each run recorded passed or refused"
     },
     "check-research-pointers": {
       "kind": "check",

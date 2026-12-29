@@ -55,5 +55,5 @@ fn a_check_the_project_lists_is_its_program_s_to_answer() {
 fn this_project_s_checks_are_listed() {
     let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let usage = cli(&[], &top).stderr;
-    assert!(usage.ends_with(" | partial-citations [args]\n"), "{usage}");
+    assert!(usage.ends_with(" | claims-rekey | entry-headings | partial-citations | question-size | tree-scans [args]\n"), "{usage}");
 }

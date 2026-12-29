@@ -7,9 +7,17 @@ publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
+l7r_gate_claims = { path = "../../gate/crates/claims" }
 l7r_gate_core = { path = "../../gate/crates/core" }
 l7r_gate_downloads = { path = "../../gate/crates/downloads" }
 l7r_gate_program = { path = "../../gate/programs/common" }
+l7r_gate_registry = { path = "../../gate/crates/registry" }
+l7r_gate_research = { path = "../../gate/crates/research" }
+l7r_gate_tree = { path = "../../gate/crates/tree" }
+l7r_base = { path = "../../guard/shared/base" }
+l7r_lane_facts = { path = "../../guard/shared/lane_facts" }
+l7r_os = { path = "../../guard/shared/os" }
+l7r_records = { path = "../../guard/shared/records" }
 l7r_text = { path = "../../guard/shared/text" }
 serde_json = { workspace = true }
 

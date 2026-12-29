@@ -34,7 +34,7 @@ trap lt_record EXIT
 # GUARD_EDIT_OK: fixing a route that refused correct work - the review ledger too: the push checks every logged check pass
 # against the LEDGER it lands, and the pass log is the clone's, so a session that had run checks could never land tooling
 # without its rows (368, 2026-10-11: 168 passes owed against main's ledger). The ledger is append-only and merges by union.
-# GUARD_EDIT_OK: feature 444 amendment 11 - THE GUARD INVENTORIES LAND WITH THEIR GUARDS: `rust/gate/crates/checks/src/checks/documents/citation_inventory.rs` reads
+# GUARD_EDIT_OK: feature 444 amendment 11 - THE GUARD INVENTORIES LAND WITH THEIR GUARDS: `rust/maps/checks/src/citation_inventory.rs` reads
 # research/citation-rules.md's rule table (its later rows in research/citation-rules/part-<n>.md) and each guard's rule stands in the decision.md of its ident under docs/process/ (481 T18; docs/process/guards/CLAUDE.md is their index), so a guard retired alone (the GM 2026-11-07: "you can
 # remove that hook that blocks you") failed the worktree's checks with its rows left behind.
 # GUARD_EDIT_OK: 468 T07 - AN IGNORE FILE IS TOOLING: it changes no tracked file, so it cannot break the engine or a gate; the cargo

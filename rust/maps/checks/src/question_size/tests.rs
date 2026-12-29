@@ -118,11 +118,7 @@ fn near_cap(body: &str) -> String {
 }
 
 // A run with its escape kept in a log of the tree's own.
-fn cli_with(
-    args: &[String],
-    root: &std::path::Path,
-    escape: Option<&str>,
-) -> crate::checks::Outcome {
+fn cli_with(args: &[String], root: &std::path::Path, escape: Option<&str>) -> crate::Outcome {
     logged_to(args, root, escape, &root.join(".git/guard-log"))
 }
 

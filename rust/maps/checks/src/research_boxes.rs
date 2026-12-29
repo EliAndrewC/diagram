@@ -1,8 +1,8 @@
 // A ticked `research: physical` task carries its research boxes ticked (`docs/process/feature-work/part-1.md`).
 //
-// This check stands in the `checks` crate, and not in `task_tick` where the tick's own box rule is, because it reads every
+// This check stands among the checks, and not in `task_tick` where the tick's own box rule is, because it reads every
 // `specs/open/features/*/tasks.md`. A crate declares what its tests read, so there every tick or `make task-add` anywhere would run all of that crate's
-// tests again. This crate declares the whole tree already (`reads = ["."]`), so the test costs its own run here and nothing more.
+// tests again. Here it is a scan of the real tree (`tree_scans.rs`) and no test.
 //
 // A requirement that someone must remember to meet is sometimes missed, so this one is a shape that can be checked. Every feature's task
 // says `research: rendering | physical | procedure | sources` (`sources` alone or beside `physical`), and a `physical` task - one about how a place was built, farmed, planted, bounded or
@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use l7r_lane_facts::research_boxes::answers;
 use l7r_records::features::task_view;
 
-use super::{re, read};
+use l7r_gate_tree::scans::{re, read};
 
 const BOXES: [&str; 3] = [
     "research pass",
@@ -115,14 +115,14 @@ fn reads_moved(root: &Path) -> Vec<String> {
             .find(|l| l.starts_with("reads = "))
             .unwrap_or_default();
         if has != told {
-            bad.push(format!("rust/gate/crates/{krate}/Cargo.toml declares `{has}`, and TASK_READS says `{told}` - a read under specs/ would run all of the crate's tests again at every tick: take it out, or change the row (rust/gate/crates/checks/src/checks/documents/research_boxes.rs)"));
+            bad.push(format!("rust/gate/crates/{krate}/Cargo.toml declares `{has}`, and TASK_READS says `{told}` - a read under specs/ would run all of the crate's tests again at every tick: take it out, or change the row (rust/maps/checks/src/research_boxes.rs)"));
         }
     }
     bad
 }
 
 // The scan: every feature's ticked physical tasks, open or closed, and the standalone ones, and the task crates' declared reads.
-pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+pub(super) fn scan(root: &Path) -> Vec<String> {
     let mut homes: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .filter(|d| l7r_records::features::spec_dir::has_tasks(d))
@@ -236,23 +236,23 @@ mod tests {
     // Would catch a scan that read `tasks.md` alone, or a task crate that came to declare a read under `specs/`.
     #[test]
     fn the_scan_reads_each_feature_s_open_and_archived_tasks_and_the_task_crates_reads() {
-        let dir = crate::checks::scratch("research-boxes");
+        let dir = crate::scratch("research-boxes");
         for (krate, told) in TASK_READS {
-            crate::checks::tests::put(
+            crate::tests::put(
                 &dir,
                 &format!("rust/gate/crates/{krate}/Cargo.toml"),
                 &format!("[package]\n{told}\n"),
             );
         }
         let ticked = "- [x] T02 **x**\n      research: physical\n      - [x] research pass\n      - [x] source-reader confirmed\n";
-        crate::checks::tests::put(
+        crate::tests::put(
             &dir,
             "specs/open/features/100-a/tasks.md",
             "- [ ] T01 **x**\n",
         );
         assert_eq!(scan(&dir), Vec::<String>::new());
-        crate::checks::tests::put(&dir, "specs/open/features/100-a/tasks-done.md", ticked);
-        crate::checks::tests::put(
+        crate::tests::put(&dir, "specs/open/features/100-a/tasks-done.md", ticked);
+        crate::tests::put(
             &dir,
             "rust/gate/crates/task/Cargo.toml",
             "reads = [\"specs/\"]\n",
@@ -267,8 +267,8 @@ mod tests {
     // line without the boxes its file holds.
     #[test]
     fn the_scan_reads_the_boxes_of_a_task_s_own_file() {
-        let dir = crate::checks::scratch("research-boxes-files");
-        let put = |rel: &str, text: &str| crate::checks::tests::put(&dir, rel, text);
+        let dir = crate::scratch("research-boxes-files");
+        let put = |rel: &str, text: &str| crate::tests::put(&dir, rel, text);
         for (krate, told) in TASK_READS {
             let manifest = format!("[package]\n{told}\n");
             put(&format!("rust/gate/crates/{krate}/Cargo.toml"), &manifest);

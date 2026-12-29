@@ -152,3 +152,11 @@
 - **Rejected**: links from the old live folders to the new: whatever still used an old name would go on unseen.
 - **Measurements**: `specs/*/features/532-factory-own-project/renaming.md`.
 - **Reopens**: a name of the tooling's left behind, or one of the project's own changed, in a renamed tree.
+
+## 2026-12-29: The size of a question, the class entries, the moved claims and nine scans leave the gate (F532.T66)
+
+- **Weighed**: a further attempt after F532.T64, not enough because it moved one check to try the way; and after F532.T09 to F532.T24, not enough because each moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `question-size`, `entry-headings` and `claims-rekey` are lines of `.settings/project/checks.toml`, so the `checks` crate names `registry`, `claims` and `research` no more.
+- **Taken**: `check tree-scans` starts the project's own `tree-scans` beside its scans and answers with both; one runner, `scans.rs` of the `tree` crate, serves each side.
+- **Rejected**: `research_pointers` in the same change: the filing asks it of a copy that is no repository, so it needs a way of its own. F532.T75 takes it.
+- **Reopens**: a scan or check of the project's that was asked for and gave no answer, 1 at a look.

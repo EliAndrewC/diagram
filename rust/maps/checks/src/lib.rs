@@ -2,9 +2,18 @@
 // `.settings/project/checks.toml` lists. It is asked as `l7r-gate` is, `check <name>`, so that what the gate's programs ask of a command
 // line (`l7r_gate_core::via_make`) is asked of it too. The gate records and times each run (`checks.rs` of its `checks` crate).
 
+mod citation_inventory;
+mod modal_split_pointer;
 mod partial_citations;
+mod question_size;
+mod research_boxes;
+mod settlement_review_contract;
+mod tree_scans;
 
 use l7r_gate_core::Reply;
+#[cfg(test)]
+use l7r_gate_tree::checks::scratch;
+use l7r_gate_tree::checks::{git_text, moves, Outcome};
 
 // The program's name, its `[[bin]]`.
 pub const NAME: &str = "l7r-maps-checks";
@@ -12,12 +21,33 @@ pub const NAME: &str = "l7r-maps-checks";
 // The command line `check <name> <word>...`; its usage for any other, by which the build that is kept is known to start.
 #[must_use]
 pub fn dispatch(args: &[String]) -> Option<Reply> {
-    Some(match args {
-        [area, name, rest @ ..] if area == "check" && name == "partial-citations" => {
-            partial_citations::cli(rest)
-        }
-        _ => reply(2, format!("usage: {NAME} check partial-citations [ROOT]\n")),
+    let (name, rest) = match args {
+        [area, name, rest @ ..] if area == "check" => (name.as_str(), rest),
+        _ => ("", args),
+    };
+    Some(match name {
+        "claims-rekey" => l7r_gate_claims::claims::cli(rest),
+        // whether each map feature's `Entry:` names research questions that exist
+        "entry-headings" => l7r_gate_registry::headings::cli(rest, &here()).0,
+        "partial-citations" => partial_citations::cli(rest),
+        "question-size" => whole(question_size::cli(rest, &here())),
+        "tree-scans" => whole(tree_scans::cli(rest)),
+        _ => reply(2, format!("usage: {NAME} check claims-rekey | entry-headings | partial-citations | question-size | tree-scans [args]\n")),
     })
+}
+
+// The tree judged where the words name none: the gate starts this program at its top.
+fn here() -> std::path::PathBuf {
+    std::env::current_dir().unwrap_or_default()
+}
+
+// A check's outcome as the program's reply.
+fn whole(said: Outcome) -> Reply {
+    Reply {
+        stdout: said.stdout,
+        stderr: said.stderr,
+        code: said.code,
+    }
 }
 
 // An answer that prints nothing but what is wrong, `stderr`.

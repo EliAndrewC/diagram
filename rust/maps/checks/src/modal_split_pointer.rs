@@ -15,7 +15,7 @@
 
 use std::path::Path;
 
-use super::read;
+use l7r_gate_tree::scans::read;
 
 #[cfg(test)]
 mod tests;
@@ -68,7 +68,7 @@ pub(super) fn missing(texts: &[(&str, String)]) -> Vec<String> {
 }
 
 // The scan over the guidelines and the agents' files.
-pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+pub(super) fn scan(root: &Path) -> Vec<String> {
     let texts: Vec<(&str, String)> = M14
         .iter()
         .chain(&D5)

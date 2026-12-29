@@ -36,7 +36,7 @@
     },
     {
       "file": "docs/process/MODAL_LINKS_WHAT_IT_RESTS_ON/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/documents/modal_split_pointer.rs"
+      "name": "rust/maps/checks/src/modal_split_pointer.rs"
     },
     {
       "file": "docs/process/MODAL_LINKS_WHAT_IT_RESTS_ON/measurements/results/2026-12-26T12-02-47Z/commands.txt",

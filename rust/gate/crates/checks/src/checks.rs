@@ -1,5 +1,5 @@
-// The checks the gate runs over text: `l7r-gate check <name> ...`. Each check is one module and its run is recorded; `needs`,
-// `claims-rekey` and `agent-models` are no checks of their own, and record none here.
+// The checks the gate runs over text: `l7r-gate check <name> ...`. Each check is one module and its run is recorded; `needs`
+// and `agent-models` are no checks of their own, and record none here.
 //
 // A name that is none of these is the project's own, by its line in `.settings/project/checks.toml`: its program is started with the words
 // given, its run is recorded as any other, and its answer is handed on whole (`own_program.rs`).
@@ -34,7 +34,6 @@ mod named_root;
 mod own_program;
 mod pipe_race;
 mod procedures;
-mod question_size;
 mod research_pointers;
 mod run_plausible;
 mod rust_tooling;
@@ -97,7 +96,6 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let (tool, outcome) = match args.first().map(String::as_str) {
         Some("file-scale") => (file_scale::USAGE_LOG_TOOL, file_scale::cli(rest)),
         Some("stale-dirs") => (stale_dirs::USAGE_LOG_TOOL, stale_dirs::cli(rest)),
-        Some("question-size") => (question_size::USAGE_LOG_TOOL, question_size::cli(rest, root)),
         Some("md-size") => (md_size::USAGE_LOG_TOOL, md_size::cli(rest, root)),
         Some("rust-tooling") => (rust_tooling::USAGE_LOG_TOOL, rust_tooling::cli(rest, root)),
         Some("audit-register") => (audit_register::USAGE_LOG_TOOL, audit_register::cli(rest, root)),
@@ -129,18 +127,6 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("builder-steps") => (builder_steps::USAGE_LOG_TOOL, builder_steps::cli(rest)),
         Some("procedures") => (procedures::USAGE_LOG_TOOL, procedures::cli(rest)),
         Some("decision-quiz") => (decision_quiz::USAGE_LOG_TOOL, decision_quiz::cli(rest)),
-        // whether each map feature's `Entry:` names research questions that exist, checked in the `registry` crate
-        Some("entry-headings") => {
-            let (said, recorded) = l7r_gate_registry::headings::cli(rest, root);
-            if !recorded {
-                // a run whose registry did not load, or whose self-test failed, is not recorded
-                return said;
-            }
-            (l7r_gate_registry::headings::USAGE_LOG_TOOL, Outcome { stdout: said.stdout, stderr: said.stderr, code: said.code })
-        }
-        // the claims index's moved rows: asked here too, so that a hand-in, which builds this program for its checks, need not build
-        // another
-        Some("claims-rekey") => return l7r_gate_claims::claims::cli(rest),
         // the agents' models listed, and one set (`make agent-model`)
         Some("agent-models") => return documents::agent_models::set::cli(rest, root, &l7r_gate_core::record::repo::utc_now()[..10]),
         Some("needs") => {

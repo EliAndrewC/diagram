@@ -881,7 +881,6 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_event_log",
- "l7r_gate_claims",
  "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_process_checks",
@@ -2637,12 +2636,18 @@ name = "l7r_maps_checks"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "l7r_base",
+ "l7r_gate_claims",
  "l7r_gate_core",
  "l7r_gate_downloads",
  "l7r_gate_program",
  "l7r_gate_registry",
  "l7r_gate_research",
+ "l7r_gate_tree",
  "l7r_held_git",
+ "l7r_lane_facts",
+ "l7r_os",
+ "l7r_records",
  "l7r_text",
  "serde_json",
 ]

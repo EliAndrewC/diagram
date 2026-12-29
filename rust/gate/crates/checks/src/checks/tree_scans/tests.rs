@@ -1,41 +1,32 @@
-// The runner over seeded scans, and every scan of the table over an empty repository. No case reads the real tree.
+// The project's scans beside the tools' own, and every scan of the table over an empty repository. No case reads the real tree.
 
-use super::{cli, run, told, Outcome, Scan, SCANS};
-use crate::checks::tests::repo;
+use super::{both, cli, Outcome, Scan, SCANS};
+use crate::checks::tests::{put, repo};
 
-fn clean(_: &std::path::Path) -> Vec<String> {
-    Vec::new()
-}
-
-fn red(_: &std::path::Path) -> Vec<String> {
-    vec!["a dead link".to_owned(), "another".to_owned()]
-}
-
-fn falls(_: &std::path::Path) -> Vec<String> {
-    panic!("seeded")
-}
-
-// Would catch a red scan passed over, or one that fell counted as clean.
+// Catches the project's own scans left out, their red or their silence taken as clean, and either half's words lost.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
-fn a_red_scan_and_one_that_panicked_are_named_and_the_clean_are_counted() {
-    let at = std::path::Path::new("/none");
-    let two: [Scan; 2] = [("a", clean), ("b", clean)];
-    let green = run(&two, at);
-    assert_eq!(
-        (green.code, green.stdout.as_str()),
-        (0, "tree-scans: all 2 scans clean\n")
-    );
-    let three: [Scan; 3] = [("a", clean), ("b", red), ("c", falls)];
-    let Outcome { stderr, code, .. } = run(&three, at);
-    assert_eq!(code, 1);
-    assert_eq!(stderr, "tree-scans: b: a dead link\ntree-scans: b: another\ntree-scans: c: the scan panicked; its words are above\ntree-scans: 2 of 3 scans red: b, c\n");
-}
-
-#[test]
-fn another_tool_s_refusal_is_a_problem_and_so_is_one_that_cannot_run() {
-    assert!(told(Ok::<_, String>((0, "fine".to_owned()))).is_empty());
-    assert_eq!(told(Ok::<_, String>((1, "stale\n".to_owned()))), ["stale"]);
-    assert_eq!(told(Err("gone")), ["it cannot be asked: gone"]);
+fn the_project_s_scans_are_asked_beside_the_tools_own() {
+    let dir = repo("tree-scans-both");
+    let clean: [Scan; 1] = [("a", |_| Vec::new())];
+    let red: [Scan; 1] = [("b", |_| vec!["wrong".to_owned()])];
+    let own = "tree-scans: all 1 scans clean\n";
+    let said = |o: Outcome| (o.code, o.stdout, o.stderr);
+    assert_eq!(said(both(&clean, &dir)), (0, own.to_owned(), String::new()));
+    let list = l7r_project::listed::file("checks");
+    let lists = |line: &str| put(&dir, &list, &format!("tree-scans = \"{line}\"\n"));
+    lists("echo theirs");
+    let green = said(both(&clean, &dir));
+    assert_eq!(green, (0, format!("{own}theirs\n"), String::new()));
+    assert_eq!(both(&red, &dir).code, 1);
+    l7r_gate_core::write_executable(&dir.join("red.sh"), "#!/bin/sh\necho bad >&2; exit 1\n");
+    lists("./red.sh");
+    let (code, _, err) = said(both(&red, &dir));
+    let each = err.starts_with("tree-scans: b: wrong\n") && err.ends_with("bad\n");
+    assert!(code == 1 && each, "{err}");
+    lists("no-such-program");
+    let (code, _, err) = said(both(&clean, &dir));
+    assert!(code == 1 && err.contains("could not be started"), "{err}");
 }
 
 // What `cargo metadata` answers where there is no `rust/Cargo.toml`.
@@ -73,7 +64,6 @@ fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
     assert_eq!(
         green,
         [
-            "item-labels",
             "md-links",
             "regex-scans",
             "stale-dirs",

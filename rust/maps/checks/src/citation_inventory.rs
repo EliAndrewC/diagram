@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_text::py_text::strip;
 
-use super::{dirs_under, re, read};
+use l7r_gate_tree::scans::{dirs_under, re, read};
 
 const DOC: &str = "research/citation-rules.md";
 // The table's later parts, `part-2.md` and on, read after the head, which is the first, up to the first number absent.
@@ -139,7 +139,7 @@ fn problems(repo: &Path) -> (Vec<String>, Vec<String>) {
 }
 
 // The scan: every file the inventory names exists, and every rule names a tool or says why not.
-pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+pub(super) fn scan(root: &Path) -> Vec<String> {
     let (mut gone, bare) = problems(root);
     gone.extend(bare);
     gone.dedup();
@@ -153,14 +153,14 @@ mod tests {
     // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
     #[test]
     fn a_seeded_inventory_is_caught() {
-        let dir = crate::checks::scratch("citation-inventory");
-        crate::checks::tests::put(&dir, "scripts/gates/held.sh", "");
-        crate::checks::tests::put(&dir, "scripts/__pycache__/x.pyc", "");
+        let dir = crate::scratch("citation-inventory");
+        crate::tests::put(&dir, "scripts/gates/held.sh", "");
+        crate::tests::put(&dir, "scripts/__pycache__/x.pyc", "");
         let mut doc = format!("# x\n\n{HEADING}\n\n| # | rule | by | m |\n");
         doc.push_str("| 1 | a | `held.sh`, `tests/test_x.py`, `test_y.py` | yes |\n");
         doc.push_str("| 2 | a\\|b | `gone.py::f` | yes |\n");
         doc.push_str("| 3 | a | nothing | no |\n| 4 | a | out of FR-005's scope | no |\n| 5 | a | private | no |\n");
-        crate::checks::tests::put(&dir, DOC, &doc);
+        crate::tests::put(&dir, DOC, &doc);
         let (gone, no_tool) = problems(&dir);
         assert_eq!(
             gone,
@@ -171,7 +171,7 @@ mod tests {
         assert!(no_tool[0].contains("has 5 numbered rows, fewer than 60"));
         assert_eq!(no_tool[1..], ["rule 3 names no tool - name the file that enforces it, or say it is out of FR-005's scope"]);
         assert_eq!(cells("| 7 | a\\|b |"), ["7", "a\\|b"]);
-        crate::checks::tests::put(&dir, DOC, "# no inventory\n");
+        crate::tests::put(&dir, DOC, "# no inventory\n");
         let (gone, no_tool) = problems(&dir);
         assert!(gone[0].contains("heading - restore it"));
         assert_eq!(gone, no_tool);
@@ -181,10 +181,10 @@ mod tests {
     // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
     #[test]
     fn a_split_inventorys_parts_are_read_in_number_order_to_the_first_absent() {
-        let dir = crate::checks::scratch("citation-inventory-parts");
-        crate::checks::tests::put(&dir, "scripts/gates/held.sh", "");
+        let dir = crate::scratch("citation-inventory-parts");
+        crate::tests::put(&dir, "scripts/gates/held.sh", "");
         let header = "| # | rule | by | m |\n|---|---|---|---|\n";
-        crate::checks::tests::put(
+        crate::tests::put(
             &dir,
             DOC,
             &format!("# x\n\n{HEADING}\n\n{header}| 1 | a | `held.sh` | yes |\n"),
@@ -194,19 +194,19 @@ mod tests {
             _ = writeln!(s, "| {n} | a | `held.sh` | yes |");
             s
         });
-        crate::checks::tests::put(
+        crate::tests::put(
             &dir,
             &format!("{PARTS}/part-2.md"),
             &format!(
                 "# x - part 2\n\n{HEADING} (continued)\n\n{header}| 2 | a | `gone.sh` | yes |\n"
             ),
         );
-        crate::checks::tests::put(
+        crate::tests::put(
             &dir,
             &format!("{PARTS}/part-10.md"),
             &format!("# x - part 10\n\n{header}{more}| 12 | a | nothing | no |\n"),
         );
-        crate::checks::tests::put(
+        crate::tests::put(
             &dir,
             &format!("{PARTS}/part-3.md"),
             "# x - part 3\n\n| 13 | a | nothing | no |\n",

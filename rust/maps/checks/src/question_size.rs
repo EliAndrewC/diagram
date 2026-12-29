@@ -3,7 +3,7 @@
 // PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.own_limit
 // A research question's prose stays under a size cap, on the questions a change touches. The cap is about what a check reads in one turn,
 // and only unusually large questions are over it (`research/editing-the-record.md`, "A question has a size"); each
-// one over it is split along its topics by the session that works its page. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// one over it is split along its topics by the session that works its page. The gate records each run as `check-question-size`.
 //
 // Its HTML comments count: what the cap bounds is a check agent's read, and a check's bundle copies the page whole, comments and all
 // (`record-format` and `modal-research` read the `Evidence:` and `Grounds:` lines, a removed claim's history). They are about a fifth of
@@ -16,8 +16,8 @@ use std::path::{Path, PathBuf};
 use super::moves::moved_only;
 use super::{git_text, Outcome};
 
-pub(super) const USAGE_LOG_TOOL: &str = "check-question-size";
 const USAGE: &str = "usage: l7r-gate check question-size [--report | --all] [--base <rev>]\n";
+// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.prose_capped
 const CAP: usize = 20_000;
 const RECORD: &str = "research";
 const COMPANIONS: [&str; 2] = [".notes.html", ".originals.html"];

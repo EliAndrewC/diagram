@@ -3,4 +3,9 @@
 # checks is `rust/maps/checks/`.
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 # A line of the form `scripts/gates/l7r-gate.sh project rust/<folder>/<package>` names a program that develop's refresh builds and keeps.
+# `tree-scans` is asked by the tools' own check of that name, whose answer holds both; `claims-rekey` carries rows and refuses nothing.
+claims-rekey = "scripts/gates/l7r-gate.sh project rust/maps/checks check claims-rekey"
+entry-headings = "scripts/gates/l7r-gate.sh project rust/maps/checks check entry-headings"
 partial-citations = "scripts/gates/l7r-gate.sh project rust/maps/checks check partial-citations"
+question-size = "scripts/gates/l7r-gate.sh project rust/maps/checks check question-size"
+tree-scans = "scripts/gates/l7r-gate.sh project rust/maps/checks check tree-scans"

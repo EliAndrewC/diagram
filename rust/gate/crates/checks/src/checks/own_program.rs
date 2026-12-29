@@ -10,7 +10,7 @@ use super::Outcome;
 use crate::Reply;
 
 // The usage's names that are any project's; those of the project's own list follow them.
-const OWN: &str = "file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | feature-sets | make-lists | split-ties | coverage-marks | audit-register | research-pointers | house-style-delta | comment-form | ledger-readers | spec-paths | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | tree-scans | agent-models | claims-rekey";
+const OWN: &str = "file-scale | stale-dirs | md-size | rust-tooling | guard-deps | feature-sets | make-lists | split-ties | coverage-marks | audit-register | research-pointers | house-style-delta | comment-form | ledger-readers | spec-paths | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | tree-scans | agent-models";
 
 // The check `name` answered by the program that the project of the tree at `root` lists under that name, and the name its run is recorded
 // under. An error is a reply with no run to record: no such check, a list that cannot be read, a program that could not be started or is not

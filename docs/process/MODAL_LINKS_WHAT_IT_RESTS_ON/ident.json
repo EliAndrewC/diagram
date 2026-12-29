@@ -21,7 +21,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/checks/src/checks/documents/modal_split_pointer.rs holds the clause on splits in the guidelines and the agents"
+      "what": "rust/maps/checks/src/modal_split_pointer.rs holds the clause on splits in the guidelines and the agents"
     }
   ],
   "self_assessment": [

@@ -29,7 +29,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs refuses the agent file of settlement-review, fix-check or glyph-check that no longer reads the gate first and again before the verdict; building-review's and size-audit's are not checked"
+      "what": "rust/maps/checks/src/settlement_review_contract.rs refuses the agent file of settlement-review, fix-check or glyph-check that no longer reads the gate first and again before the verdict; building-review's and size-audit's are not checked"
     }
   ],
   "self_assessment": [

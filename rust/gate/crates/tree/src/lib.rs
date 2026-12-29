@@ -4,6 +4,7 @@
 pub mod checks;
 pub mod delta;
 pub mod lock;
+pub mod scans;
 pub mod stamp;
 pub mod state;
 

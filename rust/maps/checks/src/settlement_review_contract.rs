@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use super::{makefile, re, read};
+use l7r_gate_tree::scans::{makefile, re, read};
 
 const CHECKS: [&str; 3] = ["settlement-review", "fix-check", "glyph-check"];
 // The files that must stand: the three contracts and the Makefile, whose targets the contracts name.
@@ -158,7 +158,7 @@ fn verdict_last(texts: &[(String, String)]) -> Vec<String> {
 }
 
 // The scan: the contracts stand, each in the order it must run.
-pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+pub(super) fn scan(root: &Path) -> Vec<String> {
     let (texts, mut bad) = load(root);
     let asks = [
         first_stage_first,
@@ -178,19 +178,19 @@ mod tests {
     // Asserts REVIEW_ON_GREEN_GATE.reviewer_rereads.
     #[test]
     fn a_seeded_contract_is_caught() {
-        let dir = crate::checks::scratch("review-contract");
-        crate::checks::tests::put(
+        let dir = crate::scratch("review-contract");
+        crate::tests::put(
             &dir,
             ".claude/agents/settlement-review.md",
             "## Output\nx\n## First stage\nmake review-paired-gate\n## End\n",
         );
-        crate::checks::tests::put(
+        crate::tests::put(
             &dir,
             ".claude/agents/glyph-check.md",
             "## Inputs\n## First stage\n## Output\n",
         );
-        crate::checks::tests::put(&dir, "Makefile", "include $(MAKE_PARTS)x.mk\n");
-        crate::checks::tests::put(&dir, "scripts/make/x.mk", "review-verdict:\n");
+        crate::tests::put(&dir, "Makefile", "include $(MAKE_PARTS)x.mk\n");
+        crate::tests::put(&dir, "scripts/make/x.mk", "review-verdict:\n");
         let (texts, gone) = load(&dir);
         assert_eq!(
             gone,

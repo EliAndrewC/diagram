@@ -18,10 +18,6 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
-      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
       "file": "rust/gate/crates/ci/src/ci/gated.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
@@ -284,8 +280,6 @@
     "docs/process/claims-index.json",
     "rust/gate/crates/checks/src/checks/documents/escape_records.rs",
     "rust/gate/crates/checks/src/checks/documents/escape_records/tests.rs",
-    "rust/gate/crates/checks/src/checks/question_size.rs",
-    "rust/gate/crates/checks/src/checks/question_size/tests.rs",
     "rust/gate/crates/ci/src/ci/gated.rs",
     "rust/gate/crates/ci/src/ci/gated/tests.rs",
     "rust/gate/crates/core/src/logs/usage.rs",
@@ -309,6 +303,8 @@
     "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/verb_tests.rs",
     "rust/guard/shared/records/src/records.rs",
+    "rust/maps/checks/src/question_size.rs",
+    "rust/maps/checks/src/question_size/tests.rs",
     "scripts/hooks/lib/guardlog.sh",
     "tests/hooks/test-agent-prefix-hooks.sh",
     "tests/hooks/test-escalation-hooks.sh"
@@ -436,10 +432,6 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/question_size/tests.rs"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "rust/gate/crates/ci/src/ci/gated/tests.rs"
     },
     {
@@ -477,6 +469,10 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "rust/guard/shared/records/src/records.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/maps/checks/src/question_size/tests.rs"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
@@ -741,14 +737,6 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
-      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/question_size/tests.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
       "file": "rust/gate/crates/ci/src/ci/gated.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
@@ -895,6 +883,14 @@
     {
       "file": "rust/guard/shared/records/src/records.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.record_read_at_close"
+    },
+    {
+      "file": "rust/maps/checks/src/question_size.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/maps/checks/src/question_size/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
       "file": "scripts/hooks/lib/guardlog.sh",

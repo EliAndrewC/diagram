@@ -1,8 +1,7 @@
 # `checks` - `l7r-gate check <name>`
 
 `src/checks.rs` hands each name to its module. Most names are their file's: `check md-size` is `checks/md_size.rs`, which opens with what
-the check refuses and why. The names that are not: `needs` is answered in `checks.rs` itself; `entry-headings` is the `registry` crate's
-`headings.rs`; `process-idents`, `process-coverage`, `process-self-assessment` and `decision-quiz` are the
+the check refuses and why. The names that are not: `needs` is answered in `checks.rs` itself; `process-idents`, `process-coverage`, `process-self-assessment` and `decision-quiz` are the
 [`process_checks`](../process_checks/CLAUDE.md) crate's; any other name is this project's own, a line of `.settings/project/checks.toml` started
 from [`rust/maps/checks`](../../../maps/checks/CLAUDE.md).
 
@@ -24,9 +23,9 @@ What is not told by a file's name:
 | `marks.rs` | a reason kept as a comment at the code it speaks of: what lines a mark covers; `main_refs.rs` and `documents/escape_records.rs` read them |
 | `file_scale.rs` | a source file past the 1,000-line bar |
 | `guard_deps.rs`, `guard_deps/` | a manifest that builds on the guard; a library compiled with two sets of features |
-| `question_size.rs`, `question_size/` | a research page past its size cap, a page's own limit, an edit for size that changed a claim |
 | `run_plausible.rs` | a green run refused as too fast to have done the work |
-| `documents.rs`, `documents/` | tests over the real tree, no command: the agent files, the `CLAUDE.md` quotes, the links between documents, a ticked task's research boxes |
+| `documents.rs`, `documents/` | tests over the real tree, no command: the agent files, the `CLAUDE.md` quotes and the links between documents |
+| `tree_scans.rs` | the scans of the whole tree, and the project's own `tree-scans` started beside them; the runner is the `tree` crate's `scans.rs` |
 
 A new check: its module, its arm in `checks.rs`, and its caller (`make quick`, `scripts/gates/static-run.sh` or the push). A test that reads
 the real tree is named in `readers` in `Cargo.toml`.
