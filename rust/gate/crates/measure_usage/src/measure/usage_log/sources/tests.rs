@@ -222,3 +222,44 @@ fn an_advisors_call_and_a_scratch_directorys_session_are_in_the_hour() {
     assert_eq!(of("unknown", "fresh"), json!(9));
     assert_eq!(sources[OTHER]["claude-opus-5-5"]["turns"], json!(1));
 }
+
+// Catches a hook's short read, which leaves no transcript, left out of its hour, put in another, or opening an hour of a filled log.
+// Asserts TASK_USAGE_LOGGED.week_and_hours_logged.
+#[test]
+fn a_short_read_with_no_transcript_is_in_its_hour() {
+    let dir = TempDir::new("usage-short-reads");
+    let common = dir.join("git");
+    let read = |at: u64, model: &str| {
+        let counts = json!({"turns": 1, "fresh": 2, "write_5m": 600, "write_1h": 12, "cache_read": 7, "output": 4});
+        json!({"utc": utc(at), "reader": "r", "models": {model: counts}}).to_string()
+    };
+    let reads = [
+        read(NOW - 60, "claude-haiku-5-5"),
+        read(NOW + 60, "claude-haiku-5-5"),
+        read(NOW + 90, "claude-haiku-5-5"),
+        read(NOW + 90, "claude-opus-5-5"),
+    ];
+    put(&common.join(short_reads::FILE), &reads.join("\n"));
+    after::sweep(&common, &homes(&dir), NOW + 4200);
+    let rows = every(&common);
+    let sources = &rows.last().unwrap()["sources"];
+    assert_eq!(
+        sources[SHORT_READS]["claude-haiku-5-5"],
+        json!({"turns": 2, "fresh": 4, "write_5m": 1200, "write_1h": 24, "cache_read": 14, "output": 8})
+    );
+    assert_eq!(sources[SHORT_READS]["claude-opus-5-5"]["turns"], json!(1));
+    // the log filled in again: the transcripts alone say from when an hour is whole
+    put(&common.join(FILE), "");
+    let last_written = |name: &str, text: &str, at: u64| {
+        let path = dir.join("projects/-diagram").join(name);
+        put(&path, text);
+        let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs(at);
+        let file = std::fs::File::options().write(true).open(&path).unwrap();
+        file.set_modified(at).unwrap();
+    };
+    last_written("co.jsonl", &message(NOW + 60, "c", 2, "cli"), NOW + 60);
+    last_written("old.jsonl", "", NOW - 9000);
+    after::fill(&common, &homes(&dir), NOW + 4200).unwrap();
+    let hours: Vec<Value> = every(&common).iter().map(|r| r["hour"].clone()).collect();
+    assert_eq!(hours, [json!(utc(NOW))]);
+}

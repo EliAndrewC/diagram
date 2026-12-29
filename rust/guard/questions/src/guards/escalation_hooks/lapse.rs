@@ -22,9 +22,9 @@ use serde_json::Value;
 use super::{backward, complaint, message_key, miss, top_of};
 use l7r_base::state::field;
 use l7r_lane_facts::knobs::{clone_of, value};
+use l7r_lane_facts::short_reads::{self, Asker};
 use l7r_os::log;
 use l7r_os::session::Session;
-use l7r_os::tool;
 
 const FIRST: &str = include_str!("lapse/first.txt");
 const SECOND: &str = include_str!("lapse/second.txt");
@@ -139,34 +139,16 @@ fn object(reply: &str) -> Option<Value> {
     serde_json::from_str(reply.get(from..=to)?).ok()
 }
 
-// One read by `model`, with no tool, setting, hook or server of the account's.
-// Its unchanging text is the whole system prompt and nothing of the account's is loaded, so the lane's flags would drop nothing more:
-// with `--disable-slash-commands` a read wrote the same tokens (S1635).
-fn claude(model: &str, system: &str, prompt: &str) -> Option<Value> {
-    let args = [
-        "-p",
-        prompt,
-        "--model",
+// One read by `model`, its tokens kept for the clone holding `tree` ([`short_reads`]).
+fn claude(tree: &Path, model: &str, system: &str, prompt: &str) -> Option<Value> {
+    let by = Asker {
+        name: "message-read",
         model,
-        "--effort",
         // no setting: the effort is the measured one of every reading here, with its prompts, and no one moves it alone
-        "medium",
-        "--tools",
-        "",
-        "--setting-sources",
-        "",
-        "--settings",
-        r#"{"disableAllHooks":true}"#,
-        "--no-session-persistence",
-        "--strict-mcp-config",
-        "--output-format",
-        "json",
-        "--system-prompt",
-        system,
-    ];
-    let said = tool::ask_within(&std::env::temp_dir(), "claude", &args, LIMIT);
-    let reply: Value = serde_json::from_str(&said.out).ok()?;
-    object(field(&reply, "result"))
+        effort: Some("medium"),
+        limit: LIMIT,
+    };
+    object(&short_reads::ask(tree, &by, system, prompt)?)
 }
 
 // The problems of a first read that nothing in the message answers, in its order, each once.
@@ -282,8 +264,9 @@ pub fn unmended(input: &Value) -> Option<String> {
     let fire = |event, detail, rule| {
         log::fire("escalation", event, detail, rule, input, &session);
     };
-    let read =
-        |size: &str, system: &str, prompt: &str| claude(&model_of(&clone, size), system, prompt);
+    let read = |size: &str, system: &str, prompt: &str| {
+        claude(&clone, &model_of(&clone, size), system, prompt)
+    };
     let mut held = Vec::new();
     if let Err(why) = judge(&gm, &message, &read, &mut held) {
         fire("failed-open", why, LAPSE);

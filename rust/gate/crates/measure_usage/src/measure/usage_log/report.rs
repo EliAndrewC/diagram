@@ -561,11 +561,12 @@ fn read_at(rows: &[Row]) -> Vec<(Reading<'_>, f64)> {
 }
 
 // The sources in the order the tables have them.
-const SOURCES: [&str; 5] = [
+const SOURCES: [&str; 6] = [
     sources::COORDINATOR,
     sources::BUILDERS,
     sources::SUBAGENTS,
     sources::CLOSE_OUTS,
+    sources::SHORT_READS,
     sources::OTHER,
 ];
 

@@ -9,13 +9,15 @@
 // THE SOURCES: `builders`, a transcript whose prompt holds a brief; `close-outs`, a close-out's agent, one of its workflow or one
 // started under it; `subagents`, any other agent a session or a builder started (a plan review among them), and a session a program
 // started with no brief (the lane's restart review); `coordinator`, a session at the project's own directory or the coordinator's
-// tree; `other`, what is none of these, a trial's session in a scratch
+// tree; `short-reads`, the small questions a hook or a report puts to `claude -p`, which leave no transcript and keep their tokens in
+// a record of their own ([`short_reads`]); `other`, what is none of these, a trial's session in a scratch
 // directory among them. One message is counted once, at its first row's hour, whatever transcripts hold it.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
+use l7r_lane_facts::short_reads;
 use serde_json::{json, Map, Value};
 
 use super::super::events::ts;
@@ -27,6 +29,7 @@ pub const COORDINATOR: &str = "coordinator";
 pub const BUILDERS: &str = "builders";
 pub const SUBAGENTS: &str = "subagents";
 pub const CLOSE_OUTS: &str = "close-outs";
+pub const SHORT_READS: &str = "short-reads";
 pub const OTHER: &str = "other";
 
 // An hour's seconds.
@@ -89,11 +92,13 @@ pub fn write(
     let Some(first) = owed.first() else {
         return 0;
     };
-    let spent = spent(&Index::with_scratch(projects, *first));
+    let mut spent = spent(&Index::with_scratch(projects, *first));
     if filled {
         let first = spent.iter().map(|m| m.at).fold(f64::INFINITY, f64::min);
         owed.retain(|h| *h >= hour_of(first));
     }
+    // after the first hour is known: the transcripts alone say from when an hour is whole
+    spent.extend(asked(common));
     for hour in &owed {
         let mut sources = BTreeMap::<&str, BTreeMap<&str, Counts>>::new();
         for m in spent
@@ -129,6 +134,19 @@ pub fn write(
         append(&common.join(FILE), row);
     }
     owed.len()
+}
+
+// The short reads kept under `common`, each model of one a message.
+fn asked(common: &Path) -> Vec<Message> {
+    let of = |(at, models): (f64, Map<String, Value>)| {
+        models.into_iter().map(move |(model, n)| Message {
+            at,
+            source: SHORT_READS,
+            model,
+            counts: NAMES.map(|k| n[k].as_i64().unwrap_or(0)),
+        })
+    };
+    short_reads::kept(common).into_iter().flat_map(of).collect()
 }
 
 // Each model call that the transcripts under the project directory `dir` made from `from` to `to`: its model and its counts.

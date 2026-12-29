@@ -58,7 +58,12 @@ fn model(answers: Vec<String>) -> Rc<RefCell<Vec<Vec<String>>>> {
             .push(args.iter().map(|a| (*a).to_owned()).collect());
         left.borrow_mut().next().map_or_else(
             || testkit::says(1, ""),
-            |a| testkit::says(0, &json!({ "result": a }).to_string()),
+            |a| {
+                testkit::says(
+                    0,
+                    &json!({"result": a, "modelUsage": {"m": {}}}).to_string(),
+                )
+            },
         )
     });
     calls
@@ -104,6 +109,9 @@ fn an_admitted_lapse_with_no_fix_is_held_once() {
     assert_eq!(calls[0].last().unwrap(), FIRST);
     assert_eq!(calls[1].last().unwrap(), SECOND);
     assert!(logged("lapse-unmended"));
+    // the tokens of each read that was answered are kept, since it leaves no transcript to count them from
+    let kept = l7r_lane_facts::short_reads::kept(&d.join(".git"));
+    assert_eq!(kept.len(), 3);
 }
 
 // Catches a lapse passed over because the message states another problem before it, and one held twice in the one hold.

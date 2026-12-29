@@ -117,7 +117,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         // which commit brought each bug that was mended, caught up from its last run
         Some("bug-origins") => {
             let model = bug_origins::read::model(root);
-            bug_origins::cli(rest, root, &|p| bug_origins::read::small(&model, p))
+            bug_origins::cli(rest, root, &|p| bug_origins::read::small(root, &model, p))
         }
         // where the fix builders' turns went
         Some("builder-turns") => builder_turns::cli(rest, &home().join(".claude/projects")),

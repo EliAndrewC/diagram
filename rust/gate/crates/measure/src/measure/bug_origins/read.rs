@@ -5,7 +5,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use l7r_lane_facts::knobs::{clone_of, value};
-use l7r_os::tool;
+use l7r_lane_facts::short_reads::{self, Asker};
 use serde_json::Value;
 
 use super::blame::{stood_before, Line};
@@ -48,36 +48,16 @@ pub fn model(root: &Path) -> String {
     set.unwrap_or_else(|| MODEL.to_owned())
 }
 
-// One read by `model`, with no tool, setting, hook or server of the account's.
-// Its unchanging text is the whole system prompt and nothing of the account's is loaded, so the lane's flags would drop nothing more:
-// with `--disable-slash-commands` a read wrote the same tokens (S1635).
+// One read by `model`, its tokens kept for the clone holding `root` ([`short_reads`]).
 #[must_use]
-pub fn small(model: &str, prompt: &str) -> Option<String> {
-    asked("claude", model, prompt)
-}
-
-fn asked(program: &str, model: &str, prompt: &str) -> Option<String> {
-    let args = [
-        "-p",
-        prompt,
-        "--model",
+pub fn small(root: &Path, model: &str, prompt: &str) -> Option<String> {
+    let by = Asker {
+        name: "bug-origins",
         model,
-        "--tools",
-        "",
-        "--setting-sources",
-        "",
-        "--settings",
-        r#"{"disableAllHooks":true}"#,
-        "--no-session-persistence",
-        "--strict-mcp-config",
-        "--output-format",
-        "json",
-        "--system-prompt",
-        SYSTEM,
-    ];
-    let said = tool::ask_within(&std::env::temp_dir(), program, &args, LIMIT);
-    let reply: Value = serde_json::from_str(&said.out).ok()?;
-    Some(reply["result"].as_str()?.to_owned())
+        effort: None,
+        limit: LIMIT,
+    };
+    short_reads::ask(root, &by, SYSTEM, prompt)
 }
 
 // The letter of the commit at `place`.

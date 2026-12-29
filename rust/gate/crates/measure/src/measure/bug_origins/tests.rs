@@ -345,3 +345,18 @@ fn the_bug_reader_s_model_is_its_setting() {
     std::fs::write(root.join(".settings/knobs.json"), rows.to_string()).unwrap();
     assert_eq!(super::read::model(root), "sonnet");
 }
+
+// Catches a read of a fix whose tokens no hour of the usage log would hold.
+// Asserts TASK_USAGE_LOGGED.week_and_hours_logged.
+#[test]
+fn a_read_of_a_fix_keeps_its_tokens() {
+    let tree = l7r_os::tempdir::TempDir::new("s2735-bugs");
+    std::fs::create_dir_all(tree.join(".git")).unwrap();
+    l7r_os::testkit::program("claude", |_, _| {
+        l7r_os::testkit::says(0, r#"{"result": "r", "modelUsage": {"m": {}}}"#)
+    });
+    let said = super::read::small(tree.path(), "haiku", "p");
+    assert_eq!(said.as_deref(), Some("r"));
+    let kept = l7r_lane_facts::short_reads::kept(&tree.join(".git"));
+    assert!(kept.len() == 1 && kept[0].1.contains_key("m"));
+}

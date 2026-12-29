@@ -44,8 +44,8 @@ const FEW: f64 = 10.0;
 // PROCESS: NONE (a unit, no process decision)
 const DAY: f64 = 24.0 * HOUR;
 // What spends and is in no hour line, as it was looked for on 2026-12-28.
-const LEFT_OUT: &str = "In no figure here: the short reads of a message that a hook or `make bug-origins` asks of `claude -p`, which leave \
-                        no transcript (at most some 3 million a day, a guess: S2735), and other projects' sessions, which raise the week's percentage too.\n";
+const LEFT_OUT: &str = "In no figure here: a short read of `claude -p` stopped at its time limit, or made before S2735 landed, since \
+                        none was kept till then, and other projects' sessions, which raise the week's percentage too.\n";
 
 // A start on a key: its moment and its account.
 type Start = (f64, String);

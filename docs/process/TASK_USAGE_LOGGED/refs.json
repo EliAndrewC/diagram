@@ -94,6 +94,10 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.account_never_email"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/short_reads.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
       "file": "scripts/make/measure.mk",
       "citation": "# PROCESS: TASK_USAGE_LOGGED.filled_and_marked"
     },
@@ -126,6 +130,7 @@
     "docs/process/audits/usage-log-sweep.md",
     "docs/process/measurement/part-2.md",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs",
+    "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/activity.rs",
@@ -143,6 +148,8 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/weeks.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/weeks/tests.rs",
+    "rust/guard/shared/lane_facts/src/short_reads.rs",
+    "rust/guard/shared/lane_facts/src/short_reads/tests.rs",
     "scripts/make/measure.mk"
   ],
   "names": [
@@ -200,6 +207,14 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2733"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2735"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "494 T84"
     },
     {
@@ -240,11 +255,19 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/short_reads.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S2351"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S2398"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S2735"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -533,6 +556,10 @@
       "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
     },
     {
+      "file": "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
       "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests.rs",
       "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
     },
@@ -659,6 +686,14 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/weeks/tests.rs",
       "rule": "TASK_USAGE_LOGGED.account_never_email"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/short_reads.rs",
+      "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/short_reads/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
     },
     {
       "file": "scripts/make/measure.mk",

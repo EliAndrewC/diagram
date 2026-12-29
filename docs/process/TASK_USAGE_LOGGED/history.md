@@ -113,3 +113,14 @@
 - **Taken**: `spend_by_rule`, in what counts as a failed call: one that says its check, its hand-in or its review goes on is none.
 - **Rejected**: every exit 124 taken as a wait. A program stopped by its own `timeout` failed, and says nothing that goes on.
 - **Reopens**: a look whose reader finds turns after a wait among those after a red, or a red that the count missed.
+
+## 2026-12-28: the short reads that leave no transcript are in their hour (S2735)
+
+- **Weighed**: a first attempt at this gap, which S2733 found and named. The two readers, of a message to the GM and of a fix, asked `claude -p` with
+  `--no-session-persistence`, and an hour line is made from transcripts.
+- **Taken**: `week_and_hours_logged`: each reply's own `modelUsage` is kept in `short-reads.jsonl` beside the log, and the hour lines count it as the
+  source `short-reads`. Both readers ask through one function, which alone holds the flag, so a new reader is counted too.
+- **Rejected**: the flag dropped, so that each read leaves a transcript: a file a read, and each would be taken for a session's.
+- **Rejected**: a line in `usage.jsonl` for each read: every reader of the log would have to pass over them.
+- **Rejected**: a guess for a read stopped at its time limit, which gives no reply: its tokens are unknown, and `make token-spend` says so.
+- **Reopens**: the trigger's case, a read kept and in no hour, or a second file holding the flag.

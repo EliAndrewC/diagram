@@ -12,4 +12,4 @@ Paths are under `src/measure/`.
 | `usage_log/report/token_spend.rs` | `make token-spend`: the hours' tokens by price, whoever paid; the starts on a key; tokens a point of the week |
 | `usage_log/after.rs` | the lines written later, and `make usage-fill` |
 | `usage_log/read.rs`, `activity.rs`, `parts.rs`, `phases.rs` | a task's transcripts; what a turn was for; the clock's parts; `parts/held.rs`, what held a task up and what ran beside it |
-| `usage_log/weeks.rs`, `sources.rs` | whose week a reading is; tokens by hour |
+| `usage_log/weeks.rs`, `sources.rs` | whose week a reading is; tokens by hour, the short reads' from `short_reads.rs` of `lane_facts` |
