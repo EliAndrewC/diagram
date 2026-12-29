@@ -39,6 +39,7 @@ tools_crate_of() {
     lane|lane-step) TOOLS_ALSO=rust/gate/crates/task ;;
     arbiter|push-checks) TOOLS_ALSO=rust/gate/crates/record ;;
     measure) TOOLS_ALSO=rust/gate/crates/pace ;;
+    record|coord) TOOLS_ALSO=rust/gate/crates/spec_files ;;
   esac
   case $2 in
     check) c=checks ;; plan) c=plan ;; record) c=record ;; registry) c=registry ;; pool) c=pool ;; lane|lane-step) c=lane ;;

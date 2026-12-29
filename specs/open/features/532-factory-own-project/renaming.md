@@ -12,8 +12,8 @@ Written by T38 for T39's trial and for the pause of stage 4 (FR-030, FR-031). `k
 3. `make split-rename INTO=<a clean tree>`, then commit what it staged there. `git reset --hard` undoes it until then. It renames, updates the lock file, formats,
    and puts the files that a merge keeps by key back in order.
 4. "By hand", below.
-5. In the renamed tree: `scripts/container/setup-dev-env.sh`, then `make rust-test`, `make static` and `make hooks-test`. The last two have not been
-   run on a renamed copy yet: F532.T74 does, before T39 closes.
+5. In the renamed tree: `scripts/container/setup-dev-env.sh`, then `make docs`, whose page is written from the renamed Makefile, and commit. Then, from a worktree of it, since
+   they refuse the main one: `make rust-test`, `make static` and `make hooks-test`. What each says there: "The checks on a renamed copy", below.
 
 ## The trial, 2026-12-28
 
@@ -30,14 +30,57 @@ On a copy of `8d012301f3` with this change in it, both sides in one tree:
 The first two trials found what is now mended: the state backup's repository and `~/.config/l7r` renamed, which are the GM's; test files in code folders called `history`
 taken for records; the key prefix `l7r-` of the GM's notes and a pattern for their `l7r.md` changed in the project's own code; and tests that held only under the old name's length, its order or this machine's folders.
 
+## The checks on a renamed copy, 2026-12-29 (F532.T74)
+
+On copies of 6afcc5f348, first as T38's program renamed it, then as the program does now (48,357 names in 4,912 files). A red counts as the renaming's own where the same check is green in an
+unrenamed clone of that commit.
+
+`make static`, 21 steps. Green at the second round: 16. Files read: the tracked files whose access time a step moved, on a copy that stood still.
+
+| step | files read, old names and new | the renamed copy |
+|---|---|---|
+| `check question-size` | 3,093 and 3,093 | red at first: the launcher asked for `karo_maps_checks`, a package left as `l7r_`; mended, green |
+| `check md-size` | 2,244 and 2,244 | red at first: a list named `CLAUDE.karo.md`, a record that stays `CLAUDE.diagram.md`; mended, green |
+| `check audit-register --delta` | 4,192 and 4,192 | red at first: three `covers:` lines named the old scripts; mended, green |
+| `make-docs --check` | 2,926 and 2,926 | red at first: the page is written from the Makefile; `make docs` is in step 5; green |
+| `check conflict --tracked` | 46,350 and 46,350, all there are | green; red with a conflict marker put into `scripts/hooks/karo-kept.sh` |
+| `check comment-form --tree` | 5,363 and 5,363 | green |
+| `check coverage-marks` | 5,375 and 5,375 | green |
+| `claims coverage --rust` | 3,096 and 3,096 | green |
+| `check spec-lint --delta`, `check guard-deps` | 2,243 and 2,243 | green |
+| `rust format --check` | 105 crates, all there are but the two held | green |
+| `guard deps --check`, four `--selftest` steps | they read no list of the tree's files here | green |
+| `check file-scale` | 6,683 and 6,683 | red under the old names too, for 18 files; one more is over 1,000 lines by the formatter, `rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs`, 1,004 |
+| `check tree-scans` | 16,485 and 16,485 | red under the old names too, the same findings line for line; F532.T73 mended them on develop |
+| `rust dead` | - | red under the old names too, one function: F532.T85 |
+| `rust lint` | - | no result: it was still waiting for compiler places when it was stopped, 90 minutes in. It is red under the old names too: two `needless_for_each` in `rust/guard/shared/project/src/lib.rs` |
+| `rust cover` | - | red: 84 crates name lines that no test reaches. In three measured under the old names (`project`, `lane_facts`, `rust/maps/tasks`) they are the same lines, 15 files each; the other 81 are not compared. Whole-tree coverage last ran on develop's code on 2026-12-22. Two tests failed: one of `land_carry`, under the old names too (F532.T85), and a 60 s wait of `os`, which passed in the first round |
+
+The files are the same ones on both sides, name for name, not only as many.
+
+`make hooks-test`: 47 minutes, to its end, in a linked worktree of the copy; 17 suites red, and `rust-tooling`, `pipe-race` and `guard-messages`, which read no name of the tooling. Each red suite, and what it showed when
+run again alone:
+
+- The renaming's own, mended, green under both names: `gate.17` (it expected the packages in the order of the old names) and `gate.20` (it matched a program by `l7r-` alone). Before them `gate.14` and `one-build`.
+- Green alone, 107 of 107 under both names: `pair-hooks`, whose programs were still being built. Green alone in the copy: `entry-gate`, `guard-log`, `parts.3` (the trial's home lacked the user-level hook).
+- As many failing cases as under the old names: `cohort-gate`, `gate.1` (in a main checkout; a linked worktree gets the cheap build, and ten more fail), `gate.3`, `gate.6`, `gate.13`, `guard-file-hooks`, `set-down-hooks`.
+- `make-only-hooks`: 27 cases fail under the old names and 30 under the new, three of them S2091's; not traced.
+- Not settled, F532.T92: `karo-guard`, whose failing cases change with the machine's load (21, 11, then 4 beside 3 under the old names); `land-tooling`, cut at its 1,200 s on the copy and green under the old names;
+  `review-gate`, 30 cases on the copy, whose fixture found no rule for `map`, not yet compared.
+
+F532.T39's trial runs all three commands again. Give it a copy whose programs are built first and a home with the user-level hooks.
+
 ## What keeps an old name, and why
 
-- Records: `specs/`, histories, audits, saved measurements, logs. Lines of a document that begin with `> `.
+- Records: `specs/`, histories, audits, saved measurements, logs. Lines of a document that begin with `> `. Of an audit entry the lines that begin
+  `covers: ` are renamed, since a check finds the scripts of today by them (`record fields`).
 - `/host-l7r-repo`, `EliAndrewC/l7r`, `l7r.md` and the notes' keys (`l7r-notes` and the rest): the GM's.
 - `~/.config/l7r`, `~/.cache/l7r-cargo-target` and `~/.cache/l7r-tools`: folders mounted from the host, by the `container-mounts` line of the root `CLAUDE.md`.
 - `diagram-tooling-state`: the repository that the state backup pushes to. `l7r-claude-account` and `l7r-key-spend`: programs outside the repository.
 - `l7r.diagram`, `l7r/diagram`, `skills/diagram`: old paths of the engine, looked up in commits made under them.
-- The map project's packages and programs: whatever its `Cargo.toml` files name.
+- The map project's packages and programs: whatever its `Cargo.toml` files name, but for those at `rust/<folder>/<package>` that the launcher runs, the five of `rust/maps/`:
+  it makes their names from the tooling's and the folder.
+- The name of any file that stays, wherever it is written: `CLAUDE.diagram.md` is so called in the list of sizes too.
 - A bare `L7R`: the game's name.
 
 The list is `.settings/split/renaming.json`; a name found wrong in T39's trial is added there, with no build.
@@ -51,6 +94,11 @@ In the tree, after the program:
 - Four places where "diagram" meant the drawing or the map project, not the repository, and now read wrongly: `docs/instructions/append-system-prompt.md` ("the author of a karo"),
   `docs/process/worktrees/part-2.md` and `part-3.md` ("no karo engine code"), `docs/process/container.md` ("the karo renderer").
 - "The karo project" in `.claude/agents/builder.md`, `measure-reader.md` and `append-system-prompt.md`: right for the factory's repository; in the map project's copy it is to say the project's name.
+
+- Two places know a crate of this repository by the prefix `l7r_`, and after the renaming know the tooling's alone: `same_kind` of `rust/gate/crates/land_carry/src/carry/deleted.rs`
+  (a merge that moved a path into one of the map project's crates is left to a person) and `rust/guard/shared/queue/src/builder_queue/policy/held.rs` (a crate of its own is known by its
+  folder and whole name, not by the short one). Neither passes anything wrong, so the map project's copy may keep both.
+- Three cases of `tests/hooks/test-make-only-hooks.sh` read `/karo/.worktrees/coordinator`: they are red till the checkout stands at `/karo`.
 
 Outside the tree, in the pause:
 

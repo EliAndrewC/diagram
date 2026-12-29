@@ -27,7 +27,8 @@ scripts/hooks/l7r-guard.sh|the same for the guard, L7R_GUARD_OWN_BUILD=1; it ask
 
 # what a compile of a tool looks like: cargo building a tool's package or by the tools' profile, whatever cargo is called; the build
 # functions of the launchers and of the refresh; a call that asks a launcher for the tree's own build, or gives the guard a target of its own
-PLACES='build [^|;]*(-p|--package)[ =]"?l7r_(gate|guard|rust|embed|browser)([^a-z_]|$)'
+# (by the end of a package's name: the search and browser programs begin as their own project names them)
+PLACES='build [^|;]*(-p|--package)[ =]"?[a-z0-9]+_(gate|guard|rust|embed|browser)([^a-z_]|$)'
 PLACES+='|build [^|;]*(-p|--package)[ =]"?l7r_gate_rustc'
 PLACES+='|cargo[})"]* build [^|;]*--profile'
 PLACES+='|(^|[^a-z_])(own_detached|detached_build|tools_compile|tools_build|tools_refresh|tools_cargo_build|tools_side_build|tools_side_compile|tool_store_turn)([^a-z_]|$)'

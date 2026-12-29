@@ -58,7 +58,7 @@ is "...and holds the refresh's lock back from nobody" free "$(flock -n "$TOOLS/l
 is "...nor a call of the gate" "l7r-gate tool1 x" "$(gate "$L" x)"
 : > "$GO"; sleep 0.1; settle; rm -f "$HOLDS" "$GO"
 is "each of the two built once and kept, of develop's commit" "$(tip) $(tip)" "$(at l7r-embed) $(at l7r-browser)"
-is "...by the build that makes them fast" 2 "$(grep -cxE 'tool l7r-(embed|browser)' "$CALLS")"; built > /dev/null
+is "...by the build that makes them fast" 2 "$(grep -cxE 'tool [a-z0-9]+-(embed|browser)' "$CALLS")"; built > /dev/null
 
 # 2. every tree runs that build and compiles none: the coordinator's clone, a light one, promotion's check tree, a builder's
 for t in "$M" "$L" "$K" "$B"; do is "${t##*/} runs the kept ones" "l7r-embed tool1 find x,l7r-browser tool1 crop y" "$(gate "$t" embed find x),$(gate "$t" browser crop y)"; done
@@ -98,7 +98,7 @@ exec 8>&-; settle; refresh
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; echo browser > "$HOLDS"
 is "the search program kept, the browser's still compiling: not waited for" "l7r-embed tool2 x" "$(timeout 30 "$L/scripts/gates/l7r-gate.sh" embed x 2> "$TMP/err" < /dev/null)"
 : > "$GO"; settle; rm -f "$HOLDS" "$GO"
-settle; rm -rf "$TOOLS/side" "$TOOLS/store"; echo l7r- > "$BREAKS"; built > /dev/null
+settle; rm -rf "$TOOLS/side" "$TOOLS/store"; echo embed > "$BREAKS"; built > /dev/null
 gate "$L" embed x > /dev/null; is "it fails: refused, saying where" "1 1" "$? $(grep -c "$TOOLS/side/l7r-embed/l7r-embed, and none is there" "$TMP/err")"
 
 # 7. its Phase line names what cargo compiled, as the refresh's does (499 T62; test-l7r-gate.5.sh)

@@ -22,7 +22,9 @@ research tools too.
   Under `own names` are `l7r` and `diagram`, the names of this repository: every crate bears the one, so they are no ties, and `TIES=names` tells
   them apart. Under `root` is the folder it stands in, `/diagram`: any path written out from there is a tie of the kind `paths`.
 - `renaming.json` - for `make split-rename`, the move's renaming: the new name (`to`), the names that stay everywhere (`kept names`), the files it leaves
-  (`kept files`), and the folders and ends of paths that hold records (`records`). The names of the project's own packages stay without a row.
+  (`kept files`), the folders and ends of paths that hold records (`records`), and how the lines of a record begin that a program reads to
+  find a file of today, which are renamed (`record fields`). No row is needed for the name of a file that stays, kept wherever it is written, nor for the
+  project's own packages: they stay, but for those at `rust/<folder>/<package>` that the launcher runs by the tooling's name and that folder.
 - `branches.json` - the repository's branches, by which `TIES=one-project` tells one written out in the factory's code. One that ends in `/` begins many
   names. Under `in full` are those whose bare name says other things too, told only as `refs/heads/main` or `origin/main`.
 

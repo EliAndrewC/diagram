@@ -2,8 +2,10 @@
 // written for one use, the move's pause, and tried on copies before it: `renaming.md` of that feature says what it leaves to a person.
 //
 // What a name becomes is [`names`]'. Which files it reads comes from the lists of `.settings/split/` and `renaming.json` beside them:
-// records of work done stay as they are, by the spec's exception, and so do lines that quote somebody (`> `). The names of the
-// project's own packages are read from its `Cargo.toml` files. A tree with changes not committed is refused, so git can always undo it.
+// records of work done stay as they are, by the spec's exception, and so do lines that quote somebody (`> `); of a record only the lines
+// change by which a program finds a file of today (`record fields`). The names of files that stay are kept wherever they stand. The names of the
+// project's own packages are read from its `Cargo.toml` files, and stay but for those that the launcher's `project` runs: it makes their
+// names from their folders, the tooling's name first. A tree with changes not committed is refused, so git can always undo it.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -24,8 +26,15 @@ const LIST: &str = "renaming.json";
 
 struct Rules {
     names: Names,
+    stay: Stay,
+}
+
+// Which files are left as they are.
+struct Stay {
     kept_files: Vec<String>,
     records: Vec<String>,
+    // a folder of records and how those of its lines begin that a program reads to find a file of today
+    fields: Vec<(String, String)>,
 }
 
 // `make split-rename INTO=<tree>`, and `live <folder>`, which is [`live`]'s.
@@ -87,20 +96,46 @@ fn rules_of(root: &Path, files: &[String], lists: &Lists) -> Result<Rules, Strin
     let theirs = files
         .iter()
         .filter(|p| p.ends_with("Cargo.toml") && lists.side(p) == Some(Side::MapProject));
+    // the project's programs that the launcher runs by its own form of a name, which it makes from their folder
+    let mut launched = Vec::new();
     for path in theirs {
+        let form = match path.split('/').collect::<Vec<_>>()[..] {
+            ["rust", folder, package, _] => {
+                format!("{}-{folder}-{package}", old[0]).replace('_', "-")
+            }
+            _ => String::new(),
+        };
         let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
         let names = text
             .lines()
             .filter_map(|l| l.strip_prefix("name = \"")?.strip_suffix('"'));
-        kept.extend(names.map(str::to_owned));
+        let (by_form, own): (Vec<&str>, Vec<&str>) =
+            names.partition(|n| n.replace('_', "-") == form);
+        launched.extend(by_form.into_iter().map(str::to_owned));
+        kept.extend(own.into_iter().map(str::to_owned));
     }
-    let mut out = Rules {
-        names: Names::of(to, old, &kept)?,
+    let fields = v["record fields"].as_object().into_iter().flatten();
+    let stay = Stay {
         kept_files: list("kept files")?,
         records: list("records")?,
+        fields: fields
+            .filter_map(|(folder, begins)| Some((folder.clone(), begins.as_str()?.to_owned())))
+            .collect(),
     };
+    // a file that keeps its name is still called by it
+    let called = files.iter().filter(|p| stay.stays(p));
+    let called = called.filter_map(|p| p.rsplit('/').next());
+    let old_name = |n: &&str| old.iter().any(|o| n.to_lowercase().contains(o));
+    kept.extend(called.filter(old_name).map(str::to_owned));
+    let mut out = Rules {
+        names: Names::of(to, old, &kept)?,
+        stay,
+    };
+    out.names.learn(&launched.join(" "));
     for path in files {
-        if whose(lists, path) == Whose::Factory && !out.stays(path) && !path.ends_with("Cargo.lock")
+        if whose(lists, path) == Whose::Factory
+            && !out.stay.stays(path)
+            && !path.ends_with("Cargo.lock")
         {
             if let Some(text) = text_of(root, path) {
                 out.names.learn(&text);
@@ -117,7 +152,7 @@ fn whose(lists: &Lists, path: &str) -> Whose {
     }
 }
 
-impl Rules {
+impl Stay {
     // Whether the file is left as it is: a record, somebody's own words, or one named in the list.
     fn stays(&self, path: &str) -> bool {
         place::record(path)
@@ -132,14 +167,25 @@ impl Rules {
                 .any(|k| path == k || (k.ends_with('/') && path.starts_with(k.as_str())))
     }
 
-    // A file's text renamed. In a document a line that quotes stays.
+    // How the lines of a record begin that are renamed all the same, where it has any.
+    fn field(&self, path: &str) -> Option<&str> {
+        let its = self.fields.iter().find(|(f, _)| path.starts_with(f));
+        its.map(|(_, begins)| begins.as_str())
+    }
+}
+
+impl Rules {
+    // A file's text renamed. In a document a line that quotes stays, and in a record all but its fields; a record with none is not
+    // given here.
     fn text(&self, path: &str, text: &str, whose: Whose) -> (String, usize) {
+        let field = self.stay.field(path).filter(|_| self.stay.stays(path));
         if !path.ends_with(".md") {
             return self.names.renamed(text, whose);
         }
         let (mut out, mut count) = (String::with_capacity(text.len()), 0);
         for line in text.split_inclusive('\n') {
-            if line.trim_start().starts_with("> ") {
+            let stays = field.is_some_and(|f| !line.starts_with(f));
+            if stays || line.trim_start().starts_with("> ") {
                 out.push_str(line);
                 continue;
             }
@@ -177,7 +223,7 @@ fn tree(root: &Path) -> Result<String, String> {
     let mut taken: BTreeSet<&str> = files.iter().map(String::as_str).collect();
     let going: Vec<(&String, String)> = files
         .iter()
-        .filter(|p| !rules.stays(p))
+        .filter(|p| !rules.stay.stays(p))
         .map(|p| (p, rules.names.renamed(p, whose(&lists, p)).0))
         .filter(|(p, new)| *p != new)
         .collect();
@@ -189,7 +235,8 @@ fn tree(root: &Path) -> Result<String, String> {
     }
     let said = |path: &str, e: std::io::Error| format!("{path}: {e}");
     let (mut texts, mut count) = (0, 0);
-    for path in files.iter().filter(|p| !rules.stays(p)) {
+    let read = |p: &&String| !rules.stay.stays(p) || rules.stay.field(p).is_some();
+    for path in files.iter().filter(read) {
         let at = root.join(path);
         if let Ok(target) = std::fs::read_link(&at) {
             let old = target.to_string_lossy();

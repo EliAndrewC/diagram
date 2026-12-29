@@ -13,5 +13,6 @@
     "l7r-toshi-ranbo-barracks", "l7r-wagons"
   ],
   "kept files": [".settings/split/words.json", ".settings/split/renaming.json"],
-  "records": ["specs/", "/history.md", "/history/", "docs/process/audits/"]
+  "records": ["specs/", "/history.md", "/history/", "docs/process/audits/"],
+  "record fields": {"docs/process/audits/": "covers: "}
 }

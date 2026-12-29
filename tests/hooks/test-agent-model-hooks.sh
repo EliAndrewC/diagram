@@ -115,7 +115,7 @@ echo "3. the rule is stated once, and the docs say the same"
 # Asserts AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet.
 # Asserts AGENT_MODEL_BY_WORK_KIND.judging_inherits_session.
 ROOT="$(cd "$HERE/../.." && pwd)"
-grep -q 'to read, fetch, translate or extract' "$ROOT/CLAUDE.md" && grep -q 'for anything that judges or builds' "$ROOT/CLAUDE.md" && grep -q 'SESSION_MODEL: <' "$ROOT/CLAUDE.md" && ok "root CLAUDE.md carries the same two clauses, and the line, the message reads from agent_model_rule.txt" || no "CLAUDE.md and the message's rule have drifted apart"
+grep -q 'to read, fetch, translate or extract' "$ROOT/docs/instructions/any-session.md" && grep -q 'for anything that judges or builds' "$ROOT/docs/instructions/any-session.md" && grep -q 'SESSION_MODEL: <' "$ROOT/docs/instructions/any-session.md" && ok "any-session.md carries the same two clauses, and the line, the message reads from agent_model_rule.txt" || no "any-session.md and the message's rule have drifted apart"
 "$HOOK" bogus >/dev/null 2>&1; [ $? -eq 1 ] && ok "an unknown mode is an error, not a pass" || no "an unknown mode passed"
 
 echo

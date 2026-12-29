@@ -123,3 +123,14 @@
 - **Rejected**: `rust/maps/tasks` built on `claims` for `close-owed`: the verb answers it with no new dependency.
 - **Rejected**: the three shared modules moved now: open tasks still call them. F532.T81 takes them.
 - **Reopens**: a tick, a filing or a brief stopped because the program was not built, 1 at a look.
+
+## 2026-12-29: What the checks of a renamed tree read is renamed with them (F532.T74)
+
+- **Weighed**: a further attempt after F532.T38, not enough because it ran `make rust-test` alone on its copy, where neither the launcher, nor the list of sizes, nor the audit entries' `covers: ` lines are read by their names.
+  The cause: a name was judged by where it stands, never by what reads it.
+- **Taken**: a program of the project's that the tooling starts by a name made from its folder is renamed with the tooling, since the launcher could not find it else.
+- **Taken**: a file that stays keeps its name where others write it, and a record's lines that a check finds a file of today by are renamed (`record fields`).
+- **Rejected**: a row of `kept names` for each such file: the next record with an old name would be missed again.
+- **Rejected**: the launcher reading each program's name from its `Cargo.toml`: it is asked at every call of a hook.
+- **Measurements**: `specs/*/features/532-factory-own-project/renaming.md`, "The checks on a renamed copy".
+- **Reopens**: a check that is red in a renamed tree and green in the tree it was made from, or one that reads another number of files there.

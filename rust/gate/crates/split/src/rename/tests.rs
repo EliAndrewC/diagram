@@ -77,18 +77,22 @@ fn another_projects_file_changes_only_in_the_factorys_names() {
 const FILES: &[(&str, &str)] = &[
     (
         ".settings/split/sides.json",
-        r#"{"factory": ["tools/", "docs/", "specs/", ".settings/split/"], "map project": ["cakes/"]}"#,
+        r#"{"factory": ["tools/", "docs/", "specs/", ".settings/split/"], "map project": ["cakes/", "rust/"]}"#,
     ),
     (".settings/split/by-hand.json", "[]"),
     (
         ".settings/split/renaming.json",
-        r#"{"to": "tiller", "tooling": "bakt", "repository": "oven", "kept names": [], "kept files": ["tools/own.rs", ".settings/split/renaming.json"], "records": ["specs/", "/history.md", "/history/"]}"#,
+        r#"{"to": "tiller", "tooling": "bakt", "repository": "oven", "kept names": [], "kept files": ["tools/own.rs", ".settings/split/renaming.json"], "records": ["specs/", "/history.md", "/history/", "docs/audits/"], "record fields": {"docs/audits/": "covers: "}}"#,
     ),
     ("tools/bakt-gate.sh", "exec bakt-gate # bakt_cakes\n"),
     ("tools/own.rs", "bakt\n"),
     ("tools/Cargo.lock", "bakt_gate\n"),
     ("tools/plain.sh", "true\n"),
     ("cakes/Cargo.toml", "name = \"bakt_cakes\"\n"),
+    (
+        "rust/shop/new_till/Cargo.toml",
+        "name = \"bakt_shop_new_till\"\nname = \"bakt-shop-new-till\"\nname = \"bakt_shop\"\n",
+    ),
     ("cakes/bake.sh", "bakt-gate bakt-notes bakt_cakes\n"),
     (
         "docs/guide.md",
@@ -98,6 +102,12 @@ const FILES: &[(&str, &str)] = &[
     ("docs/a/history/1.md", "bakt-gate was slow\n"),
     ("tools/history/tests.rs", "use bakt_os;\n"),
     ("specs/x.md", "bakt-gate\n"),
+    ("specs/page.bakt.md", "bakt-gate\n"),
+    ("tools/sizes.jsonl", "specs/page.bakt.md bakt-gate\n"),
+    (
+        "docs/audits/a.md",
+        "covers: script tools/bakt-gate.sh\nbakt-gate was slow\n",
+    ),
 ];
 
 fn tree(files: &[(&str, &str)]) -> TempDir {
@@ -124,12 +134,12 @@ fn run(words: &[&str], root: &Path) -> (i32, String) {
 }
 
 // Asserts MAP_DECISIONS_MARKED_APART.names_renamed_by_program.
-// Would catch a record rewritten, a file left under its old name, a link that leads nowhere, and a run over work not committed.
+// Would catch a program of the project's that the launcher no longer finds, a record rewritten, the name of a file that stays changed where it is named, a script that no audit entry covers any more, a file left under its old name, a link that leads nowhere, and a run over work not committed.
 #[test]
 fn a_tree_is_renamed_but_for_its_records_and_quotations() {
     let dir = tree(FILES);
     let (root, into) = (dir.path(), dir.path().display().to_string());
-    let done = "5 names renamed in 5 files, and 1 files renamed\n".to_owned();
+    let done = "9 names renamed in 8 files, and 1 files renamed\n".to_owned();
     assert_eq!(run(&[&into], root), (0, done));
     let text = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
     assert_eq!(
@@ -141,6 +151,10 @@ fn a_tree_is_renamed_but_for_its_records_and_quotations() {
     assert_eq!(text("tools/Cargo.lock"), "tiller_gate\n");
     assert_eq!(text("cakes/bake.sh"), "tiller-gate bakt-notes bakt_cakes\n");
     assert_eq!(
+        text("rust/shop/new_till/Cargo.toml"),
+        "name = \"tiller_shop_new_till\"\nname = \"tiller-shop-new-till\"\nname = \"bakt_shop\"\n"
+    );
+    assert_eq!(
         text("docs/guide.md"),
         "Run tiller-gate.\n> Call it bakt, they said.\n"
     );
@@ -148,6 +162,15 @@ fn a_tree_is_renamed_but_for_its_records_and_quotations() {
     assert_eq!(text("docs/a/history/1.md"), "bakt-gate was slow\n");
     assert_eq!(text("tools/history/tests.rs"), "use tiller_os;\n");
     assert_eq!(text("specs/x.md"), "bakt-gate\n");
+    assert_eq!(text("specs/page.bakt.md"), "bakt-gate\n");
+    assert_eq!(
+        text("tools/sizes.jsonl"),
+        "specs/page.bakt.md tiller-gate\n"
+    );
+    assert_eq!(
+        text("docs/audits/a.md"),
+        "covers: script tools/tiller-gate.sh\nbakt-gate was slow\n"
+    );
     let (code, why) = run(&[&into], root);
     assert_eq!(code, 1);
     assert!(why.contains("changes not committed"), "{why}");
