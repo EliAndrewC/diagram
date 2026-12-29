@@ -15,7 +15,7 @@ pub static HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(#{2,4})\s+(.*)$")
 pub static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\b([ST]\d+[a-z]?)\b"));
 static ANY_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s.*$"));
 
-// `{task id: its section}`: every heading that names a task id, to the next heading at its level or above. A title that opens with
+// `{task id: its section}`: every heading that names a task id, to where its section ends ([`end_of`]). A title that opens with
 // the id is that task's own, and every one of its own headings counts; the first heading that only mentions the id stands for a
 // task with none of its own.
 #[must_use]
@@ -80,12 +80,34 @@ fn heads(plan: &str) -> Vec<(usize, usize, &str)> {
         .collect()
 }
 
-// Where the section of heading `i` of `heads` ends in `plan`: at the next heading at its level or above.
+// The level `make task-add` heads a task's section at.
+// PROCESS: NONE
+const TASK_LEVEL: usize = 3;
+
+// Where the section of heading `i` of `heads` ends in `plan`: at the next heading at its level or above; or, for a task's section
+// headed above [`TASK_LEVEL`] (`## S5 - ...`), at the next task-level heading that is the own heading of tasks its title does not
+// name, else it takes in the section of every later task.
 fn end_of(heads: &[(usize, usize, &str)], i: usize, plan: &str) -> usize {
+    let (_, level, title) = heads[i];
+    let task_headed = !leading_tasks(title.trim()).is_empty();
+    let another = |next: &str| {
+        let theirs = leading_tasks(next.trim());
+        !theirs.is_empty() && !theirs.iter().any(|t| tasks_in(title).any(|m| m == *t))
+    };
     heads[i + 1..]
         .iter()
-        .find(|(_, level, _)| *level <= heads[i].1)
+        .find(|(_, lv, next)| *lv <= level || (*lv == TASK_LEVEL && task_headed && another(next)))
         .map_or(plan.len(), |(at, ..)| *at)
+}
+
+// Every heading of `plan` as (where it starts, its title, where its section ends): the one cut of a plan into sections.
+#[must_use]
+pub fn headed_spans(plan: &str) -> Vec<(usize, &str, usize)> {
+    let heads = heads(plan);
+    let spans = heads.iter().enumerate();
+    spans
+        .map(|(i, (at, _, title))| (*at, *title, end_of(&heads, i, plan)))
+        .collect()
 }
 
 // [`ordered_sections`] as byte spans: a mentioned task's one heading, or each of a task's own headings not inside another.
@@ -242,8 +264,8 @@ pub fn blocks(plan: &str) -> Vec<(String, String, usize)> {
 #[cfg(test)]
 mod tests {
     use super::{
-        blocks, built_here, leading_task, leading_tasks, ordered_sections, section_places,
-        task_sections, tasks_in, TASK_ID,
+        blocks, built_here, headed_spans, leading_task, leading_tasks, ordered_sections,
+        section_places, task_sections, tasks_in, TASK_ID,
     };
 
     #[test]
@@ -298,6 +320,19 @@ mod tests {
         assert_eq!(mention, heading);
         let none = section_places(plan, "T09");
         assert!(none.is_empty());
+    }
+
+    // A task's section headed `##` in place of `###` ends at the next task's own heading; its own headings, and those of a task its
+    // title names, stay in it.
+    #[test]
+    fn a_task_headed_above_its_level_takes_in_no_later_task() {
+        let plan = "## S1 - a fix\n\nx\n\n### S1 Approach\n\ny\n\n### Notes\n\n### S2 (why)\n\nBuilt here: S3 - z\n\n## T4, T5 - two\n\n### T5 Decisions\n\n### T6 next\n";
+        let at = |s: &str| plan.find(s).unwrap();
+        let sections = task_sections(plan);
+        assert_eq!(sections["S1"], plan[..at("### S2")]);
+        assert_eq!(sections["S2"], plan[at("### S2")..at("## T4")]);
+        assert!(sections["T4"].contains("T5 Decisions") && !sections["T4"].contains("T6 next"));
+        assert_eq!(headed_spans(plan)[0], (0, "S1 - a fix", at("### S2")));
     }
 
     // A bundle's headings, `### T<a>, T<b>, T<c> (bundle)` and its Approach, are owned by every task they list, so each reads the

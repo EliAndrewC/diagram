@@ -705,41 +705,27 @@ fn range_between(kind: &str, lo: &str, hi: &str) -> Vec<String> {
 static ANY_CASE_ID: std::sync::LazyLock<fancy_regex::Regex> =
     std::sync::LazyLock::new(|| re(r"(?i)\b([ST]\d+[a-z]?)\b"));
 
-// The offsets of `task`'s section in `plan`, as `task_sections` joins it: each heading whose title opens with the id, to the next heading
-// at its level or above; or, with none, the first heading that names it.
+// The offsets of `task`'s section in `plan`, as `task_sections` joins it: each heading whose title opens with the id, to where its
+// section ends; or, with none, the first heading that names it.
 fn section_spans(plan: &str, task: &str) -> Vec<(usize, usize)> {
-    let heads: Vec<(usize, usize, String)> = l7r_os::plan_text::HEAD
-        .captures_iter(plan)
-        .map_while(Result::ok)
-        .map(|c| {
-            let at = c.get(0).map_or(0, |g| g.start());
-            let level = c.get(1).map_or(0, |g| g.as_str().len());
-            (at, level, c.get(2).map_or("", |g| g.as_str()).to_owned())
-        })
-        .collect();
-    let span = |i: usize| {
-        let (at, level, _) = &heads[i];
-        let end = heads[i + 1..]
-            .iter()
-            .find(|(_, lv, _)| lv <= level)
-            .map_or(plan.len(), |(a, ..)| *a);
-        (*at, end)
-    };
-    let own: Vec<(usize, usize)> = (0..heads.len())
-        .filter(|i| leading_task(heads[*i].2.trim()) == Some(task))
-        .map(span)
+    let heads = l7r_os::plan_text::headed_spans(plan);
+    let own: Vec<(usize, usize)> = heads
+        .iter()
+        .filter(|(_, title, _)| leading_task(title.trim()) == Some(task))
+        .map(|(at, _, end)| (*at, *end))
         .collect();
     if !own.is_empty() {
         return own;
     }
-    (0..heads.len())
-        .find(|i| {
+    heads
+        .iter()
+        .find(|(_, title, _)| {
             TASK_ID
-                .find_iter(&heads[*i].2)
+                .find_iter(title)
                 .map_while(Result::ok)
                 .any(|m| m.as_str() == task)
         })
-        .map(span)
+        .map(|(at, _, end)| (*at, *end))
         .into_iter()
         .collect()
 }
