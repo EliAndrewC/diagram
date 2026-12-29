@@ -2,7 +2,7 @@
 name: rule-check
 description: Judges whether a change to our process names the rule that fits and every earlier attempt at the same trouble, on the bundle `make decide` or `make hand-fix` builds - dispatched as its AGENT line says or started by the watchdog, never by hand.
 model: sonnet
-effort: medium
+effort: low
 tools: Read, Grep, Bash
 omitClaudeMd: true
 ---
