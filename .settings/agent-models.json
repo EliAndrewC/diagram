@@ -13,7 +13,7 @@
   "escalation-check": {"model":"opus","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
   "fix-check": {"model":"sonnet","effort":"low","why":"off high effort at the GM's word of 2026-12-29, ahead of its reading; S2783 reads ten cases, and whether lower does","tried":"no","when":"","where":""},
   "fix-reader": {"model":"sonnet","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
-  "glyph-check": {"model":"opus","effort":"high","why":"Sonnet missed known findings","tried":"trial","when":"2026-10-17","where":"F383/research.md"},
+  "glyph-check": {"model":"opus","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
   "impl-drift": {"model":"opus","effort":"medium","why":"Sonnet missed known findings","tried":"trial","when":"2026-10-17","where":"F383/research.md"},
   "intro-check": {"model":"opus","effort":"medium","why":"a judgment about a reader; no lower tier tried","tried":"no","when":"","where":""},
   "measure-reader": {"model":"sonnet","effort":"low","why":"counts by a set procedure; on 60 kept figures low cost 23% less than medium and each missed one serious case in 36, inside the GM's bars (S2644)","tried":"trial","when":"2026-12-29","where":"docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2644-low-measure-reader/results.md"},

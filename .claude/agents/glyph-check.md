@@ -3,7 +3,7 @@ name: glyph-check
 description: Judges ONE element of a map or sheet where it stands - does its mark read as what it depicts, can it be confused with another, and does it look right in its setting - run only when that element is new to the map, its glyph is redrawn, or its placement rules substantially change.
 tools: Read, Bash, Grep, WebSearch, WebFetch
 model: opus
-effort: high
+effort: low
 omitClaudeMd: true
 ---
 
