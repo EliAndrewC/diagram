@@ -664,6 +664,10 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "S1679"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
       "name": "S2002"
     },
     {
@@ -677,6 +681,10 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
       "name": "S2576"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "S2610"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",

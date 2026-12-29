@@ -1064,11 +1064,19 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
+      "name": ".settings/project/guards.toml"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
       "name": ".settings/switches.toml"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
       "name": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-28/s2473-refused-hand-ins/replies.py"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
+      "name": "rust/Cargo.lock"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
@@ -1229,6 +1237,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
       "name": "491 T56"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
+      "name": "532 T77"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/why.md",
