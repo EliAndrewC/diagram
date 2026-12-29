@@ -4,7 +4,8 @@
 // rustfmt splits an `assert!` or `assert_eq!` too long for one line into one argument a line (there is no `rustfmt.toml`, so `max_width`
 // is 100 and `fn_call_width` 60). Its message then stands on a line of its own, which runs only when the assert fails, and the coverage
 // floor names it. A builder's checks measure no coverage, so without this the landing would be the first to refuse the line. So
-// `make format` names each one it made, with the rewrite, where the format pass writes it.
+// `make format` mends each one it made where the message is words alone (`mend.rs`), and names any other with the rewrite, where the
+// format pass writes it.
 //
 // Which shapes, as `cargo llvm-cov` counts them (measured on a fixture crate): a message argument that starts on a line no earlier
 // argument reaches is a line no passing test runs. That holds of an `assert_eq!`'s or `assert_ne!`'s format string always, of an
@@ -17,14 +18,18 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+pub(super) mod mend;
+
 use super::{cargo, crates, rust_sources, Ran, World};
 
-// One message no passing test runs: its line, its macro and its first line's words.
+// One message no passing test runs: its line, its macro and its first line's words, and where
+// it is cut out if it can be moved.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Hit {
     pub(super) line: usize,
     pub(super) mac: &'static str,
     pub(super) text: String,
+    pub(super) cut: Option<mend::Cut>,
 }
 
 // The macros and the index of each one's first message argument.
@@ -215,7 +220,8 @@ pub(super) fn scan(text: &str) -> Vec<Hit> {
         if out_ranges.iter().any(|(s, e)| (*s..=*e).contains(&at)) {
             continue;
         }
-        let args = arguments(&m, at + mac.len() - 1);
+        let open = at + mac.len() - 1;
+        let args = arguments(&m, open);
         let Some(before) = args.get(first - 1) else {
             continue;
         };
@@ -229,10 +235,15 @@ pub(super) fn scan(text: &str) -> Vec<Hit> {
             };
             let at_line = line(*s);
             if at_line > reach && !runs && hits.last().is_none_or(|h| h.line != at_line) {
+                let only = args.len() == first + 1;
+                let call = (at, close_of(&m, open));
                 hits.push(Hit {
                     line: at_line,
                     mac: &mac[..mac.len() - 2],
                     text: words.lines().next().unwrap_or_default().to_owned(),
+                    cut: only
+                        .then(|| mend::cut(text, call, before.1, (*s, *e)))
+                        .flatten(),
                 });
             }
         }
@@ -279,7 +290,8 @@ pub(super) fn listing(made: &[(String, Vec<Hit>)]) -> String {
     out
 }
 
-// `cargo fmt` over the crate at `manifest`, and what it made: red, naming each line, where it left a message on a line of its own.
+// `cargo fmt` over the crate at `manifest`, and what it made: a message of words alone moved into a comment, and red, naming
+// each line, where it left any other on a line of its own.
 pub(super) fn format_crate(world: &World, manifest: &Path) -> Ran {
     let dir = manifest.parent().unwrap_or(&world.root).to_path_buf();
     let nested: Vec<PathBuf> = crates(&world.root, &[])
@@ -294,27 +306,48 @@ pub(super) fn format_crate(world: &World, manifest: &Path) -> Ran {
         .iter()
         .map(|f| std::fs::read_to_string(f).unwrap_or_default())
         .collect();
+    // each file the pass changed that now holds such a message, as it stands
+    let found = || -> Vec<(&PathBuf, String, Vec<Hit>)> {
+        let read = files.iter().zip(&before).map(|(file, old)| {
+            let new = std::fs::read_to_string(file).unwrap_or_default();
+            let hits = if *old == new {
+                Vec::new()
+            } else {
+                created(old, &new)
+            };
+            (file, new, hits)
+        });
+        read.filter(|(_, _, hits)| !hits.is_empty()).collect()
+    };
+    let shown = |file: &Path| {
+        let rel = file.strip_prefix(&world.root).unwrap_or(file);
+        rel.display().to_string()
+    };
     let mut ran = cargo(world, &["fmt"], manifest, &[]);
-    let mut made = Vec::new();
-    for (file, old) in files.iter().zip(&before) {
-        let new = std::fs::read_to_string(file).unwrap_or_default();
-        if *old == new {
-            continue;
-        }
-        let hits = created(old, &new);
-        if !hits.is_empty() {
-            made.push((
-                file.strip_prefix(&world.root)
-                    .unwrap_or(file)
-                    .display()
-                    .to_string(),
-                hits,
-            ));
+    if ran.code != 0 {
+        return ran;
+    }
+    let mut made = found();
+    let mut moved = String::new();
+    for (file, new, hits) in &made {
+        if let Some((text, count)) = mend::mended(new, hits) {
+            if std::fs::write(file, text).is_ok() {
+                moved.push_str(&mend::moved(&shown(file), count));
+            }
         }
     }
+    if !moved.is_empty() {
+        // an assert without its message may fit one line again
+        ran = cargo(world, &["fmt"], manifest, &[]);
+        // a green crate's own output is not shown
+        eprint!("{moved}");
+        made = found();
+    }
     if ran.code == 0 && !made.is_empty() {
+        let left: Vec<(String, Vec<Hit>)> =
+            made.into_iter().map(|(f, _, h)| (shown(f), h)).collect();
         ran.code = 1;
-        ran.stdout.push_str(&listing(&made));
+        ran.stdout.push_str(&listing(&left));
     }
     ran
 }

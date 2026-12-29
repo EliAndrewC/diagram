@@ -110,8 +110,9 @@ decided to let off.
 - The formatter splits an assert too long for one line, and its message then stands on a line that runs only when the assert fails.
   A builder's checks measure no coverage, so without this the landing would be the first to refuse the line.
 - `make format` names only a message the pass itself put there, `make builder-checks` any that the last commit did not have, written
-  by hand too. The file is formatted all the same, and the run is red with the file, the line and the rewrite: bind the values to
-  locals first so that the assert fits one line. There is no escape.
+  by hand too. The file is formatted all the same. A message of words alone goes into a `// fails with:` comment above the assert, and
+  the run says so and stays green: a failing run loses nothing, since it names the assert's line. For one that formats a value the run is
+  red with the file, the line and the rewrite: bind the values to locals first so that the assert fits one line. There is no escape.
 - Only shapes seen unrun on a test crate are named (16 cases, measured 2026-11-21). Outside it: a file under a `tests/` directory,
   which the coverage report leaves out; code behind a feature, which the coverage build leaves out; the `debug_` asserts, never
   measured; and a closure no test calls, which no format pass causes.

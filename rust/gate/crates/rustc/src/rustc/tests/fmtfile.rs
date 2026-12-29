@@ -387,7 +387,7 @@ fn a_changed_run_reads_every_file_at_head_from_one_git_and_sets_each_against_its
     let edited = with("old message") + "fn more() {}\n";
     std::fs::write(root.join("rust/a/src/k.rs"), edited).unwrap();
     std::fs::write(root.join("rust/a/src/l.rs"), "fn l() {}\n").unwrap();
-    std::fs::write(root.join("rust/a/src/m.rs"), with("new message")).unwrap();
+    std::fs::write(root.join("rust/a/src/m.rs"), with("new message {got}")).unwrap();
     let world = world_with(&root, "exit 0");
     rustfmt(&world);
     let reads = reads();
@@ -398,7 +398,7 @@ fn a_changed_run_reads_every_file_at_head_from_one_git_and_sets_each_against_its
     assert_eq!(done.code, 1);
     assert!(
         done.stderr
-            .contains("rust/a/src/m.rs:5: assert_eq! message \"new message\""),
+            .contains("rust/a/src/m.rs:5: assert_eq! message \"new message {got}\""),
         "{}",
         done.stderr
     );

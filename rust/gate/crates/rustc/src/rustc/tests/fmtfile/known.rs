@@ -163,7 +163,7 @@ fn without_a_version_nothing_is_kept() {
 #[test]
 fn a_known_text_is_still_red_by_its_assert_message() {
     tree!(root, world, _kept);
-    let text = "fn k() {\nassert_eq!(\ngot,\nwant,\n\"a message\"\n);\n}\n";
+    let text = "fn k() {\nassert_eq!(\ngot,\nwant,\n\"a message {got}\"\n);\n}\n";
     write(&root, "rust/a/src/k.rs", text);
     let (first, second) = (format(&world), format(&world));
     assert_eq!((first.code, second.code), (1, 1));

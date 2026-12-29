@@ -6,6 +6,8 @@ use super::fakes::{give, says, world_of};
 use super::{dispatch, two_crates, world_with};
 use crate::rustc::assertline::{counted, created, listing, scan, Hit, FIX};
 
+mod mend;
+
 fn lines(text: &str) -> Vec<usize> {
     scan(text).iter().map(|h| h.line).collect()
 }
@@ -72,7 +74,8 @@ fn every_shape_the_fixture_found_unrun_is_named() {
         [Hit {
             line: 4,
             mac: "assert_eq",
-            text: "\"{}\"".to_owned()
+            text: "\"{}\"".to_owned(),
+            cut: None,
         }]
     );
 }
@@ -112,6 +115,7 @@ fn only_a_message_the_pass_made_is_reported() {
         line: 9,
         mac: "assert_eq",
         text: "\"{a}\"".to_owned(),
+        cut: None,
     };
     let said = listing(&[("rust/a/src/lib.rs".to_owned(), vec![hit])]);
     assert!(

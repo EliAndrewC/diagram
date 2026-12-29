@@ -95,3 +95,14 @@
 - **Rejected**: the changes it is built on - they would reach main with no gate and no review, which 468 T199 ended. Ending the route: the GM's to
   say, since it stands on his ruling of 2026-11-29.
 - **Reopens**: validation is on, and more than 10% of the blocking hand-ins among the last 200 changes to reach main are named in `stuck` (a GUESS).
+
+## 2026-12-28: a message of words alone is moved into a comment, and refused no more (S2700)
+
+- **Weighed**: a further attempt after S2221, S2309, S2312 and S2397 at the runs of `make builder-checks`, not enough because each took away
+  another cause and none touched these messages. The choices: every message refused, as 468 T04 left it; one of words alone moved into a
+  comment above its assert; an `assert!`'s condition bound to a local by the tool as well.
+- **Taken**: the second (`unrun_message_named`). The comment opens `// fails with:`, since many messages say what went wrong and would read as
+  false over an assert that passes. It spares 11 of 173 refused runs (`measurements/2026-12-28/s2700-moved-messages/results.md`).
+- **Rejected**: refusing them all - the tool that finds the line can mend it. The binding is not rejected but left to a task of its own:
+  it rewrites code, not words, and would reach 147 more of those runs.
+- **Reopens**: a moved comment is found standing over other code than its assert.

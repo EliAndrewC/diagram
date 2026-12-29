@@ -19,7 +19,8 @@ use l7r_gate_core::record::repo::cat_blobs;
 pub(super) mod known;
 use known::Known;
 
-use super::{assertline, cover, own_writes, phase, re, World};
+use super::assertline::{self, mend};
+use super::{cover, own_writes, phase, re, World};
 use crate::Reply;
 
 static EDITION: LazyLock<Regex> = LazyLock::new(|| re(r#"(?m)^\s*edition\s*=\s*"([0-9]+)""#));
@@ -202,20 +203,28 @@ fn one(
     let text = std::fs::read_to_string(&file).map_err(|e| format!("{named}: {e}"))?;
     let began = l7r_event_log::guards::event_log_hooks::began();
     let dir = file.parent().unwrap_or(&world.root);
-    let got = answer(world, known, dir, &edition, &text);
-    let changes = got.as_ref().is_ok_and(|g| *g != text);
-    // an assert's message on a line of its own is named here, where it is written: one the pass made, or, given a base, one the tree
+    let counted = assertline::counted(manifest.parent().unwrap_or(&world.root), &file);
+    // an assert's message on a line of its own is found here, where it is written: one the pass made, or, given a base, one the tree
     // made, even where rustfmt left the file as it was
-    let made = match &got {
-        Ok(formatted)
-            if (changes || base.is_some())
-                && !check
-                && assertline::counted(manifest.parent().unwrap_or(&world.root), &file) =>
-        {
+    let unrun = |formatted: &str| {
+        if counted && !check && (base.is_some() || formatted != text) {
             assertline::created(base.unwrap_or(&text), formatted)
+        } else {
+            Vec::new()
         }
-        _ => Vec::new(),
     };
+    let mut got = answer(world, known, dir, &edition, &text);
+    let formatted = got.as_deref().unwrap_or_default();
+    let (mut made, mut moved) = (unrun(formatted), String::new());
+    if let Some((mended, count)) = mend::mended(formatted, &made) {
+        // formatted again, since an assert without its message may fit one line
+        if let Ok(again) = answer(world, known, dir, &edition, &mended) {
+            made = unrun(&again);
+            got = Ok(again);
+            moved = mend::moved(&shown, count);
+        }
+    }
+    let changes = got.as_ref().is_ok_and(|g| *g != text);
     let failed = got.is_err() || (check && changes) || !made.is_empty();
     // the builder's format has one line for its whole run (`format_changed`)
     if base.is_none() {
@@ -230,8 +239,8 @@ fn one(
             true,
         ),
         Ok(formatted) => match written(&file, &text, &formatted, first) {
-            Ok(()) if made.is_empty() => (format!("rust-checks: format on {shown}: formatted\n"), false),
-            Ok(()) => (assertline::listing(&[(shown, made)]), true),
+            Ok(()) if made.is_empty() => (format!("{moved}rust-checks: format on {shown}: formatted\n"), false),
+            Ok(()) => (moved + &assertline::listing(&[(shown, made)]), true),
             Err(e) => (format!("rust-checks: format FAILED on {shown}: {e}\n"), true),
         },
     })
@@ -328,8 +337,8 @@ fn head_texts(root: &Path, files: &[String]) -> Vec<String> {
 // too) goes through the one-file format above, and one line names what was rewritten. It is never the crate whole: another's file
 // keeps its bytes, and the kept results of an unchanged file stand.
 //
-// What stays red is what a format cannot mend: a file rustfmt cannot read, and an assert's message on a line of its own that HEAD did
-// not have, whether the pass put it there or the builder wrote it so, since the landing's coverage run would refuse it
+// What stays red is what a format cannot mend: a file rustfmt cannot read, and an assert's message that formats a value on a line of
+// its own that HEAD did not have, whether the pass put it there or the builder wrote it so, since the landing's coverage run would refuse it
 // (`assertline.rs`). `format --check` is the landing tier's.
 //
 // A text rustfmt has left as it was is not given to it again (`fmtfile/known.rs`), and the line says how many were known.
@@ -350,7 +359,7 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
         return usage("--changed is a format's, of the crates --crate names");
     }
     let files = changed_files(&world.root, &crates);
-    let (mut rewrote, mut stderr) = (Vec::new(), String::new());
+    let (mut rewrote, mut moved, mut stderr) = (Vec::new(), String::new(), String::new());
     let known = (!files.is_empty()).then(|| Known::of(world)).flatten();
     let rewrite = own_writes::Rewrite::of(world);
     // against the file as HEAD holds it: a message HEAD already had is no message this tree wrote
@@ -368,6 +377,8 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
             }
             Ok((line, true)) => stderr.push_str(&line),
             Ok((line, false)) if line.ends_with(": formatted\n") => {
+                // what it moved stands before its own line
+                moved.push_str(line.split("rust-checks: format on ").next().unwrap_or(""));
                 rewrote.push(named.as_str());
             }
             Ok(_) => {}
@@ -390,7 +401,7 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     phase::wrote_with(world, "format", (world.began, code), named);
     Reply {
         stdout: format!(
-            "rust-checks: format --changed over {}: {} changed Rust file(s), {stood}{said}\n",
+            "{moved}rust-checks: format --changed over {}: {} changed Rust file(s), {stood}{said}\n",
             crates.join(" "),
             files.len()
         ),
