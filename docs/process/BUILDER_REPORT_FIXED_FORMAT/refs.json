@@ -40,6 +40,7 @@
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/s2484-task-files/results.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/history.md",
     "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
