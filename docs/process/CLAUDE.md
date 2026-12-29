@@ -9,6 +9,7 @@
 - `process-idents.md` - what an ident is, its files and how code cites it: when you write a check, setting, checklist or agent
   file, or `check process-idents` refuses something.
 - `process-format.md` - the GM's standards for how an ident's `CLAUDE.md` and `why.md` are written.
+- `karo-name.md` - why the factory is called `karo`: the three words it is, with their kanji, and which vowel is long.
 - `audits/` - one file for each mechanism that costs time or tokens: what would show it is not worth its cost, and when it was last
   audited (`make audits`).
 - `guards/` - where to look when a guard blocked you.
