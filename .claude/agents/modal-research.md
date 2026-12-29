@@ -3,7 +3,7 @@ name: modal-research
 description: Judges a map modal against the research in its bundle in three verdicts - ACCURACY (each statement supported, each guess truly absent), REFERENCES (exactly what the statements rest on) and GAPS (a question the record answers that the modal leaves open) - run on the modals `make record-owed` names, from `make modal-bundle FOR=modal-research`.
 tools: Read, Grep
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 ---
 
