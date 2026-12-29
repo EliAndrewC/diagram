@@ -79,6 +79,9 @@ The first, second and fourth stand largely in the same files. They are cut by pa
 why the first waits, though it does not rest on the trial's answer about tests. The kind `paths` stood at 4,706 ties in the estimate and stands
 at 3,845 since T08, 495 of them working (`make split-count`, 2026-12-28).
 
+**Mended.** D13 optional decisions: the third sort of process decision, one that a project pulls in only if it wants it, stays optional, as the
+spec's Scope says. No task here builds it and nothing waits on it; a later amendment takes it up if the GM asks for it.
+
 ### D14 The move is tried whole on a copy, and takes the whole history (T38 to T41; FR-029 to FR-031)
 
 `karo`'s repository gets a copy of this one's history as it is, and one commit there removes what is on the map project's side; here one commit
