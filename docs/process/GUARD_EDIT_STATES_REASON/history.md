@@ -10,6 +10,16 @@
 - **Reopens**: a guard file written by a command and not told, in a tree the look went to; or tellings of a file that a `make` target in
   the same command wrote.
 
+## 2026-12-29: loops side by side are not multiplied together (S2811)
+
+- **Weighed**: a first attempt at the time of a reading. One past command of 19,525 characters got no answer in 240 s: each `for` loop's
+  words were read in every combination with every other loop's. Combine only loops one inside another, or cap the readings.
+- **Taken**: the first, `shell_route`: a loop is read again only for the loops between its `do` and `done`, and a loop in a heredoc stored
+  in a data file under `/tmp` is not read as the shell's. A loop done keeps its last word in the readings after
+  it. That command answers in 0.8 s on a debug build at load 33.
+- **Rejected**: a cap: what it left unread would pass or be refused unseen.
+- **Reopens**: a guard file written through two loops' variables that this let through, or another past command the guard takes over 10 s on.
+
 ## 2026-12-28: a program that can change no file writes no guard file (S2340)
 
 - **Weighed**: a further attempt after 451 T75, 451 T118, 467 T11, 467 T17, 470 T23 and S1330, not enough because the first five each named one

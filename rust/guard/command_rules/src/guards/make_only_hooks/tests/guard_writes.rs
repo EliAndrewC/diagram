@@ -1186,3 +1186,67 @@ fn a_heredoc_spelled_in_a_string_writes_no_guard_file() {
     assert_eq!(spelled("/tmp/q/x.md", quoted, "E\\n"), "guard-write");
     assert_eq!(spelled("/tmp/q/x.md", quoted, "\\x45\\n"), "guard-write");
 }
+
+// Would catch: the loops of a command read in every combination again, which held the guard past 240 s on one command (S2811), a loop
+// in a stored data file read as the shell's, or a write through loops one inside another no longer seen.
+#[test]
+fn loops_side_by_side_are_read_apart_and_nested_ones_together() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let readings = |cmd: &str| crate::guards::make_only_hooks::interp::loop_expansions(cmd).len();
+    let side = "for a in 1 2 3; do echo $a done; done\nfor b in 4 5; do echo ${b}; done";
+    assert_eq!(readings(side), 5);
+    assert_eq!(
+        readings("for a in 1 2; do for b in 3 4 5; do echo $a$b; done; done"),
+        11
+    );
+    assert_eq!(
+        readings("for a in 1 2; do echo $a; for b in 3; do echo $b"),
+        5
+    );
+    let stored = |file: &str| {
+        format!("cat > /tmp/x/{file} <<'E'\nfor f in a b; do echo $f; done\nE\npython3 t.py")
+    };
+    assert_eq!(readings(&stored("t.rs")), 0);
+    assert_eq!(readings(&stored("t.sh")), 2);
+    assert_eq!(
+        readings(&format!("{}\nbash -x /tmp/x/t.rs", stored("t.rs"))),
+        2
+    );
+    assert_eq!(
+        readings(&format!("{}\nsource /tmp/x/t.rs", stored("t.rs"))),
+        2
+    );
+    for (cmd, want) in [
+        // a loop done leaves its last word in its variable
+        (
+            "for d in docs scripts; do :; done; for f in make; do tee $d/$f/gate.mk; done",
+            "guard-write",
+        ),
+        (
+            "for d in scripts; do :; done; for d in notes; do :; done; for f in make; do tee /tmp/$d/$f/a; done",
+            "ok",
+        ),
+        (
+            "for d in scripts; do for f in make; do sed -i s/a/b/ $d/$f/gate.mk; done; done",
+            "guard-write",
+        ),
+        (
+            "for d in scripts; do echo done; for f in make; do tee $d/$f/gate.mk; done; done",
+            "guard-write",
+        ),
+        (
+            "for a in x y; do echo $a; done; for f in Makefile; do tee $f; done",
+            "guard-write",
+        ),
+        (
+            "for f in Makefile; do bash -c \"tee $f\"; done",
+            "guard-write",
+        ),
+        (
+            "for a in x y; do echo $a; done; for f in notes; do tee /tmp/$f; done",
+            "ok",
+        ),
+    ] {
+        assert_eq!(v(cmd), want, "{cmd}");
+    }
+}

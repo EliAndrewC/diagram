@@ -201,7 +201,8 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
     }
     let holds = |f: &str| held(f) || (kept(cmd) && named(f));
     let writes = |run: &str, at: &str| {
-        guard_write(run, &strip_quotes(&strip_heredocs(run)), at, 0) || reaches(run, at, &holds, 0)
+        guard_write(run, &strip_quotes(&strip_heredocs(run)), at, 0, false)
+            || reaches(run, at, &holds, 0)
     };
     if interp::any_run(cmd, here, "/", 0, &writes) {
         return "guard-write".to_owned();
@@ -304,8 +305,8 @@ fn runs_foreign(cmd: &str) -> bool {
 
 // Whether the command writes a guard file from the shell: by the walk's writes, by the patterns over the text, or through an
 // interpreter - a shell's body judged as a command of its own, another's by the files it names - with a `for` loop's variable read once
-// for each word. `depth` counts the bodies and loops already entered.
-fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
+// for each word. `depth` counts the bodies and loops already entered; `looped` is a loop's own reading, whose loops are all read already.
+fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize, looped: bool) -> bool {
     // the crates' directory and what stands below it may be named apart (`cd rust/guard && sed -i .. shared/os/src/log.rs`)
     let apart = |text: &str| text.contains("rust/guard") && text.contains("src/");
     // the project's own guards, as the tools' below: `rust/` may be named apart
@@ -322,8 +323,11 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
     // one walk is read for both questions, since it is the dearest reading of the command. A program that writes can join a guard file's
     // path from pieces that hold none of the names, so its joins are read as the paths they make
     let named_here = names(cmd) || beside_guards(cmd, here);
-    let inner =
-        |body: &str| guard_write(body, &strip_quotes(&strip_heredocs(body)), here, depth + 1);
+    let entered = |body: &str, looped: bool| {
+        let clean = strip_quotes(&strip_heredocs(body));
+        guard_write(body, &clean, here, depth + 1, looped)
+    };
+    let inner = |body: &str| entered(body, false);
     let in_bodies = || {
         depth < interp::DEPTH
             && interp::bodies(cmd).iter().any(|body| match body {
@@ -375,8 +379,13 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
         });
     let raw = interp::without_spelled_prose(cmd, interp::without_unrun(cmd, raw));
     let raw = replace_suites(&interp::without_edits(cmd, raw));
-    let in_loops =
-        || depth < interp::DEPTH && interp::loop_expansions(cmd).iter().any(|e| inner(e));
+    let in_loops = || {
+        !looped
+            && depth < interp::DEPTH
+            && interp::loop_expansions(cmd)
+                .iter()
+                .any(|e| entered(e, true))
+    };
     PY_WRITES.iter().any(|p| p.is_match(&raw)) || write_via_name(&raw) || in_bodies() || in_loops()
 }
 
@@ -384,9 +393,9 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
 // Whether the command writes the root Makefile of a checkout or a piece of it, which no trailing comment passes: a write the walk places on it, a
 // Python program that names it and writes, or either inside a shell's body or a `for` loop. Only a write placed on that very file
 // counts: one the walk cannot place (`$F/Makefile`, a `find -exec`) keeps the comment, since the refusal it answers may be a fault.
-fn writes_project_makefile(cmd: &str, here: &str, depth: usize) -> bool {
+fn writes_project_makefile(cmd: &str, here: &str, depth: usize, looped: bool) -> bool {
     let root = |p: &str| held(p) && project_makefile(p);
-    let inner = |body: &str| writes_project_makefile(body, here, depth + 1);
+    let inner = |body: &str| writes_project_makefile(body, here, depth + 1, false);
     let in_bodies = || {
         depth < interp::DEPTH
             && interp::bodies(cmd).iter().any(|body| match body {
@@ -416,7 +425,11 @@ fn writes_project_makefile(cmd: &str, here: &str, depth: usize) -> bool {
     });
     placed
         || in_bodies()
-        || (depth < interp::DEPTH && interp::loop_expansions(cmd).iter().any(|e| inner(e)))
+        || (!looped
+            && depth < interp::DEPTH
+            && interp::loop_expansions(cmd)
+                .iter()
+                .any(|e| writes_project_makefile(e, here, depth + 1, true)))
 }
 
 // `cmd` with heredoc bodies and quoted strings replaced by spaces of the same length, so a match in it sits at the same offset in the raw text.
@@ -528,7 +541,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
             // asked before the reason, so that a bare comment is not told to add one that is then refused
             let root = |f: &str| held(f) && project_makefile(f);
             let writes = |run: &str, at: &str| {
-                writes_project_makefile(run, at, 0) || reaches(run, at, &root, 0)
+                writes_project_makefile(run, at, 0, false) || reaches(run, at, &root, 0)
             };
             if interp::any_run(cmd, &start, "/", 0, &writes) {
                 fire("blocked", "root-makefile-comment");

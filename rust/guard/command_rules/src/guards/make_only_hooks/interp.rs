@@ -386,26 +386,143 @@ pub(crate) fn any_run(
         .any(|body| matches!(body, Body::Shell(text) if inner(text, here)))
 }
 
-// The command once for each of the first 20 words of each `for` loop, the loop's variable replaced by the word (`$f`, `${f}`, `"$f"`).
-pub(super) fn loop_expansions(cmd: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    for c in FOR_LOOP.captures_iter(cmd).map_while(Result::ok) {
-        let name = c.get(1).map_or("", |m| m.as_str());
-        let var = re(&format!(
-            r#""\$\{{{name}\}}"|"\${name}"|\$\{{{name}\}}|\${name}\b"#
-        ));
-        for word in c
-            .get(2)
-            .map_or("", |m| m.as_str())
-            .split_whitespace()
-            .take(20)
-        {
-            let word = word.trim_matches(|ch| ch == '"' || ch == '\'');
-            let expanded = var.replace_all(cmd, word).into_owned();
-            if expanded != cmd {
-                out.push(expanded);
-            }
+// A block's `do` or `done` at a command position, so that `echo done` closes none.
+static BLOCK_WORD: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[;&\n({])[ \t]*(do|done)\b"));
+// The files a stored heredoc may be that no shell runs as a script.
+const DATA_FILES: [&str; 8] = [
+    ".rs", ".py", ".md", ".txt", ".json", ".jsonl", ".toml", ".csv",
+];
+
+// One `for` loop: its variable, its words, and the bytes from its `for` to the `done` that closes it (to the text's end where none does).
+struct Loop {
+    var: String,
+    words: String,
+    start: usize,
+    end: usize,
+}
+
+// `cmd` with spaces in place of each heredoc that a `cat` only stores in a data file under `/tmp`, its delimiter quoted: a loop spelled
+// there is none the command runs. Not of a file the command hands a shell (`bash /tmp/x.json`).
+fn shell_text(cmd: &str) -> String {
+    let mut text = cmd.to_owned();
+    for c in HEREDOC.captures_iter(cmd).map_while(Result::ok) {
+        let (Some(all), Some(word), Some(body)) = (c.get(0), c.get(2), c.get(4)) else {
+            continue;
+        };
+        let line = cmd[..all.start()].rsplit('\n').next().unwrap_or("");
+        let opener = format!("{line} {}", c.get(3).map_or("", |m| m.as_str()));
+        let quoted = cmd[all.start()..word.start()].contains(['\'', '"', '\\']);
+        let file = STORES.captures(opener.trim()).ok().flatten();
+        let name = file.and_then(|f| f.get(1)).map_or("", |f| f.as_str());
+        let data = DATA_FILES.iter().any(|e| name.ends_with(e));
+        if quoted && data && !shelled(cmd, name) {
+            text.replace_range(body.range(), &" ".repeat(body.as_str().len()));
         }
     }
+    text
+}
+
+// Whether a shell, or `source`, is handed the file of this name.
+fn shelled(cmd: &str, file: &str) -> bool {
+    let name = fancy_regex::escape(file.rsplit('/').next().unwrap_or(file));
+    re(&format!(
+        r"(?:^|[;&|(\n])[ \t]*(?:(?:\S*/)?(?:ba|da|z)?sh|source|\.)[ \t][^;&|\n]*{name}"
+    ))
+    .is_match(cmd)
+    .unwrap_or(true)
+}
+
+fn loops(cmd: &str) -> Vec<Loop> {
+    let text = shell_text(cmd);
+    FOR_LOOP
+        .captures_iter(&text)
+        .map_while(Result::ok)
+        .map(|c| {
+            let group = |n: usize| c.get(n).map_or("", |m| m.as_str()).to_owned();
+            let (start, opened) = c.get(0).map_or((0, 0), |m| (m.start(), m.end()));
+            let mut deep = 1;
+            let end = BLOCK_WORD
+                .captures_iter(&text[opened..])
+                .map_while(Result::ok)
+                .find_map(|w| {
+                    let word = w.get(1)?;
+                    deep += if word.as_str() == "do" { 1 } else { -1 };
+                    (deep == 0).then(|| opened + word.end())
+                });
+            Loop {
+                var: group(1),
+                words: group(2),
+                start,
+                end: end.unwrap_or(text.len()),
+            }
+        })
+        .collect()
+}
+
+// PROCESS: GUARD_EDIT_STATES_REASON.shell_route
+// The command once for each of the first 20 words of each `for` loop, the loop's variable replaced by the word (`$f`, `${f}`, `"$f"`),
+// and each of those once more for the words of a loop inside it, `DEPTH` loops deep. Loops side by side are not multiplied together:
+// a path holds the variables of the loops around it alone, and every combination of a command's loops ran past 240 s (S2811).
+pub(super) fn loop_expansions(cmd: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for at in 0..loops(cmd).len() {
+        expand(cmd, at, 1, &mut out);
+    }
     out
+}
+
+// A loop's variable as a command spells its use.
+fn variable(name: &str) -> Regex {
+    re(&format!(
+        r#""\$\{{{name}\}}"|"\${name}"|\$\{{{name}\}}|\${name}\b"#
+    ))
+}
+
+fn unquoted(word: &str) -> &str {
+    word.trim_matches(|ch| ch == '"' || ch == '\'')
+}
+
+// `text`, the reading of the loop `at`, with the variable of each loop done before that one starts replaced by its last word, which is
+// what the shell leaves in it: `for d in scripts; do :; done; for f in make; do tee $d/$f/gate.mk; done`.
+fn settled(text: String, at: usize) -> String {
+    let all = loops(&text);
+    let start = all.get(at).map_or(0, |l| l.start);
+    let mut done: Vec<&Loop> = all.iter().filter(|l| l.end <= start).collect();
+    // the latest first: of two that share a name, its word is the one left
+    done.sort_by_key(|l| std::cmp::Reverse(l.end));
+    done.iter().fold(text.clone(), |text, l| {
+        let Some(word) = l.words.split_whitespace().last() else {
+            return text;
+        };
+        let (before, after) = text.split_at(l.end);
+        let after = variable(&l.var).replace_all(after, unquoted(word));
+        format!("{before}{after}")
+    })
+}
+
+// The readings of the loop `at` (its place among `cmd`'s loops, which replacing a variable leaves as it was).
+fn expand(cmd: &str, at: usize, level: usize, out: &mut Vec<String>) {
+    let all = loops(cmd);
+    let Some(l) = all.get(at) else {
+        return;
+    };
+    let var = variable(&l.var);
+    for word in l.words.split_whitespace().take(20) {
+        let expanded = var.replace_all(cmd, unquoted(word)).into_owned();
+        if expanded == cmd {
+            continue;
+        }
+        let expanded = settled(expanded, at);
+        if level < DEPTH {
+            let inner = loops(&expanded);
+            if let Some(outer) = inner.get(at) {
+                for (j, n) in inner.iter().enumerate() {
+                    if n.start > outer.start && n.start < outer.end {
+                        expand(&expanded, j, level + 1, out);
+                    }
+                }
+            }
+        }
+        out.push(expanded);
+    }
 }
