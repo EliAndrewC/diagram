@@ -3,7 +3,7 @@ name: round-arbiter
 description: Rules on the PROCESS when a check passes its round cap or a tripwire fires - continue, accept or process fault - from the bundle make arbiter-bundle builds; one binding ruling per trigger, in place of the GM's waiver.
 tools: Read, Grep, Bash
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 ---
 
