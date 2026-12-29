@@ -2,7 +2,7 @@
 name: modal-triage
 description: Pre-sorts the map pop-ups (modals) owed a check only because a page they read moved - for each pop-up and page, does any changed, new or removed block meet rule (A)-(E) against what the pop-up states (TOUCHES it, or cleared) - run on the bundle `make modal-triage` writes; the ones it names go on to their checks.
 model: opus
-effort: medium
+effort: low
 tools: Read, Grep
 omitClaudeMd: true
 ---
