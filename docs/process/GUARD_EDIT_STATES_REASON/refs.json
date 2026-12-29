@@ -751,6 +751,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
+      "name": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-28/s2473-refused-hand-ins/replies.py"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
       "name": "rust/gate"
     },
     {
@@ -852,6 +856,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
       "name": "S2407"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
+      "name": "S2473"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
