@@ -764,10 +764,6 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover-lines.txt",
-      "name": "rust/gate/crates/pages/src/coord/handoff.rs"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover-lines.txt",
       "name": "rust/gate/crates/rustc/src/rustc/cover.rs"
     },
     {
@@ -817,10 +813,6 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover.txt",
       "name": "rust/gate/crates/pages"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover.txt",
-      "name": "rust/gate/crates/pages/src/coord/handoff.rs"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover.txt",

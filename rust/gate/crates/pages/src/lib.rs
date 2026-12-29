@@ -1,16 +1,13 @@
 // The page sessions' tools, each a verb of `l7r-gate`: `page-session` ([`runner`], which `scripts/pages/page-session.sh` starts, and
-// [`trees`] and [`stop`]), `brief-load` ([`brief_load`], the write cap's count, which the runner asks in process), `coord lines|append` ([`coord`],
-// behind `make lines` and `make append`) and `research-claims` ([`research_claims`], behind `make research-claim` and `make
+// [`trees`] and [`stop`]), `brief-load` ([`brief_load`], the write cap's count, which the runner asks in process), and `research-claims` ([`research_claims`], behind `make research-claim` and `make
 // research-claims`). [`escape_log`] logs an escape taken outside a hook as a hook's is logged; the runner's write cap and the key cap of
 // `l7r-gate record reserve` ask it in process.
 
 pub mod brief_load;
-pub mod coord;
 pub mod escape_log;
 pub mod research_claims;
 pub mod runner;
 pub mod stop;
-pub mod taken;
 pub mod trees;
 
 use std::path::{Path, PathBuf};
@@ -18,7 +15,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::Reply;
 
 // `l7r-gate <verb> ...` for the page sessions' tools, each reading this process's environment, working directory and binary: `page-session`,
-// `brief-load`, `coord` and `research-claims`.
+// `brief-load` and `research-claims`.
 #[must_use]
 pub fn cli(verb: &str, args: &[String]) -> Reply {
     let cwd = std::env::current_dir().unwrap_or_default();
@@ -30,13 +27,6 @@ pub fn cli(verb: &str, args: &[String]) -> Reply {
             std::env::vars().collect(),
         ),
         "brief-load" => brief_load::cli(args),
-        "coord" => coord::cli(
-            args,
-            &coord::Env {
-                cwd,
-                var: &|k| std::env::var(k).ok(),
-            },
-        ),
         _ => research_claims::cli(
             args,
             &research_claims::Env {

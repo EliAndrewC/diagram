@@ -19,7 +19,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/record/src/record/stale_terms.rs is the search, asked by the guard and by make stale-terms"
+      "what": "rust/gate/crates/spec_files/src/stale_terms.rs is the search, asked by the guard and by make stale-terms"
     }
   ],
   "self_assessment": [
@@ -30,15 +30,15 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/record/src/record/stale_terms/tests.rs::a_directory_is_read_as_text_alone",
+      "tests": "rust/gate/crates/spec_files/src/stale_terms/tests.rs::a_directory_is_read_as_text_alone",
       "why": "how a directory's files are read into the search, no rule of the card"
     },
     {
-      "tests": "rust/gate/crates/record/src/record/stale_terms/tests.rs::the_guards_report_shows_a_few_candidates_and_the_command_for_the_rest",
+      "tests": "rust/gate/crates/spec_files/src/stale_terms/tests.rs::the_guards_report_shows_a_few_candidates_and_the_command_for_the_rest",
       "why": "the cap on a refusal's list, GUARD_MESSAGE_TERSE.list_capped's"
     },
     {
-      "tests": "rust/gate/crates/record/src/record/stale_terms/tests.rs::a_feature_s_number_finds_its_first_directory_by_name",
+      "tests": "rust/gate/crates/spec_files/src/stale_terms/tests.rs::a_feature_s_number_finds_its_first_directory_by_name",
       "why": "how a feature's number is looked up, no rule of the card"
     },
     {

@@ -14,23 +14,18 @@ fn each_tool_answers_from_the_process() {
     assert!(ask("page-session", &["only", "two"])
         .stderr
         .contains("ValueError"));
-    for verb in ["brief-load", "coord", "research-claims"] {
+    for verb in ["brief-load", "research-claims"] {
         assert_eq!(ask(verb, &[]).code, 2, "{verb}");
     }
-    assert_eq!(ask("coord", &["lines", "/no/such/file", "x"]).code, 2);
-    // `make append`'s LINE read from the environment, which a test run does not set
-    assert!(ask("coord", &["append", "/no/such/x.md"])
-        .stderr
-        .starts_with("make append: LINE="));
 }
 
 #[test]
 fn a_raise_and_the_two_reads() {
-    let r = raised("coord", "out".to_owned(), "ValueError: x");
+    let r = raised("page-session", "out".to_owned(), "ValueError: x");
     assert_eq!((r.code, r.stdout.as_str()), (1, "out"));
     assert_eq!(
         r.stderr,
-        "Traceback (most recent call last):\n  l7r-gate coord\nValueError: x\n"
+        "Traceback (most recent call last):\n  l7r-gate page-session\nValueError: x\n"
     );
     let dir = l7r_gate_core::ci::fixtures::scratch("pages-read");
     std::fs::write(dir.join("a"), "a\r\nb\rc").unwrap();

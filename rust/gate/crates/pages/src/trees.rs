@@ -23,7 +23,8 @@ use l7r_gate_core::Reply;
 use l7r_text::builder_pool::{pages_nth, pages_role};
 use l7r_text::layout::Layout;
 
-use crate::{reply, taken};
+use crate::reply;
+use l7r_lane::tasks_taken as taken;
 
 // What a take reads of the machine: the processes, and the account's home, whose `.claude/projects` holds the transcripts.
 pub struct World<'a> {
@@ -206,6 +207,9 @@ fn live(layout: &Layout, proc: &Path) -> Vec<PathBuf> {
     trees
 }
 
+// The record of the tasks taken, in the lane's directory (`l7r_lane::tasks_taken`).
+pub const TAKEN: &str = "research-taken.txt";
+
 // The tree for `args`, `[--tasks <what>] [--tree <name>] <brief>...`, its tasks claimed for it (`taken`).
 fn claimed(w: &World, args: &[String]) -> Result<(PathBuf, String), String> {
     let (tasks, rest) = match args {
@@ -219,9 +223,15 @@ fn claimed(w: &World, args: &[String]) -> Result<(PathBuf, String), String> {
     let work = taken::work(tasks, briefs)?;
     let layout = Layout::of(w.cwd).ok_or("no git tree holds the working directory")?;
     let now = l7r_os::iso::utc(l7r_os::iso::now() as u64);
-    taken::claim(&layout, &work, &now, &|| live(&layout, w.proc), &|| {
-        take(w, rest)
-    })
+    taken::claim(
+        &layout,
+        TAKEN,
+        &work,
+        &now,
+        &|| live(&layout, w.proc),
+        &|| take(w, rest),
+        &filed,
+    )
 }
 
 // `l7r-gate page-session --take [--tasks <what>] [--tree <name>] <brief>...`: the tree on stdout, a note of it on stderr; exit 2 where none

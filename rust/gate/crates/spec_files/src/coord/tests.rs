@@ -11,7 +11,7 @@ fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-const GOOD: &str = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - | 412 s | 3100k in (2900k cached) / 4.2k out |";
+const GOOD: &str = "| 2026-10-02 | plan-review | privy | PASS | reads | nothing | - | - | 412 s | 3100k in (2900k cached) / 4.2k out |";
 
 #[test]
 fn a_relative_file_is_taken_from_where_make_ran_else_the_repository() {
@@ -86,7 +86,7 @@ fn append_writes_one_line_and_a_newline_only_where_owed() {
 fn a_ledger_row_is_linted_and_closed_with_its_cost() {
     let ledger = Path::new("/r/.tooling/logs/review-ledger.md");
     assert!(ledger_row_problems(ledger, GOOD).is_empty());
-    let bad = ledger_row_problems(ledger, "| 2026-10-02 | glyph-check | privy |");
+    let bad = ledger_row_problems(ledger, "| 2026-10-02 | plan-review | privy |");
     assert_eq!(bad.len(), 1);
     assert!(bad[0].starts_with("3 cells, the table has 10"), "{bad:?}");
     assert!(ledger_row_problems(Path::new("/r/other/review-ledger.md"), "| x |").is_empty());
@@ -172,7 +172,7 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
         json!({"timestamp": "2026-11-01T00:00:09Z", "requestId": "go", "message": {"usage": {"output_tokens": 100}}})
     );
     std::fs::write(sub.join("agent-a1.jsonl"), turn).unwrap();
-    let row = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - |";
+    let row = "| 2026-10-02 | plan-review | privy | PASS | reads | nothing | - | - |";
     let closed = run(
         &["append", ".tooling/logs/review-ledger.md"],
         &[("LINE", row), ("AGENT", "a1"), ("HOME", &home)],
@@ -214,7 +214,7 @@ fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_rais
     // the folder named is the ledger too; its row is linted and goes to its month's file
     let to_folder = run(
         &["append", ".tooling/logs/review-ledger"],
-        &[("LINE", "| 2026-11-02 | glyph-check | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |")],
+        &[("LINE", "| 2026-11-02 | plan-review | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |")],
     );
     assert_eq!(to_folder.code, 0, "{}", to_folder.stderr);
     assert!(
@@ -235,7 +235,7 @@ fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_rais
     std::fs::write(cwd.join("file"), "").unwrap();
     assert_eq!(run(&["append", "file/x.md"], &[("LINE", "x")]).code, 1);
     // by either name it had before the logs moved, the ledger's row goes to the folder where it stands today
-    let row = "| 2026-11-02 | glyph-check | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |";
+    let row = "| 2026-11-02 | plan-review | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |";
     for once in [
         "docs/records/review-ledger",
         "docs/records/review-ledger.md",
@@ -254,7 +254,7 @@ fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_rais
     std::fs::write(walled.join("review-ledger"), "").unwrap();
     let raised = run(
         &["append", "walled/.tooling/logs/review-ledger.md"],
-        &[("LINE", "| 2026-11-02 | glyph-check | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |")],
+        &[("LINE", "| 2026-11-02 | plan-review | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |")],
     );
     assert_eq!(raised.code, 1, "{raised:?}");
     assert!(
@@ -276,10 +276,10 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
     let fill = "x".repeat(9_955);
     let s1 = format!("## Session S1\n- {fill}\n");
     let s2 = format!("## Session S2\n- {fill}\n");
-    std::fs::write(briefs.join("handoff-1-queue-1.md"), "earlier\n").unwrap();
+    std::fs::write(briefs.join("handoff-41-part-1.md"), "earlier\n").unwrap();
     std::fs::write(
         &head,
-        format!("Queue 1 is in handoff-1-queue-1.md.\n{s1}{s2}"),
+        format!("Queue 1 is in handoff-41-part-1.md.\n{s1}{s2}"),
     )
     .unwrap();
     let run = |line: &str| {
@@ -291,20 +291,20 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
     };
     // within the bar: appended as ever
     assert_eq!(run("- short").code, 0);
-    assert!(!briefs.join("handoff-2.md").exists());
+    assert!(!briefs.join("handoff-42.md").exists());
     // a new session's heading past the bar: every earlier section moves, whole, the heading starting the head's new section
     let s3 = format!("- {}", "y".repeat(2_500));
     let ok = run("## Session S3");
     assert_eq!(ok.code, 0, "{}", ok.stderr);
-    assert!(ok.stdout.contains("handoff-2.md"), "{}", ok.stdout);
+    assert!(ok.stdout.contains("handoff-42.md"), "{}", ok.stdout);
     assert_eq!(
-        std::fs::read_to_string(briefs.join("handoff-2.md")).unwrap(),
+        std::fs::read_to_string(briefs.join("handoff-42.md")).unwrap(),
         format!("{s1}{s2}- short\n")
     );
-    let pointer = "`## Session S1`, `## Session S2` are in [`handoff-2.md`](handoff-2.md), rolled over under the md-size bar by `make append` (477 T527).\n";
+    let pointer = "`## Session S1`, `## Session S2` are in [`handoff-42.md`](handoff-42.md), rolled over under the md-size bar by `make append` (477 T527).\n";
     assert_eq!(
         std::fs::read_to_string(&head).unwrap(),
-        format!("Queue 1 is in handoff-1-queue-1.md.\n{pointer}## Session S3\n")
+        format!("Queue 1 is in handoff-41-part-1.md.\n{pointer}## Session S3\n")
     );
     // a session's own line past the bar: the sections before its own move, its own stays whole in the head
     for _ in 0..4 {
@@ -314,13 +314,13 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
     for _ in 0..3 {
         assert_eq!(run(&s3).code, 0);
     }
-    assert!(!briefs.join("handoff-3.md").exists());
+    assert!(!briefs.join("handoff-43.md").exists());
     assert_eq!(run(&s3).code, 0);
-    let part = std::fs::read_to_string(briefs.join("handoff-3.md")).unwrap();
+    let part = std::fs::read_to_string(briefs.join("handoff-43.md")).unwrap();
     let whole = part.starts_with("## Session S3\n") && !part.contains("S4");
     assert!(whole);
     let now = std::fs::read_to_string(&head).unwrap();
-    let rolled = now.contains(pointer) && now.contains("`## Session S3` is in [`handoff-3.md`]");
+    let rolled = now.contains(pointer) && now.contains("`## Session S3` is in [`handoff-43.md`]");
     assert!(rolled);
     let own = format!("## Session S4\n{s3}\n{s3}\n{s3}\n{s3}\n");
     assert!(now.ends_with(&own));
@@ -329,7 +329,7 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
     for _ in 0..5 {
         assert_eq!(run(&s3).code, 0);
     }
-    assert!(!briefs.join("handoff-4.md").exists());
+    assert!(!briefs.join("handoff-44.md").exists());
     // a head of no section past the bar: nothing to move
     let bare = cwd.join("specs/open/features/487-y/briefs/handoff.md");
     std::fs::create_dir_all(bare.parent().unwrap()).unwrap();

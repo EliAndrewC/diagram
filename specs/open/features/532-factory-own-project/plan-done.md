@@ -64,3 +64,9 @@ A change that no builder hands in does not meet that step. A tie it adds is mend
 (`make pace`) runs the count and files one task, first in the queue, naming each tie of the first three kinds added since the last look and
 the commit that added it. Such a tie is so caught within one look. SC-003 is read from the same looks.
 
+<!-- plan-archive: archived 2026-12-29 -->
+### D10 A file that holds both is split by what is general (T14 to T16, T18, T19; FR-018)
+
+The general part moves to a factory package or page and its callers follow; the rest stays. The tasks leave the rows of
+`.settings/split/by-hand.json` alone, since they would all edit that file; T30 takes them out.
+

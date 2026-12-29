@@ -121,6 +121,7 @@ include $(MAKE_PARTS)switches.mk
 include $(MAKE_PARTS)maps.mk
 include $(MAKE_PARTS)upkeep.mk
 include $(MAKE_PARTS)record.mk
+include $(MAKE_PARTS)files.mk
 include $(MAKE_PARTS)hooks.mk
 include $(MAKE_PARTS)hooks-test.mk
 include $(MAKE_PARTS)measure.mk

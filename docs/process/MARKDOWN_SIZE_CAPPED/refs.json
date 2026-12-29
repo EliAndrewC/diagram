@@ -62,7 +62,7 @@
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
     },
     {
-      "file": "rust/gate/crates/pages/src/coord/handoff.rs",
+      "file": "rust/gate/crates/spec_files/src/coord/handoff.rs",
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
     },
     {
@@ -168,8 +168,8 @@
     "rust/gate/crates/lane_flow/src/flow/tests/ledger_rows.rs",
     "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
-    "rust/gate/crates/pages/src/coord/handoff.rs",
     "rust/gate/crates/plan/src/plan/tests/parts.rs",
+    "rust/gate/crates/spec_files/src/coord/handoff.rs",
     "rust/gate/crates/tree/src/checks.rs",
     "rust/guard/shared/records/src/features/archive.rs",
     "rust/guard/shared/records/src/features/archive/backfill_parts.rs",
@@ -584,12 +584,12 @@
       "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
     },
     {
-      "file": "rust/gate/crates/pages/src/coord/handoff.rs",
-      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan/tests/parts.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/gate/crates/spec_files/src/coord/handoff.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
     },
     {
       "file": "rust/gate/crates/tree/src/checks.rs",

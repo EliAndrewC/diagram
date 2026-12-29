@@ -28,6 +28,8 @@ logs = [
   ".tooling/logs/work-budget-changes.jsonl",
   ".tooling/logs/work-budget",
 ]
+# The files of a feature that keep the value that was tested, so that `make stale-terms` finds no old value in them.
+kept-as-tested = ["research.md", "measurements.json"]
 # The project's lists that stood in the settings folder, each at its home beside the tool that reads it (F503 FR-024).
 settings-moved = [
   "rust/gate/crates/claims/claims-deferred.json",

@@ -1,8 +1,8 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.research_claimed`
-// THE RESEARCH TASKS TAKEN: a line each in [`TAKEN`], `<feature> <task> <pages tree> <UTC time>`, which the lane's runner reads before it
-// gives a free research place a task (`lane_dispatch`'s `research`). `l7r-gate page-session --take --tasks <what>` writes a session's here
-// as it is given its tree, whoever starts it. Before that only the runner's own starts were written, and on 2026-12-24 it gave 521 T03 and
-// T04 to pages2 and pages3 while pages8, started by hand, had both under way.
+// THE TASKS TAKEN BY SESSIONS THAT THE LANE'S RUNNER DID NOT START: a line each in a record the project names, `<feature> <task> <tree>
+// <UTC time>`, which the runner reads before it gives a free place a task. Whoever starts a session writes its tasks here as it is given its
+// tree. Before that only the runner's own starts were written, and on 2026-12-24 it gave 521 T03 and T04 to two trees while a third,
+// started by hand, had both under way.
 //
 // - Every start says what it works on: its tasks (`521 T03 T04, 518 T09`), or `none: <reason>`. A resumed session alone may leave it out,
 //   and stands by what its tree has claimed.
@@ -16,11 +16,8 @@ use l7r_text::layout::Layout;
 use l7r_text::names::{is_key, lane_dir, STANDALONE};
 use l7r_text::py_text::{is_standalone, is_task};
 
-// The record, in the lane's directory.
-pub const TAKEN: &str = "research-taken.txt";
-// Its lock, which the general brief has a session take too.
-const LOCK: &str = "research-taken.lock";
-// The seconds the lock is waited for: it is held for one start's reading and writing.
+// The seconds the record's lock is waited for, `<its name>.lock` beside it, which a session may take itself too: it is held for one
+// start's reading and writing.
 // PROCESS: GUESS
 const LOCK_S: f64 = 10.0;
 
@@ -47,10 +44,10 @@ pub fn claimed(line: &str) -> Option<(String, &str)> {
     Some((format!("{feature} {task}"), tree))
 }
 
-// The record of the clone of `common`; empty where there is none.
+// The record `file` in the lane's directory of the clone of `common`; empty where there is none.
 #[must_use]
-pub fn read(common: &Path) -> String {
-    std::fs::read_to_string(lane_dir(common).join(TAKEN)).unwrap_or_default()
+pub fn read(common: &Path, file: &str) -> String {
+    std::fs::read_to_string(lane_dir(common).join(file)).unwrap_or_default()
 }
 
 // What `tasks`, the start's TASKS, and its `briefs` say it works on, or the refusal.
@@ -98,19 +95,23 @@ fn named(text: &str) -> Option<Vec<String>> {
 }
 
 // The tree `take` gives, `work` claimed for it at `now`; or the refusal, nothing claimed: `take`'s own, or that another tree of `live`
-// has one of the tasks. The record is locked from before the choice to after the writing.
+// has one of the tasks. The record, `file` in the lane's directory, is locked from before the choice to after the writing.
+// `filed` tells whether `staging` holds all of a tree's work.
 pub fn claim(
     layout: &Layout,
+    file: &str,
     work: &Work,
     now: &str,
     live: &dyn Fn() -> Vec<PathBuf>,
     take: &dyn Fn() -> Result<(PathBuf, String), String>,
+    filed: &dyn Fn(&Path) -> bool,
 ) -> Result<(PathBuf, String), String> {
     let lane = lane_dir(layout.common());
-    let said = |e: std::io::Error| format!("{}: {e}", lane.join(TAKEN).display());
+    let record = lane.join(file);
+    let said = |e: std::io::Error| format!("{}: {e}", record.display());
     std::fs::create_dir_all(&lane).map_err(said)?;
-    // a lock not had in time is passed: starts are held apart by page-session.sh's own, so only a session's own line could be lost
-    let _turn = l7r_os::tool::flock_within(&lane.join(LOCK), LOCK_S);
+    // a lock not had in time is passed: a launcher may hold starts apart by one of its own, so only a session's own line could be lost
+    let _turn = l7r_os::tool::flock_within(&record.with_extension("lock"), LOCK_S);
     let (tree, note) = take()?;
     let name = |t: &Path| {
         t.file_name()
@@ -119,7 +120,7 @@ pub fn claim(
             .into_owned()
     };
     let own = name(&tree);
-    let text = read(layout.common());
+    let text = read(layout.common(), file);
     let claims = || text.lines().filter_map(claimed);
     let tasks = match work {
         Work::Tasks(tasks) => tasks.clone(),
@@ -141,7 +142,7 @@ pub fn claim(
         return Err(format!("taken by another session, at work or its work not on staging yet: {} - leave these out of TASKS and of the brief, or start this once that tree's queue has ended and is filed", held.join(", ")));
     }
     if let Work::Tasks(tasks) = work {
-        let keeps = !crate::trees::filed(&tree);
+        let keeps = !filed(&tree);
         let again =
             |l: &str| claimed(l).is_some_and(|(k, t)| t == own && (!keeps || tasks.contains(&k)));
         let mut kept: String = text
@@ -152,7 +153,7 @@ pub fn claim(
         for task in tasks {
             kept += &format!("{task} {own} {now}\n");
         }
-        std::fs::write(lane.join(TAKEN), kept).map_err(said)?;
+        std::fs::write(&record, kept).map_err(said)?;
     }
     Ok((tree, note))
 }

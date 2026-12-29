@@ -138,6 +138,11 @@ fn the_doors_read_stdin_to_its_end() {
         .contains("the cases file is required"));
     assert_eq!(ask(&["impl-check"]).code, 2);
     assert_eq!(ask(&["claims"]).code, 2);
+    // a feature's findings are another crate's than the record's verbs
+    assert!(ask(&["record", "found"])
+        .stderr
+        .contains("record found list|close"));
+    assert!(ask(&["record", "frob"]).stderr.contains("record canon"));
     // the process claims' command is their own crate's: it knows no `gate`
     assert!(ask(&["claims", "gate", "--kind", "process"])
         .stderr

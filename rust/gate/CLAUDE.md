@@ -47,6 +47,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | [`review_worlds`](crates/review_worlds/CLAUDE.md) | the scratch worlds the tests of those three stand in |
 | [`wait_reply`](crates/wait_reply/CLAUDE.md) | `make wait-reply`, and the saved close-out's dry run |
 | [`arbiter`](crates/arbiter/CLAUDE.md) | the round arbiter's rulings and tripwires |
+| [`spec_files`](crates/spec_files/CLAUDE.md) | a feature's findings, the old values left in its spec, `make lines` and `append` |
 | [`task`](crates/task/CLAUDE.md) | the task gate's command line alone; the work is the five below |
 | [`task_base`](crates/task_base/CLAUDE.md) | what those five read: git and file helpers, the open tasks |
 | [`task_tree`](crates/task_tree/CLAUDE.md) | the builders' trees: `make builder-tree`, `builder-trees`, `builder-tree-release` |

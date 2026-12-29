@@ -70,6 +70,11 @@ fn skipped_files_and_history_and_verify_notes_keep_their_old_values() {
     ] {
         assert!(watched_lines(record, "x\n").is_empty(), "{record}");
     }
+    // and what the project lists as keeping the value that was tested
+    for kept in l7r_project::here().list("kept-as-tested") {
+        assert!(watched_lines(kept, "x\n").is_empty(), "{kept}");
+    }
+    assert!(watched_lines("measurements.json", "x\n").is_empty());
     assert_eq!(watched_lines("archive-notes.md", "x\n").len(), 1);
     let text = "a\n## Review history\nb\n## Next\nc\n      verify: d\n";
     assert_eq!(
@@ -312,7 +317,7 @@ fn write(root: &Path, name: &str, text: &[u8]) {
 
 #[test]
 fn a_directory_is_read_as_text_alone() {
-    let d = crate::checks::scratch("stale-read");
+    let d = l7r_gate_core::checks::scratch("stale-read");
     write(&d, "deep/a.md", b"x");
     write(&d, "__pycache__/b.md", b"y");
     write(&d, "bin.dat", &[0xff, 0xfe]);
@@ -321,7 +326,7 @@ fn a_directory_is_read_as_text_alone() {
 }
 
 fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
-    let root = crate::checks::scratch(tag);
+    let root = l7r_gate_core::checks::scratch(tag);
     l7r_gate_core::ci::fixtures::held(&root, &["-b", "main"]);
     write(&root, "specs/open/features/449-x/spec.md", OLD.as_bytes());
     write(
@@ -367,7 +372,7 @@ fn a_ref_a_snapshot_and_their_absence_are_each_answered() {
 // Asserts STALE_TERMS_SEARCHED.searched_before_sent.
 #[test]
 fn the_guards_question_gives_the_count_and_the_report_or_nothing() {
-    let root = crate::checks::scratch("stale-dirs");
+    let root = l7r_gate_core::checks::scratch("stale-dirs");
     write(&root, "old/s.md", OLD.as_bytes());
     write(&root, "old/p.md", b"keep `tier` on Sonnet\n");
     write(&root, "new/s.md", NEW.as_bytes());
@@ -415,7 +420,7 @@ fn the_guards_report_shows_a_few_candidates_and_the_command_for_the_rest() {
     assert!(short.ends_with("\n  and 38 more: `make stale-terms F=451`"));
     let all = render(&many, "");
     assert!(all.contains("plan.md:40 ") && !all.contains(" more"));
-    let root = crate::checks::scratch("stale-dirs-rest");
+    let root = l7r_gate_core::checks::scratch("stale-dirs-rest");
     write(&root, "old/s.md", OLD.as_bytes());
     write(&root, "old/p.md", b"keep `tier` on Sonnet\n");
     write(&root, "new/s.md", NEW.as_bytes());
@@ -435,7 +440,7 @@ fn the_guards_report_shows_a_few_candidates_and_the_command_for_the_rest() {
 const LANDING_OLD: &str = "- **A landing** (one definition, D11's too) is a `make land` of the task that SUCCEEDED: D5's `end` line of code 0 whose `tasks` names\ntask; the REWORK counts refused landings (D5's `end` lines with a non-zero code) and plan re-rounds (a task's `spec-fidelity` and\n";
 const LANDING_NEW: &str = "- **A landing** (one definition, D11's too) is a `make land` of the task that SUCCEEDED: D5's `end` line whose `landed` is true (its\ntask; the REWORK counts refused landings (D5's `end` lines whose `landed` is false: a push that went out with a later raise, or\n";
 const HISTORY: &str = "  - the unit figure's unit is the clause, cut at `;` too and even inside a code span, so a label at a sentence's end does not
-5. **The order.** Independent of T03-T24. It touches the plan crate alone, beside T23's `rustc` and the builder in `rust/phases/`.
+5. **The order.** Independent of T03-T24. It touches the plan crate alone, beside T23's `rustc` and the builder in `rust/stages/`.
   - **The end is filed beside its launch.** It goes in the log that holds the launching call's line, not feature.json's fallback log where the prompt's line goes (a notice names no command or brief, so T26's chain has nothing to file it by). Its fields are data-model's: `id`, `bg`, `status`, and `exit`, the summary's last `exit code N`.
   - **`append_row`** stamps `t` where the row has none. It takes `sid` from `CLAUDE_CODE_SESSION_ID` where the row names none, files the row by its `task` through T26's chain.
 ";
@@ -475,7 +480,7 @@ fn a_phrase_or_a_capitalized_name_is_named_bare_but_not_inside_a_longer_word() {
     );
     let label = (
         "  - *guess*: each occurrence of the capitalized word `GUESS` in the question's visible text; the item's text is the\n",
-        "  - *guess*: each occurrence of the capitalized label `GUESS` (or its plural `GUESSES`, research.md R3) in the question's visible text; the item's text is the\n",
+        "  - *guess*: each occurrence of the capitalized label `GUESS` (or its plural `GUESSES`, plan.md R3) in the question's visible text; the item's text is the\n",
         "- The word GUESS in a heading or a quoted source passage is still a label the reader sees; it is listed.\n",
     );
     for (was, now, other, subject) in [
@@ -540,7 +545,7 @@ fn a_line_rewritten_from_one_writing_the_word_in_any_form_was_revisited_on_purpo
 // Asserts STALE_TERMS_SEARCHED.subject_in_its_sense.
 #[test]
 fn a_plain_words_span_is_read_on_a_line_that_opens_inside_a_wrapped_span() {
-    let wrapped = "done`), `cohort` (`make cohort-landing`), `claims` (the wait), `push` - and a last `end` line with its exit code and `tasks`, the task\n";
+    let wrapped = "done`), `group` (`make group-landing`), `claims` (the wait), `push` - and a last `end` line with its exit code and `tasks`, the task\n";
     let found = stale_candidates(
         &files(&[("plan.md", LANDING_OLD), ("w.md", wrapped)]),
         &files(&[("plan.md", LANDING_NEW), ("w.md", wrapped)]),
@@ -630,7 +635,7 @@ fn a_linked_worktree_reads_the_clones_snapshot() {
 // the first by name.
 #[test]
 fn a_feature_s_number_finds_its_first_directory_by_name() {
-    let t = crate::checks::scratch("stale-terms-feature-dir");
+    let t = l7r_gate_core::checks::scratch("stale-terms-feature-dir");
     let root = t.path();
     for d in ["specs/open/features/470-b", "specs/open/features/470-a"] {
         std::fs::create_dir_all(root.join(d)).unwrap();

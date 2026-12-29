@@ -43,11 +43,7 @@ the running build (T33), which the map project's own small Makefile and hook set
 from a tree without `scripts/gates/builder-green.sh` is asked for no green, and that script leaves too, so T53 has the running build's own ask for it. `karo` and the maps are then
 worked in turns, as T42's setting says, until T31 works both at once and T32 keeps their promotions apart.
 
-### D10 A file that holds both is split by what is general (T14 to T16, T18, T19; FR-018)
-
-The general part moves to a factory package or page and its callers follow; the rest stays. The tasks leave the rows of
-`.settings/split/by-hand.json` alone, since they would all edit that file; T30 takes them out.
-
+<!-- plan-archive: T14 to T19 moved to plan-done.md, 2026-12-29 (feature 375 FR-044) -->
 ### D11 Documents: programs mended, the rest left (T28; FR-019)
 
 A page that a program writes lists only what is on its own side; T28 sees to it after the move. A page written by hand is reworded when it is next changed after the move, by whoever
