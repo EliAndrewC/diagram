@@ -382,6 +382,8 @@ fn ours(e: &Value, span: (&str, &str), place: &Place) -> bool {
     t0 >= span.0
         && !t1.is_empty()
         && t1 <= span.1
+        // one a signal stopped says nothing of its crate
+        && e["cut"] != true
         && e["clone"].as_str().is_some_and(|c| place.is(c))
 }
 

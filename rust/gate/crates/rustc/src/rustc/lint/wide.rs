@@ -145,7 +145,9 @@ pub(in crate::rustc) fn linted_side_by_side(
                             .flatten()
                             .any(|(r, _)| r.code != 0)
                     };
+                    let held = phase::opened(world, "lint", &[owed[c]], began);
                     let done = (!red).then(|| pass(world, words, owed[c], place, each));
+                    drop(held);
                     let mut all = lock(crates);
                     all[c].1[p] = Some(done);
                     if all[c].1.iter().any(Option::is_none) {

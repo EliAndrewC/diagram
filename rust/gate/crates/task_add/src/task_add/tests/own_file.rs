@@ -597,3 +597,31 @@ fn a_filing_s_research_words_are_its_field_as_a_file_and_as_a_line() {
         "{tasks}"
     );
 }
+
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+// Would catch a step of `make task-add` that names none of its time.
+#[test]
+fn a_filing_names_each_of_its_steps() {
+    let (_dir, root) = world("own-file-steps");
+    let told = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let to = std::sync::Arc::clone(&told);
+    let write = move |e: &l7r_os::steps::Ended| to.lock().unwrap().push(e.step.clone());
+    let first = ("first", std::time::SystemTime::now());
+    let go = || {
+        file(
+            &root,
+            &[],
+            "an improvement",
+            &[("TASK_KIND", "mechanism/tooling")],
+        )
+        .0
+    };
+    let said = l7r_os::steps::walk(first, std::sync::Arc::new(write), go, |r| r.code);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let own = [
+        "asks", "lists", "rule", "lock", "id", "checks", "commit", "holds",
+    ];
+    let own = own.map(|s| format!("task-add:{s}"));
+    let told = told.lock().unwrap();
+    assert_eq!((told[0].as_str(), &told[1..]), ("first", &own[..]));
+}

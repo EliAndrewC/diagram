@@ -69,6 +69,7 @@ fn together(
 ) -> BTreeMap<PathBuf, Wrote> {
     let began = l7r_event_log::guards::event_log_hooks::began();
     let crates: Vec<&Path> = members.iter().map(|(m, _)| *m).collect();
+    let _held = phase::opened(world, STEP, &crates, began);
     let (words, mut env) = cargo_call(world, &["clippy"], crates[0], &[], None);
     // one hold over every pass, so the family waits once
     let _slot = slot::around_as(world, "lint", &crates, &words, &mut env);

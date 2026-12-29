@@ -53,15 +53,15 @@ use std::time::{Duration, SystemTime};
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row, steps};
 use l7r_gate_rustc_base::line::Line;
 use serde_json::{json, Value};
 
 use super::{shown, slot, spent, Ran, World};
 
 // The span under which a run's own reading or lock wait ([`stretch`]) writes no line: each check of a run reads, most in well under it.
-// PROCESS: GUESS - a second, the bar under which a compile's span is read as nothing compiled too
-pub(super) const UNSAID: Duration = Duration::from_secs(1);
+// PROCESS: GUESS - a fifth of a second: at a whole one, a run of S2751 left stretches of 0.2 to 2.4 s that no line named (S2893)
+pub(super) const UNSAID: Duration = Duration::from_millis(200);
 
 // The message format a counted compile asks for: cargo's messages as JSON on stdout, its diagnostics rendered on stderr as ever.
 pub(super) const JSON: &str = "--message-format=json-render-diagnostics";
@@ -188,6 +188,30 @@ pub(super) fn asked_under(
     said
 }
 
+// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
+// `step` over `manifests`, begun: held until what this gives is dropped, so that a run stopped in it leaves the step's line all the same,
+// marked `cut` (`l7r_os::steps`). Its own line is written at its end as ever.
+pub(super) fn opened<P: AsRef<Path>>(
+    world: &World,
+    step: &str,
+    manifests: &[P],
+    began: SystemTime,
+) -> l7r_os::steps::Held {
+    l7r_os::steps::open(step, began, stopped(world, step, manifests))
+}
+
+// What writes the line of a `step` over `manifests` that a signal stopped: it names its crates as the step's own line would.
+pub(super) fn stopped<P: AsRef<Path>>(
+    world: &World,
+    step: &str,
+    manifests: &[P],
+) -> l7r_os::steps::Write {
+    let crates: Vec<String> = manifests.iter().map(|m| shown(world, m.as_ref())).collect();
+    let mut fields = serde_json::Map::from_iter([("crates".to_owned(), json!(crates))]);
+    scratched(world, step, &mut fields);
+    steps::writer(&world.root, "rust", &world.make, fields)
+}
+
 // One step's line, written at its end: its crates by their directories from the tree's root, `began` its start, `code` how it went. Its
 // `t` is its end, and it names the run's make target and the clone it ran in, by which the readers tie it to a Bash call. It feeds the
 // task time breakdown (`make task-time`).
@@ -225,7 +249,9 @@ pub(super) fn stretch<T>(
     go: impl FnOnce() -> T,
 ) -> T {
     let (began, before) = (l7r_event_log::guards::event_log_hooks::began(), used());
+    let held = opened(world, step, manifests, began);
     let got = go();
+    drop(held);
     if began.elapsed().unwrap_or_default() >= world.unsaid {
         let crates: Vec<String> = manifests.iter().map(|m| shown(world, m)).collect();
         let mut fields = serde_json::Map::from_iter([("crates".to_owned(), json!(crates))]);

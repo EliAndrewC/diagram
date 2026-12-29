@@ -305,6 +305,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     let top = l7r_records::features::lookup::place_of(&dir).0;
     // Every finding and the approach gate's refusal go in one report, so that one round of edits can answer them all.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
+    l7r_os::steps::at("decide:lint");
     let small = small::held(&top, &section);
     let mut found = lint::decide_findings(&dir, &section, &members);
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`
@@ -320,6 +321,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     }
     // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
     // PROCESS: TASK_APPROACH_ANSWERED.beside_its_task
+    l7r_os::steps::at("decide:approach");
     let mut checklist: Vec<String> = members
         .iter()
         .filter_map(|t| approach::refusal_of(&dir, &top, t, None, small.is_none()))
@@ -339,6 +341,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
+    l7r_os::steps::at("decide:questions");
     let ask = if small.is_none() {
         questions::refusal
     } else {
@@ -358,12 +361,14 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
             .filter_map(|(_, t, _)| ask(t, Some(&lead))),
     );
     // its process rule and the questions on a process change (`questions/answers/change.rs`)
+    l7r_os::steps::at("decide:change");
     let change = |t: &str, host: Option<&str>| questions::change_refusal(&top, &dir, t, host);
     checklist.extend(members.iter().filter_map(|t| change(t, None)));
     let within = inside::named(&section);
     let within = within.iter().filter(|(_, t, _)| !members.contains(t));
     checklist.extend(within.filter_map(|(_, t, _)| change(t, Some(&lead))));
     let shown = members.join(", ");
+    l7r_os::steps::at("decide:checklist");
     checklist.extend(checklist::refusal(&top, &dir, &section, &shown));
     let why = lint::decide_refusal(
         &dir,
@@ -373,6 +378,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         (!checklist.is_empty()).then(|| checklist.join("; ")),
     );
     if !why.is_empty() {
+        l7r_os::steps::at("decide:size");
         // the size first, since it is why the rest is asked
         let size = small::not_small(&top, &section);
         let told = size
@@ -388,6 +394,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
             defer::record(&top, &dir, t, reason);
         }
     }
+    l7r_os::steps::at("decide:rule");
     let unasked = checklist::said(&section, &shown);
     let changed = checklist::changed(&top);
     let rule_owed = |t: &&String| rule_unjudged(&dir, t, Some(&section), &changed).is_some();
@@ -422,6 +429,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         Err(why) => return fail(why + "\n", 1),
         Ok(all) => all,
     };
+    l7r_os::steps::at("decide:bundle");
     let prompt = if let Some(words) = &unasked {
         Ok(if rules.is_empty() {
             words.clone()
@@ -467,6 +475,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
             } else {
                 KEPT
             };
+            l7r_os::steps::at("decide:told");
             let owed = rule::hand_in_owes(&once::text(&dir.join("tasks.md")), &members);
             let tried: String = members
                 .iter()

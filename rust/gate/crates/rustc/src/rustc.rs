@@ -273,6 +273,7 @@ fn test_built(world: &World, cmd: &str, manifest: &Path, told: &Told) -> Ran {
     words.extend(own(&[phase::JSON, run::TESTS]));
     let args: Vec<&str> = words.iter().map(String::as_str).collect();
     let began = l7r_event_log::guards::event_log_hooks::began();
+    let _held = phase::opened(world, "build", &[manifest], began);
     // a link that fails on the mixed state a killed build left is healed and asked once more (`stale.rs`)
     let (built, count) = phase::counted(stale::built(world, &args, manifest, told));
     phase::wrote_compiled(world, "build", &[manifest], (began, built.code), &count);
@@ -305,6 +306,7 @@ fn stepped(
         }
     }
     let began = l7r_event_log::guards::event_log_hooks::began();
+    let _held = phase::step_of(cmd).map(|step| phase::opened(world, step, &[manifest], began));
     if cmd == "lint" {
         let (done, count) = lint::linted(world, manifest, inputs);
         // a red lint names its lints on its line (`lint::named`)

@@ -119,3 +119,15 @@
   commit changed it or one it builds on, and it was not built since in that hold, read from the compile lines' own `units`.
 - **Rejected**: the edits read from transcripts, as that day's scripts had them: they missed a file written by a script, and gave a range.
 - **Reopens**: a compile line that names no `units` on a green run, or a check whose repeated call writes lines under a `run` of its own.
+
+## A step cut off leaves its line, and three commands have steps (2026-12-29, S2893)
+
+- **Weighed**: a further attempt after S2293, not enough because it gave steps to the checks and the hand-in alone, each written at its end. A stopped
+  compile of some 3 min left none (532 T22), and 1,270 runs of `make decide` gave a start and an end. So: a line at each step's start too, paired by
+  the readers; or the open steps held by the process and written as it is stopped.
+- **Taken**: `parts_with_total`: a build, test, check, lint, coverage run or slot wait stopped by INT or TERM writes its line, `cut` true, its code the
+  signal's, and no reader of red lines takes it for a red. `make decide`, `make split-count` and `make task-add` write each step from make's start on.
+  A check's own reading has a line from 0.2 s, where it was 1 s.
+- **Rejected**: a line at each start: twice the lines, and every reader has to pair them.
+- **Rejected**: here, the gaps still in `make builder-checks` and `make builder-done`, a KILL, and a hand-in or landing cut off: S2915.
+- **Reopens**: a stopped run whose report has a minute that no line names, S2915 landed.

@@ -81,6 +81,8 @@ fn a_red_phase_line_in_the_attempt_s_span_and_tree_names_its_crates_once() {
         ),
         phase("test", 101, a, "", "/lane", &["rust/unended"]),
         phase("slot-wait", 1, a, b, "/lane", &["rust/fmt"]),
+        // one a signal stopped, as every other is when the first red ends an attempt
+        json!({"ev": "Phase", "step": "build", "code": 143, "cut": true, "t0": a, "t1": b, "clone": "/lane", "crates": ["rust/stopped"]}),
         json!({"ev": "PreToolUse", "step": "test", "code": 1, "t0": a, "t1": b, "clone": "/lane", "crates": ["rust/tool"]}),
     ];
     assert_eq!(

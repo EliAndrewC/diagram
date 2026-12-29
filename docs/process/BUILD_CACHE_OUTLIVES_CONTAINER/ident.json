@@ -26,5 +26,11 @@
       "kind": "tool",
       "what": "measurements/kept-caches.sh says of each cache whether it is mounted, whether its folder stands, and how many of its files are older than the container, recorded under measurements/results/"
     }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/red_lines/tests.rs::only_the_red_phase_lines_inside_the_span_are_kept_from_the_event_logs",
+      "why": "which lines of the event log are a run's red ones, which no rule of the card states"
+    }
   ]
 }

@@ -802,7 +802,8 @@ pub(crate) fn append_row_in(
     t: &str,
     env: &dyn Fn(&str) -> Option<String>,
 ) -> Option<PathBuf> {
-    if text_of(row.get("ev")).is_empty() {
+    // a process that a signal is ending says what it was stopped in, and no other of its threads a word after it (`steps`)
+    if text_of(row.get("ev")).is_empty() || l7r_os::steps::silenced() {
         return None;
     }
     row.entry("t").or_insert_with(|| Value::from(t));
@@ -853,6 +854,7 @@ mod launch;
 pub mod read;
 mod reversal;
 mod soft_cap;
+pub mod steps;
 mod summary;
 
 pub use asleep::began;

@@ -220,6 +220,7 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
     let again = again::asked(world) && !job.standing;
     let dir = manifest.parent().unwrap_or(Path::new("."));
     let began = l7r_event_log::guards::event_log_hooks::began();
+    let _held = super::phase::opened(world, "test", &[manifest], began);
     // each binary watched: a run past its bound is recorded while alive, and the first record is named on the line (`alive.rs`)
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;

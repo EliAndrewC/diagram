@@ -964,3 +964,45 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     );
     assert_eq!(ask("T05"), (true, String::new()));
 }
+
+// The steps a walk of `go` is told, in order.
+fn walked(go: impl FnOnce()) -> Vec<String> {
+    let told = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let to = std::sync::Arc::clone(&told);
+    let write = move |e: &l7r_os::steps::Ended| to.lock().unwrap().push(e.step.clone());
+    let first = ("first", std::time::SystemTime::now());
+    l7r_os::steps::walk(first, std::sync::Arc::new(write), go, |()| 0);
+    let told = told.lock().unwrap().clone();
+    told
+}
+
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+// Would catch a step of `make decide` that names none of its time, in the event log one span from its start to its end.
+#[test]
+fn decide_names_each_of_its_steps() {
+    let root = repo();
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    task_files(&dir, "- [ ] T05 the bath\n- [ ] T06 the wells\n");
+    plan_files(&dir, PLAN_TASKS);
+    let steps = walked(|| assert_eq!(run(&root, &["decide", "375", "T05"]).code, 0));
+    let own = [
+        "first",
+        "decide:lint",
+        "decide:approach",
+        "decide:questions",
+        "decide:change",
+        "decide:checklist",
+        "decide:rule",
+        "decide:bundle",
+        "decide:told",
+    ];
+    assert_eq!(steps, own);
+    feature_at(
+        &root,
+        Some("## T05 x\n\nthe GM said \"not in the request at all\".\n"),
+        None,
+        "376-y",
+    );
+    let refused = walked(|| assert_eq!(run(&root, &["decide", "376", "T05"]).code, 2));
+    assert_eq!(refused.last().unwrap(), "decide:size");
+}

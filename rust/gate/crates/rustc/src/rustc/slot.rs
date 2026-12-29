@@ -727,6 +727,7 @@ fn around_of(
     take: &mut Taker<'_>,
 ) -> (Option<Hold>, bool) {
     let began = l7r_event_log::guards::event_log_hooks::began();
+    let _held = super::phase::opened(world, STEP, &[] as &[&Path], began);
     let tree = world.root.file_name().unwrap_or_default().to_string_lossy();
     let what: Vec<&str> = args.iter().take(2).map(String::as_str).collect();
     let who = format!(
@@ -758,6 +759,7 @@ fn joined(
     hold: Option<Hold>,
 ) -> Option<Hold> {
     let began = l7r_event_log::guards::event_log_hooks::began();
+    let _held = super::phase::opened(world, STEP, &[] as &[&Path], began);
     let lock = super::target_lock::lock_of(args, env, &world.target);
     let (join, waited) = jobs::bound(env, slots, &lock);
     if let (Some(j), Some(p)) = (&join, &slots.pool) {

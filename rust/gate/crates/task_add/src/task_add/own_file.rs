@@ -457,6 +457,7 @@ pub(super) fn cli(
     if args.len() > 1 || tagged.is_empty() {
         return Err(reply(String::new(), USAGE.to_owned(), 2));
     }
+    l7r_os::steps::at("task-add:asks");
     let root = repo_root(cwd);
     asks.or(no_note(env), &[], || ());
     let (title, wrapped) = marked(&tagged, &root, performance, asks);
@@ -492,6 +493,7 @@ pub(super) fn cli(
     // by the types and not the lists attached, so that a filing refused for its sort is not asked for the checklist beside it
     let measured = (types.split(',')).any(|t| t.trim().eq_ignore_ascii_case(MEASUREMENT));
     // the root, not the folder, which may not stand yet: both answer for the clone's review tier
+    l7r_os::steps::at("task-add:lists");
     let list = super::listed((&root, &root), &line, &section_path, measured, asks);
     let stubless = super::stubless(&root, &section, performance || !list.is_empty());
     let base = super::base_text(stubless, &line, &section, &section_path).map_err(raise)?;
@@ -501,6 +503,7 @@ pub(super) fn cli(
     let own = header.iter().any(|(k, _)| *k == RESEARCH);
     let research = super::researched(&root, (own, physical), asks);
     let drafted = header.iter().find(|(k, _)| *k == rule::FIELD);
+    l7r_os::steps::at("task-add:rule");
     let named = super::rule::asked(&root, &line, drafted.map(|(_, v)| *v), asks.who());
     let named = named.map_err(|why| refusal(&why));
     let named = asks.or(named, &["RULE"], String::new);
@@ -540,7 +543,9 @@ pub(super) fn cli(
         text,
         section: &section,
     };
+    l7r_os::steps::at("task-add:lock");
     let _filing = lock(&root, &home.d, env)?;
+    l7r_os::steps::at("task-add:id");
     let tree = in_flight::hold(&root).map_err(raise)?;
     let (own, mut done) = filed(&root, (&home, &said), quick, asks, wrote)?;
     drop(tree);
@@ -551,6 +556,7 @@ pub(super) fn cli(
         }
     }
     done.stderr.insert_str(0, &wrapped);
+    l7r_os::steps::at("task-add:holds");
     let done = super::fold::told(&root, &home.d, &own, &line, env, done);
     let done = super::paused(&root, &home.d, &own, done, env);
     Ok(super::priority::put(
@@ -606,6 +612,7 @@ fn filed(
     let rel = put.path.strip_prefix(root).unwrap_or(&put.path);
     // the id its feature knows it by, as a line's filing says it: the carry's record, the close-out's script and a builder's report take it
     let out = format!("task-add: {} filed in {}\n", put.own, rel.display());
+    l7r_os::steps::at("task-add:checks");
     let done = checked(root, &put, &lines, (out, warned), &quick_ok).map_err(raise)?;
     if done.code != 0 {
         return Err(done);
@@ -615,6 +622,7 @@ fn filed(
         before: None,
         after: Some(put.text.clone()),
     });
+    l7r_os::steps::at("task-add:commit");
     let done = match released {
         Some(r) => {
             let paths = [rel.to_string_lossy().into_owned()];

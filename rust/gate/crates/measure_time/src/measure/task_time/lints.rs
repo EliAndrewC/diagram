@@ -86,10 +86,12 @@ fn named(e: &Event) -> Option<BTreeMap<String, usize>> {
 // A lint line's `t1` the reader cannot read.
 pub fn of(aside: &[Event], (lo, hi): (f64, f64)) -> Result<Lints, Raised> {
     // each (tree, crates)'s lint lines by their ends
+    // (less those a signal stopped: they neither found a red nor closed one)
     let mut by: HashMap<(String, String), Vec<(f64, &Event)>> = HashMap::new();
     for e in aside
         .iter()
         .filter(|e| is(e, "ev", "Phase") && is(e, "src", "rust") && is(e, "step", "lint"))
+        .filter(|e| get(e, "cut") != Value::Bool(true))
     {
         let crates = match get(e, "crates") {
             Value::Array(a) => a

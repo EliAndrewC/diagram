@@ -23,6 +23,7 @@ pub mod session;
 pub mod sha1;
 pub mod signal;
 pub mod spawn;
+pub mod steps;
 pub mod tempdir;
 #[cfg(any(test, feature = "testkit"))]
 pub mod testkit;

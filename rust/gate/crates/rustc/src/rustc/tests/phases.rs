@@ -401,3 +401,26 @@ fn the_builder_s_format_writes_one_line_a_run_from_the_program_s_start() {
     assert_eq!(run(1), one);
     assert_eq!(run(2), one);
 }
+
+// Would catch a build that a signal stopped leaving no line, as `make rust-test` left none of three minutes of compiling on 2026-12-29:
+// the line must name the build's crates and say that it was stopped.
+#[test]
+fn a_stopped_build_s_line_names_its_crates() {
+    let (root, world) = built("phases-cut");
+    let write = crate::rustc::phase::stopped(&world, "build", &[root.join("rust/a/Cargo.toml")]);
+    let ended = l7r_os::steps::Ended {
+        step: "build".to_owned(),
+        span: (std::time::SystemTime::now(), std::time::SystemTime::now()),
+        code: 143,
+        cut: true,
+    };
+    let lines = phases(&root).len();
+    write(&ended);
+    let line = &phases(&root)[lines];
+    assert_eq!(
+        steps(std::slice::from_ref(line)),
+        [step("build", "rust/a", 143)]
+    );
+    assert_eq!(line["cut"], true);
+    assert_eq!(line["make"], "static");
+}

@@ -10,6 +10,10 @@ publish = false
 reads = ["scripts/gates/l7r-gate.sh"]
 
 [dependencies]
+# the writer of a verb's steps to the event log (`walked.rs`)
+l7r_event_log = { path = "../../../guard/shared/event_log" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_text = { path = "../../../guard/shared/text" }
 l7r_os = { path = "../../../guard/shared/os" }
 l7r_gate_cohort = { path = "../../crates/cohort" }
 l7r_gate_core = { path = "../../crates/core" }

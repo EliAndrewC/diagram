@@ -87,11 +87,19 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.suspend_told"
     },
     {
       "file": "rust/gate/crates/rustc_base/src/why.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "rust/gate/programs/common/src/walked.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
       "file": "rust/guard/shared/event_log/src/waiter.rs",
@@ -166,12 +174,16 @@
     "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/columns/waits_tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
+    "rust/gate/crates/plan/src/plan/tests.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/rustc/src/rustc/tests/asleep.rs",
     "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
     "rust/gate/crates/rustc/src/rustc/tests/phases.rs",
     "rust/gate/crates/rustc_base/src/why.rs",
     "rust/gate/crates/rustc_base/src/why/tests.rs",
+    "rust/gate/crates/split/src/count/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+    "rust/gate/programs/common/src/walked.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
     "rust/guard/shared/event_log/src/waiter.rs",
@@ -249,6 +261,14 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S2893"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S2915"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "133 T32"
     },
     {
@@ -290,6 +310,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "530 T21"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "532 T22"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history/01.md",
@@ -454,6 +478,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S2403"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S2893"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
@@ -1154,12 +1182,20 @@
       "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "rule": "GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
@@ -1188,6 +1224,18 @@
     {
       "file": "rust/gate/crates/rustc_base/src/why/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "rust/gate/crates/split/src/count/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
+      "file": "rust/gate/programs/common/src/walked.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
       "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",

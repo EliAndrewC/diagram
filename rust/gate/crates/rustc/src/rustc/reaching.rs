@@ -79,6 +79,7 @@ pub(super) const WORDS: [&str; 3] = ["check", "--all-targets", "--quiet"];
 // too and is wide, and each after it compiles itself alone and need not wait for a wide slot.
 pub(super) fn compiled(world: &World, manifest: &Path, inputs: Option<&Kept>) -> Ran {
     let began = l7r_event_log::guards::event_log_hooks::began();
+    let _held = phase::opened(world, "check", &[manifest], began);
     let told = inputs
         .filter(|k| !k.git_dir.is_empty())
         .map_or_else(Told::wide, |k| {

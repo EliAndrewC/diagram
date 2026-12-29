@@ -69,16 +69,20 @@ fn answer(args: &[String], root: &Path, tracked: Option<Vec<String>>) -> Reply {
 }
 
 fn printed(wanted: Wanted, root: &Path, paths: &[String]) -> Result<String, String> {
+    l7r_os::steps::at("split-count:lists");
     let (lists, open) = placed(root, paths)?;
     if let Wanted::Files(side) = wanted {
         return Ok(listed(&lists, paths, side));
     }
+    l7r_os::steps::at("split-count:reader");
     let mut reader = Reader::of(&Source::Tree(root.to_owned()), paths, &lists)?;
+    l7r_os::steps::at("split-count:ties");
     Ok(match wanted {
         Wanted::Unplaced => unplaced(&reader, &lists, paths, root),
         Wanted::Ties(kind) => Ties::of(&mut reader, root, paths, &lists, Some(kind)).lines(kind),
         _ => {
             let ties = Ties::of(&mut reader, root, paths, &lists, None);
+            l7r_os::steps::at("split-count:table");
             counts(&lists, paths, &open) + &ties.table(&lists)
         }
     })

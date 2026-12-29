@@ -18,8 +18,8 @@ use std::sync::{Mutex, Once};
 static LIVE: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 // The pipe's write end, set before any handler is installed.
 static WRITE_END: AtomicI32 = AtomicI32::new(-1);
-// What the process asked to run first when a signal ends it ([`before_exit`]).
-static BEFORE: Mutex<Option<fn(i32)>> = Mutex::new(None);
+// What the process asked to run first when a signal ends it ([`before_exit`]), in the order asked.
+static BEFORE: Mutex<Vec<fn(i32)>> = Mutex::new(Vec::new());
 
 const SIGINT: i32 = 2;
 const SIGTERM: i32 = 15;
@@ -52,7 +52,7 @@ pub(super) fn hold(path: &Path) {
 // themselves: theirs would be replaced as soon as the process made its first `TempDir`.
 pub(super) fn before_exit(then: fn(i32)) {
     if let Ok(mut before) = BEFORE.lock() {
-        *before = Some(then);
+        before.push(then);
     }
     catch_once();
 }
@@ -102,11 +102,11 @@ fn listen(fds: [i32; 2]) {
     }
 }
 
-// On INT or TERM: the process's own step first ([`before_exit`]), every directory still held removed, then the exit the signal would
+// On INT or TERM: the process's own steps first ([`before_exit`]), every directory still held removed, then the exit the signal would
 // have made.
 fn remove_and_exit(signum: i32) -> ! {
-    let then = BEFORE.lock().ok().and_then(|b| *b);
-    if let Some(then) = then {
+    let first = BEFORE.lock().map(|b| b.clone()).unwrap_or_default();
+    for then in first {
         then(signum);
     }
     let live = LIVE.lock().map(|l| l.clone()).unwrap_or_default();

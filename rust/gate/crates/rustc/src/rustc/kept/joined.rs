@@ -101,6 +101,7 @@ fn built(world: &World, cmd: &str, group: &[Owed<'_>]) -> bool {
     let slot = slot::around_as(world, step, &crates, &words, &mut env);
     world.shared.wrap(world, &words, &mut env);
     let began = l7r_event_log::guards::event_log_hooks::began();
+    let _held = phase::opened(world, step, &crates, began);
     let ran = keeping(&tolds, &mut || {
         run_in(Some(&world.root), &world.cargo, &words, &env)
     });

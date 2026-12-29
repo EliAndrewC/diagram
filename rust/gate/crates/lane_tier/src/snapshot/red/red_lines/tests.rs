@@ -38,6 +38,8 @@ fn only_the_red_phase_lines_inside_the_span_are_kept_from_the_event_logs() {
         phase(2, "T10", ""),
         r#"{"ev":"Tool","code":2,"t0":"T10","t1":"T20"}"#.to_owned(),
         r#"{"ev":"Phase","code":2,"t0":"T1"#.to_owned(),
+        // a step that a signal stopped
+        r#"{"ev":"Phase","code":143,"cut":true,"t0":"T11","t1":"T20"}"#.to_owned(),
     ];
     std::fs::write(logs.join("a.jsonl"), a.join("\n")).unwrap();
     std::fs::write(logs.join("b.jsonl"), phase(1, "T15", "T15")).unwrap();

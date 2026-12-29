@@ -109,6 +109,7 @@ fn red_in(e: &Value, span: (&str, &str)) -> bool {
     let t1 = e["t1"].as_str().unwrap_or_default();
     e["ev"] == "Phase"
         && e["code"] != 0
+        && e["cut"] != true
         && e["t0"].as_str().unwrap_or_default() >= span.0
         && !t1.is_empty()
         && t1 <= span.1

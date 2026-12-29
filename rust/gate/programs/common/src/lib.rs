@@ -12,6 +12,7 @@ use l7r_gate_core::{logs, via_make, Reply};
 
 pub mod lane_ask;
 pub mod moved_args;
+mod walked;
 
 // A program's verbs: the reply where the verb is its own, `None` where it is not.
 pub type Dispatch<'a> = dyn Fn(&[String]) -> Option<Reply> + 'a;
@@ -31,7 +32,8 @@ pub fn close_owed(d: &Path) -> Result<Vec<String>, String> {
 pub fn main(name: &str, dispatch: &Dispatch<'_>) -> ! {
     l7r_gate_core::program::started();
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
-    let reply = l7r_gate_core::own_tool::run(|| cli_os(name, &args, dispatch));
+    let reply =
+        l7r_gate_core::own_tool::run(|| walked::by_name(&args, || cli_os(name, &args, dispatch)));
     print!("{}", reply.stdout);
     eprint!("{}", reply.stderr);
     std::process::exit(reply.code);

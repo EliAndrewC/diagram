@@ -192,3 +192,24 @@ files of either side that hold no text, not read for ties: 1
     );
     assert_eq!(said(&["--ties", "needs"], tree.path(), &files), "");
 }
+
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+// Would catch a step of `make split-count` that names none of its time.
+#[test]
+fn the_count_names_each_of_its_steps() {
+    let root = tree("[]");
+    let told = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let to = std::sync::Arc::clone(&told);
+    let write = move |e: &l7r_os::steps::Ended| to.lock().unwrap().push(e.step.clone());
+    let first = ("first", std::time::SystemTime::now());
+    let go = || said(&[], root.path(), &[]);
+    l7r_os::steps::walk(first, std::sync::Arc::new(write), go, |_| 0);
+    let own = [
+        "first",
+        "split-count:lists",
+        "split-count:reader",
+        "split-count:ties",
+        "split-count:table",
+    ];
+    assert_eq!(*told.lock().unwrap(), own);
+}

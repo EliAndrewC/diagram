@@ -49,6 +49,9 @@ fn row(lint: &str, (reds, diagnostics): (usize, usize), (share, whole): (f64, f6
 fn a_reds_seconds_to_its_crates_next_lint_are_shared_by_its_lints() {
     let mut before = red("a", "x", "00:59:00", &json!({"similar_names": 1}));
     before.insert("t0", &json!(at("00:58:00")));
+    // a lint that a signal stopped is no red, and does not end the red before it
+    let mut cut = red("a", "x", "01:00:45", &json!({}));
+    cut.insert("cut", &json!(true));
     let mut old = lint("a", "z", "01:00:40", None);
     old.insert("code", &json!(101));
     let aside = vec![
@@ -58,6 +61,7 @@ fn a_reds_seconds_to_its_crates_next_lint_are_shared_by_its_lints() {
         // the same crate in tree b is another streak: its green is not tree a's
         green("b", "x", "01:00:10"),
         red("a", "x", "01:00:30", &json!({"type_complexity": 1})),
+        cut,
         green("a", "x", "01:01:30"),
         // tree b, crate y: green after the window's end, 900 s, still booked
         red("b", "y", "01:05:00", &json!({"similar_names": 1})),
