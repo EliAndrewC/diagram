@@ -27,12 +27,6 @@ why = "477 T290, the builder pre-review trial on the GM's proposal of 2026-12-09
 who = "Eli Courtwright"
 utc = "2026-12-09T14:00:00Z"
 
-[run-dispatch]
-state = "runner"
-why = "the GM, 2026-12-27: 'Then once it's built, turn it on'"
-who = "Eli Courtwright"
-utc = "2026-12-27T15:32:30Z"
-
 [map-work]
 state = "off"
 why = "477 T697, the GM 2026-12-16 (F489/request.md): 'we know for a fact that we are not working on our mapping right now ... I think that we could still turn off all compilation and all tests and all of that stuff, like our, our static checks and whatnot, for the mapping code' - 'This would not be a long-term thing because once we nail our process down, then of course we will want to turn all of this back on'"
