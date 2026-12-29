@@ -492,7 +492,6 @@
     "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/dispute.rs",
     "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/dispute/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/dispute/tests/e2e.rs",
-    "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/reviews/src/reviews/closing.rs",
     "rust/gate/crates/reviews/src/reviews/closing/landing.rs",
     "rust/gate/crates/reviews/src/reviews/closing/landing/tests.rs",

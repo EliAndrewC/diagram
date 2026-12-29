@@ -119,8 +119,8 @@ enum Reach<'a> {
     Tree,
     // what one ident's close-out asks between its rounds (`of_ident.rs`)
     One(&'a of_ident::Only<'a>),
-    // what these files' change can move (`refs.rs`'s `Scan::read`), the second the idents it can, none where that may be any of them
-    Change(&'a [String], Option<&'a BTreeSet<String>>),
+    // what these files' change can move (`refs.rs`'s `Scan::read`), the second the idents it can
+    Change(&'a [String], &'a BTreeSet<String>),
 }
 
 // A figure trigger's reader: a make target's output, none where it did not run clean.
@@ -292,7 +292,7 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
 fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<'_>) -> Verdict {
     let (only, change, own) = match reach {
         Reach::One(only) => (Some(only), None, None),
-        Reach::Change(files, own) => (None, Some(files), own),
+        Reach::Change(files, own) => (None, Some(files), Some(own)),
         Reach::Tree => (None, None, None),
     };
     let mut problems = Vec::new();
@@ -506,7 +506,7 @@ fn delta_of(root: &Path, base: &str, changed: &[String], placed: &[String]) -> O
     let verdict = specs_alone::judged(root, changed, placed).unwrap_or_else(|| {
         let today = l7r_gate_core::record::bundle::today();
         let own = refs::judged(root, changed, placed);
-        judge_for(root, &today, None, Reach::Change(changed, own.as_ref()))
+        judge_for(root, &today, None, Reach::Change(changed, &own))
     });
     let exits = exits::changed(root, base, changed);
     let bare = exits::bare(root, &exits);

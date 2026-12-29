@@ -111,8 +111,8 @@ The four capture rules (483 T29, plan D16), what a decision must capture so it i
 
 The test-derived check (483 T44), what the code's tests say the rule does:
 
-- `tested_behaviors_stated` is checked since 485 T131 (each test of the citing code names the card's rule it asserts, or is
-  listed untested by design): the bundle carries no tests, and you rule it not.
+- `tested_behaviors_stated` is checked since 485 T131 (each test a change adds or edits in the citing code names the card's rule it
+  asserts, or is listed untested by design): the bundle carries no tests, and you rule it not.
 
 The checked rules are the program's: report one only where the bundle shows it broken (the check missed it, or the text slipped past
 its pattern), under the rule's name. Never rule on what the standards file does not say; a preference is not a finding.

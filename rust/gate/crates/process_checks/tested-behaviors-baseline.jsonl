@@ -1,9 +1,0 @@
-{"ident":"BUILDER_TREES_FROM_POOL","file":"tests/hooks/test-builder-pool-hooks.sh","unstated":8}
-{"ident":"COORDINATOR_KEPT_AWAKE","file":"tests/hooks/test-pool-idle-hooks.sh","unstated":25}
-{"ident":"GUARD_MESSAGE_TERSE","file":"tests/hooks/test-pair-hooks.sh","unstated":2}
-{"ident":"POOL_TREES_KEPT_BUSY","file":"tests/hooks/test-pool-idle-hooks.sh","unstated":25}
-{"ident":"ROUND_ARBITER_RULES_AT_TRIPWIRE","file":"tests/hooks/test-pair-hooks.sh","unstated":2}
-{"ident":"WAIT_BOUNDED_BY_PRODUCER","file":"tests/hooks/test-set-down-hooks.sh","unstated":15}
-{"ident":"WHO_MAY_WRITE_WHERE","file":"tests/hooks/test-builder-confine-hooks.sh","unstated":12}
-{"ident":"WHO_MAY_WRITE_WHERE","file":"tests/hooks/test-builder-pool-hooks.sh","unstated":8}
-{"ident":"WHO_MAY_WRITE_WHERE","file":"tests/hooks/test-spec-commit-hooks.sh","unstated":25}

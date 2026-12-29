@@ -161,6 +161,9 @@ fn case(line: &str, helpers: &BTreeSet<String>) -> Option<String> {
     })
 }
 
+// A case whose section is still open: its name, the comments directly above it and its line.
+type Open<'a> = (String, Vec<String>, &'a str);
+
 // A guard suite's cases, each with its section's heading and that section's comments, or under no heading the comment run
 // directly above it; the header above the first section is no case's but where it stands directly above one.
 pub(super) fn cases(rel: &str, text: &str, out: &mut Vec<Listed>) {
@@ -168,19 +171,14 @@ pub(super) fn cases(rel: &str, text: &str, out: &mut Vec<Listed>) {
     let functions = functions(&lines);
     let helpers = helpers(&lines, &functions);
     let mut section: Option<String> = None;
-    let mut open: Vec<(String, Vec<String>)> = Vec::new();
+    let mut open: Vec<Open> = Vec::new();
     let mut above: Vec<String> = Vec::new();
-    let close =
-        |section: &Option<String>, open: &mut Vec<(String, Vec<String>)>, out: &mut Vec<Listed>| {
-            for (name, own) in open.drain(..) {
-                let words: Vec<String> = section.iter().cloned().chain(own).collect();
-                out.push(Listed {
-                    file: rel.to_owned(),
-                    name,
-                    text: words.join("\n"),
-                });
-            }
-        };
+    let close = |section: &Option<String>, open: &mut Vec<Open>, out: &mut Vec<Listed>| {
+        for (name, own, line) in open.drain(..) {
+            let words: Vec<String> = section.iter().cloned().chain(own).collect();
+            out.push(Listed::new(rel, name, words.join("\n"), &[line]));
+        }
+    };
     for (at, line) in lines.iter().enumerate() {
         if let Some(heading) = group(&SECTION, line) {
             close(&section, &mut open, out);
@@ -200,7 +198,7 @@ pub(super) fn cases(rel: &str, text: &str, out: &mut Vec<Listed>) {
                 .iter()
                 .any(|(name, from, to)| helpers.contains(name) && (*from..=*to).contains(&at))
             {
-                open.extend(case(line, &helpers).map(|name| (name, directly)));
+                open.extend(case(line, &helpers).map(|name| (name, directly, *line)));
             }
         }
     }

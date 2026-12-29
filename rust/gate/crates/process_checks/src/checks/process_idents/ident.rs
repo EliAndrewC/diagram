@@ -76,7 +76,7 @@ pub(super) fn read(
     let (only, change, own) = match reach {
         Reach::Tree => (None, None, None),
         Reach::One(one) => (Some(one.name), None, None),
-        Reach::Change(files, own) => (None, Some(files), own),
+        Reach::Change(files, own) => (None, Some(files), Some(own)),
     };
     // whether an ident is judged, not only read for what the citations of it are held to
     let asked = |n: &String| only.is_none_or(|o| o == n) && own.is_none_or(|own| own.contains(n));
@@ -117,6 +117,8 @@ pub(super) fn read(
         .map(|(n, ..)| n.as_str())
         .collect();
     let scan = super::refs::Scan::read(root, cited, &fresh, change);
+    // read here, git being asked on this thread alone
+    let stood = change.map(|files| super::tested::Stood::at(root, files));
     let judged = each(&parsed, |(name, v, dir, new)| {
         let mut problems = Vec::new();
         if !asked(name) {
@@ -128,7 +130,13 @@ pub(super) fn read(
             };
             return (name.clone(), ident, Vec::new());
         }
-        let ident = judged(root, (name, v, dir, *new), &known, &scan, &mut problems);
+        let ident = judged(
+            root,
+            (name, v, dir, *new),
+            &known,
+            (&scan, stood.as_ref()),
+            &mut problems,
+        );
         (name.clone(), ident, problems)
     });
     judged
@@ -146,7 +154,7 @@ fn judged(
     root: &Path,
     (name, v, dir, new): (&str, &Value, &Path, bool),
     known: &std::collections::BTreeSet<String>,
-    scan: &super::refs::Scan<'_>,
+    (scan, stood): (&super::refs::Scan<'_>, Option<&super::tested::Stood<'_>>),
     problems: &mut Vec<String>,
 ) -> Ident {
     fields(name, v, &dir.join("measurements.jsonl"), problems);
@@ -156,7 +164,7 @@ fn judged(
         super::rules::check(root, name, scan, problems);
         looked_at(root, name, v, problems);
         super::format::check(name, dir, v, problems);
-        super::tested::check(root, name, &scan.code(name), v, problems);
+        super::tested::check(root, name, &scan.code(name), v, stood, problems);
         super::measurement::check(root, name, dir, v, problems);
     }
     checklist_file(name, v, dir, problems);

@@ -127,3 +127,18 @@
 - **Reopens**: a `why.md` whose sentence the cut left wrong.
 - **Measurements**: what stopped the runs, how the ids stood, and what became of the tests.
   - `measurements/2026-12-28/s2312a-stops/` - 14 of 119 stopped runs for a task id, none for a stale `refs.json`.
+
+## Only a test added or edited is asked for a rule (2026-12-28, S2736)
+
+- **Weighed**: a further attempt after S2221, S2309 and S2312 at the runs of `make builder-checks` refused for a test naming no rule. Not
+  enough, because the rule was too wide: it asked every test of code that gains a citation, whoever wrote it. Of 143 older tests so
+  refused, one came to name a rule of the decision, 39 were listed and 103 owed none once the citation went elsewhere.
+- **Taken**: `tests_name_their_rule` asks the tests a change adds or edits, told from the base by name and code. The check of the whole
+  tree has no base and asks none, so the baseline, 122 tests in 9 rows, is gone.
+- **Rejected**: the whole check given a base, a landing's: it would ask again what each builder's own check has asked.
+- **Rejected**: the some 2,000 entries of `untested_by_design` taken out: each still covers its test when someone edits it, and says why.
+- **Rejected**: a reworded comment counted as an edit: it changes nothing the test asserts.
+- **Reopens**: a behavior found tested, stated on no card, whose test stood when its code came to cite the decision; or tests on
+  `staging` naming no rule that no builder's check had asked, a merge's say.
+- **Measurements**: how many of those older tests had been edited.
+  - `measurements/2026-12-28/s2736-stood/` - at least 124 of 143 stood unedited.

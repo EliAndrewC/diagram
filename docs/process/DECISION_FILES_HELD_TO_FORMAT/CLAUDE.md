@@ -13,11 +13,11 @@ The format is `docs/process/process-format.md`, each standard named once there a
   judges that change and the last verdict's broken items alone.
 - `format_before_citations`: `make builder-brief` refuses the first brief of a conversion task on a decision already in the new
   layout until a format review of it has passed. Instead: run the review, fix it, save the passing reply where the refusal says.
-- `tests_name_their_rule`: each test of the code citing a decision names the rule it tests, that decision's or another's, on a comment
-  line, `Asserts <IDENT>.<rule>.`, or is listed in that decision's `untested_by_design` with why, or is counted by a baseline that only
-  shrinks. A test file that only states a decision's rule so is no code citing it, and its other tests owe none. `check process-idents`
-  refuses any other, a rule named in a test on any other line, and an entry of that list covering no test that owes a rule. Instead of
-  such an entry: take it out.
+- `tests_name_their_rule`: each test a change adds or edits, of the code citing a decision, names the rule it tests, that decision's or
+  another's, on a comment line, `Asserts <IDENT>.<rule>.`, or is listed in that decision's `untested_by_design` with why. `make
+  builder-checks` refuses any other. A test the change leaves as it stood, or moves, owes none, though its code gains a citation, nor
+  does a test in a file that only states a decision's rule so. `check process-idents` refuses, on every run, a rule named in a test on
+  any other line, and an entry of that list covering no test of code citing the decision. Instead of such an entry: take it out.
 - `touched_lists_alone`: `refs.json`, a decision's generated list of what cites it, is written again by `make builder-checks`,
   the hand-in, the filings and the revert of an ejected hand-in, only for the decisions their change touches and those whose lists
   that moves in turn. `check process-idents` refuses a stale list. Instead of a hand edit: `make process-refs IDENT=<IDENT>`.

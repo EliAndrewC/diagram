@@ -204,7 +204,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/process-format.md",
-    "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",

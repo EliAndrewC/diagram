@@ -213,7 +213,6 @@
     "rust/gate/crates/lane_flow/src/flow/tests/built_times.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal/tests.rs",
-    "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
     "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",

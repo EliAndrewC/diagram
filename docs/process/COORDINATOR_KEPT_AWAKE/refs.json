@@ -1092,7 +1092,6 @@
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit/daily/tests.rs",
     "rust/gate/crates/plan/src/plan/hand_fix.rs",
     "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
-    "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks/again.rs",

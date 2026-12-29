@@ -582,7 +582,6 @@
     "rust/gate/crates/pages/src/taken.rs",
     "rust/gate/crates/pages/src/taken/tests.rs",
     "rust/gate/crates/pages/src/trees/tests/claims.rs",
-    "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/task_add/src/task_add/close_out.rs",
     "rust/gate/crates/task_add/src/task_add/designated/tests.rs",
     "rust/gate/crates/task_add/src/task_add/tests/close_out.rs",

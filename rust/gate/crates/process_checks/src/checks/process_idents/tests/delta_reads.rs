@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::super::settings::BASELINE;
-use super::super::{changed_since, refs, tested, ASKED, DIR};
+use super::super::{changed_since, refs, ASKED, DIR};
 use super::layouts::new_ident;
 use super::{ident, run, with, GOOD};
 use crate::checks::tests::{based, commit, git, held as repo, put};
@@ -180,27 +180,30 @@ fn a_test_file_naming_no_ident_is_judged_by_the_ident_its_code_cites() {
     assert!(out.stderr.contains(said), "{}", out.stderr);
     let own = |files: &[&str]| {
         let files: Vec<String> = files.iter().map(|f| (*f).to_owned()).collect();
-        refs::judged(&root, &files, &[]).map(|o| o.into_iter().collect::<Vec<_>>())
+        let own = refs::judged(&root, &files, &[]);
+        own.into_iter().collect::<Vec<_>>()
     };
-    assert_eq!(own(&[TESTS]), Some(vec!["NEW_RULE".to_owned()]));
+    assert_eq!(own(&[TESTS]), vec!["NEW_RULE".to_owned()]);
     // so too where the list is of another form than the tool writes, and has no lines to tell it by
     let list = root.join(format!("{DIR}/NEW_RULE/refs.json"));
     let ours = std::fs::read_to_string(&list).unwrap();
     let whole: serde_json::Value = serde_json::from_str(&ours).unwrap();
     std::fs::write(&list, whole.to_string()).unwrap();
-    assert_eq!(own(&[TESTS]), Some(vec!["NEW_RULE".to_owned()]));
+    assert_eq!(own(&[TESTS]), vec!["NEW_RULE".to_owned()]);
     std::fs::write(&list, ours).unwrap();
-    // another crate's test, a suite of no guard and a page reach none; the tests' baseline may hold any ident's row
-    assert_eq!(own(&["rust/gate/crates/z/src/q/tests.rs"]), Some(vec![]));
-    assert_eq!(own(&["tests/hooks/test-q.sh"]), Some(vec![]));
-    assert_eq!(own(&["docs/a.md"]), Some(vec![]));
-    assert_eq!(own(&[tested::BASELINE]), None);
+    // another crate's test, a suite of no guard and a page reach none
+    assert_eq!(
+        own(&["rust/gate/crates/z/src/q/tests.rs"]),
+        Vec::<String>::new()
+    );
+    assert_eq!(own(&["tests/hooks/test-q.sh"]), Vec::<String>::new());
+    assert_eq!(own(&["docs/a.md"]), Vec::<String>::new());
     // a file added reaches the ident naming it or a directory it made, and none naming a directory that stood
     let page = |text: &str| put(&root, &format!("{DIR}/OTHER_RULE/why.md"), text);
     let placed = |file: &str| {
         put(&root, file, "a\n");
         let files = [file.to_owned()];
-        refs::judged(&root, &files, &files).unwrap().len()
+        refs::judged(&root, &files, &files).len()
     };
     page("Why: `docs/made`, `rust/gate/crates/y` and `docs/named.md`.\n");
     assert_eq!(placed("docs/named.md"), 1);

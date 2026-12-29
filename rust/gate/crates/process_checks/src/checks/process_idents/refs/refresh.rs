@@ -29,7 +29,7 @@ use std::path::Path;
 use l7r_gate_comments::test_files;
 use serde_json::Value;
 
-use super::super::{cite, place, tested, DIR};
+use super::super::{cite, place, DIR};
 use super::{
     assemble, each, held as words, named_as, named_paths, new_layout, text, Paths, Scan, FILE,
     SPECS,
@@ -212,15 +212,12 @@ fn lists_one(root: &Path, name: &str, asked: &BTreeSet<&str>) -> bool {
 
 // The idents a builder's check judges for `changed`, `placed` those of its paths added or deleted: each it touches, each of the old
 // layout, whose files no list holds, under its own directory, and each whose code a changed test file tests, since a test that states no
-// rule names no ident. None, for every ident, where the tests' baseline itself is changed: its rows may be any ident's.
+// rule names no ident.
 pub(in super::super) fn judged(
     root: &Path,
     changed: &[String],
     placed: &[String],
-) -> Option<BTreeSet<String>> {
-    if changed.iter().any(|f| f == tested::BASELINE) {
-        return None;
-    }
+) -> BTreeSet<String> {
     let mut out: BTreeSet<String> = touched(root, changed, placed).into_iter().collect();
     out.extend(changed.iter().filter_map(|f| {
         let (name, _) = f.strip_prefix(DIR)?.strip_prefix('/')?.split_once('/')?;
@@ -228,7 +225,7 @@ pub(in super::super) fn judged(
     }));
     let tests: BTreeSet<&String> = changed.iter().filter(|f| test_files::may_be(f)).collect();
     if tests.is_empty() {
-        return Some(out);
+        return out;
     }
     let left: Vec<String> = idents(root)
         .into_iter()
@@ -246,7 +243,7 @@ pub(in super::super) fn judged(
             .zip(tested)
             .filter_map(|(n, hit)| hit.then_some(n)),
     );
-    Some(out)
+    out
 }
 
 // Whether `test` can be a test file of `code`, told by their paths: both of one crate, or a guard and a suite. It only spares most

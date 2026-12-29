@@ -119,10 +119,12 @@ fn at_base(root: &Path, code: &str, tests: &str) {
 const CODE: &str = "rust/gate/crates/y/src/q.rs";
 const TESTS: &str = "rust/gate/crates/y/src/q/tests.rs";
 const OLDER: &str = "#[test]\nfn older() {}\n";
-const UNSTATED: &str = "1 test of the code citing NEW_RULE names no rule of its card: older";
+const UNSTATED: &str = "1 test of the code citing NEW_RULE names no rule of its card: later - ";
+// What a change adds to the tests: one that states no rule.
+const LATER: &str = "#[test]\nfn later() {}\n";
 
 // The delta's test file is the first of its kind to cite the ident, and the stored `refs.json`, which the hand-in alone regenerates,
-// does not list it yet: its older tests are refused all the same.
+// does not list it yet: a test it adds with no rule is refused all the same, and the one that stood is not.
 #[test]
 fn a_test_file_that_first_names_an_ident_is_judged_before_its_refs_are_written_again() {
     let root = repo("pi-delta-first-citation");
@@ -132,14 +134,14 @@ fn a_test_file_that_first_names_an_ident_is_judged_before_its_refs_are_written_a
         &root,
         TESTS,
         &format!(
-            "{OLDER}\n{}// Asserts NEW_RULE.bites.\n#[test]\nfn newer() {{}}\n",
+            "{OLDER}\n{}// Asserts NEW_RULE.bites.\n#[test]\nfn newer() {{}}\n{LATER}",
             cite("//", "NEW_RULE")
         ),
     );
     let out = run(&root, &["--delta"]);
     assert_eq!(out.code, 1, "{}", out.stdout);
     assert!(
-        out.stderr.contains(&format!("{TESTS}: {UNSTATED} - ")),
+        out.stderr.contains(&format!("{TESTS}: {UNSTATED}")),
         "{}",
         out.stderr
     );
@@ -171,8 +173,8 @@ fn a_stale_list_of_the_delta_is_written_and_refuses_nothing() {
     assert!(root.join(&list).exists());
 }
 
-// A citation added to a code file owes its module's tests, though the delta names no test file; one taken out leaves the
-// `untested_by_design` entry that listed them naming no test, which is refused.
+// A citation added to a code file asks a rule of the test its change adds and none of the one that stood; one taken out leaves the
+// `untested_by_design` entry that listed them naming no test, which is refused, though the delta names no test file.
 #[test]
 fn a_citation_added_or_taken_out_is_judged_on_the_tests_of_its_code() {
     let root = repo("pi-delta-code-citation");
@@ -180,8 +182,11 @@ fn a_citation_added_or_taken_out_is_judged_on_the_tests_of_its_code() {
     let cites = format!("fn q() {{}}\n{}", cite("//", "NEW_RULE"));
     put(&root, CODE, &cites);
     let out = run(&root, &["--delta"]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    put(&root, TESTS, &format!("{OLDER}{LATER}"));
+    let out = run(&root, &["--delta"]);
     assert!(
-        out.code == 1 && out.stderr.contains(&format!("{TESTS}: {UNSTATED} - ")),
+        out.code == 1 && out.stderr.contains(&format!("{TESTS}: {UNSTATED}")),
         "{}{}",
         out.stdout,
         out.stderr
@@ -215,6 +220,14 @@ fn a_regenerated_refs_json_takes_no_red_of_another_task_s() {
     let root = repo("pi-delta-refs-alone");
     let cites = format!("fn q() {{}}\n{}", cite("//", "NEW_RULE"));
     at_base(&root, &cites, OLDER);
+    let json = format!("{DIR}/NEW_RULE/ident.json");
+    let mut v: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join(&json)).unwrap()).unwrap();
+    v["untested_by_design"] = serde_json::json!([{"tests": "tests/none.rs", "why": "a seam"}]);
+    put(&root, &json, &v.to_string());
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    commit(&root);
+    based(&root);
     put(&root, "docs/named.md", "under NEW_RULE\n");
     assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
     let out = run(&root, &["--delta"]);
@@ -227,7 +240,7 @@ fn a_regenerated_refs_json_takes_no_red_of_another_task_s() {
     put(&root, &format!("{DIR}/NEW_RULE/why.md"), "Why not.\n");
     let out = run(&root, &["--delta"]);
     assert!(
-        out.code == 1 && out.stderr.contains(UNSTATED),
+        out.code == 1 && out.stderr.contains("entry tests/none.rs names no test"),
         "{}",
         out.stderr
     );
@@ -245,6 +258,7 @@ fn a_test_of_an_ident_whose_card_names_no_rule_is_told_to_name_one_there() {
     );
     let cites = format!("fn q() {{}}\n{}", cite("//", "NEW_RULE"));
     put(&root, CODE, &cites);
+    put(&root, TESTS, LATER);
     let out = run(&root, &["--delta"]);
     let told = out
         .stderr

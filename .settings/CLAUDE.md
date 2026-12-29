@@ -46,6 +46,6 @@ never taking the setting as unset.
   Its place - never moved: an on/off switch, set on the GM's word and unmoved since 2026-10-21.
 Lists that stood here are beside the tools that read them, under `rust/gate/crates/` but for the last: in `checks/`, `builder-steps.json`
 (`make builder-steps`), `ledger-readers.jsonl`, `md-rolling.jsonl`, `md-size-baseline.jsonl` and `tool-registry.json`; in `process_checks/`,
-`process-citation-baseline.jsonl` and `tested-behaviors-baseline.jsonl`; `claims/claims-deferred.json`, `cohort/room-table.json`,
+`process-citation-baseline.jsonl`; `claims/claims-deferred.json`, `cohort/room-table.json`,
 `tree/ratchets.json`, `trials/work-budget.json` and `rust/phases/known-seeds.txt`. The folder was `docs/settings/`
 before: write `.settings/`.

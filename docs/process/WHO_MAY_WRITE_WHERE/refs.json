@@ -202,7 +202,6 @@
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-3.md",
     "rust/gate/crates/land_run/src/parity.rs",
-    "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit/tests.rs",
     "rust/gate/crates/task_base/src/paperwork_tree.rs",

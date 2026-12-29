@@ -1,17 +1,26 @@
 // The checked rule `tested_behaviors_stated`: each test of the code citing a new-layout ident - a Rust `#[test]` of the files found
 // from its citing code, or a guard suite's case - names a rule of the ident's card, or of another decision's, as `<IDENT>.<rule>`, or the ident's `ident.json`
-// lists it `untested_by_design` with why, or the shrink-only baseline counts it; else `check process-idents` refuses its file.
+// lists it `untested_by_design` with why; else `check process-idents --delta` refuses its file, where the change adds or edits the test.
 
 use std::path::Path;
 
-use super::super::tested::{listed, BASELINE};
+use super::super::tested::listed;
 use super::super::DIR;
 use super::layouts::new_ident;
 use super::{cite, run};
-use crate::checks::tests::{held as repo, put};
+use crate::checks::tests::{based, commit, held, put};
 
 // The test ident's name, which no real ident has, so no real ident's `named_by` lists this file for it.
 const ID: &str = "NEW_RULE";
+
+// A repository whose base holds one page, so that all a test puts there is its change.
+fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
+    let root = held(tag);
+    put(&root, "docs/a.md", "a\n");
+    commit(&root);
+    based(&root);
+    root
+}
 
 // `NEW_RULE` with a card naming the rule `bites`, its code `rust/gate/crates/y/src/q.rs` citing it, the test file `tests_rs`
 // beside that code, and its references written as `make process-refs` writes them.
@@ -44,9 +53,9 @@ fn json_with(root: &Path, key: &str, value: &str) {
     put(root, &format!("{DIR}/{ID}/ident.json"), &v.to_string());
 }
 
-// The run's refusals naming `tested_behaviors_stated`.
+// A builder's own check's refusals naming `tested_behaviors_stated`.
 fn tested_problems(root: &Path) -> Vec<String> {
-    run(root, &[])
+    run(root, &["--delta"])
         .stderr
         .lines()
         .filter(|l| l.contains("`tested_behaviors_stated`"))
@@ -362,39 +371,64 @@ fn an_untested_by_design_entry_passes_its_tests_and_one_with_no_why_or_matching_
     );
 }
 
+// Code that stood with its tests gains a citation: none of those is asked for a rule, nor one moved to another file with other
+// comments. One added, one whose code is edited and one that loses its `Asserts` line are, in a suite too. The whole check, which has
+// no base to tell them by, asks none.
+// Would catch a citation making every older test beside it owe a rule, or a new or edited test passing unasked.
 // Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.
 #[test]
-fn the_baseline_counts_a_file_s_unstated_tests_and_only_shrinks() {
-    let root = repo("pf-tested-baseline");
-    tested_ident(&root, "#[test]\nfn one() {}\n#[test]\nfn two() {}\n");
-    let row = |n: usize| {
-        format!("{{\"ident\":\"{ID}\",\"file\":\"rust/gate/crates/y/src/q/tests.rs\",\"unstated\":{n}}}\n")
-    };
-    put(&root, BASELINE, &row(2));
-    assert!(
-        tested_problems(&root).is_empty(),
-        "{:?}",
-        tested_problems(&root)
+fn a_test_that_stood_before_the_change_owes_no_rule_and_one_added_or_edited_does() {
+    let root = repo("pf-tested-stood");
+    tested_ident(&root, "");
+    let (code, guard) = (
+        "rust/gate/crates/y/src/q.rs",
+        "rust/guard/src/guards/x_hooks.rs",
     );
-    // one more unstated than the row admits is refused
-    put(&root, BASELINE, &row(1));
-    let got = tested_problems(&root);
-    assert_eq!(got.len(), 1, "{got:?}");
-    assert!(got[0].contains("2 tests of the code citing NEW_RULE names no rule of its card: one, two - the baseline (rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl) admits 1"), "{}", got[0]);
-    // a row above what is found is refused: lower it
-    put(&root, BASELINE, &row(3));
-    let got = tested_problems(&root);
-    assert!(got[0].contains("rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl: NEW_RULE's row for rust/gate/crates/y/src/q/tests.rs admits 3 unstated tests, 2 are - lower it to 2"), "{got:?}");
-    // a row for a file whose tests are all stated: take it out
-    tested_ident(
+    let (rs, sh) = (
+        "rust/gate/crates/y/src/q/tests.rs",
+        "tests/hooks/test-x-hooks.sh",
+    );
+    let moved = "rust/gate/crates/y/src/q/tests/moved.rs";
+    let test = |name: &str, body: &str| format!("#[test]\nfn {name}() {{\n    {body}\n}}\n");
+    let said = format!("// Asserts {ID}.bites.\n{}", test("said", "c();"));
+    let old = test("old", "a();") + &test("goes", "b();");
+    let suite =
+        "echo \"1. WHAT PASSES\"\ncheck \"a read\" ok \"$(e)\"\ncheck \"a look\" ok \"$(e)\"\n";
+    for (file, text) in [(code, "fn q() {}\n"), (guard, "fn f() {}\n"), (sh, suite)] {
+        put(&root, file, text);
+    }
+    put(&root, rs, &(old.clone() + &said));
+    refs(&root);
+    commit(&root);
+    based(&root);
+    // the citations alone
+    put(&root, code, &format!("fn q() {{}}\n{}", cite("//", ID)));
+    put(&root, guard, &format!("fn f() {{}}\n{}", cite("//", ID)));
+    refs(&root);
+    assert_eq!(tested_problems(&root), Vec::<String>::new());
+    // a test moved, its comment new, beside one added
+    put(
         &root,
-        &format!("// Asserts {ID}.bites.\n#[test]\nfn one() {{}}\n"),
+        moved,
+        &format!(
+            "// said anew\n{}{}",
+            test("goes", "b();"),
+            test("new", "b();")
+        ),
     );
-    let got = tested_problems(&root);
-    assert!(
-        got[0].contains("admits 3 unstated tests, 0 are - take the row out"),
-        "{got:?}"
-    );
+    put(&root, rs, &(test("old", "a();") + &said));
+    let more = suite.to_owned() + "check \"a write\" ok \"$(e)\"\n";
+    put(&root, sh, &more.replace("look\" ok", "look\" blocked"));
+    let got = tested_problems(&root).join("\n");
+    assert!(got.contains("moved.rs: 1 test of the code citing NEW_RULE names no rule of its card: new - new or edited here: "), "{got}");
+    assert!(got.contains("test-x-hooks.sh: 2 tests of the code citing NEW_RULE names no rule of its card: a look, a write - "), "{got}");
+    assert!(!got.contains("q/tests.rs: "), "{got}");
+    // one edited, and one whose `Asserts` line is gone
+    put(&root, rs, &(test("old", "z();") + &test("said", "c();")));
+    let got = tested_problems(&root).join("\n");
+    assert!(got.contains("q/tests.rs: 2 tests of the code citing NEW_RULE names no rule of its card: old, said - "), "{got}");
+    let whole = run(&root, &[]);
+    assert_eq!(whole.code, 0, "{}", whole.stderr);
 }
 
 #[test]

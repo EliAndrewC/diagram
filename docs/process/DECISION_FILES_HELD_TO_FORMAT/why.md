@@ -28,8 +28,10 @@ that many. So each standard is written once, and something other than its author
     for a rule of every one had builders label or list tests they had not touched. The cost accepted: a test that also shows a behavior of
     this decision, and names only the other's rule, passes unread.
   - One comment form counts because the hand-in reads that form alone.
-  - The baseline, `rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl`, holds the tests that stood unstated when the rule first reached them;
-    it held 955 on 2026-12-25, and 122 once another decision's rule counted (2026-12-28).
+  - A test that stood is not asked, because whoever adds a citation to its code did not write it and learns little by reading it: of 143
+    so refused in eleven hours, one came to name a rule of the decision (measured 2026-12-28). The cost accepted: a standing test that
+    shows a behavior no card states is not looked for until someone edits it.
+  - The check of the whole tree asks no test for a rule, since it has no base to tell a new one by.
 - `touched_lists_alone`: a change can move the lists of the decisions it touches alone, so the others need no writing. A change
   touches a decision where it stands in its directory, in a file that cites or names it or did, or adds or deletes a path its files
   name.
