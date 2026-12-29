@@ -2,7 +2,7 @@
 name: desk-read
 description: Judges the coordinating session's desk - whether its helpers' reports hold and what they kept back - started by the coordinator's watchdog, never dispatched by hand.
 model: opus
-effort: medium
+effort: low
 tools: Read, Grep, Glob, Bash
 omitClaudeMd: true
 ---
