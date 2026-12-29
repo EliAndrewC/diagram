@@ -339,6 +339,50 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
     assert_eq!(fresh(&dir), 0, "the hook paths restored");
 }
 
+// Catches a landing that changes the project's own guards, or a library they judge by, alone and skips hooks-test: the folders are those
+// the tree's names list, so the test gives them names no code holds.
+// Asserts PUSH_NEEDS_GREEN_GATE.hooks_test_skipped.
+#[test]
+fn a_change_to_the_projects_own_guards_alone_owes_hooks_test() {
+    let dir = repo("hooks-own");
+    put(
+        &dir,
+        ".settings/project/names.toml",
+        "[folders]\nguards = \"own/guards\"\n[lists]\nguard-libraries = [\"own/lib\", \"own/more\"]\n",
+    );
+    let held = [
+        "own/guards/Cargo.toml",
+        "own/guards/src/guards/x_hooks.rs",
+        "own/lib/src/parked.rs",
+        "own/more/Cargo.toml",
+    ];
+    let outside = ["own/guards/CLAUDE.md", "own/reviews/src/lib.rs"];
+    for rel in held.iter().chain(&outside) {
+        put(&dir, rel, "fn f() {}\n");
+    }
+    commit(&dir);
+    let files = area_files(&dir, area_named("hooks").unwrap()).unwrap();
+    assert_eq!(listing(&files, &dir), held.join("\n") + "\n");
+    assert_eq!(call(&dir, &["--write", "hooks"]).code, 0);
+    git(&dir, &["update-ref", "refs/tags/green", "HEAD"]);
+    for rel in outside {
+        put(&dir, rel, "fn f() { let _ = 9; }\n");
+    }
+    commit(&dir);
+    assert_eq!(call(&dir, &["--fresh", "hooks"]).code, 0);
+    assert_eq!(call(&dir, &["--check", "green"]).code, 0);
+    for rel in held {
+        put(&dir, rel, "fn f() { let _ = 7; }\n");
+        assert_eq!(call(&dir, &["--fresh", "hooks"]).code, 1, "{rel}");
+        put(&dir, rel, "fn f() {}\n");
+    }
+    put(&dir, held[2], "fn f() { let _ = 7; }\n");
+    commit(&dir);
+    let refused = call(&dir, &["--check", "green"]);
+    assert_eq!(refused.code, 1);
+    assert!(refused.stderr.contains("make hooks-test"));
+}
+
 // Asserts PUSH_NEEDS_GREEN_GATE.one_hooks_stamp.
 #[test]
 fn the_hooks_key_is_one_for_every_tree_at_that_content() {

@@ -96,7 +96,8 @@ That no work lands on a red gate was already the rule, but the push never knew w
   took processor and memory: a median of 119 s a full gate over 12 gates.
 - The hook paths are listed once, in `rust/gate/crates/tree/src/stamp.rs`: `scripts/`, `tests/hooks/`, the hook settings, the `Makefile`,
   the Rust and manifests of the guard and of the gate, the tables compiled into the gate, and the workspace's `Cargo.toml` and
-  `Cargo.lock`. The gate is in because 135 of the 146 suite files ran it or a make target. A comment in Rust is no change here either.
+  `Cargo.lock`. The project's own guards and the libraries they judge by are hook paths too, their folders read from
+  `.settings/project/names.toml` (`guards`, `guard-libraries`), so that a guard moved out of the tools' folder stays held. The gate is in because 135 of the 146 suite files ran it or a make target. A comment in Rust is no change here either.
 - A red suite caused by a change outside those paths would be missed, and would reopen the list.
 - To run the suites all the same, type `make hooks-test`. Which of them it then runs is `docs/process/HOOK_SUITES_RUN_BY_CHANGE/`'s.
 

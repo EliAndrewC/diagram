@@ -55,6 +55,10 @@
     },
     {
       "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
       "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.one_hooks_stamp"
     },
     {
@@ -157,7 +161,23 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "name": "rust/building_maps"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "rust/maps"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "rust/maps/guards"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
@@ -174,6 +194,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "name": "S1390"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "S2825"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
@@ -260,12 +284,28 @@
       "name": "526 T03"
     },
     {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "532 T63"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "532 T81"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": ".settings/project/names.toml"
+    },
+    {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "map-data/interactive/assets"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "rust/building_maps"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/gate"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
@@ -305,6 +345,14 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "scripts/make"
     },
     {
@@ -322,6 +370,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "S1390"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "S2825"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements.jsonl",
@@ -354,6 +406,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
       "name": "S1390"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
+      "name": ".settings/project/names.toml"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",

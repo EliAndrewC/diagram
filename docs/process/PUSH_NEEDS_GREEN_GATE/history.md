@@ -183,3 +183,13 @@
   `unstamped_refused` now says that the push asks for every area. The keys of the areas that stay are unmoved.
 - **Rejected**: a reader, since `make done` has no browser step left for it to skip.
 - **Reopens**: a gate step is slow enough to want a skip of its own over files the push owes nothing for.
+
+## The project's own guards are hook paths (2026-12-29, S2825)
+
+- **Weighed**: a first attempt at this trouble. The hooks area named `rust/guard/` by hand, so from F532.T63, which moved the map project's
+  guards to `rust/maps/guards`, a landing that changed them alone skipped `make hooks-test`; F532.T81 added their libraries to the gap.
+  70 files were left out on 2026-12-29. In the week before it 10 commits touched them, each beside a hook path the area did hold.
+- **Taken**: `hooks_test_skipped`: the area reads the folders from `guards` and `guard-libraries` of `.settings/project/names.toml`.
+- **Rejected**: the three folders written into the area's list, which goes stale at the next move as this one did; all of `rust/maps/`,
+  most of which is reports and page sessions that no guard is built on.
+- **Reopens**: a hook suite red for a change to a crate that a guard is built on and neither key names.

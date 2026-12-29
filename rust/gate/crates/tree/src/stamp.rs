@@ -50,8 +50,9 @@ const AREAS: [Area; 3] = [
     Area {
         name: "hooks",
         // PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
-        // The hook paths, the one place they are named. A green `make hooks-test` keeps this key, so `make done` skips hooks-test and
-        // the landing's stamp check asks for none while no path here has changed since a green run. Any change runs it whole again.
+        // The hook paths, the one place they are named, but for the project's own guards, which [`patterns`] adds. A green `make
+        // hooks-test` keeps this key, so `make done` skips hooks-test and the landing's stamp check asks for none while no path here has
+        // changed since a green run. Any change runs it whole again.
         //
         // The map's code and its records (map-data/, pool/, research/, the engine crates), the docs and the specs are out, because a change
         // to them is not expected to break a hook test; a hook test broken by one would reopen that
@@ -96,6 +97,21 @@ const AREAS: [Area; 3] = [
         relative: false,
     },
 ];
+
+// The patterns of `area` in the tree at `root`. Those of hooks take in the project's own guards and the libraries they judge by, which its
+// names list (`guards` and `guard-libraries`): the hooks run them and the suites test them as they do the tools' own.
+// PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
+fn patterns(area: &Area, root: &Path) -> Vec<String> {
+    let mut all: Vec<String> = area.patterns.iter().map(|&p| p.to_owned()).collect();
+    if area.name == "hooks" {
+        let names = l7r_project::Names::at(root);
+        let own = names.folder("guards").map(str::to_owned);
+        for folder in own.into_iter().chain(names.list_kept("guard-libraries")) {
+            all.extend([format!("{folder}/*.rs"), format!("{folder}/*Cargo.toml")]);
+        }
+    }
+    all
+}
 
 // PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing
 // What `diagram` leaves out as declared. A subtree here that the coverage floor measures is hashed all the same ([`exclusions`]).
@@ -198,7 +214,8 @@ fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
 // Tracked and untracked-but-not-ignored files of the area, its exclusions out, sorted as paths.
 fn area_files(root: &Path, area: &Area) -> Result<Vec<PathBuf>, String> {
     let mut args = vec!["ls-files", "-coz", "--exclude-standard", "--"];
-    args.extend(area.patterns);
+    let patterns = patterns(area, root);
+    args.extend(patterns.iter().map(String::as_str));
     let excluded = exclusions(area, root);
     let out = git(root, &args)?;
     let text = String::from_utf8_lossy(&out).into_owned();
@@ -365,10 +382,11 @@ fn refusals(root: &Path, base: &str, attempt: Option<&str>) -> Result<Vec<String
     let mut bad = Vec::new();
     for area in &AREAS {
         let excluded = exclusions(area, root);
+        let patterns = patterns(area, root);
         let touched = text.lines().any(|c| {
             !frozen_record(c)
                 && !excluded.iter().any(|e| c.starts_with(e))
-                && area.patterns.iter().any(|p| matches(c, p))
+                && patterns.iter().any(|p| matches(c, p))
         });
         if !touched {
             continue;
