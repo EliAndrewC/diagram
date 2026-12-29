@@ -3,7 +3,7 @@ name: settlement-review
 description: Whole-map review of a settlement map - does it read as a distinct place, does its declared economy appear, and on a new tier does its fabric read - run only when a map is new to the pool, takes a new settlement form, or opens a new tier.
 tools: Read, Bash, Grep, WebSearch, WebFetch
 model: sonnet
-effort: high
+effort: low
 omitClaudeMd: true
 ---
 
