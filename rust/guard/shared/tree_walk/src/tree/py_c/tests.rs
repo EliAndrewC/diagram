@@ -176,16 +176,16 @@ fn a_program_that_can_write_is_a_write() {
     assert!(reads("print($X)", '\'', None));
     assert!(!reads("import json", '"', None)); // an import where the directory is unknown
     let d = l7r_os::tempdir::TempDir::new("guard-py-c");
-    std::fs::create_dir_all(d.join("l7r")).unwrap();
+    std::fs::create_dir_all(d.join("engine")).unwrap();
     std::fs::write(d.join("mod.py"), "").unwrap();
     let at = d.to_string_lossy().into_owned();
-    assert!(!reads("import l7r.diagram as d", '"', Some(&at)));
+    assert!(!reads("import engine.maps as d", '"', Some(&at)));
     assert!(!reads("import json, mod", '"', Some(&at)));
-    assert!(!reads("from l7r.diagram import x", '"', Some(&at)));
+    assert!(!reads("from engine.maps import x", '"', Some(&at)));
     // an import after a `:` or inside a block is still an import
     let blocks = [
-        "try: import l7r\nexcept ImportError: pass",
-        "if True:\n    from l7r import x",
+        "try: import engine\nexcept ImportError: pass",
+        "if True:\n    from engine import x",
         "x = 1; import json,mod",
     ];
     misread.extend(

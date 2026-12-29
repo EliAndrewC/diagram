@@ -622,7 +622,7 @@ fn the_joined_families_the_guard_among_them_build_in_one_call_and_another_apart(
     let root = scratch("rustc-cover-joined");
     for name in ["browser", "embed", "guard", "other"] {
         std::fs::create_dir_all(root.join(format!("rust/{name}/src"))).unwrap();
-        let manifest = format!("[package]\nname = \"l7r_{name}\"\n");
+        let manifest = format!("[package]\nname = \"x_{name}\"\n");
         std::fs::write(root.join(format!("rust/{name}/Cargo.toml")), manifest).unwrap();
         std::fs::write(root.join(format!("rust/{name}/src/lib.rs")), "//! x\n").unwrap();
     }
@@ -647,12 +647,12 @@ fn the_joined_families_the_guard_among_them_build_in_one_call_and_another_apart(
     assert_eq!(got.len(), 2, "{got:?}");
     assert!(
         got.iter()
-            .any(|c| c.ends_with("-p l7r_browser -p l7r_embed -p l7r_guard")),
+            .any(|c| c.ends_with("-p x_browser -p x_embed -p x_guard")),
         "{got:?}"
     );
     assert!(
         got.iter()
-            .any(|c| c.ends_with("other/Cargo.toml -p l7r_other")),
+            .any(|c| c.ends_with("other/Cargo.toml -p x_other")),
         "{got:?}"
     );
     let apart = world_with(&root, "exit 0").map(|w| super::World {

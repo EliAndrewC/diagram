@@ -201,7 +201,7 @@ fn a_row_with_its_subject_cut_at_80_answers_its_pass() {
     // a row holds its pass's subject cut at 80 characters, where the pass logged the whole prompt: it answers the pass of its cost
     // cells all the same, and the other pass of that subject stays owed
     let subject =
-        "MODE 4, batched: read /diagram/.git/l7r-lane/reviews/lane-331.md and reply as it says";
+        "MODE 4, batched: read /project/.git/the-lane/reviews/lane-331.md and reply as it says";
     let cost =
         |wall: &str, tokens: &str| json!({"subject": subject, "wall": wall, "tokens": tokens});
     let ps = passes(&[

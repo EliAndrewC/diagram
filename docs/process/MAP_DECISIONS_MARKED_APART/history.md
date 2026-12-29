@@ -142,3 +142,13 @@
 - **Rejected**: `l7r-gate plan engine-edit` asked by the list too: its guard asks from the folder `/` and reads every exit but 0 as no engine edit, so it would let engine edits through under a live review. It moves with that guard, in F532.T63.
 - **Rejected**: the whole of the task in one change: the tick, the filing and the brief are F532.T71's.
 - **Reopens**: a task's start stopped because the program was not built, 1 at a look.
+
+## The tooling's own name given by a program (2026-12-28, F532.T38)
+
+- **Weighed**: a first attempt. F532.T03 counted this repository's own names apart from the ties, for one renaming, and nothing did it.
+- **Taken**: `make split-rename`, by the lists that already say which side a file is on: every name in the tooling's files, and elsewhere only one that the tooling uses too.
+- **Taken**: what stays is a short list, `.settings/split/renaming.json`, so that the trial on a copy (F532.T39) can add to it without a build of the tools.
+- **Rejected**: one `sed` over all files: it takes the project's own packages, the GM's repository `/host-l7r-repo` and the sources' names with it.
+- **Rejected**: links from the old live folders to the new: whatever still used an old name would go on unseen.
+- **Measurements**: `specs/*/features/532-factory-own-project/renaming.md`.
+- **Reopens**: a name of the tooling's left behind, or one of the project's own changed, in a renamed tree.

@@ -220,7 +220,7 @@ fn broken_run(cmd: &str, bare: &str, whys: &[String]) -> Option<String> {
     if judged("foreign-makefile") && gives_own_recipe(bare) {
         return Some("foreign-makefile".to_owned());
     }
-    if cmd.contains("l7r") && judged("engine-entry-point") && hit(&ENTRY_MODULE, &clean) {
+    if cmd.contains("l7r.diagram") && judged("engine-entry-point") && hit(&ENTRY_MODULE, &clean) {
         return Some("engine-entry-point".to_owned());
     }
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused
@@ -240,7 +240,16 @@ fn broken_run(cmd: &str, bare: &str, whys: &[String]) -> Option<String> {
     }
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.binary_refused
     // a Rust binary of ours that `BINARIES` names, since make is the one entry point
-    if (cmd.contains("l7r-") || cmd.contains("hamlet"))
+    // the project's own programs are told by words of their own, since they keep their names when the tooling's change (F532.T38)
+    let named = [
+        "l7r-",
+        "l7r-pool",
+        "l7r-browser",
+        "l7r-embed",
+        "-maps",
+        "hamlet",
+    ];
+    if named.iter().any(|n| cmd.contains(n))
         && judged("bare-binary")
         && (hit(&BINARY, &clean) || bound_run(&clean, bare))
     {

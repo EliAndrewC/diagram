@@ -13,4 +13,5 @@
 | `ties/place.rs` | whether a tie stands in code, a comment, a test or a record of work done |
 | `count.rs`, `count/tied.rs` | what `make split-count` counts and prints; its table of ties |
 | `added.rs` | `check split-ties`, the step of `make builder-checks`: which ties and unplaced files a change adds, and which stood before |
+| `rename.rs`, `rename/names.rs`, `rename/live.rs` | `make split-rename`: `l7r` and `diagram` renamed in a tree for the move; what a name becomes; the folders and refs of a `.git` or a cache |
 | `source.rs` | the files read from a work tree or from a commit |

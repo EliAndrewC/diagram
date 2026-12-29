@@ -30,9 +30,22 @@ pub fn checks() -> Vec<Value> {
 // The recorded runs named by the recorded starts, their outputs `out`.
 fn said(builds: &[Build], log: &[Value], now: &str, out: Option<&str>) -> Vec<Finding> {
     let lines = checks();
-    let common = std::path::Path::new("/diagram/.git");
+    // a repository of its own, whose registry names a coordinator's tree: the live one is this machine's
+    let dir = l7r_os::tempdir::TempDir::new("twice-named");
+    let common = dir.path().join(".git");
+    std::fs::create_dir(&common).unwrap();
+    let row = json!({"tree": "/x/coordinator", "tasks": ["coordinator"]});
+    std::fs::write(
+        common.join("builder-pool.json"),
+        json!({"trees": [row]}).to_string(),
+    )
+    .unwrap();
     let reads = Reads {
-        name: &|clone, pid, start| live::name(common, &lines, (clone, pid), start),
+        name: &|clone, pid, start| {
+            let role = std::path::Path::new(clone).file_name().unwrap();
+            let clone = dir.path().join(".worktrees").join(role);
+            live::name(&common, &lines, (&clone.to_string_lossy(), pid), start)
+        },
         output: &|_, _, _| out.map(str::to_owned),
     };
     found(builds, log, at(now), TWICE_S, &reads)

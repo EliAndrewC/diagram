@@ -14,8 +14,18 @@ use super::kept;
 use super::leftover::{self, Kept, Trees};
 use super::{cli, report, Inputs};
 
+// Runs of spaces as one: a column is as wide as the longest program's name in it, which is not what these tests ask.
+fn squeezed(text: &str) -> String {
+    let mut out = text.to_owned();
+    while out.contains("  ") {
+        out = out.replace("  ", " ");
+    }
+    out
+}
+
 fn holds(out: &str, want: &str) {
-    assert!(out.contains(want), "wanted {want:?} in:\n{out}");
+    let held = squeezed(out).contains(&squeezed(want));
+    assert!(held, "wanted {want:?} in:\n{out}");
 }
 
 fn t(utc: &str) -> f64 {

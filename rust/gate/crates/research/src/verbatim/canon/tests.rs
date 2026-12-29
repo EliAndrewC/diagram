@@ -89,18 +89,18 @@ fn only_canon_keys_are_pointed_at_the_notes() {
     let u = "https://github.com/EliAndrewC/l7r/blob/master/setting/l7r.md#a";
     let entries = vec![
         (
-            "l7r-a".to_owned(),
+            "l7r-notes".to_owned(),
             entry(&format!(
                 "notes \"A\" ({u}), again ({u}) and https://github.com/x/l7r.md"
             )),
         ),
-        ("l7r-none".to_owned(), entry("no url")),
+        ("l7r-budgets".to_owned(), entry("no url")),
         ("other".to_owned(), entry(&format!("({u})"))),
     ];
     let links = note_links(&entries);
     assert_eq!(
         links,
-        HashMap::from([("l7r-a".to_owned(), vec![u.to_owned()])])
+        HashMap::from([("l7r-notes".to_owned(), vec![u.to_owned()])])
     );
     let note = |key: &str, class: &str| -> Map<String, Value> {
         json!({"key": key, "class": class, "links": ["../SOURCES.html#k"]})
@@ -109,8 +109,8 @@ fn only_canon_keys_are_pointed_at_the_notes() {
             .clone()
     };
     let mut notes = vec![
-        note("l7r-a", "citation"),
-        note("l7r-a", "absence"),
+        note("l7r-notes", "citation"),
+        note("l7r-notes", "absence"),
         note("other", "citation"),
     ];
     point_at_notes(&mut notes, &links);

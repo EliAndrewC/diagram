@@ -21,3 +21,5 @@ stand in one folder, so something has to tell them apart by then.
 - `one_project_counted`: the tooling is to work on several projects in one container, so "every lookup of a task, a path or a branch asks which
   project it is for" (532 FR-021), and that starts from a count by a program. It stands with the ties since the same command reads the same
   files, and both are mended in one pass. A new place is not refused, since no form for an id with its project stands yet.
+- `names_renamed_by_program`: the move's pause may "hold only steps already tried" (532 FR-031), and tens of thousands of names cannot be
+  changed by hand in it. Records say what was done at the time under the names of the time, and the project's own names are not the tooling's to take.

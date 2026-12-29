@@ -178,6 +178,13 @@ pace-report:   ## [project] the last looks at finished tasks, a line each with w
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace report "$(SINCE)"
 split-count:   ## [project] how many of the files git tracks, of the process decisions and of the open tasks are the factory's, the map project's and the project settings, by the lists of .settings/split/, and how many are unplaced, with the files' folders (F532); LIST= prints one list's files instead, an unplaced one after its number of map words. Last the ties between the two sides, by kind; TIES= prints one kind's instead, each with its file and line   [LIST="factory|map project|project settings|unplaced"] [TIES="dependencies|paths|words|documents|candidates|needs|names|one-project"]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure split $(if $(TIES),--ties "$(TIES)",$(if $(LIST),"$(LIST)",))
+split-rename:  ## [project] the move's renaming (F532.T38): this repository's own names, l7r and diagram, become the factory's in the whole tree INTO=, refused where it holds a change not committed; the lock file and the format follow, and all is staged there, by .settings/split/renaming.json. What it leaves to a person is in that feature's renaming.md. LIVE= instead prints what the files, folders and refs of a .git or a cache folder would be called, and WRITE=1 renames them, once nothing that writes there runs   INTO=<tree> | LIVE=<folder> [WRITE=1]
+	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
+	  if [ -n "$(LIVE)" ]; then "$$gate" measure split-rename live "$(LIVE)" $(if $(WRITE),write,); exit $$?; fi; \
+	  "$$gate" measure split-rename "$(INTO)" || exit 1; \
+	  cd "$(INTO)" && ( cd rust && cargo metadata --offline --format-version 1 >/dev/null && cargo fmt --all ) && \
+	  git diff --name-only --diff-filter=M | git check-attr --stdin merge | sed -n 's/: merge: keyed$$//p' | grep -v '^rust/Cargo\.lock$$' | \
+	  while read -r f; do "$$gate" land --merge-keyed "$$f" "$$f" "$$f" "$$f" || exit 1; done && git add -A .
 # PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few
 test-starts:   ## [project] the most real git processes that the tests of lane and pace, mended by S2301, and on a line of its own of land_hand_in, by S2313, started in one run of the last three days, and their mean seconds at promotion
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace starts

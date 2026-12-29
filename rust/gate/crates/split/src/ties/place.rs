@@ -16,12 +16,13 @@ pub enum Place {
 pub fn document(path: &str) -> bool {
     path.starts_with("docs/")
         || path.starts_with("specs/")
-        || path.contains("/logs/")
+        // a module may be called `logs` too
+        || (path.contains("/logs/") && !path.ends_with(".rs"))
         || path.rsplit('.').next() == Some("md")
 }
 
 // Whether the file records work done: a closed feature or task, what a measurement saved, or a log.
-fn record(path: &str) -> bool {
+pub(crate) fn record(path: &str) -> bool {
     let within = |folder: &str| path.contains(folder);
     path.starts_with("specs/closed/")
         || (document(path)

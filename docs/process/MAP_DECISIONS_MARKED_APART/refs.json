@@ -66,6 +66,10 @@
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.mark_alone_places"
     },
     {
+      "file": "rust/gate/crates/split/src/rename.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.names_renamed_by_program"
+    },
+    {
       "file": "rust/gate/crates/split/src/sides.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.mark_alone_places"
     },
@@ -141,6 +145,8 @@
     "rust/gate/crates/split/src/added/tests.rs",
     "rust/gate/crates/split/src/count.rs",
     "rust/gate/crates/split/src/count/tests.rs",
+    "rust/gate/crates/split/src/rename.rs",
+    "rust/gate/crates/split/src/rename/tests.rs",
     "rust/gate/crates/split/src/sides.rs",
     "rust/gate/crates/split/src/sides/tests.rs",
     "rust/gate/crates/split/src/ties/paths.rs",
@@ -161,6 +167,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/CLAUDE.md",
       "name": ".settings/split"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/CLAUDE.md",
+      "name": ".settings/split/renaming.json"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/CLAUDE.md",
@@ -185,6 +195,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/split/branches.json"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/split/renaming.json"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -313,6 +327,14 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T27"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T38"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T39"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -564,6 +586,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/split/src/rename.rs"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/split/src/sides.rs"
     },
     {
@@ -681,6 +707,14 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T30"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T38"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T39"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -1079,6 +1113,14 @@
     {
       "file": "rust/gate/crates/split/src/count/tests.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.mark_alone_places"
+    },
+    {
+      "file": "rust/gate/crates/split/src/rename.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.names_renamed_by_program"
+    },
+    {
+      "file": "rust/gate/crates/split/src/rename/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.names_renamed_by_program"
     },
     {
       "file": "rust/gate/crates/split/src/sides.rs",

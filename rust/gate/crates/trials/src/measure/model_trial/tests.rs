@@ -288,7 +288,7 @@ fn the_catalog_lists_the_agents_runs_newest_first() {
     let sub = t.projects.join("-diagram-x/s1/subagents");
     std::fs::create_dir_all(&sub).unwrap();
     std::fs::create_dir_all(t.projects.join("other")).unwrap();
-    let tr = transcript(&top, "look at   /tmp/l7r-nothing-here/x");
+    let tr = transcript(&top, "look at   /tmp/not-nothing-here/x");
     std::fs::copy(&tr, sub.join("agent-a.jsonl")).unwrap();
     std::fs::copy(top.join("agent-a.meta.json"), sub.join("agent-a.meta.json")).unwrap();
     std::fs::write(
@@ -312,7 +312,7 @@ fn the_catalog_lists_the_agents_runs_newest_first() {
         got.stdout.starts_with("2026-10-25T10:00  ")
             && got
                 .stdout
-                .contains("prompt=33 reply=19  CLEAR=1 OK=2\n    look at /tmp/l7r-nothing-here/x"),
+                .contains("prompt=33 reply=19  CLEAR=1 OK=2\n    look at /tmp/not-nothing-here/x"),
         "{}",
         got.stdout
     );
@@ -375,7 +375,7 @@ fn a_run_is_replayable_only_if_its_inputs_are_as_they_were() {
     assert!(!replayable(&run), "written after the run started");
     run.started = "2999-01-01T00:00:00Z".to_owned();
     assert!(replayable(&run));
-    run.prompt = "/tmp/l7r-nothing-here/x".to_owned();
+    run.prompt = "/tmp/not-nothing-here/x".to_owned();
     assert!(!replayable(&run), "gone");
     run.prompt = "no paths".to_owned();
     assert!(replayable(&run));
@@ -509,12 +509,12 @@ fn prepare_takes_the_commit_by_hand_and_refuses_one_that_names_nothing() {
 
 #[test]
 fn prepare_names_what_is_not_a_fair_re_run() {
-    let (top, t, out, got) = case("mt-unfair", "/tmp/l7r-nothing-here/x", &["--head"]);
+    let (top, t, out, got) = case("mt-unfair", "/tmp/not-nothing-here/x", &["--head"]);
     assert_eq!(got.code, 1);
     assert!(got
         .stdout
-        .contains("MISSING (not a fair re-run): /tmp/l7r-nothing-here/x"));
-    assert_eq!(meta(&out)["missing"][0], "/tmp/l7r-nothing-here/x");
+        .contains("MISSING (not a fair re-run): /tmp/not-nothing-here/x"));
+    assert_eq!(meta(&out)["missing"][0], "/tmp/not-nothing-here/x");
     let bundle = l7r_os::tempdir::TempDir::new("gate-mt-bundle");
     std::fs::create_dir_all(bundle.join("deep")).unwrap();
     std::fs::write(bundle.join("deep/MANIFEST.md"), "x").unwrap();

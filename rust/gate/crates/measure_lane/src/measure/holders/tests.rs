@@ -92,8 +92,17 @@ fn common() -> crate::checks::TempDir {
     dir
 }
 
+// Runs of spaces as one: a column is as wide as the longest program's name in it, which is not what these tests ask.
+fn squeezed(text: &str) -> String {
+    let mut out = text.to_owned();
+    while out.contains("  ") {
+        out = out.replace("  ", " ");
+    }
+    out
+}
+
 fn has(hay: &str, needle: &str) {
-    assert!(hay.contains(needle), "{hay}");
+    assert!(squeezed(hay).contains(&squeezed(needle)), "{hay}");
 }
 
 fn opens(hay: &str, needle: &str) {

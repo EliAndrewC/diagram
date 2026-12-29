@@ -1,0 +1,17 @@
+{
+  "to": "karo",
+  "tooling": "l7r",
+  "repository": "diagram",
+  "kept names": [
+    "host-l7r-repo", "EliAndrewC/l7r", "l7r-gm-assistant", "l7r.md", "l7r\\.md", "l7r-style",
+    "diagram-tooling-state", "diagram-research", ".config/l7r", "l7r-claude-account", "l7r-key-spend",
+    "l7r-cargo-target", "l7r-tools",
+    "skills/diagram", "l7r/diagram", "l7r.diagram", "l7r\\.diagram", "l7r[./]diagram", "l7r.\"", "l7r-diagram-namespace",
+    "l7r-ashigaru", "l7r-bounties", "l7r-budgets", "l7r-castes", "l7r-choyo-festival", "l7r-estates-toward-capital", "l7r-food-purity",
+    "l7r-geisha-houses", "l7r-imperials", "l7r-justice", "l7r-lineages", "l7r-market-day", "l7r-median-domain", "l7r-merchant-families",
+    "l7r-money", "l7r-notes", "l7r-princes-fishery", "l7r-rites-and-temples", "l7r-stable-horse-culture", "l7r-tariffs",
+    "l7r-toshi-ranbo-barracks", "l7r-wagons"
+  ],
+  "kept files": [".settings/split/words.json", ".settings/split/renaming.json"],
+  "records": ["specs/", "/history.md", "/history/", "docs/process/audits/"]
+}

@@ -32,6 +32,7 @@ fn each_line_is_told_as_code_comment_test_or_record() {
         ("specs/closed/a.md", "a word", Place::Record),
         ("docs/process/A/measurements/x.py", "a word", Place::Record),
         ("rust/measurements/x.rs", "a word", Place::Code),
+        ("rust/logs/x.rs", "a word", Place::Code),
     ];
     for (path, text, wanted) in table {
         assert_eq!(place(path, text), wanted, "{path}: {text}");
