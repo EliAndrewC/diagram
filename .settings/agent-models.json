@@ -30,7 +30,7 @@
   "process-format": {"model":"sonnet","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
   "process-measurer": {"model":"sonnet","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
   "question-miss": {"model":"opus","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
-  "quote-check": {"model":"opus","effort":"medium","why":"Opus at medium found what it had at high","tried":"trial","when":"2026-09-19","where":"F251/research.md"},
+  "quote-check": {"model":"opus","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
   "record-format": {"model":"opus","effort":"medium","why":"Sonnet missed known findings at medium and at high","tried":"trial","when":"2026-09-19","where":"F251/research.md"},
   "record-style": {"model":"opus","effort":"high","why":"a judgment about prose; no lower tier tried","tried":"no","when":"","where":""},
   "research-pass": {"model":"opus","effort":"medium","why":"judges what a source attests; no lower tier tried","tried":"no","when":"","where":""},

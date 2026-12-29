@@ -2,7 +2,7 @@
 name: quote-check
 description: Checks a research entry's footnotes - READABLE, VERBATIM, SUPPORTS - and lists assertions with no footnote - run on the notes and blocks `make record-owed` names, after make quote-verbatim, from a check bundle.
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 tools: WebFetch, WebSearch, Read
 ---
