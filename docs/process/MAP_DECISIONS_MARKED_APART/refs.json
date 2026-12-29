@@ -18,6 +18,10 @@
       "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked -->"
     },
     {
+      "file": "docs/process/work-habits.md",
+      "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind -->"
+    },
+    {
       "file": "rust/gate/crates/checkpoint/Cargo.toml",
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -82,6 +86,7 @@
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/process-idents.md",
     "docs/process/process-idents/part-1.md",
+    "docs/process/work-habits.md",
     "rust/gate/crates/checkpoint/Cargo.toml",
     "rust/gate/crates/pace/src/pace/new_ties.rs",
     "rust/gate/crates/pace/src/pace/tests/ties_tests.rs",
@@ -123,6 +128,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "docs/instructions"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "docs/instructions/agents"
     },
     {
@@ -132,6 +141,14 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "docs/process/process-idents.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "docs/process/work-habits.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "map-data/CLAUDE.md"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -187,6 +204,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T15"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T16"
     },
     {
@@ -199,7 +220,23 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "docs/generated/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "docs/instructions"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "docs/instructions/agents"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "docs/instructions/any-session.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "docs/instructions/page-session-rules.md"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -207,7 +244,23 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "docs/process/process-idents.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "map-data/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "map-data/tools/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "research/editing-the-record.md"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -296,6 +349,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T11"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T15"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -454,6 +511,10 @@
     {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
+    },
+    {
+      "file": "docs/process/work-habits.md",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
       "file": "rust/gate/crates/checkpoint/Cargo.toml",

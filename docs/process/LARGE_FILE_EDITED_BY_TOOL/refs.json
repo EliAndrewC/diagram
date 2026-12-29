@@ -2,12 +2,12 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock -->"
+      "file": "docs/instructions/any-session.md",
+      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->"
     },
     {
       "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->"
+      "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock -->"
     },
     {
       "file": "docs/instructions/page-session-rules.md",
@@ -112,6 +112,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-109.md",
+    "docs/instructions/any-session.md",
     "docs/instructions/page-session-rules.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LARGE_FILE_EDITED_BY_TOOL.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -223,12 +224,12 @@
   ],
   "rules": [
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
+      "file": "docs/instructions/any-session.md",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.edited_by_tool"
     },
     {
       "file": "docs/instructions/page-session-rules.md",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.edited_by_tool"
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
     },
     {
       "file": "docs/instructions/page-session-rules.md",

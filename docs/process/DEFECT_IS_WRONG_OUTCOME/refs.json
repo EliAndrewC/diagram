@@ -183,10 +183,6 @@
       "rule": "DEFECT_IS_WRONG_OUTCOME.effect_named"
     },
     {
-      "file": "research/editing-the-record.md",
-      "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
-    },
-    {
       "file": "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
       "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
     },

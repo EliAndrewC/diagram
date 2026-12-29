@@ -32,6 +32,7 @@ goes, and on reviews, in work done by Claude Code. Take the reasoning and measur
 - `measurement.md` - how to measure the project's own work.
 - `approach-checklist.md` (work on the maps), `tooling-checklist.md` (work on how we build them) - a task's approach block, and the
   questions on a process change.
+- `work-habits.md` - the habits of a task of any kind at work: before you run, log or report anything.
 - `performance-checklist.md` - how time and counted work are weighed in speed work
   (its questions: `question-lists/speed-ups.md`).
 - `quiet-times.md` - what each step of a builder takes on a quiet machine, with its day and commit: before you say what a speed-up saves.

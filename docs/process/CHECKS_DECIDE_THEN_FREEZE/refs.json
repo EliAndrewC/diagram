@@ -670,18 +670,6 @@
       "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
     {
-      "file": "research/editing-the-record.md",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
-    },
-    {
-      "file": "research/editing-the-record.md",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
-    },
-    {
-      "file": "research/editing-the-record.md",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
-    },
-    {
       "file": "rust/gate/crates/arbiter/src/checks_door.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
     },

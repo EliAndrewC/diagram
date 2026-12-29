@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.own_feature_route -->"
+    },
+    {
       "file": "docs/process/feature-work/part-1.md",
       "citation": "<!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.own_feature_route -->"
     },
@@ -16,7 +20,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
-    "CLAUDE.md",
+    "docs/instructions/main-session.md",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
@@ -142,7 +146,7 @@
   ],
   "rules": [
     {
-      "file": "CLAUDE.md",
+      "file": "docs/instructions/main-session.md",
       "rule": "RULES_KEPT_WITHOUT_CONSTITUTION.own_feature_route"
     },
     {

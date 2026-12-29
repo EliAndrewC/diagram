@@ -32,7 +32,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
-    "CLAUDE.md",
+    "docs/instructions/any-session.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
     "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",

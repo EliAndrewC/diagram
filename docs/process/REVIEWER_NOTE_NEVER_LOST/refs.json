@@ -10,10 +10,6 @@
       "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
     },
     {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->"
-    },
-    {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
     },
@@ -36,6 +32,10 @@
     {
       "file": "docs/process/reviewer-notes.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
+    },
+    {
+      "file": "docs/process/work-habits.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->"
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
@@ -143,7 +143,6 @@
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/looks.jsonl",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
-    "docs/process/approach-checklist.md",
     "docs/process/audits/note-mark-check.md",
     "docs/process/process-idents/part-1.md",
     "docs/process/question-lists/CLAUDE.md",
@@ -151,6 +150,7 @@
     "docs/process/question-lists/moves.md",
     "docs/process/question-lists/task-handling.md",
     "docs/process/reviewer-notes.md",
+    "docs/process/work-habits.md",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land_filing/src/file_staged/coverage.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/coverage.rs",
@@ -434,10 +434,6 @@
       "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
     },
     {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
-    },
-    {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "REVIEWER_NOTE_NEVER_LOST.one_place_for_notes"
     },
@@ -460,6 +456,10 @@
     {
       "file": "docs/process/reviewer-notes.md",
       "rule": "REVIEWER_NOTE_NEVER_LOST.one_place_for_notes"
+    },
+    {
+      "file": "docs/process/work-habits.md",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",

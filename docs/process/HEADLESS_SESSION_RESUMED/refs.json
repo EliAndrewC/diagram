@@ -2,7 +2,7 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/page-session-rules.md",
+      "file": "docs/instructions/any-session.md",
       "citation": "<!-- PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early -->"
     },
     {
@@ -128,7 +128,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-107.md",
-    "docs/instructions/page-session-rules.md",
+    "docs/instructions/any-session.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HEADLESS_SESSION_RESUMED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -208,7 +208,7 @@
   ],
   "rules": [
     {
-      "file": "docs/instructions/page-session-rules.md",
+      "file": "docs/instructions/any-session.md",
       "rule": "HEADLESS_SESSION_RESUMED.returned_resumed_early"
     },
     {

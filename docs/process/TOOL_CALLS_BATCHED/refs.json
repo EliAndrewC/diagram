@@ -78,11 +78,11 @@
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/any-session.md",
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
     {
-      "file": "docs/instructions/page-session-rules.md",
+      "file": "docs/instructions/builder/common.md",
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
     {
@@ -170,8 +170,8 @@
     ".tooling/logs/review-ledger/2026-12-99.md",
     "docs/instructions/agents/lookups-together.md",
     "docs/instructions/agents/single-lookup.md",
+    "docs/instructions/any-session.md",
     "docs/instructions/builder/common.md",
-    "docs/instructions/page-session-rules.md",
     "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_REPORT_FIXED_FORMAT/refs.json",
@@ -375,11 +375,11 @@
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/any-session.md",
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {
-      "file": "docs/instructions/page-session-rules.md",
+      "file": "docs/instructions/builder/common.md",
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {

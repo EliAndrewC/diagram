@@ -2,15 +2,15 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/page-session-rules.md",
+      "file": "docs/instructions/any-session.md",
       "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->"
     },
     {
-      "file": "docs/instructions/page-session-rules.md",
+      "file": "docs/instructions/any-session.md",
       "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->"
     },
     {
-      "file": "docs/instructions/page-session-rules.md",
+      "file": "docs/instructions/any-session.md",
       "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->"
     },
     {
@@ -113,7 +113,7 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-107.md",
     ".tooling/logs/review-ledger/2026-12-59.md",
-    "docs/instructions/page-session-rules.md",
+    "docs/instructions/any-session.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
@@ -185,15 +185,15 @@
   ],
   "rules": [
     {
-      "file": "docs/instructions/page-session-rules.md",
+      "file": "docs/instructions/any-session.md",
       "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
     },
     {
-      "file": "docs/instructions/page-session-rules.md",
+      "file": "docs/instructions/any-session.md",
       "rule": "AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
     },
     {
-      "file": "docs/instructions/page-session-rules.md",
+      "file": "docs/instructions/any-session.md",
       "rule": "AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
     },
     {

@@ -240,6 +240,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-46.md",
+    "docs/instructions/any-code.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
@@ -270,7 +271,6 @@
     "docs/process/feature-work/part-3.md",
     "docs/process/map-work-checklist.md",
     "docs/process/process-decisions/part-3.md",
-    "map-data/CLAUDE.md",
     "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/defer.rs",
@@ -696,6 +696,10 @@
   ],
   "rules": [
     {
+      "file": "docs/instructions/any-code.md",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched"
+    },
+    {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.block_owed"
     },
@@ -769,10 +773,6 @@
     },
     {
       "file": "docs/process/map-work-checklist.md",
-      "rule": "PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched"
-    },
-    {
-      "file": "map-data/CLAUDE.md",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched"
     },
     {

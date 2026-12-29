@@ -6,10 +6,12 @@ Building maps and settlement maps are one project in one repository.
 
 Working on the engine (`rust/building_maps/`, `rust/phases/`, and the data and words here in `map-data/`), as opposed to drawing a map with it
 (that is "Drawing a map" below). This file auto-loads under `map-data/`, and `pool/CLAUDE.md`
-imports it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
-detached worktree, fix what you find, build what was asked, reviews on their occasion, the research ladder
-and knobs - is the root [`CLAUDE.md`](../CLAUDE.md), and the `Research:` claims the code carries are
+imports it. What holds for changing any code is in the file imported here; the reviews on their occasion, the research ladder and knobs are in the root
+[`CLAUDE.md`](../CLAUDE.md), and the `Research:` claims the code carries are
 [`docs/process/RESEARCH_CLAIMS_CHECKED/`](../docs/process/RESEARCH_CLAIMS_CHECKED/CLAUDE.md); this file holds only what is specific to the engine.
+
+@../docs/instructions/any-code.md
+
 Every command is a `make` target at the repository root, described in
 [`docs/generated/make-targets.html`](../docs/generated/make-targets.html) (generated from the Makefile's `##` lines).
 
@@ -69,30 +71,15 @@ by tier is `research/contents.json#tiers`. Both share the labels (`docs/process/
 
 ## The always-on rules
 
-**The goal they serve**: a simple change should take minutes, so that the GM can make many in a day (`F133/gm-request.md`, 2026-08-25). The cheaper
-command that answers the question wins, and changes are batched so that one verification covers many. A simple task that ran long is put to
-one of three causes - harder than expected, longer tests than needed, or more cycles than needed - and, where the cause is the tooling, the
-change to it is proposed.
-
 **The loop** ([`docs/process/ONE_MAP_PROVEN_BEFORE_MANY/`](../docs/process/ONE_MAP_PROVEN_BEFORE_MANY/CLAUDE.md))
 
-<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->
-- **A command outside make**: an engine entry point a target wraps is rewritten to that target; any other, a bare cargo or a foreign
-  makefile is refused. A refusal of correct work is a bug in the guard, to be fixed
-  (`rust/guard/command_rules/src/guards/make_only_hooks.rs`).
 - `make map MAP=pool/<tier>/<map>` draws one map - a hamlet, a generated compound or a hand sheet - and prints `CACHED`, `REGENERATED` (with
-  why) or `FROZEN`. Iterate on that ONE map, with `make quick`, and `make rust-test CRATE=<dir>` for one crate's tests; `make done` runs
-  once, backgrounded, never polled.
+  why) or `FROZEN`. Iterate on that ONE map.
 - `make cohort` (N seeds from SEED, each refusal or broken rule named) after each fix. No landing owes a cohort while the port switch stands
   at `rust-only` (`make switches`), and `make cohort-landing` refuses.
 - Never run a test beside a running gate: two writers on the same pool maps give a false red.
-- Update the unit tests a change will break in the SAME edit. Re-read the whole diff before the first test run, and fix everything a
-  failing run lists before running again. Write no number into a record that was not measured on the artifact.
-<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code -->
-- **A check with the fix** (GM 2026-08-10, opening eleven defects on the Shiro Daika capital: *"which all need to be
-  fixed after we add new automated checks to catch these issues in the future"*): for each defect the GM names, write
-  the check and the fix and run both together, keeping the diagnosis in the failure message. Prove
-  the check RUNS at every tier it should.
+- **A check with the fix** holds for each defect of a map that the GM names (2026-08-10, opening eleven defects on the Shiro Daika capital: *"which
+  all need to be fixed after we add new automated checks to catch these issues in the future"*).
 <!-- PROCESS: PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS.computed_not_pinned -->
 - **Derive, don't pin** (`PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS`): a place that follows from other geometry is computed from it at draw time, and
   its check measures the CURRENT geometry, both bounds. A pinned coordinate fails silently once the river moves (GM 2026-08-10: *"the angle of
@@ -107,7 +94,6 @@ change to it is proposed.
 - **Deleting a repair step** is measured on a fresh block rolled BEFORE the change, seed by seed
   (`make cohort N=48 SEED=<that block's first seed>`), bisecting any new failure: a fixed set of seeds once passed a deletion that a
   fresh seed showed to be a regression.
-- **A CPU-time bound in a test** inflates 2-4x under load on this hybrid CPU: scale it by a calibration loop, never a hard-coded figure.
 
 **Placement** ([`docs/process/map-work-checklist.md`](../docs/process/map-work-checklist.md) asks these in the plan)
 
@@ -125,19 +111,14 @@ change to it is proposed.
 
 **Performance** ([`docs/process/performance-checklist.md`](../docs/process/performance-checklist.md))
 
-<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal -->
-<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->
-<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided -->
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->
-- **Time is the goal, counted work the gate** (`docs/process/TIME_THE_GOAL_COUNT_THE_GATE/`): a speed change is planned with
-  `docs/process/question-lists/speed-ups.md` (`make task-add ... PERF=1`) and judged by the time it saves, timed on both versions. What refuses is
-  a stage's counted operations against its budget: `make work-budget` (a hamlet stage), `make budget-sheets` (a sheet's).
+- What refuses a slower drawing is a stage's counted operations against its budget: `make work-budget` (a hamlet stage), `make budget-sheets`
+  (a sheet's).
 <!-- PROCESS: OVERLAP_SCAN_INDEXED_ONCE.check_not_coarsened -->
 - Every slow drawing profiled here read unchanging geometry again for each candidate: build the blocked ground ONCE and ask it per candidate
   (`OVERLAP_SCAN_INDEXED_ONCE`). A slow CHECK is indexed, never coarsened.
 - **The same code and seed give the same map**, after a speed change too. What else holds when a change moves the maps:
   `docs/process/feature-work/part-2.md`.
-- **Some slowness is bought memory**: read `docs/process/MEMORY_BOUGHT_WITH_TIME/` before undoing one; the RAM each undo costs goes to the GM.
 
 **The pool** - the 19 hand-drawn settlement maps of `pool/legacy/` are exhibits, never drawn again; the fix for one is conversion. Read
 [`docs/process/LEGACY_MAPS_FROZEN/`](../docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md) before you touch or convert one.
@@ -146,8 +127,3 @@ A cohort of seeds is a stronger test than one map, and a seed that passed before
 **Every rendering decision is labeled at its point of change**: historically accurate, deliberate deviation, map drawing convention, guess
 (searched, silent) or unresearched. An unlabeled guess is the one failure; a `GUESS` or `UNRESEARCHED` number is a knob, never a target to
 defend.
-
-**A fix that FAILED is recorded at the point of change** (a comment beside the code it concerns), so
-a later session does not re-try it. **Before you build on a property of the engine, check whether anyone DECIDED it**
-(`TASK_APPROACH_ANSWERED.property_traced`); a decision left open
-carries its sketch (`PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched`).

@@ -470,6 +470,7 @@
     "docs/process/claims-index.json",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-format.md",
+    "research/editing-the-record.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/bundle.rs",
     "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs",

@@ -37,12 +37,4 @@ then tell you the wrong thing with total confidence.
 
 `make pack-audit` parses the drawn SVG because the drawing is what it judges: a hand sheet has no other record.
 
-## Coverage
-
-<!-- PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes -->
-<!-- PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out -->
-**Every tool owes 100%, the day it lands** (GM 2026-09-02, `COVERAGE_FLOOR_FULL`: *"A new tool
-absolutely should silently owe one hundred percent coverage the day it lands ... For tools, for our settlement
-generation, for the automated checks on our hand drawn diagrams, for everything."*): every line of its crate, by its own tests
-(`make rust-test`). For a tool that runs a program or a browser, test the arithmetic directly and the rest against a stand-in, as
-`rust/browser/` does with its fake Chromium.
+What tests a new tool owes: `docs/process/rust-code.md`, "Tests".

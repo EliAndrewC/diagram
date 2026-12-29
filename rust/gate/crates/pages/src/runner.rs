@@ -14,7 +14,8 @@
 // THE FLOOR. Every turn of a session carries what it was launched with, so a page session is launched with only the tools research uses,
 // no MCP servers, no skill listing, and neither root CLAUDE.md: the main checkout's, which sits above every tree and otherwise loads
 // beside the tree's own, and the tree's, most of which (the feature workflow, the gate, the guard table) a research session never uses.
-// The rules it does act on, `docs/instructions/page-session-rules.md`, are appended after the standing authorizations in one
+// The rules it does act on, `any-session.md` (every session's) and then `page-session-rules.md` (its own), both in
+// `docs/instructions/`, are appended after the standing authorizations in one
 // `--append-system-prompt`. The user's CLAUDE.md goes before both, moved there from the first message: sessions share the prompt cache to
 // the end of the system prompt and no further, so in the message each session wrote it fresh.
 //
@@ -51,7 +52,11 @@ const PROMPT: &str = "You are a fresh session started to do the work ONE brief d
 const TOOLS: &str = "Bash,Read,Edit,Write,Grep,Glob,Agent,WebFetch,WebSearch";
 // New registry keys a write session may reserve (`l7r-gate record reserve` enforces it).
 pub const KEY_CAP: u32 = 10;
-const PROMPT_FILES: [&str; 2] = ["append-system-prompt.md", "page-session-rules.md"];
+const PROMPT_FILES: [&str; 3] = [
+    "append-system-prompt.md",
+    "any-session.md",
+    "page-session-rules.md",
+];
 // Where the tree holds them, the first that has the file: a pages tree that holds unfiled work is not brought to the tip, so one of before
 // 2026-12-26 has them at the second, and read at the first alone its session would start without them and nothing would say so.
 const PROMPT_DIRS: [&str; 2] = ["docs/instructions", "scripts/container"];

@@ -22,13 +22,17 @@ pub(super) fn executable(path: &Path, text: &str) {
     l7r_gate_core::write_executable(path, text);
 }
 
-// A tree `<checkout>/.worktrees/me` of the develop branch layout ([`crate::tests::layout_tree`]) with the two prompt files, its record
+// A tree `<checkout>/.worktrees/me` of the develop branch layout ([`crate::tests::layout_tree`]) with the three prompt files, its record
 // holding questions 0001-0003 (no real pointer: a scratch record).
 pub(super) fn tree(d: &Path) -> String {
     let (_, root) = crate::tests::layout_tree(d, "me");
     put(
         &root.join("docs/instructions/append-system-prompt.md"),
         "the standing authorization\n",
+    );
+    put(
+        &root.join("docs/instructions/any-session.md"),
+        "every session's rules\n",
     );
     put(
         &root.join("docs/instructions/page-session-rules.md"),
@@ -93,7 +97,7 @@ fn the_floor_s_flags_exclude_both_root_files_and_append_the_rules() {
         flags[6..],
         [
             "--append-system-prompt".to_owned(),
-            "the standing authorization\n\nthe rules".to_owned()
+            "the standing authorization\n\nevery session's rules\n\nthe rules".to_owned()
         ]
     );
     // a tree of before the files moved gives them from their old place
@@ -135,7 +139,7 @@ fn a_session_has_the_user_s_file_in_its_system_prompt_and_not_in_its_message() {
     assert!(after("--settings").contains(&user));
     assert_eq!(
         after("--append-system-prompt"),
-        "the user's rules\n\nthe standing authorization\n\nthe rules"
+        "the user's rules\n\nthe standing authorization\n\nevery session's rules\n\nthe rules"
     );
 }
 

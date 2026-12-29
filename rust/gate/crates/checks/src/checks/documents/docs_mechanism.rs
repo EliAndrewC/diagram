@@ -14,6 +14,9 @@ use super::{files_in, re, read, rel};
 // The files a session reads before it acts. A document not listed here is free to be a historical record; these are the ones that instruct.
 const OPERATIVE: &[&str] = &[
     "CLAUDE.md",
+    "docs/instructions/any-session.md",
+    "docs/instructions/main-session.md",
+    "docs/instructions/any-code.md",
     ".tooling/templates/plan-template.md",
     "docs/process/efficiency-tooling.md",
     l7r_text::map_data_path!("CLAUDE.md"),
@@ -156,6 +159,18 @@ mod tests {
         );
         assert_eq!(prescribed(&dir), ["docs/process/efficiency-tooling/part-1.md:1: Put `fail_under = 100` in the config. - this tells of a coverage floor the gate does not have; the floor is `make static`'s `rust cover` step: describe that"]);
         assert_eq!(deferred(&dir), ["docs/process/efficiency-tooling/part-2.md:1: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);
+    }
+
+    // Catches a page of rules that every session has, moved out of the root file and no longer read here.
+    // Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
+    #[test]
+    fn the_pages_that_the_root_file_imports_are_read() {
+        for page in ["any-session.md", "main-session.md", "any-code.md"] {
+            let dir = crate::checks::scratch(&format!("docs-mechanism-{page}"));
+            let at = format!("docs/instructions/{page}");
+            crate::checks::tests::put(&dir, &at, "Put `fail_under = 100` in the config.\n");
+            assert!(prescribed(&dir)[0].starts_with(&format!("{at}:1: ")));
+        }
     }
 
     // Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.

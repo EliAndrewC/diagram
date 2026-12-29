@@ -80,18 +80,12 @@ one can wholly read (`paywalled`, `gm-partial`, `never-read`) stands only on a p
 readable part, recorded in `research/partial-confirmations.jsonl` - the push and `make quick` refuse it otherwise
 (`l7r-gate check partial-citations`).
 
-<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen -->
-<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone -->
-<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed -->
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->
-<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.outside_note_filed -->
 **A check round, as the tooling holds it (feature 375).** A pop-up owed only because a page it names moved is TRIAGED first
-(`make modal-triage`, one ad-hoc opus agent, `make modal-triaged`), as claims are (`make claims-triage`). While a check on a
-page or pop-up runs, the page is frozen; when the round returns, its EDIT blocks go in (`make apply-edits`) and nothing
-else until the checks are answered. Record each answer with `make record-checked ... REPLY=<the reply>`: a finding on a block
-the change did not write - the check lists it under `OUTSIDE THE CHANGE` - is filed as an open row of the feature, not fixed in
-this change. A check's third round on one page goes to the `round-arbiter`, not the GM; `make check-closed` closes a check
-that went silent.
+(`make modal-triage`, one ad-hoc opus agent, `make modal-triaged`), as claims are (`make claims-triage`). How a round freezes what it checks,
+what may be edited meanwhile and how a silent check is closed: `docs/process/CHECKS_DECIDE_THEN_FREEZE/`; what is done with a finding outside the
+change: `docs/process/DEFECT_IS_WRONG_OUTCOME/`; a third round on one page: `docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/`. Here a round's EDIT blocks go in by `make apply-edits`, and
+each answer is recorded with `make record-checked ... REPLY=<the reply>`.
 
 ## A question has a size (feature 250 D14, GM 2026-09-26)
 

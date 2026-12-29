@@ -23,14 +23,6 @@
     },
     {
       "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.mechanical_first -->"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.property_traced -->"
     },
     {
@@ -60,6 +52,18 @@
     {
       "file": "docs/process/tooling-checklist.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->"
+    },
+    {
+      "file": "docs/process/work-habits.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain -->"
+    },
+    {
+      "file": "docs/process/work-habits.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->"
+    },
+    {
+      "file": "docs/process/work-habits.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.mechanical_first -->"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",
@@ -262,6 +266,7 @@
     ".claude/agents/plan-review.md",
     ".claude/agents/spec-fidelity.md",
     ".tooling/logs/review-ledger/2026-12-135.md",
+    "docs/instructions/any-code.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
@@ -295,7 +300,7 @@
     "docs/process/feature-work/part-3.md",
     "docs/process/map-work-checklist.md",
     "docs/process/tooling-checklist.md",
-    "map-data/CLAUDE.md",
+    "docs/process/work-habits.md",
     "rust/gate/crates/arbiter/src/arbiter/commands.rs",
     "rust/gate/crates/cohort/src/cohort/known.rs",
     "rust/gate/crates/cohort/src/cohort/tests.rs",
@@ -334,6 +339,10 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
       "name": "docs/process/tooling-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
+      "name": "docs/process/work-habits.md"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
@@ -501,6 +510,10 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "docs/process/work-habits.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "rust/gate/crates/core/src/change_kind.rs"
     },
     {
@@ -594,6 +607,10 @@
       "rule": "TASK_APPROACH_ANSWERED.line_remedy_weighed"
     },
     {
+      "file": "docs/instructions/any-code.md",
+      "rule": "TASK_APPROACH_ANSWERED.property_traced"
+    },
+    {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
     },
@@ -612,14 +629,6 @@
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "TASK_APPROACH_ANSWERED.line_remedy_weighed"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "TASK_APPROACH_ANSWERED.mechanical_first"
     },
     {
       "file": "docs/process/approach-checklist.md",
@@ -710,8 +719,16 @@
       "rule": "TASK_APPROACH_ANSWERED.line_remedy_weighed"
     },
     {
-      "file": "map-data/CLAUDE.md",
-      "rule": "TASK_APPROACH_ANSWERED.property_traced"
+      "file": "docs/process/work-habits.md",
+      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
+      "file": "docs/process/work-habits.md",
+      "rule": "TASK_APPROACH_ANSWERED.line_remedy_weighed"
+    },
+    {
+      "file": "docs/process/work-habits.md",
+      "rule": "TASK_APPROACH_ANSWERED.mechanical_first"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",

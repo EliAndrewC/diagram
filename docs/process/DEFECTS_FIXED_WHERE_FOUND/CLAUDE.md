@@ -13,5 +13,5 @@ A defect found on the way is fixed there and then, or filed as a task in the sam
 
 **Asked, not refused**, so there is no escape:
 
-- `end_named`: item 9 of part C of `docs/process/approach-checklist.md`, and a builder's report, which names each defect fixed in
+- `end_named`: item 9 of `docs/process/work-habits.md`, and a builder's report, which names each defect fixed in
   passing and each one filed.

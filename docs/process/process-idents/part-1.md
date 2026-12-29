@@ -2,7 +2,7 @@
 
 Part 1 of [process-idents.md](../process-idents.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
 
-## The rule (plan D15, D5; the root `CLAUDE.md`'s "Process idents" points here)
+## The rule (plan D15, D5; "Process idents" in `docs/instructions/main-session.md` points here)
 
 <!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used, SETTING_CITES_ITS_DECISION.new_setting_cites -->
 - New and changed tooling - a setting, a check, a hook, an agent file - cites the process idents it carries out, in a comment

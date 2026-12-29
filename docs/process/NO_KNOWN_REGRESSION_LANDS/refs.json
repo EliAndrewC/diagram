@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_asked -->"
-    },
-    {
       "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.baseline_measured -->"
     },
@@ -20,6 +16,10 @@
     {
       "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.three_exits -->"
+    },
+    {
+      "file": "docs/process/work-habits.md",
+      "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_asked -->"
     },
     {
       "file": "rust/gate/crates/cohort/src/cohort.rs",
@@ -69,8 +69,8 @@
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
-    "docs/process/approach-checklist.md",
     "docs/process/feature-work/part-2.md",
+    "docs/process/work-habits.md",
     "rust/gate/crates/cohort/src/cohort.rs",
     "rust/gate/crates/cohort/src/cohort/tests.rs",
     "scripts/gates/cohort-gate.sh",
@@ -80,7 +80,7 @@
   "names": [
     {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
-      "name": "docs/process/approach-checklist.md"
+      "name": "docs/process/work-habits.md"
     },
     {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
@@ -120,7 +120,7 @@
     },
     {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
-      "name": "docs/process/approach-checklist.md"
+      "name": "docs/process/work-habits.md"
     },
     {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
@@ -145,10 +145,6 @@
   ],
   "rules": [
     {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.regression_asked"
-    },
-    {
       "file": "docs/process/feature-work/part-2.md",
       "rule": "NO_KNOWN_REGRESSION_LANDS.baseline_measured"
     },
@@ -163,6 +159,10 @@
     {
       "file": "docs/process/feature-work/part-2.md",
       "rule": "NO_KNOWN_REGRESSION_LANDS.three_exits"
+    },
+    {
+      "file": "docs/process/work-habits.md",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.regression_asked"
     },
     {
       "file": "rust/gate/crates/cohort/src/cohort.rs",

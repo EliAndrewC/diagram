@@ -48,6 +48,7 @@ Tests are written with the code and both run together; the one case that runs a 
   line nothing can run is deleted.
 <!-- PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes -->
 - **No list of tests, and no list of tests to skip**: every crate is found by walking `rust/`. A kept skip list went stale within a day.
+- **A tool that runs another program or a browser**: its arithmetic is tested directly, and the rest against a stand-in for that program.
 
 ## Comments
 

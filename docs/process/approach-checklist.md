@@ -67,7 +67,7 @@ Answer each in writing in the task's plan section. One line each is enough where
 8. **The budget.** About how long should this task take? Where its goal is time, which of the minutes it cuts does work wait on
    (`docs/process/measurement/part-1.md`, section 3)? Twice that is a trigger for part B.
 9. **Done, measured.** What shows the task done - the test that is red now, the seeds, the map - and the baseline it is
-   compared with (taken at HEAD, CLAUDE.md "No known regressions").
+   compared with (taken at HEAD, `docs/instructions/main-session.md`, "No known regressions").
    **One goal.** It names ONE goal; a second goal found in the task becomes its own task (a new box, or a carried row) before
    any work on it starts (amendment 4, FR-015: T03's merge was a second goal - 21 min, failed, and it pulled the seeds' landing
    into arbiter rulings).
@@ -112,46 +112,19 @@ step-back; the task past twice its budget; an approach about to change. Answer b
 
 ## C. Habits the audit found (execution, not approach)
 
-These hold for work on the tooling as well.
+The habits of a task of any kind are in [work-habits.md](work-habits.md), under the numbers missing here, and hold for work on the maps too: read
+both. Those below are for the maps and the research alone.
 
 1. **A checked page is edited once per round.** Gather every suggestion, apply them together, check once (audit #5: the
    privy page took about eight rounds for a few sentences; 374 spent 679 check dispatches). A fix ONE check asks for on a page
    others are keyed on is applied only after every check of that page has returned, so they re-run once together (T01: a
    one-word vocabulary fix re-owed ten pop-ups, two record checks and 229 claims).
-2. **The fast test that catches it now.** Run per change the quick tests that would fail at the gate, so a failure surfaces
-   in the wave that made it, not at the batch's close (audit #6: one test stale since wave 57) - and `make quick` before every
-   `make done` (T01: a lint red gate the quick suite would have caught).
 3. **A drawing page, plate or doc draws what the code does,** checked against one real run (audit #11).
-4. **New work or a changed reading of the GM's words goes in the turn's final message**, never only mid-stream (audit #9).
-6. **Nothing is written to the tree while a gate runs** - not a record, not a ledger row, not a fix to the wait itself; queue it
-   and write it after the verdict (T01: two gates voided by a write during the run).
 7. **A cohort's count is not its seed set.** Compare failing seeds, rule by rule with their counts, against the same seeds at
    HEAD (`make cohort` prints it since T03); a pass count hid two failing seeds and a changed denominator (T03: "59/60" was
    `N=54`).
-8. **Times in a log are read from the event log, never written from memory** (T03: a decision log an hour off, caught by the
-   hourly step-back): a retro's decision log starts from the skeleton `make feature-report F=<n>` prints for the task
-   ("Each task's decision-log skeleton", amendment 4, FR-016), its last column filled in.
-5. **A tripwire is read before it is obeyed.** When a round cap fires, check first that the owing diff changed visible words of
-   this unit and that the rounds counted are this feature's: of 106 round-cap accepts, 27 were owed only by a later
-   edit and 13 by a counting or bundle error (audit #13). A tripwire that fired on tooling error is a tooling fix, made then.
-9. **Every defect seen has an end.** Each one met on the way is fixed here with its test, or filed as a task in the same turn, and is
-   named in the final report either way. Which were met, and where did each go?
-   <!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named -->
-10. **What passed before this change and fails after it?** A test, a map, a seed, a rate, compared with the unchanged code in a detached
-   worktree. Each one is mended, or the change is taken out, or the round arbiter has waived it; none lands otherwise.
-   <!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_asked -->
 11. **A new rule of drawing: is it in the generator, and which hand-drawn maps are behind it?** Say by how much, where the rule is recorded.
    They get it when they are converted, not by hand.
    <!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_asked, NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion -->
    <!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.generator_first -->
    <!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_recorded -->
-12. **A count, a search or a script before reading.** Can a tool's own output, a search or a short script answer the question, or most of
-   it? Then read only what that leaves. (*9,507 tests were timed from the test tool's own output, and the source was read for the 30
-   slowest alone* - 477 T624.) Answers RN-203.
-   <!-- PROCESS: TASK_APPROACH_ANSWERED.mechanical_first -->
-   <!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->
-13. **A remedy written into a task's line is a design choice.** The line says what else was weighed and why this is better, or it names the
-   trouble and leaves the remedy open. The plan's section says it where the line does not, and its reviewer asks for it. (*A line had filings
-   wait while a spec was being worked on. The GM saw at once that they could be taken as a builder's work is, with no wait* - 477 T355.)
-   Answers RN-186.
-   <!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->

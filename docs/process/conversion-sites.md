@@ -60,7 +60,7 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   conversion captures recorded rules. A behavior a `history.md` entry of the ident weighs IS recorded, so it takes its rule and
   its citation (495 T34). One found outside the decision's code, its owner unsettled, is not cited to this ident: it is filed
   alone (`sleep.rs`, 485 T36).
-- The ROOT `CLAUDE.md` loads on every session launch; each of its sections keeps one line a rule and names its full text
+- The ROOT `CLAUDE.md`, with the two files of `docs/instructions/` it imports, loads on every session launch; each of its sections keeps one line a rule and names its full text
   (383 D44). Where that full text carries the instruction, cite the full-text page, not the root, and list the root's line
   in the notes as carried there. Cite the root only for an instruction no full-text page holds. 485 T33's citation of its
   line 87 added 136 bytes to every launch, although `efficiency-tooling/part-4.md` line 46 says the same ("never poll").

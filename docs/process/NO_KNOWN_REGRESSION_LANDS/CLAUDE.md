@@ -20,4 +20,4 @@ Work that broke something is not done and does not land until the break is mende
 
 **Asked, not refused**, with no escape:
 
-- `regression_asked`: item 10 of part C of `docs/process/approach-checklist.md`. A red test is refused by `PUSH_NEEDS_GREEN_GATE`.
+- `regression_asked`: item 10 of `docs/process/work-habits.md`. A red test is refused by `PUSH_NEEDS_GREEN_GATE`.

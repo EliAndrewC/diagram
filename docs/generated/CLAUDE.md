@@ -1,9 +1,8 @@
 # `docs/generated/` - what a tool writes
 
-Never edit one by hand; run the command that writes it. That also settles a merge conflict in `make-targets.html` or `work-budget.md`.
+Never edit one by hand; run the command that writes it. That also settles a merge conflict in `work-budget.md`. `make-targets.html`, which any
+project has: `docs/CLAUDE.md`.
 
-- `make-targets.html` - every make target and its help. The hand-in of a pool tree writes it again where a makefile changed, so a builder
-  runs nothing; elsewhere `make docs`, after any edit to a target's `##` line (`make quick` refuses a stale one).
 - `work-budget.md` - what each stage of the hamlet roll costs in counted operations, against its budget: `make work-budget WRITE=1`.
 - `claims-index.json`, `claims-pages.json` - each research claim of the code with its last verdict, and the state of the research
   pages it was judged against. `make claims-checked` writes them; read them by `make claims-report`. No command

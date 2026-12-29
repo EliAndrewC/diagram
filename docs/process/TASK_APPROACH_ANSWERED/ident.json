@@ -14,7 +14,8 @@
     {"kind": "tool", "what": "rust/gate/crates/core/src/change_kind.rs gives a carried finding its domain"},
     {"kind": "checklist", "what": "docs/process/approach-checklist.md"},
     {"kind": "checklist", "what": "docs/process/tooling-checklist.md"},
-    {"kind": "checklist", "what": "docs/process/map-work-checklist.md"}
+    {"kind": "checklist", "what": "docs/process/map-work-checklist.md"},
+    {"kind": "checklist", "what": "docs/process/work-habits.md"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "what triggers owed, what was written and what was withdrawn, counted by the commands in a run's commands.txt"}

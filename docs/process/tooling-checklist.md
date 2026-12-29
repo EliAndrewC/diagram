@@ -10,7 +10,7 @@ carry it out. Work on the maps themselves, on the engine that draws them or on t
 names no domain is refused. A fix made by hand, with no plan section, answers [hand-edit-checklist.md](hand-edit-checklist.md).
 
 The [question lists](question-lists/CLAUDE.md) of the task's own types ask the rest. Nothing here is asked again after a failure: tooling
-work owes no part B. The habits in part C of the map checklist hold for tooling work too.
+work owes no part B. The habits of a task at work are in [work-habits.md](work-habits.md).
 
 ## A. At task start (the Approach block)
 <!-- PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick -->

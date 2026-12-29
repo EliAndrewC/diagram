@@ -11,7 +11,9 @@ another holds and does not copy it. How to do the work on one subject stands wit
 - `process/` - how the work is run: the process decisions, one folder each, and the documents on worktrees, reviews, measuring and
   the container. Open it when you change how work is organized, a guard blocked you, or a check names an ident.
 - `instructions/` - what a builder, a page session and the main session are told at their start; read by the tools that start them.
-- `generated/` - what a tool writes; never edited by hand.
+- `generated/` - what a tool writes; never edited by hand. `make-targets.html` there is every make target and its help. The hand-in of a pool tree
+  writes it again where a makefile changed, so a builder runs nothing; elsewhere `make docs`, after any edit to a target's `##` line (`make quick`
+  refuses a stale one), and after a merge conflict in it. The rest of the folder: its own `CLAUDE.md`.
 
 Not here: the switches, knobs and policies the tools read, in `.settings/`; the logs
 the tools write or read, the review ledger among them, in `.tooling/logs/`; and the evidence a decision cites, a saved measurement, which

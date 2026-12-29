@@ -172,6 +172,25 @@
           "below": 1
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T15",
+      "rule": "marked_stay_behind",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: sentences that state a rule for any project, and only point to none, in CLAUDE.md, map-data/CLAUDE.md, map-data/tools/CLAUDE.md, research/editing-the-record.md, docs/generated/CLAUDE.md, docs/instructions/page-session-rules.md and part C of docs/process/approach-checklist.md, all seven read; 0 on 2026-12-28 by its builder's reading, above 2 is a miss, minor (GUESS)",
+          "no_command": "whether a sentence holds for any project is settled by reading it"
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: page sessions started since the landing on a tree that holds docs/instructions/any-session.md whose system prompt lacks its words, told by the ids in page-sessions/index.txt of the git common directory; 0 of 0 on 2026-12-28, above 0 is a miss, minor",
+          "no_command": "what a session was launched with is told by its own log alone"
+        },
+        "used": {
+          "by_hand": "the look's reader: git grep -hE '^@.*docs/instructions/' origin/develop -- CLAUDE.md map-data/CLAUDE.md | wc -l, 0 before and 3 on 2026-12-28, below 3 is a miss, minor",
+          "no_command": "a make target for one grep would be longer than the change"
+        }
+      }
     }
   ],
   "enforcement"

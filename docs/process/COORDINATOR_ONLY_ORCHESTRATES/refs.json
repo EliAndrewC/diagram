@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` -->"
     },
     {
+      "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: COORDINATOR_ONLY_ORCHESTRATES.ends_own_sessions -->"
+    },
+    {
       "file": "docs/process/audits/coordinator-foreground-cap.md",
       "citation": "<!-- PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn -->"
     },
@@ -360,7 +364,7 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-34.md",
-    "CLAUDE.md",
+    "docs/instructions/main-session.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/history/01.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
@@ -1587,7 +1591,7 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
     },
     {
-      "file": "CLAUDE.md",
+      "file": "docs/instructions/main-session.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.ends_own_sessions"
     },
     {

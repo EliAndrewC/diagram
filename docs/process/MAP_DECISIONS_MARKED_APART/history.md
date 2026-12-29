@@ -137,3 +137,15 @@
 - **Taken**: `marked_stay_behind`, unchanged: the agents carry copies of `docs/instructions/agents/`; the general rules went to
   `TESTS_DECIDE_ON_VALUES`, `HELD_CODE_LEFT_UNCHECKED` and `FILING_REPLAYED_NEVER_MERGED`, whose histories say why each.
 - **Reopens**: a general rule found in one of the ten.
+
+## The guides that every session reads, each split in two (2026-12-28, F532.T15)
+
+- **Weighed**: a first attempt at the guides; F532.T04 marked seven of them as holding the factory's rules and left them so.
+- **Taken**: `marked_stay_behind` for guides: what holds for any project went to `any-session.md`, `main-session.md` and `any-code.md` in `docs/instructions/`, and to
+  `docs/process/work-habits.md`. The root `CLAUDE.md` and `map-data/CLAUDE.md` import the first three, so what they load is what they loaded before.
+- **Taken**: two pages for a session, not one, since a headless page session needs the first alone. Its runner puts that page in its
+  system prompt, before its own rules.
+- **Taken**: the habits keep the numbers they had, so that a pointer to one still finds it.
+- **Rejected**: a page session told to read the page itself: one that did not would work without rules it always had, and no guard stands behind some of them.
+- **Rejected**: a rule that a card holds already written out again: coverage and the freeze of a page under check are pointed to.
+- **Reopens**: a session found to have worked without a rule that moved.

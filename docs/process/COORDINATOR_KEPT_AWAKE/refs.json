@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.owed_dispatch_stop -->"
     },
     {
+      "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.quiet_job -->"
+    },
+    {
       "file": "docs/process/hand-edit-checklist.md",
       "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.mend_owed_till_passed -->"
     },
@@ -878,7 +882,7 @@
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-150.md",
     ".tooling/logs/review-ledger/2026-12-33.md",
-    "CLAUDE.md",
+    "docs/instructions/main-session.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -2762,7 +2766,7 @@
       "rule": "COORDINATOR_KEPT_AWAKE.owed_dispatch_stop"
     },
     {
-      "file": "CLAUDE.md",
+      "file": "docs/instructions/main-session.md",
       "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
     },
     {
