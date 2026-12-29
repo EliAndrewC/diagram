@@ -86,3 +86,9 @@ state = "b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12"
 why = "the split the GM proposed on 2026-12-29: builders outside, the compile cache and promotion on the laptop; S2840's trial by turns: 16.1 s outside, 23.3 on the laptop, writes wait 62 ms on the image and 1.5 outside"
 who = "Eli Courtwright"
 utc = "2026-12-29T15:41:54Z"
+
+[sonnet-builder-effort]
+state = "low"
+why = "the GM, 2026-12-29: nothing measured says medium is better than low; low for every builder and agent"
+who = "Eli Courtwright"
+utc = "2026-12-29T16:19:42Z"
