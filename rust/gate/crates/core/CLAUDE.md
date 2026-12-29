@@ -6,7 +6,7 @@ Every crate of the gate but `pool` builds on it, and so does `rust/building_maps
 |---|---|
 | `lib.rs` | `Reply`, what every command returns |
 | `record.rs`, `record/` | git and files read (`repo.rs`), command-line arguments (`args.rs`), which record checks a change owes (`units.rs`), a bundle's helpers (`bundle.rs`), an outside-the-change note's named effect (`effect.rs`) |
-| `make_files.rs`, `../make-forms.json` | a new make target, or a new command in a recipe: the lists it must stand in |
+| `make_files.rs`, `../make-forms.json` | a new make target, a new command in a recipe, or a new verb of the gate: the lists it must stand in |
 | `checks.rs`, `checks/` | git's text, a scratch directory, what counts as a figure; files only moved (`moves.rs`); the label of a figure seen once (`one_shot.rs`) |
 | `cohort.rs`, `plan.rs`, `measure.rs` | a record's value or JSON; a median, an ISO time |
 | `measure/time_kind.rs` | every report that states time and which of its minutes block; a new report gets its row |

@@ -194,6 +194,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "name": "rust/gate/src/tests/operations.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
       "name": "scripts/make"
     },
     {
@@ -311,6 +315,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "525 T02"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "532 T88"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
@@ -475,6 +483,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S2484"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "532 T88"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-15/485-t59-comment-cost/phases.sh",
@@ -943,6 +955,46 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
       "name": "529 T15"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/past.py",
+      "name": "rust/gate/crates/core/make-forms.json"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/past.py",
+      "name": "rust/gate/crates/core/src/via_make.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/past.py",
+      "name": "rust/gate/programs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/past.py",
+      "name": "rust/gate/src/tests/operations.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/past.py",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/past.py",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/results.md",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/results.md",
+      "name": "S862"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/results.md",
+      "name": "532 T77"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/results.md",
+      "name": "532 T88"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/s2484-task-files/moved.py",

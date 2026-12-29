@@ -119,3 +119,16 @@
 - **Rejected**: the hand-in running the checks itself: the GM ruled that out in 516 T01. Histories freed too: `process-idents` reads them.
 - **Reopens**: a promotion red on an open task's file in work whose green stood so.
 - **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/s2484-task-files/results.md`.
+
+## A new verb of the gate, held to its lists in the builder (2026-12-29, 532 T88)
+
+- **Weighed**: a further attempt after S862 and S1747, not enough because the rule was too loose: S862's check read a recipe's command only where its
+  verb was listed in part already, so a verb on no list passed it and put a change out of `staging` (check-4780, r765). S1747 refused a question of
+  its own at each hand-in, for the launcher's verbs, over one fault (check-4030).
+- **Taken**: `make_lists_in_builder` widened: the same run asks, of each verb the work moves, `OPERATIONS`, `BARE` and the launcher's
+  `gate_program`. No step is added. It starts for a make file moved, as it did,
+  and for a program's `VERBS` or either list moved.
+- **Rejected**: starting it for a make file alone, though every change since 2026-12-26 that added a verb moved one: a verb that a hook starts has
+  no recipe, and three days are few (the plan review).
+- **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-29/f532-t88-verbs/results.md`.
+- **Reopens**: a promotion red on a verb's lists that `check make-lists` was asked of and passed.

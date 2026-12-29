@@ -119,7 +119,7 @@
     },
     "check-make-lists": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/make_lists.rs (`l7r-gate check make-lists --delta`, a step of make builder-checks where a make file under scripts/make/ changed, S862) - a refusing check: a target or a gate command the change adds to a make file with no line in the list it belongs to; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/make_lists.rs (`l7r-gate check make-lists --delta`, a step of make builder-checks where a make file under scripts/make/ or a file of the gate's verbs changed, S862) - a refusing check: a target or a gate command the change adds to a make file with no line in the list it belongs to, or a verb of the gate it moves that stands on neither list of verbs or on both, or that the launcher does not hand to its program; each run recorded passed or refused"
     },
     "check-split-ties": {
       "kind": "check",

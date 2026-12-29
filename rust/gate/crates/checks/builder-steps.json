@@ -255,8 +255,8 @@
     },
     {
       "step": "builder-checks: check make-lists",
-      "does": "where the work changes a make file under scripts/make/, reads the lines it adds there and refuses a target or a gate command with no line in its list; anywhere else, one git question and no program",
-      "catches": "a new make target with no row in scripts/make/CLAUDE.md, or a target that two rows match, or a new recipe command on neither OPERATIONS (core's via_make.rs) nor make-forms.json",
+      "does": "where the work changes a make file under scripts/make/, a program's VERBS file or one of the two lists of verbs, reads the lines it adds there and refuses a target or a gate command with no line in its list, and a verb the work moves in a program of the gate that is not on one list of verbs alone or that the launcher does not hand to it; anywhere else, one git question and no program",
+      "catches": "a new make target with no row in scripts/make/CLAUDE.md, or a target that two rows match, or a new recipe command on neither OPERATIONS (core's via_make.rs) nor make-forms.json, or a new verb of the gate on neither OPERATIONS nor BARE (rust/gate/src/tests/operations.rs), or handed by the launcher to no program",
       "seen": "4 changes turned promotions red with it in 3 days (r735, r737, r750, r752), five red runs of 18 to 55 changes; two of the runs, 22.8 and 26.9 minutes, were red for this alone (docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md)",
       "minutes_day": 2,
       "gb_min_day": 0.1,

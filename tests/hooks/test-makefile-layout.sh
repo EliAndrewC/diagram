@@ -323,6 +323,12 @@ ok "a new make file: they are, and a red stops the run" '[ "$RC" != 0 ] && liste
 steps '2 check make-lists'
 ok "...a usage exit of an older binary is skipped" '[ "$RC" = 0 ] && listed && ! stops'
 rm "$Q/scripts/make/zz-new.mk"
+# 532 T88: would catch a verb added with no recipe met first at promotion, its lists asked for a make file alone
+for moved in rust/gate/programs/rest/src/lib.rs rust/gate/src/tests/operations.rs rust/gate/crates/core/src/via_make.rs; do
+  mkdir -p "$Q/${moved%/*}"; echo a > "$Q/$moved"; steps '1 check make-lists'
+  ok "$moved moved and no make file: they are asked, and a red stops the run" '[ "$RC" != 0 ] && listed && stops'
+  rm "$Q/$moved"
+done
 # S2352: would catch the disk asked again whether a make file moved, by a line put back to its two questions
 ok "...and the disk is not asked for one: the tree already read says" \
    '! grep "check make-lists --delta" "$Q/scripts/make/builder-checks.mk" | grep -q "ls-files"'

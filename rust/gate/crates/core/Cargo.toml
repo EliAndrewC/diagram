@@ -31,7 +31,8 @@ l7r_gate_core = { path = ".", features = ["testkit"] }
 l7r_held_git = { path = "../../../guard/shared/held_git" }
 
 [package.metadata.l7r]
-reads = ["scripts/make/"]
+# with the verbs of the gate's programs, the launcher that hands them on and the list of those that ask nothing
+reads = ["scripts/make/", "rust/gate/programs/", "rust/gate/src/tests/operations.rs", "scripts/gates/l7r-gate.sh"]
 
 [lints]
 workspace = true

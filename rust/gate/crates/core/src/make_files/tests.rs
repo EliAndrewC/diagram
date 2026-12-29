@@ -103,3 +103,121 @@ fn a_list_that_cannot_be_read_is_said() {
         assert!(said.starts_with(path) && said.contains(why), "{said}");
     }
 }
+
+// The gate's verbs of a tree that [`tree`] wrote: `add` as `VERBS` gives it, and the list of those that ask nothing.
+fn with_verbs(verbs: &str, bare: &str) -> TempDir {
+    let root = tree();
+    let lib = format!(
+        "// [`VERBS`]\npub const VERBS: &[&str] = &[{verbs}];\nfn f() -> &str {{ \"arm\" }}\n"
+    );
+    let list = format!("const BARE: [(&str, &[&str]); 2] = [\n    (\"a script asks\", &[{bare}]),\n    (\"it answers\", &[\"find\"]),\n];\nfn g() -> &str {{ \"later\" }}\n");
+    for (path, text) in [
+        ("rust/gate/programs/rest/src/lib.rs", lib.as_str()),
+        ("rust/gate/programs/common/src/lib.rs", "// no list\n"),
+        (BARE, &list),
+        (LAUNCHER, "  case $1 in\n    task|record|find|fresh) GATE_AREA=rest ;;\n    land) GATE_AREA=rest ;;\n  esac\n"),
+    ] {
+        let at = root.join(path);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    }
+    root
+}
+
+fn words(all: &[&str]) -> BTreeSet<String> {
+    all.iter().map(|w| (*w).to_owned()).collect()
+}
+
+const VERBS: &str = "\"task\", \"record\", \"land\", \"find\"";
+
+// Catches the fault of r765, a new verb on neither list, handed in; a verb on both, and a listed word that is no verb any more, passed;
+// and a fault of a word the change did not move, or a word that is no verb at all, refused.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder.
+#[test]
+fn a_moved_verb_stands_on_one_list_and_a_listed_word_is_a_verb() {
+    let moved = words(&["task", "find", "fresh", "arm", "later", "a script asks"]);
+    let right = with_verbs(&format!("{VERBS}, \"fresh\""), "\"fresh\"");
+    assert_eq!(unsided(&right, &moved), Ok(Vec::new()));
+    let neither = with_verbs(&format!("{VERBS}, \"fresh\""), "");
+    assert_eq!(unsided(&neither, &moved).unwrap(), ["rust/gate/programs/rest/src/lib.rs: the verb `fresh` belongs in one list: OPERATIONS of rust/gate/crates/core/src/via_make.rs where only make may start it (it writes, compiles or tests), else BARE of rust/gate/src/tests/operations.rs under who starts it; it is in neither"]);
+    assert_eq!(unsided(&neither, &words(&["task"])), Ok(Vec::new()));
+    let both = unsided(&with_verbs(VERBS, "\"task\""), &moved).unwrap();
+    assert_eq!(both.len(), 1, "{both:?}");
+    assert!(both[0].contains("`task`") && both[0].ends_with("it is in both"));
+    let gone = with_verbs("\"record\", \"land\", \"find\"", "\"fresh\"");
+    let gone = unsided(&gone, &moved).unwrap();
+    assert_eq!(gone.len(), 4, "{gone:?}");
+    let to_none = "scripts/gates/l7r-gate.sh: gate_program hands the verb `fresh` to rest, and the program whose VERBS names it is none";
+    assert!(gone[0].starts_with(to_none), "{gone:?}");
+    assert!(gone[1].starts_with("rust/gate/src/tests/operations.rs: `fresh` is listed"));
+    assert!(gone[3].starts_with("rust/gate/crates/core/src/via_make.rs: `task` is listed"));
+}
+
+// Catches the fault of check-4030, a new verb the launcher hands to no program, and one it hands to another's.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder.
+#[test]
+fn a_moved_verb_is_handed_by_the_launcher_to_its_own_program() {
+    let root = with_verbs(&format!("{VERBS}, \"anew\""), "\"anew\"");
+    let moved = words(&["anew", "task"]);
+    let none = unsided(&root, &moved).unwrap();
+    assert_eq!(none, ["scripts/gates/l7r-gate.sh: gate_program hands the verb `anew` to no program, and the program whose VERBS names it is rest: put it in that program's arm alone"]);
+    let arm = |area: &str| format!("    task) GATE_AREA=rest ;;\n    anew) GATE_AREA={area} ;;\n");
+    std::fs::write(root.join(LAUNCHER), arm("lane")).unwrap();
+    let other = unsided(&root, &moved).unwrap();
+    assert!(other.len() == 1 && other[0].contains("`anew` to lane"));
+    std::fs::write(root.join(LAUNCHER), arm("rest")).unwrap();
+    assert_eq!(unsided(&root, &moved), Ok(Vec::new()));
+    std::fs::remove_file(root.join(LAUNCHER)).unwrap();
+    assert!(unsided(&root, &moved).unwrap_err().starts_with(LAUNCHER));
+}
+
+// Catches a list of verbs that is gone or is read as empty taken for one with nothing amiss, and any list asked for with no word moved.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder.
+#[test]
+fn a_list_of_verbs_that_cannot_be_read_is_said() {
+    let some = words(&["task"]);
+    let bare_tree = tree();
+    assert_eq!(unsided(&bare_tree, &BTreeSet::new()), Ok(Vec::new()));
+    assert!(unsided(&bare_tree, &some).unwrap_err().starts_with(BARE));
+    for (path, text, why) in [
+        (ASKING, "none", "its list of verbs was not found"),
+        (BARE, "none", "its list of verbs was not found"),
+        (
+            "rust/gate/programs/rest/src/lib.rs",
+            "none",
+            "no VERBS found",
+        ),
+    ] {
+        let root = with_verbs(VERBS, "");
+        std::fs::write(root.join(path), text).unwrap();
+        let said = unsided(&root, &some).unwrap_err();
+        assert!(said.contains(why), "{said}");
+    }
+    let root = with_verbs(VERBS, "");
+    std::fs::remove_dir_all(root.join(PROGRAMS)).unwrap();
+    assert!(unsided(&root, &some).unwrap_err().starts_with(PROGRAMS));
+    std::fs::remove_file(root.join(ASKING)).unwrap();
+    assert!(unsided(&root, &some).unwrap_err().starts_with(ASKING));
+}
+
+// Catches the repository's own lists written in a form the check no longer reads: a verb missed, or a whole list read as none.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder.
+#[test]
+fn the_gate_s_own_verbs_are_read_and_each_stands_on_one_list() {
+    let verbs = verbs(&top()).unwrap();
+    let of = |file: &str| verbs.values().filter(|f| f.contains(file)).count();
+    for program in [
+        "checks", "land", "lane", "measure", "rest", "reviews", "task",
+    ] {
+        assert!(of(&format!("/{program}/")) > 0, "{program}");
+    }
+    let mut all: BTreeSet<String> = verbs.into_keys().collect();
+    assert!(all.len() > 50, "{}", all.len());
+    all.extend(
+        OPERATIONS
+            .iter()
+            .filter_map(|(w, _)| w.split(' ').next())
+            .map(str::to_owned),
+    );
+    assert_eq!(unsided(&top(), &all), Ok(Vec::new()));
+}

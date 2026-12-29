@@ -70,7 +70,8 @@
 # A MANIFEST'S SECOND FEATURE SET IS TOLD BEFORE ANYTHING COMPILES (S1648), and asked only where a Cargo.toml under rust/ changed: the
 # promotion compiles the batch before make static's scan reads it, and every batch after pays for the second build until then.
 # PROCESS: RUST_BUILD_SETTINGS.one_feature_set
-# A NEW TARGET OR COMMAND OF A MAKE FILE IS HELD TO ITS LISTS BEFORE ANYTHING COMPILES (S862), and asked only where a make file here changed:
+# A NEW TARGET OR COMMAND OF A MAKE FILE IS HELD TO ITS LISTS BEFORE ANYTHING COMPILES (S862), and asked only where a make file here changed,
+# or a file of the gate's verbs or of their two lists (532 T88), each verb being held to its lists the same way:
 # four promotions in three days went red for a line missing from one, with 18 to 55 changes in each.
 # Git is asked once whether one did, of the tree already read (`held`, below), which names a file new to git too (S2352).
 # PROCESS: BUILDER_STEP_WEIGHED.should_stated
@@ -141,7 +142,7 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	elif [ $$c -ne 0 ]; then rc=1; fi; \
 	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'rust/*Cargo.toml')" ] || q check feature-sets --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: feature-sets --delta skipped - this tree'"'"'s l7r-gate predates it (S1648)\n'; } \
 	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- $(FEATURE_SETS) && printf 'builder-checks: feature-sets (above) does not count here - this tree or its base changed that check'"'"'s own list, and the build that ran may lack the change; make static asks it of a fresh build (S164)\n' >&2; } || rc=1; \
-	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'scripts/make/*.mk')" ] || q check make-lists --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: make-lists --delta skipped - this tree'"'"'s l7r-gate predates it (S862)\n'; } || rc=1; \
+	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'scripts/make/*.mk' 'rust/gate/programs/*/src/lib.rs' rust/gate/src/tests/operations.rs rust/gate/crates/core/src/via_make.rs)" ] || q check make-lists --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: make-lists --delta skipped - this tree'"'"'s l7r-gate predates it (S862)\n'; } || rc=1; \
 	[ ! -f "$$top/.settings/split/sides.json" ] || [ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- $(SPLIT_CODE))" ] || q check split-ties --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: split-ties --delta skipped - this tree'"'"'s l7r-gate predates it (F532)\n'; } \
 	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- $(SPLIT_HELD) && printf 'builder-checks: split-ties (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; the four-hourly look asks it of what landed (F532)\n' >&2; } || rc=1; }; \
 	told() { [ $$rc -eq 0 ] || { printf 'builder-checks: stopped before compiling - no test has run; mend every red above, then run this again (497 T36)\n' >&2; exit 1; }; }; \
