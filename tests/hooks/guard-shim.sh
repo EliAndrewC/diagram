@@ -36,7 +36,8 @@ export RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$re
 case "$guard:${1:-}" in
   checks-hooks:launched|checks-hooks:after) exec "$tree/scripts/hooks/l7r-guard.sh" --only "$guard" PostToolUse ;;
   checks-hooks:returned) exec "$tree/scripts/hooks/l7r-guard.sh" --only "$guard" SubagentStop ;;
-  checks-hooks:*) echo "usage: checks-hooks.sh launched|returned|after" >&2; exit 64 ;;
+  checks-hooks:pretool) ;;
+  checks-hooks:*) echo "usage: checks-hooks.sh pretool|launched|returned|after" >&2; exit 64 ;;
   record-edit-hooks:pretool-bash) exec "$tree/scripts/hooks/l7r-guard.sh" --only "$guard" PreToolUse ;;
 esac
 # THE STATE COMMANDS TOO RUN THE GUARD UNDER TEST: the launcher hands them to develop's guard but for a call that names its build limit, a

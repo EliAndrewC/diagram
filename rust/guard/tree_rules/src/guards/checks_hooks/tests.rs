@@ -1,7 +1,7 @@
 use serde_json::json;
 
 use super::GUARD;
-use l7r_hooks::protocol::{Answer, Event};
+use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::session::Session;
 use l7r_os::testkit::memory_clone_at;
 
@@ -240,4 +240,72 @@ fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     assert!(matches!(&got[..], [Answer::Refuse(t)] if t.contains("written back")));
     assert!(std::fs::read_to_string(&plan).unwrap().contains("before"));
     assert_eq!(std::fs::metadata(&state_file).unwrap().ino(), kept);
+}
+
+// A check that the check state counts, whatever the project.
+const CHECK: &str = l7r_check_rounds::checks::arbiter::REVIEW_CHECKS[0];
+
+// An Agent call of `sub` in `root`, its bundle the tree's `MANIFEST.md`.
+fn sent(root: &std::path::Path, sub: &str) -> Event {
+    let prompt = format!("Read {}", root.join("MANIFEST.md").display());
+    let input = json!({"cwd": root, "tool_name": "Agent", "tool_use_id": "t1", "tool_input": {"subagent_type": sub, "prompt": prompt}});
+    Event {
+        name: "PreToolUse".to_owned(),
+        input,
+    }
+}
+
+fn refuses(_: &Event, _: &Session) -> Vec<Answer> {
+    vec![Answer::Refuse("not owed".to_owned())]
+}
+
+// Would catch a check that a guard before this one refused, as the project's own does over its bundle, counted as a dispatch all the same:
+// its row would freeze the page's edits for two minutes and weigh in the cascade, for a check that never ran. One let through has its row,
+// marked as passed only once every guard has let the call through.
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+#[test]
+fn a_dispatch_is_counted_here_and_one_refused_before_is_not() {
+    let root = memory_clone_at("dispatch");
+    std::fs::write(root.join("MANIFEST.md"), "what the check reads\n").unwrap();
+    let path = root.join(".git/checks-open.json");
+    let row = || l7r_check_rounds::checks::load(&path)["dispatches"]["t1"].clone();
+    let before = Guard {
+        name: "before",
+        events: &["PreToolUse"],
+        matcher: "*",
+        decide: refuses,
+    };
+    let go = |guards: &[Guard], sub: &str| l7r_hooks::protocol::run(&mut sent(&root, sub), guards);
+    let refused = go(&[before, GUARD], CHECK);
+    assert_eq!((refused.code, refused.stderr.as_str()), (2, "not owed"));
+    assert!(row().is_null(), "{}", row());
+    // an agent that is no check, and another tool's call, leave no row
+    assert_eq!(go(&[GUARD], "general-purpose").code, 0);
+    let bash = json!({"cwd": root, "tool_name": "Bash", "tool_input": {"command": "ls"}});
+    assert!(run("PreToolUse", &bash).is_empty());
+    assert!(row().is_null(), "{}", row());
+    let kept = run("PreToolUse", &sent(&root, CHECK).input);
+    assert!(matches!(&kept[..], [Answer::OnPass(_)]), "{kept:?}");
+    assert!(row().is_object() && row()["passed"].is_null());
+    // the same call put again, as by a project's program of an older build that puts it too, is one row and no refusal
+    assert_eq!(go(&[GUARD], CHECK).code, 0);
+    assert_eq!(row()["passed"], json!(true));
+}
+
+// Would catch a project without guards of its own whose dispatches nothing holds: a cascade owed its ruling stops the next check.
+// Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
+#[test]
+fn a_dispatch_the_check_state_holds_is_refused() {
+    l7r_os::log::quiet();
+    let root = memory_clone_at("dispatch-held");
+    std::fs::create_dir_all(root.join("specs/open/features/999-x")).unwrap();
+    std::fs::write(
+        root.join(".git/arbiter-owed.json"),
+        json!({"cascade@1": {"kind": "cascade", "feature": "999-x"}}).to_string(),
+    )
+    .unwrap();
+    std::fs::write(root.join("MANIFEST.md"), "what the check reads\n").unwrap();
+    let got = run("PreToolUse", &sent(&root, CHECK).input);
+    let held_2 = matches!(&got[..], [Answer::Refuse(t)] if t.starts_with("BLOCKED: ") && t.contains("cascade@1"));
+    assert!(held_2, "{got:?}");
 }

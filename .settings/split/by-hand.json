@@ -245,7 +245,6 @@
   {"path": "rust/gate/crates/core/src/record/", "factory": "used", "reason": "shared by the research tools: the commands and pages it names"},
   {"path": "rust/maps/checks/src/switches.rs", "factory": "held", "reason": "the steps skipped while work is on hold, the tiers' knobs and the categories of tasks on hold, shown beside the research, claims and port switches"},
   {"path": "rust/maps/guards/src/guards/pair_hooks.rs", "factory": "held", "reason": "the hourly step-back asked before a gate or any agent, beside the holds on map reviews"},
-  {"path": "rust/maps/guards/src/guards/check_bundle_hooks.rs", "factory": "held", "reason": "every agent's dispatch, a plan review's too, put to the state of the checks in flight, beside the record checks' bundles"},
   {"path": "rust/maps/checks/src/switches/", "factory": "used", "reason": "the tests of the research, claims and port switches"},
   {"path": "rust/gate/crates/core/src/page_queue.rs", "factory": "used", "reason": "the mark of a running queue of page sessions: the filing that reads it"},
   {"path": "rust/gate/crates/land_filing/src/file_staged/pages.rs", "factory": "used", "reason": "the filing of the research pages' tree: the doors to staging it goes by"},

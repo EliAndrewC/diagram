@@ -145,7 +145,7 @@ pub fn refused(payload: &Value, prompt: &str, now: f64) -> String {
     })
 }
 
-// The footnotes of a dispatch that the check state let through kept, for its reply to be counted by.
+// The footnotes of a dispatch that every guard let through kept, for its reply to be counted by.
 pub fn sent(payload: &Value, prompt: &str, now: f64) {
     let notes = notes_of(&handle::manifest_of(prompt).1);
     let tid = text(payload, "tool_use_id");

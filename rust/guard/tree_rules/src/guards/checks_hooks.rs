@@ -1,5 +1,9 @@
-// `checks-hooks`: each check's launch and return, recorded in the state the freeze and the round rule read, and a held plan section written
-// back. It refuses only a call that changed held text, once that text is written back. It calls `handle` in three modes: `after` on a
+// `checks-hooks`: each check's dispatch, launch and return put to the check state, which the freeze and the round rule read, and a held
+// plan section written back. It refuses a dispatch that the check state holds (a reversal, a cascade, a page's round, a trigger already
+// ruled), and a call that changed held text, once that text is written back. It is asked right after the project's own guards
+// (`listed-hooks`), and puts no dispatch to the check state that a guard before it refused, since the state counts what it lets through.
+//
+// It calls `handle` in five modes: `dispatch` on a `PreToolUse` of an Agent, `passed` once every guard has let that call through, `after` on a
 // `PostToolUse` or `PostToolUseFailure` of a Bash, Write or Edit call (a command that exits non-zero fires the second alone), `launched` on
 // a `PostToolUse` of an Agent or a `TaskStop`, `returned` on a `SubagentStop`. A foreground call moved to the background, at its timeout or
 // a subagent's 180 s cap, has its one `PostToolUse` at the move and none at its end, so the write-back sees only what the call had changed
@@ -7,16 +11,22 @@
 
 use serde_json::Value;
 
+use l7r_base::state::field;
 use l7r_check_rounds::checks;
 use l7r_check_rounds::checks::handle;
-use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_hooks::protocol::{timing, Answer, Event, Guard, OnPass, REFUSED};
 use l7r_os::log;
 use l7r_os::session::Session;
 
 // The guard.
 pub const GUARD: Guard = Guard {
     name: "checks-hooks",
-    events: &["PostToolUse", "PostToolUseFailure", "SubagentStop"],
+    events: &[
+        "PreToolUse",
+        "PostToolUse",
+        "PostToolUseFailure",
+        "SubagentStop",
+    ],
     matcher: "Agent|TaskStop|Bash|Write|Edit|MultiEdit",
     decide,
 };
@@ -31,7 +41,38 @@ fn state_holds_snaps(input: &Value) -> bool {
         .is_some_and(|p| checks::scan::snaps(&checks::store::holds_path(&p)))
 }
 
+// An agent's dispatch put to the check state, which counts the checks it knows and may refuse one.
+// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+fn dispatched(event: &Event, session: &Session) -> Vec<Answer> {
+    if event.tool() != "Agent" || event.input[REFUSED] == true {
+        return Vec::new();
+    }
+    let held = timing::part("state", || handle::handle("dispatch", &event.input, None));
+    if !held.is_empty() {
+        let text = handle::blocked_text(&held);
+        let rule = "round-open-or-capped";
+        log::fire("checks", "blocked", &text, rule, &event.input, session);
+        return vec![Answer::Refuse(text)];
+    }
+    if !handle::is_check_kind(field(&event.input["tool_input"], "subagent_type")) {
+        return Vec::new();
+    }
+    // the cascade counts it only where every guard lets it through
+    vec![Answer::OnPass(OnPass {
+        apply: passed,
+        with: event.input.clone(),
+    })]
+}
+
+// The dispatch `input` counted, once every guard has let it through.
+fn passed(input: &Value) {
+    handle::handle("passed", input, None);
+}
+
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
+    if event.name == "PreToolUse" {
+        return dispatched(event, session);
+    }
     if event.name == "SubagentStop" {
         let _ = handle::handle("returned", &event.input, None);
         return Vec::new();

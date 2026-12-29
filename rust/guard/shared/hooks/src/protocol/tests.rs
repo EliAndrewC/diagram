@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 
-use super::{run, Answer, Event, Guard, Reply};
+use super::{run, Answer, Event, Guard, Reply, REFUSED};
 use l7r_os::session::Session;
 
 fn bash(command: &str) -> Event {
@@ -76,6 +76,17 @@ fn every_refusal_is_reported_and_wins() {
         (r.code, r.stderr.as_str(), r.stdout.as_str()),
         (2, "no\n\nnor this", "")
     );
+}
+
+fn tells(e: &Event, _: &Session) -> Vec<Answer> {
+    vec![Answer::Refuse(format!("before: {}", e.input[REFUSED]))]
+}
+
+// Catches a guard that counts the call as it judges it told nothing of a refusal before it, so that it counts a call that never runs.
+#[test]
+fn a_later_guard_is_told_that_the_call_is_refused() {
+    let r = run(&mut bash("ls"), &[guard(tells), guard(allow), guard(tells)]);
+    assert_eq!(r.stderr, "before: null\n\nbefore: true");
 }
 
 #[test]

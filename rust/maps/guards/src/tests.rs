@@ -92,21 +92,19 @@ fn what_is_written_once_the_call_has_passed_is_handed_back() {
     assert_eq!((refused.code, refused.stdout.as_str()), (2, ""));
 }
 
-// Catches a kept write that is never made: the dispatch comes back with the call passed, and is marked so.
+// Catches a kept write that is never made: the quote-check comes back with the call passed, and its footnotes are kept.
 // Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said.
 #[test]
 fn what_was_kept_is_written_when_it_comes_back() {
-    let d = l7r_os::testkit::dir("maps-guards-passed");
-    let root = d.canonicalize().unwrap();
-    assert!(l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]).ok());
-    let state = l7r_check_rounds::checks::state_path(&root.to_string_lossy()).unwrap();
-    let row = json!({"dispatches": {"t1": {"check": "record-format", "t": l7r_os::iso::now()}}});
-    std::fs::write(&state, row.to_string()).unwrap();
-    let with = json!({"tool_use_id": "t1", "cwd": root, "tool_name": "Agent"});
+    let root = l7r_os::testkit::memory_clone_at("maps-guards-passed");
+    let bundle = root.join("MANIFEST.md");
+    std::fs::write(&bundle, "unit: quote-check:0105#bath new\n").unwrap();
+    let with = json!({"tool_use_id": "t1", "cwd": root, "tool_name": "Agent",
+        "tool_input": {"subagent_type": "quote-check", "prompt": format!("Read {}", bundle.display())}});
     let input = json!({"hook_event_name": "OnPass", "with": [with]}).to_string();
     assert_eq!(asked(&["judge"], input.as_bytes()).0, 0);
-    let passed = &l7r_check_rounds::checks::load(&state)["dispatches"]["t1"]["passed"];
-    assert_eq!(passed, &json!(true));
+    let kept = l7r_check_rounds::checks::load(&root.join(".git/quote-flags.json"));
+    assert_eq!(kept["sent"]["t1"]["notes"], json!({"0105#bath": "new"}));
 }
 
 // Catches a suite whose guard is not asked, or is asked beside the others, and a call judged in the project's folder and not its own.
@@ -166,7 +164,7 @@ fn the_longest_messages_are_handed_over_with_their_lists_kept_in_the_common_dire
         "blocked-fetch-hooks",
         "pair-hooks",
         "pair-hooks",
-        "check-bundle-hooks",
+        "checks-hooks",
     ];
     assert_eq!(guards, of);
     let text = |i: usize| all[i]["text"].as_str().unwrap();

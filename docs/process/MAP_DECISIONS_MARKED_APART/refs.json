@@ -106,6 +106,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/checks_hooks.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "rust/maps/bundles/Cargo.toml",
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -209,6 +213,8 @@
     "rust/gate/crates/split/src/ties/single/tests.rs",
     "rust/gate/crates/split/src/ties/tests.rs",
     "rust/guard/shared/project/src/lib.rs",
+    "rust/guard/tree_rules/src/guards/checks_hooks.rs",
+    "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
     "rust/maps/bundles/Cargo.toml",
     "rust/maps/bundles/src/tests.rs",
     "rust/maps/guards/src/guards/check_bundle_hooks.rs",
@@ -241,10 +247,6 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": ".settings/project"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/project/bundles.toml"
     },
     {
@@ -261,27 +263,7 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": ".settings/project/names.toml"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": ".settings/project/reviews.toml"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/project/tasks.toml"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": ".settings/split/renaming.json"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": ".settings/split/words.json"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "rust/gate/crates/spec_files"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -297,10 +279,6 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "rust/maps/guards"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "rust/maps/landing"
     },
     {
@@ -309,31 +287,11 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "rust/maps/record"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "rust/maps/reviews"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "rust/maps/tasks"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "scripts/make/files.mk"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S1847"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T03"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T04"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -353,10 +311,6 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T16"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T18"
     },
     {
@@ -366,10 +320,6 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T22"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T23"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -385,19 +335,7 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T27"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T30"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T38"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T39"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -405,15 +343,7 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T63"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T64"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T65"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -441,31 +371,11 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T77"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T79"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T81"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T82"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T89"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T90"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
-      "name": "532 T91"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
@@ -642,6 +552,202 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/02.md",
       "name": "532 T68"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": ".settings/project"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": ".settings/project/checks.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": ".settings/project/reviews.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": ".settings/project/tasks.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": ".settings/split/renaming.json"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": ".settings/split/words.json"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "rust/gate/crates/spec_files"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "rust/maps"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "rust/maps/checks"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "rust/maps/guards"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "rust/maps/record"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "rust/maps/reviews"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "rust/maps/tasks"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "scripts/make/files.mk"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T03"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T04"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T09"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T10"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T11"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T14"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T16"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T18"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T19"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T22"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T23"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T24"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T25"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T26"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T27"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T30"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T38"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T39"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T60"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T63"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T64"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T65"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T66"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T67"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T68"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T71"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T75"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T77"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T79"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T82"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T89"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T90"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T91"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/03.md",
+      "name": "532 T94"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -1082,6 +1188,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T90"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T94"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-made-up-names/results.md",
@@ -1704,6 +1814,14 @@
     {
       "file": "rust/guard/shared/project/src/lib.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/checks_hooks.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
       "file": "rust/maps/bundles/Cargo.toml",

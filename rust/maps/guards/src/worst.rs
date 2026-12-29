@@ -67,13 +67,13 @@ pub fn worst(root: &Path) -> Vec<Value> {
     let kinds = many(|i| format!("choice/byre_form--detached_common{i:02}"));
     let attempts = blocked_fetch_hooks::attempts_said(URL, &attempts());
     let prereq = review::prereq_refusal("glyph-check", &problems(), &git_dir);
-    // never capped: the list is the fix command's argument
+    // said by `checks-hooks` of `l7r-guard`, but over pop-ups, which only this project has; never capped: the list is the fix command's argument
     let batch = handle::blocked_text(&handle::batch_said("modal-depiction", &kinds));
     [
         ("blocked-fetch-hooks", "notice", attempts),
         ("pair-hooks", "refuse", prereq),
         ("pair-hooks", "block", dropped::refusal(&left(), &git_dir)),
-        ("check-bundle-hooks", "refuse", batch),
+        ("checks-hooks", "refuse", batch),
     ]
     .map(|(guard, kind, text)| json!({"guard": guard, "kind": kind, "text": text}))
     .into()

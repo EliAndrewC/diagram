@@ -35,8 +35,8 @@ this `guide/` folder.
 |  | `make_only_hooks` (T028) - every operation goes through make; |
 |  | `guard_file_hooks` (T029) - an edit of a guard file is deliberate; `recipe.rs` (524 T91) finds a recipe comment wherever in its command it stands; `after.rs` (S1399, S1918) tells the guard files a script, or a write that names no file, left changed, by `shared/hooks/src/after_script.rs`; |
 |  | `record_edit_hooks` (T011, T86) - an edit of an assembled page moved to its fragment, a page frozen while its checks run, a held plan refused, with `record_edit_gate` (T053) its no-process prefilter; |
-|  | `check_bundle_hooks` (T043, T86) - a record check reads a bundle, counted in the check state, `own.rs` the task it serves, whose verdict decide-first reads (449 T258); |
-|  | `checks_hooks` (T048, T86) - a check's launch and return recorded; |
+|  | `check_bundle_hooks` (T043, T86) - a record check reads a bundle, and a project's own two counts of a check's rounds, `l7r_event_log::own` the task it serves, whose verdict decide-first reads (449 T258); |
+|  | `checks_hooks` (T048, T86; F532.T94) - a check's dispatch put to the check state, which may refuse it, asked right after the project's own guards and of no call refused before it; its launch and return recorded; |
 |  | `builder_stop_hooks` (451 T84) - a builder's `SubagentStop` held until its task is ready to land; `background.rs` (row in `06-guards-more.md`) holds the stop of any agent over its own background work |
 |  | `shell_check_hooks` (T035, last) - a command that cannot work is refused before it runs |
 |  | `escalation_hooks/lapse.rs` (526 T43) - a message that answers the GM, admits a lapse of the session's own or names a fault of a tool or a process (526 T64), and names nothing that mends it, read by a small model and, for a tool's fault, a large one (`lapse/first.txt`, `lapse/second.txt`, `lapse/tooling.txt`, measured: measure a change again) from the Stop's background idle check, once a message; |

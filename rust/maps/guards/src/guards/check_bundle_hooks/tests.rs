@@ -217,7 +217,7 @@ fn a_bundle_is_held_to_what_it_owes() {
 
 // Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
-fn decide_first_and_the_dispatch_counter_run_first() {
+fn decide_first_runs_first() {
     l7r_os::log::quiet();
     let root = coordinator_at("decide");
     gate(&root, |words| match words[0] {
@@ -264,24 +264,6 @@ fn decide_first_and_the_dispatch_counter_run_first() {
         &nogit
     )
     .is_empty());
-    gate(&root, |_| says(0, "ignored"));
-    std::fs::write(
-        root.parent()
-            .unwrap()
-            .parent()
-            .unwrap()
-            .join(".git/arbiter-owed.json"),
-        json!({"cascade@1": {"kind": "cascade", "feature": "999-x"}}).to_string(),
-    )
-    .unwrap();
-    let held = call(
-        &event("Agent", at, "impl-drift", "plain words"),
-        &root,
-        &root,
-    );
-    assert!(refused(&held, "cascade@1"));
-    let v: Value = json!(null);
-    assert!(v.is_null());
 }
 
 // DECIDE FIRST JUDGES THE CHECK'S OWN TASK. Two open tasks, T1 decided and T2 not; the stub gate answers `plan decided` by its task, and
@@ -360,54 +342,42 @@ fn a_call_with_no_directory_stands_where_the_hook_does() {
     assert_eq!(super::git_root("", &at), at.to_string_lossy());
 }
 
-// Would catch a check refused for its bundle, or for a repository path, counted as a dispatch all the same: its row would freeze the
-// page's edits for two minutes and weigh in the cascade, for a check that never ran. One let through is counted.
-// Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused.
+// Would catch a program started once more for a dispatch of which nothing is kept, and a quote-check let through whose footnotes are kept
+// before every guard has let it through.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held.
 #[test]
-fn a_check_refused_for_its_bundle_is_not_counted() {
+fn a_quote_check_alone_is_kept_once_the_call_has_passed() {
     l7r_os::log::quiet();
-    let root = coordinator_at("uncounted");
+    let root = l7r_os::testkit::memory_clone_at("bundle-kept");
     gate(&root, |_| says(0, ""));
-    let manifest = root.join("a/MANIFEST.md");
-    std::fs::create_dir_all(manifest.parent().unwrap()).unwrap();
-    std::fs::write(&manifest, "owed-checks: record-format\n").unwrap();
-    let bundle = format!("Read {}", manifest.display());
-    let state = l7r_check_rounds::checks::state_path(&root.to_string_lossy()).unwrap();
-    let counted = || {
-        l7r_check_rounds::checks::load(&state)["dispatches"]
-            .as_object()
-            .map_or(0, serde_json::Map::len)
-    };
-    let send = |check: &str, prompt: &str| {
-        let e = event("Agent", Some(root.as_path()), check, prompt);
+    let bundle = root.join("MANIFEST.md");
+    let units = "owed-checks: quote-check record-format\nunit: quote-check:0105#bath new\n";
+    std::fs::write(&bundle, units).unwrap();
+    let send = |check: &str| {
+        let e = event(
+            "Agent",
+            Some(&root),
+            check,
+            &format!("Read {}", bundle.display()),
+        );
         judge(&e, &Session::from_input(&e.input), &root, &root)
     };
-    assert!(refused(&send("quote-check", &bundle), "is not owed"));
-    assert_eq!(counted(), 0);
-    let page = "Check research/questions/0087-road.html";
-    assert!(refused(
-        &send("quote-check", page),
-        "files IN the repository"
-    ));
-    assert_eq!(counted(), 0);
-    // one let through has its row, marked as passed only by the write kept until every guard has let the call through
-    let got = send("record-format", &bundle);
+    assert!(send("record-format").is_empty());
+    let got = send("quote-check");
     let [Answer::OnPass(write)] = got.as_slice() else {
         panic!("{got:?}")
     };
-    assert_eq!(counted(), 1);
-    let passed = || l7r_check_rounds::checks::load(&state)["dispatches"]["t1"]["passed"].clone();
-    assert!(passed().is_null());
+    let kept = || l7r_check_rounds::checks::load(&root.join(".git/quote-flags.json"));
+    assert!(kept()["sent"]["t1"].is_null());
     (write.apply)(&write.with);
-    assert_eq!(passed(), serde_json::json!(true));
+    assert_eq!(kept()["sent"]["t1"]["notes"], json!({"0105#bath": "new"}));
 }
 
-// Would catch the work budget's cap or the footnote hold no longer asked of a dispatch, the escape refused, and a quote-check let through
-// whose footnotes are not kept.
+// Would catch the work budget's cap or the footnote hold no longer asked of a dispatch, or its escape refused.
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held.
 #[test]
-fn a_capped_stage_and_a_failing_footnote_are_refused_before_the_check_state() {
+fn a_capped_stage_and_a_failing_footnote_are_refused() {
     l7r_os::log::quiet();
     let root = l7r_os::testkit::memory_clone_at("bundle-own-counts");
     let ask = |sub: &str, prompt: &str| {
@@ -427,9 +397,14 @@ fn a_capped_stage_and_a_failing_footnote_are_refused_before_the_check_state() {
     let prompt = format!("Read {}", bundle.display());
     let counts = root.join(".git/quote-flags.json");
     assert_eq!(ask("quote-check", &prompt), "");
-    let mut kept = l7r_check_rounds::checks::load(&counts);
-    assert_eq!(kept["sent"]["t1"]["notes"], json!({"0105#bath": "new"}));
-    kept["flags"] = json!({"0105#bath": {"n": 2, "fp": "old", "lines": ["L"]}});
+    let kept = json!({"flags": {"0105#bath": {"n": 2, "fp": "old", "lines": ["L"]}}});
     std::fs::write(&counts, kept.to_string()).unwrap();
     assert!(ask("quote-check", &prompt).contains("round:quote-check|q:0105@3"));
+    // the guard says it as its refusal, and keeps nothing of the call
+    gate(&root, |_| says(0, ""));
+    let owed = "owed-checks: quote-check\nunit: quote-check:0105#bath new\n";
+    std::fs::write(&bundle, owed).unwrap();
+    let e = event("Agent", Some(&root), "quote-check", &prompt);
+    let got = judge(&e, &Session::from_input(&e.input), &root, &root);
+    assert!(refused(&got, "BLOCKED: "), "{got:?}");
 }

@@ -1,8 +1,9 @@
 // `check-bundle-hooks`: a record check reads a BUNDLE, not the repository, since reading a file of the repository attaches every
 // `CLAUDE.md` above that file, about 28,000 tokens a check. A dispatch of a record check whose prompt names a repository file and no
 // bundle is refused with the `make check-bundle` command for what it names; one whose bundle does not owe that check is refused too; and
-// each first waits on its task's decisions. Every Agent dispatch let through is then put to the check state, which counts the checks it
-// knows and may refuse one; a `work-budget` or `quote-check` goes past a count of this project's own first (`budget`, `fixloop`).
+// each first waits on its task's decisions. A `work-budget` or `quote-check` then goes past a count of this project's own (`budget`,
+// `fixloop`). The check state is asked of a dispatch after this program, by `checks-hooks`
+// (`rust/guard/tree_rules/src/guards/checks_hooks.rs`).
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -338,28 +339,19 @@ fn bundle_verdict(event: &Event, session: &Session, atype: &str, prompt: &str) -
     repository_refusal(event, session, atype, &paths)
 }
 
-// The check state's ruling on a dispatch, after the two of this project's own that go before it: a stage's `work-budget` rounds, and a
-// footnote whose fix keeps failing its `quote-check`.
+// The two counts of this project's own that may refuse a dispatch: a stage's `work-budget` rounds, and a footnote whose fix keeps failing
+// its `quote-check`. The refusal, or "".
 // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 fn counted(input: &Value, atype: &str, prompt: &str) -> String {
-    let t = now();
-    let own = match atype {
+    match atype {
         "work-budget" => budget::refused(input, prompt),
-        "quote-check" => fixloop::refused(input, prompt, t),
+        "quote-check" => fixloop::refused(input, prompt, now()),
         _ => String::new(),
-    };
-    if !own.is_empty() {
-        return own;
     }
-    let held = handle::handle("dispatch", input, Some(t));
-    if held.is_empty() && atype == "quote-check" {
-        fixloop::sent(input, prompt, t);
-    }
-    held
 }
 
-// A record check's two gates, decide first and its bundle, then the check state's own ruling: that one reads every dispatch, counts those
-// of the checks it knows, and may refuse one. It comes last because it counts what it lets through, and a check refused here never ran.
+// A record check's two gates, decide first and its bundle, then this project's own counts. What the check state says of the dispatch is
+// asked after these guards, by `checks-hooks` of `l7r-guard`, and of none that is refused here.
 fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answer> {
     if event.tool() != "Agent" {
         return Vec::new();
@@ -367,8 +359,7 @@ fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answ
     let null = Value::Null;
     let ti = event.input.get("tool_input").unwrap_or(&null);
     let (atype, prompt) = (field(ti, "subagent_type"), field(ti, "prompt"));
-    let is_check = CHECKS.contains(&atype);
-    if is_check {
+    if CHECKS.contains(&atype) {
         let decided = || decide_first(event, session, atype, prompt, here, tree);
         if let Some(a) = timing::part("decided", decided) {
             return vec![a];
@@ -378,7 +369,7 @@ fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answ
             return ruled;
         }
     }
-    let held = timing::part("state", || counted(&event.input, atype, prompt));
+    let held = timing::part("counted", || counted(&event.input, atype, prompt));
     if !held.is_empty() {
         let text = handle::blocked_text(&held);
         fire(
@@ -391,19 +382,19 @@ fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answ
         );
         return vec![Answer::Refuse(text)];
     }
-    if !handle::is_check_kind(atype) {
+    if atype != "quote-check" {
         return Vec::new();
     }
-    // the cascade counts it only where every guard lets it through
+    // its footnotes are kept only where every guard lets it through, `checks-hooks` too
     vec![Answer::OnPass(OnPass {
         apply: passed,
         with: event.input.clone(),
     })]
 }
 
-// The dispatch `input` counted, once every guard has let it through.
+// The footnotes of the quote-check `input` kept, once every guard has let it through.
 pub fn passed(input: &Value) {
-    handle::handle("passed", input, None);
+    fixloop::sent(input, field(&input["tool_input"], "prompt"), now());
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

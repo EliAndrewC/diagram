@@ -127,6 +127,10 @@ pub fn judged(event: &mut Event, guards: &[Guard]) -> (Reply, Vec<OnPass>) {
 // The key on the input of `l7r-guard --only <guard>` for a guard that a listed program holds: which of its guards the program asks.
 pub const ONLY: &str = "only_guard";
 
+// The key on the input, `true` for the guards asked after one that refused the call: every guard is still asked, so that all refusals are
+// said together, but one that counts the call as it judges it must not count a call that never runs.
+pub const REFUSED: &str = "refused_before";
+
 // [`judged`], the rows of its guards' times named with `part_of` before them.
 fn asked(event: &mut Event, guards: &[Guard], part_of: &str) -> (Reply, Vec<OnPass>) {
     let (mut refusals, mut notices, mut held, mut printed) =
@@ -166,7 +170,10 @@ fn asked(event: &mut Event, guards: &[Guard], part_of: &str) -> (Reply, Vec<OnPa
                 keep(Path::new(dir), guard.name, &event.name, &answer);
             }
             match answer {
-                Answer::Refuse(why) => refusals.push(why),
+                Answer::Refuse(why) => {
+                    refusals.push(why);
+                    event.input[REFUSED] = json!(true);
+                }
                 Answer::Rewrite(input) => {
                     event.input["tool_input"] = input;
                     rewritten = true;

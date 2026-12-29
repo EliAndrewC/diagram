@@ -3,7 +3,7 @@
 # Run: make hooks-test SUITE=checks-hooks   (exit 0 = all green)
 # GUARD_EDIT_OK: feature 375 - a NEW hook's companion suite.
 #
-# The whole round through the REAL hooks, in a throwaway clone: a quote-check dispatched on 0105 (check-bundle-hooks.sh records
+# The whole round through the REAL hooks, in a throwaway clone: a quote-check dispatched on 0105 (checks-hooks.sh pretool records
 # it), launched (checks-hooks.sh launched pairs the agent id), an Edit to 0105 refused while it runs (record-edit-hooks.sh), the
 # same check refused again while it runs, the return (checks-hooks.sh returned keeps its EDIT block), the proposed edit
 # admitted and another refused, `make apply-edits` admitted only for the round's reply.
@@ -45,13 +45,13 @@ echo "checks-hooks:"
 # Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen.
 # Asserts CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
 # Asserts CHECKS_DECIDE_THEN_FREEZE.round_not_resent.
-agent t1 | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
+agent t1 | "$H/checks-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
 [ "$rc" = 0 ] && ok "the first quote-check on 0105 is dispatched" || no "first dispatch" "rc=$rc $(cat "$T/err")"
 python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t1","tool_input":{},"tool_response":{"status":"async_launched","agentId":"ag1"}}))' "$C" | "$H/checks-hooks.sh" launched; rc=$?
 [ "$rc" = 0 ] && ok "its launch is recorded, exit 0" || no "launched" "rc=$rc"
 edit "about 10 by 8 ft" "about 10 by 8 feet"; rc=$?
 [ "$rc" = 2 ] && grep -q "frozen while its checks run" "$T/err" && ok "IT FIRES: an Edit to 0105 while its check runs is refused" || no "the frozen edit went through" "rc=$rc"
-agent t2 | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
+agent t2 | "$H/checks-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
 [ "$rc" = 2 ] && grep -q "already in q:0105's round" "$T/err" && ok "IT FIRES: the same check re-dispatched while it runs is refused" || no "re-dispatch allowed" "rc=$rc"
 bash_call "make apply-edits FROM=$REPLY"; rc=$?
 [ "$rc" = 2 ] && ok "IT FIRES: make apply-edits while the check runs is refused" || no "apply-edits allowed while running" "rc=$rc"
@@ -70,7 +70,7 @@ bash_call "make apply-edits FROM=$REPLY"; rc=$?
 # Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen.
 # Asserts CHECKS_DECIDE_THEN_FREEZE.silent_check_closed.
 # the command the freeze names, for a check that went silent, closes it (the advisor's note: a refusal must name a command that runs)
-agent t5 | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>&1
+agent t5 | "$H/checks-hooks.sh" pretool >/dev/null 2>&1
 python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t5","tool_input":{},"tool_response":{"status":"async_launched","agentId":"ag5"}}))' "$C" | "$H/checks-hooks.sh" launched
 edit "about 10 by 8 feet" "about 10 by 8 ft"; rc=$?
 [ "$rc" = 2 ] && ok "a new round freezes the page again" || no "not frozen" "rc=$rc"
@@ -124,9 +124,9 @@ printf '{"reversal:/f": {"kind": "reversal", "unit": "/f", "feature": "999-x", "
 by() { # by <tool_use_id> <agent_id> -> a quote-check dispatched by that builder in the reversal's clone
   python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"session_id":"s1","agent_id":sys.argv[3],"tool_name":"Agent","tool_use_id":sys.argv[2],"tool_input":{"subagent_type":"quote-check","prompt":"Read "+sys.argv[4]}}))' "$R" "$1" "$2" "$T/b/MANIFEST.md"
 }
-by r1 b2 | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
+by r1 b2 | "$H/checks-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
 [ "$rc" = 0 ] && ok "STAYS QUIET: another builder's check dispatch passes a reversal it never made" || no "another builder was held by the reversal" "rc=$rc $(cat "$T/err")"
-by r2 b1 | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
+by r2 b1 | "$H/checks-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
 [ "$rc" = 2 ] && grep -q "reversal:/f" "$T/err" && ok "IT FIRES: the builder whose Edit put the text back is held for the ruling" || no "the reversal's own builder went through" "rc=$rc $(cat "$T/err")"
 
 # --- a refusal no escape passes offers none (S1310)
@@ -147,7 +147,7 @@ jq -nc --arg c "$P" '{cwd: $c, hook_event_name: "PostToolUse", tool_name: "Bash"
 printf '{"trigger": "ask:done", "ruling": "accept"}\n' > "$D/arbiter.jsonl"
 printf 'trigger: ask:done\n' > "$T/b/arb-MANIFEST.md"
 jq -nc --arg c "$P" --arg m "$T/b/arb-MANIFEST.md" '{cwd: $c, tool_name: "Agent", tool_use_id: "p2", tool_input: {subagent_type: "round-arbiter", prompt: ("Read " + $m)}}' \
-  | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
+  | "$H/checks-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
 [ "$rc" = 2 ] && grep -q "is already ruled" "$T/err" && ! grep -q "(escape" "$T/err" && ok "IT FIRES: a second arbiter on a ruled trigger, and no escape is offered" || no "the ruled trigger's refusal" "rc=$rc $(cat "$T/err")"
 
 echo
