@@ -1,4 +1,5 @@
-# What the tools ask of this project, each by a command of its own, words parted by spaces and run at the tree's top (F532.T09).
+# The commands this project hands over, `<name> = "<program and its words>"`, words parted by spaces and run at the tree's top (F532.T20). Each
+# kind of program it hands over has a file here of this form; `rust/guard/shared/project/src/listed.rs` reads them.
 # `reviews-owed`: a line for each review it owes, `<name><tab>yes|no`, `yes` where a verdict that still stands answers it. The hourly
 # checkpoint asks it. A project with no such line has no reviews.
 reviews-owed = "scripts/gates/l7r-gate.sh reviews owed --landing --answered"

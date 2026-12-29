@@ -17,6 +17,8 @@ use std::sync::OnceLock;
 
 use serde_json::{Map, Value};
 
+// The programs it hands over, a list a kind.
+pub mod listed;
 pub mod settings;
 
 // The file, from the tree's top.

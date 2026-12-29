@@ -36,12 +36,11 @@ never taking the setting as unset.
 - `split/` - which files are the factory's, the map project's and the project settings, for `make split-count`; its `CLAUDE.md` says how to
   place a file.
   Its place - never moved: a list of where files belong, corrected where a file is on the wrong side, and no figure judges it.
-- `project.toml` - what the tools ask of the project they work on, each by a command of its own (`reviews-owed`: the reviews it owes, for the
-  hourly checkpoint). Edited by hand.
-  Its place - never moved: the name of a command, and no figure judges it.
 - `project/` - what this project tells the tools about itself, a file for each kind of thing, read from the tree a command works in by
   `rust/guard/shared/project`. `names.toml` holds its names: folders, files and lists, each under the key the code asks for. A name the tools need is
-  added there and never written in their code. Edited by hand.
+  added there and never written in their code. Every other file lists programs the tools start and build on none of, one kind to a file, each
+  `<name> = "<program and its words>"`, read by `src/listed.rs` there and started by `rust/guard/shared/os/src/listed.rs`: `commands.toml` holds the
+  commands (`reviews-owed`: the reviews it owes, for the hourly checkpoint). This project's own programs stand in `rust/maps/`. Edited by hand.
   Its place - never moved: the names of what stands in this repository, and no figure judges them.
 - `builder-policy.toml` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
   Its place - never moved: the GM's words alone set it, and nobody moves it to see how it goes.

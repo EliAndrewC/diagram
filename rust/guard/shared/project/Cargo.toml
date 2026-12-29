@@ -1,5 +1,5 @@
-# What a project tells the tools about itself, read from `.settings/project/` in its own tree (F532.T10): its names today, and a file for each
-# kind of thing it hands over (F532's plan, D7). It stands below every other shared crate, since the lowest of them, `l7r_text`, asks it.
+# What a project tells the tools about itself, read from `.settings/project/` in its own tree (F532.T10): its names, and a list for
+# each kind of program it hands over (F532's plan, D7). It stands below every other shared crate, since the lowest of them, `l7r_text`, asks it.
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
 name = "l7r_project"
@@ -9,8 +9,11 @@ publish = false
 
 # What the tests read of the tree at run time
 [package.metadata.l7r]
-reads = [".settings/project/"]
-readers = ["tests::this_project_s_own_names_are_read_from_its_tree"]
+reads = [".settings/project/", "scripts/gates/"]
+readers = [
+  "tests::this_project_s_own_names_are_read_from_its_tree",
+  "listed::tests::this_project_s_own_commands_are_there",
+]
 
 [lib]
 name = "l7r_project"

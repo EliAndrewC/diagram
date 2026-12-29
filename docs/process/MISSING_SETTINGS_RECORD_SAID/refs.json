@@ -11,7 +11,7 @@
     },
     {
       "file": "rust/gate/crates/checkpoint/src/readings.rs",
-      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
       "file": "rust/gate/crates/ci/src/ci/switches.rs",
@@ -30,8 +30,16 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
+      "file": "rust/guard/shared/os/src/listed.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/guard/shared/project/src/lib.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
+      "file": "rust/guard/shared/project/src/listed.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
       "file": "rust/guard/shared/project/src/settings.rs",
@@ -58,7 +66,11 @@
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "rust/guard/shared/lane_facts/src/switches.rs",
     "rust/guard/shared/lane_facts/src/switches/tests.rs",
+    "rust/guard/shared/os/src/listed.rs",
+    "rust/guard/shared/os/src/listed/tests.rs",
     "rust/guard/shared/project/src/lib.rs",
+    "rust/guard/shared/project/src/listed.rs",
+    "rust/guard/shared/project/src/listed/tests.rs",
     "rust/guard/shared/project/src/settings.rs",
     "rust/guard/shared/project/src/settings/tests.rs",
     "rust/guard/shared/project/src/tests.rs"
@@ -67,6 +79,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/CLAUDE.md",
       "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": ".settings/project"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
@@ -98,7 +114,15 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "489 T01"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": "503 T70"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "526 T57"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
@@ -106,7 +130,27 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "532 T09"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": "532 T10"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "532 T20"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "532 T21"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "532 T27"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": ".settings/project"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -134,7 +178,31 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/guard/shared/os/src/listed.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/guard/shared/os/src/listed/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/guard/shared/project/src/listed.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/guard/shared/project/src/settings.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "532 T20"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "532 T21"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "532 T27"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/readers.py",
@@ -223,6 +291,10 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
+      "file": "rust/gate/crates/checkpoint/src/readings.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/crates/checkpoint/src/readings/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
@@ -259,7 +331,27 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
+      "file": "rust/guard/shared/os/src/listed.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/guard/shared/os/src/listed/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/os/src/listed/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/guard/shared/project/src/lib.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/project/src/listed.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/project/src/listed/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {

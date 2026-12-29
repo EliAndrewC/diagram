@@ -59,3 +59,18 @@
 - **Taken**: `missing` stands in `l7r_project`, below the crate it was in, since this reader is below it too.
 - **Rejected**: a refusal by the reader: it runs inside every guard and gate, the restoring commands among them.
 - **Reopens**: a guard or a command that lost a path the file names, with nothing said.
+
+## 2026-12-28: a program the project lists is said where it cannot be started (F532.T20)
+
+- **Weighed**: a further attempt after F532.T10, F532.T09 and 526 T57, not enough because nothing enforced the rule beyond the one record or the one caller each mended: 526 T57 a review round's search, F532.T09 the
+  checkpoint's `reviews-owed`, F532.T10 the names. F532.T21 to F532.T27 bring many programs and callers. The cause: the tools were written for one project, so each caller had its own way to ask.
+- **Taken**: `program_unstarted_said`, in the one function that starts them, `l7r_os::listed::start`: a program not found, a shell's 126 and 127, the gate launcher's 75 and an end by a signal are errors, so a
+  caller has no exit code to misread. Any other exit is the program's answer, which its caller reads.
+- **Taken**: `never_read_as_unset` for the lists, a file a kind in `.settings/project/`: a broken one is an error, where a broken `names.toml` is passed over, since an empty list would pass all. A tree older
+  than a list is asked by its checkout's or its coordinator's.
+- **Taken**: `.settings/project.toml` is gone, its one line in `commands.toml`.
+- **Rejected**: one file for all kinds: seven tasks would edit it at once (F532's plan, D7).
+- **Rejected**: the starting in `l7r_project`: it stands below the crate that starts programs, and would hold a second copy of that code.
+- **Rejected**: a time limit on each: no figure says how long a check may take, and the callers differ. A guard's call has its hook's own limit.
+- **Weighed**: what a guard does where its program is not built (75), which is left for F532.T21 to settle: the GM ruled by 489 T01 that a hook skips such a tool and starts its build.
+- **Reopens**: a listed program that hangs its caller, or one that exits 75, 126 or 127 as its answer.

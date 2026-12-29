@@ -9,8 +9,6 @@ pub const SWITCHES: &str = ".settings/switches.toml";
 pub const STEP_BACK: &str = ".settings/step-back.toml";
 // The builders' scheduling policy.
 pub const POLICY: &str = ".settings/builder-policy.toml";
-// What the tools ask of the project they work on, and by which of its commands.
-pub const PROJECT: &str = ".settings/project.toml";
 
 // The entries of `text`, a settings file's text. An empty one has none, each setting at its default.
 //

@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_text::settings_file::{entries, PROJECT};
+use l7r_project::listed::{read, COMMANDS};
 
 // One review the project owes: its name, and whether a verdict that still stands answers it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -39,37 +39,21 @@ impl<'a> Readings<'a> {
     }
 }
 
-// The reviews that the project of `root` owes, by its own command: `reviews-owed` of `.settings/project.toml`, words parted by spaces and
-// run at `root`. It prints a line a review, `<name><tab>yes|no`, `yes` where a verdict that still stands answers it. A project that names
-// no command has no reviews; a file missing from a tree of this project, a command that fails and a line of another form are each said,
-// never read as nothing owed.
-// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
+// The reviews that the project of `root` owes, by the program it lists for that, `reviews-owed` of `.settings/project/commands.toml`. It
+// prints a line a review, `<name><tab>yes|no`, `yes` where a verdict that still stands answers it. A project that lists none has no reviews;
+// a list missing from a tree of this project, a program that cannot be started or fails, and a line of another form are each said, never
+// read as nothing owed.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 fn owed(root: &Path) -> Result<Vec<Review>, String> {
-    if let Some(why) = l7r_project::settings::missing(root, PROJECT) {
-        return Err(why);
-    }
-    let text = std::fs::read_to_string(root.join(PROJECT)).unwrap_or_default();
-    let named = entries(&text).map_err(|e| format!("{PROJECT} cannot be read: {e}"))?;
-    let Some(command) = named.get("reviews-owed") else {
+    let listed = read(root, COMMANDS)?;
+    let Some(listed) = listed.iter().find(|l| l.name == "reviews-owed") else {
         return Ok(Vec::new());
     };
-    let command = command.as_str().unwrap_or_default();
-    let mut words = command.split_whitespace();
-    let program = words.next().unwrap_or_default();
-    let program = if program.contains('/') {
-        root.join(program).to_string_lossy().into_owned()
-    } else {
-        program.to_owned()
-    };
-    let words: Vec<&str> = words.collect();
-    let failed = |why: &str| {
-        format!("the project's command `{command}` (`reviews-owed` in {PROJECT}) failed: {why}")
-    };
-    let said = l7r_os::tool::ask(root, &program, &words, "");
+    let said = l7r_os::listed::start(root, listed, "")?;
     if !said.ok() {
-        return Err(failed(said.err.trim()));
+        return Err(listed.failed(said.err.trim()));
     }
-    let read = |line: &str| {
+    let review = |line: &str| {
         let (unit, answered) = line.split_once('\t')?;
         let answered = match answered {
             "yes" => true,
@@ -82,7 +66,8 @@ fn owed(root: &Path) -> Result<Vec<Review>, String> {
     let lines = said.out.lines();
     lines
         .map(|l| {
-            read(l).ok_or_else(|| failed(&format!("it printed `{l}`, not `<name><tab>yes|no`")))
+            review(l)
+                .ok_or_else(|| listed.failed(&format!("it printed `{l}`, not `<name><tab>yes|no`")))
         })
         .collect()
 }

@@ -2624,6 +2624,7 @@ dependencies = [
  "l7r_git_seam",
  "l7r_held_git",
  "l7r_os",
+ "l7r_project",
  "l7r_text",
  "memchr",
  "serde",

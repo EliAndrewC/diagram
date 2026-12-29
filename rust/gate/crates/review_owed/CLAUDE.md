@@ -1,7 +1,7 @@
 # `review_owed` - which reviews of maps and sheets are owed, and what they said
 
 The map project's, by `.settings/split/`: the factory's hourly checkpoint is [`checkpoint`](../checkpoint/CLAUDE.md), which asks
-`l7r-gate reviews owed --answered` by the command in `.settings/project.toml`.
+`l7r-gate reviews owed --answered` by the command in `.settings/project/commands.toml`.
 
 Built on [`reviews`](../reviews/CLAUDE.md), whose readers `reviews.rs` takes in by a glob, so `super::reply` may be that crate's. A name
 only this crate reads stays here, where an edit rebuilds the fewest crates.

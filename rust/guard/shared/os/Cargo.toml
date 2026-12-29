@@ -29,6 +29,8 @@ testkit = ["dep:l7r_git_seam"]
 
 [dependencies]
 l7r_text = { path = "../text" }
+# the programs a project lists (F532.T20)
+l7r_project = { path = "../project" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
 serde = { version = "1", features = ["derive"] }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)

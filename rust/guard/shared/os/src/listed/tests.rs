@@ -1,0 +1,68 @@
+// Tests of the programs a project lists, on real ones: what is judged here is whether each was started. The projects are made up.
+
+use std::path::Path;
+
+use super::each;
+use crate::tempdir::TempDir;
+
+fn project(name: &str, checks: &str) -> TempDir {
+    let dir = TempDir::new(name);
+    let file = dir.path().join(l7r_project::listed::file("checks"));
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(file, checks).unwrap();
+    dir
+}
+
+fn script(top: &Path, name: &str, text: &str) {
+    std::fs::write(top.join(name), text).unwrap();
+}
+
+// Catches a program that was not given its input, or not started at the tree's top, and a refusal lost.
+#[test]
+fn each_is_given_the_input_and_its_answer_read() {
+    let dir = project("listed-each", "echo = \"cat\"\nno = \"sh no.sh\"\n");
+    script(dir.path(), "no.sh", "echo refused >&2\nexit 2\n");
+    let said = each(dir.path(), "checks", "a.rs\nb.rs\n").unwrap();
+    let said: Vec<_> = said
+        .into_iter()
+        .map(|(l, s)| (l.name, s.unwrap()))
+        .collect();
+    assert_eq!(
+        (said[0].0.as_str(), said[0].1.out.as_str()),
+        ("echo", "a.rs\nb.rs")
+    );
+    let no = &said[1].1;
+    assert_eq!((no.code, no.err.as_str()), (2, "refused"));
+}
+
+// Catches a program that never ran taken as one that passed, and those after it left unasked.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn one_that_cannot_be_started_is_said_and_the_rest_are_asked() {
+    let lines = "gone = \"tools/gone\"\nlost = \"sh lost.sh\"\nunbuilt = \"sh unbuilt.sh\"\n\
+                 cut = \"sh cut.sh\"\nlast = \"true\"\n";
+    let dir = project("listed-gone", lines);
+    script(dir.path(), "lost.sh", "tools/none\n");
+    script(dir.path(), "unbuilt.sh", "exit 75\n");
+    // the shell's own pid, and no other
+    script(dir.path(), "cut.sh", "kill -KILL $$\n");
+    let said = each(dir.path(), "checks", "").unwrap();
+    let why = |n: usize| said[n].1.as_ref().unwrap_err().as_str();
+    let list = dir.path().join(".settings/project/checks.toml");
+    let opening = format!(
+        "the project's `gone` (`tools/gone`, in {}) failed: it could not be started: ",
+        list.display()
+    );
+    assert!(why(0).starts_with(&opening), "{}", why(0));
+    assert!(why(1).contains("it could not be started: exit 127: "));
+    assert!(why(2).contains("it could not be started: exit 75: "));
+    assert!(why(3).ends_with("a signal ended it before it answered"));
+    assert!(said[4].1.as_ref().unwrap().ok());
+}
+
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_list_that_cannot_be_read_starts_nothing() {
+    let dir = project("listed-broken", "<<<<<<< ours\n");
+    assert!(each(dir.path(), "checks", "").is_err());
+}

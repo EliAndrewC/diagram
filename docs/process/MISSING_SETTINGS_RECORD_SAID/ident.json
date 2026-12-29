@@ -6,6 +6,27 @@
     {
       "kind": "event",
       "case": "a settings record is moved to another path, or a tool is found to have taken a missing record for a setting nobody made"
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T20",
+      "rule": "program_unstarted_said",
+      "past_cases": "none on record: the logs under /diagram/.git/l7r-events and /diagram/.git/l7r-lane, for the one program listed before, reviews-owed",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: git grep -n 'listed::start(\\|listed::each(' -- 'rust/*.rs', tests left out, each caller read for one that goes on as if passed where the answer is an error; 0 of 1 on 2026-12-28, above 0 is a miss",
+          "no_command": "whether a caller passes over an error is settled by reading it",
+          "ongoing": true
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: lines that say a program of .settings/project/ failed or could not be started, or that one of its lists cannot be read or is missing, in the logs under /diagram/.git/l7r-events/ and the reports in /diagram/.git/l7r-reports/, those that tell of this rule's own tests left out; 0 on 2026-12-28, above 0 is a miss, minor",
+          "no_command": "the message is printed and counted nowhere"
+        },
+        "used": {
+          "by_hand": "the look's reader: lines of the form name = \"program\" in the files of .settings/project/ other than names.toml, counted; 1 on 2026-12-28, fewer than 1 is a miss, minor, and still 1 once F532.T21 to F532.T27 have landed is one too",
+          "no_command": "a make target for the one count would be longer than the change"
+        }
+      }
     }
   ],
   "enforcement": [
@@ -16,6 +37,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/shared/lane_facts/src/knobs.rs refuses on it, and switches.rs beside it, ci/switches.rs, cohort.rs and checkpoint.rs of the gate say it with their answer"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/os/src/listed.rs answers an error for a program of the project's lists that gave no answer, rust/guard/shared/project/src/listed.rs for a list that cannot be read"
     }
   ],
   "self_assessment": [
@@ -44,6 +69,10 @@
     {
       "tests": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
       "why": "the hour, the hold and the step-back itself, not what a missing switch file means"
+    },
+    {
+      "tests": "rust/guard/shared/os/src/listed/tests.rs",
+      "why": "the input a program is given and what it answers, where it was started"
     }
   ]
 }

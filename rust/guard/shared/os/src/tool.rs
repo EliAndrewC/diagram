@@ -284,10 +284,17 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
             .stdout(Stdio::piped())
             .stderr(Stdio::piped()),
     )?;
-    if let Some(mut pipe) = child.stdin.take() {
-        let _ = pipe.write_all(stdin.as_bytes());
-    }
-    Ok(child.wait_with_output().map_or(
+    // the input goes in on a thread of its own, so that a program that answers before it has read it all stalls neither; none is closed here
+    let pipe = child.stdin.take().filter(|_| !stdin.is_empty());
+    let done = std::thread::scope(|threads| {
+        if let Some(mut pipe) = pipe {
+            threads.spawn(move || {
+                let _ = pipe.write_all(stdin.as_bytes());
+            });
+        }
+        child.wait_with_output()
+    });
+    Ok(done.map_or(
         Said {
             code: -1,
             ..Said::default()
@@ -587,6 +594,15 @@ mod tests {
         flock, flock_released, flock_within, gate_binary, stale, taken, within, within_by, Held,
         UNBUILT,
     };
+
+    // Catches a program that answers before it has read all its input, which would wait for its reader while we wait for it
+    // (a pipe holds 64 KiB, up to 1 MiB where `cat` widens it).
+    #[test]
+    fn a_long_input_and_a_long_answer_pass_each_other() {
+        let long = "a line\n".repeat(1_000_000);
+        let said = ask(Path::new("/"), "cat", &[], &long);
+        assert_eq!((said.code, said.out.len()), (0, long.len() - 1));
+    }
 
     // Catches a program started for a look, for a free lock or for a lock let go: the one named here cannot be started, as under EAGAIN or
     // EMFILE, and only a wait for a held lock names it.

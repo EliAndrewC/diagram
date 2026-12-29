@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_text::settings_file::PROJECT;
+use l7r_project::listed::{file, COMMANDS};
 
 use super::super::tests::{bare, feature, put, real_repo};
 use super::{owed, Readings, Review};
@@ -39,8 +39,10 @@ pub(crate) fn stub(root: &Path) -> Readings<'_> {
 #[test]
 fn the_projects_own_command_says_what_it_owes() {
     let r = bare("owed-command");
+    let list = file(COMMANDS);
+    let list = list.as_str();
     let ask = |command: &str| {
-        put(&r, PROJECT, &format!("reviews-owed = \"{command}\"\n"));
+        put(&r, list, &format!("reviews-owed = \"{command}\"\n"));
         owed(&r)
     };
     assert_eq!(owed(&r), Ok(Vec::new()), "a project with no such file");
@@ -52,10 +54,14 @@ fn the_projects_own_command_says_what_it_owes() {
     let both = vec![review("oven-check--m", true), review("taste--m", false)];
     assert_eq!(ask("cat said"), Ok(both));
     let failed = ask("cat gone").unwrap_err();
-    assert!(failed.starts_with(
-        "the project's command `cat gone` (`reviews-owed` in .settings/project.toml) failed: "
-    ));
-    assert!(ask("tools/none x").is_err());
+    let opening = format!(
+        "the project's `reviews-owed` (`cat gone`, in {}) failed: ",
+        r.join(list).display()
+    );
+    assert!(failed.starts_with(&opening), "{failed}");
+    assert!(ask("tools/none x")
+        .unwrap_err()
+        .contains("could not be started"));
     for (said, line) in [
         ("taste--m\n", "taste--m"),
         ("taste--m\tperhaps\n", "taste--m\tperhaps"),
@@ -64,15 +70,13 @@ fn the_projects_own_command_says_what_it_owes() {
         let wanted = format!("it printed `{line}`, not `<name><tab>yes|no`");
         assert!(ask("cat said").unwrap_err().ends_with(&wanted));
     }
-    put(&r, PROJECT, "# nothing named\n");
+    put(&r, list, "# nothing named\n");
     assert_eq!(owed(&r), Ok(Vec::new()));
-    put(&r, PROJECT, "reviews-owed\n");
-    assert!(owed(&r)
-        .unwrap_err()
-        .starts_with(".settings/project.toml cannot be read: "));
-    std::fs::remove_file(r.join(PROJECT)).unwrap();
+    put(&r, list, "reviews-owed\n");
+    assert!(owed(&r).unwrap_err().contains("cannot be read: "));
+    std::fs::remove_file(r.join(list)).unwrap();
     put(&r, l7r_project::settings::PROJECT_MARK, "");
-    assert!(owed(&r).unwrap_err().contains("project.toml is missing: "));
+    assert!(owed(&r).unwrap_err().contains("commands.toml is missing: "));
 }
 
 // The tests kept on the real program, each saying why no value stands in for it.

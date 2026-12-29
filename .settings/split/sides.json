@@ -272,6 +272,7 @@
     "rust/guard/tree_rules/src/guards/record_edit_hooks/",
     "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
     "rust/guard/tree_rules/src/guards/research_switch_hooks/",
+    "rust/maps/",
     "rust/parked/",
     "rust/phases/",
     "scripts/container/*chromium*",

@@ -196,7 +196,7 @@ fn run(root: &Rooted, p: &crate::record::args::Parsed, mark: &str) -> Reply {
             );
         }
     } else if p.on("--answered") {
-        // what the hourly checkpoint asks, by `reviews-owed` of `.settings/project.toml`
+        // what the hourly checkpoint asks, by `reviews-owed` of `.settings/project/commands.toml`
         let by = Readings::of(root);
         let key = if units.is_empty() {
             String::new()

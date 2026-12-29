@@ -1,0 +1,91 @@
+// The programs a project hands over to the tools: its commands, checks, guards and reviews, listed by name in `.settings/project/<kind>.toml`,
+// `<name> = "<program and its words>"`. The tools are built on none of them: `l7r_os::listed` starts each, with what it is to judge on its
+// input. This reads the list alone, since that crate stands above this one.
+//
+// A tree older than a list is asked as its checkout has it, or that checkout's coordinator, as its names are. A list that is broken, or in
+// none of the three for a tree of this project, is an error: read as empty, every check on it would pass unasked.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
+
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
+
+use serde_json::{Map, Value};
+
+// The kind of the list that holds the project's commands.
+pub const COMMANDS: &str = "commands";
+
+// The list of `kind`, from the tree's top.
+#[must_use]
+pub fn file(kind: &str) -> String {
+    format!(".settings/project/{kind}.toml")
+}
+
+// One program that a project lists.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Listed {
+    pub name: String,
+    // the program and its words, as the list has them; never blank
+    pub command: String,
+    // the list it stands in, for what is said of it
+    pub list: PathBuf,
+    // the top of the tree that list is in
+    pub top: PathBuf,
+}
+
+impl Listed {
+    // The program to start for the tree at `root`, and its words. One named by a path is that tree's own, or where the tree is too old to
+    // have it, that of the tree its list was read from.
+    #[must_use]
+    pub fn program(&self, root: &Path) -> (String, Vec<&str>) {
+        let mut words = self.command.split_whitespace();
+        let program = words.next().unwrap_or_default();
+        let own = root.join(program);
+        let path = match program.contains('/') {
+            true if own.exists() => own,
+            true => self.top.join(program),
+            false => PathBuf::from(program),
+        };
+        (path.to_string_lossy().into_owned(), words.collect())
+    }
+
+    // What is said where it gave no answer that can be used.
+    #[must_use]
+    pub fn failed(&self, why: &str) -> String {
+        let (name, command, list) = (&self.name, &self.command, self.list.display());
+        format!("the project's `{name}` (`{command}`, in {list}) failed: {why}")
+    }
+}
+
+// The programs of `kind` that the project of the tree at `root` lists, in the list's order; none where the project has no such list.
+//
+// # Errors
+// The list is broken, cannot be read, or is missing from a tree of this project.
+pub fn read(root: &Path, kind: &str) -> Result<Vec<Listed>, String> {
+    let rel = file(kind);
+    for top in std::iter::once(root.to_path_buf()).chain(super::trees(root)) {
+        let list = top.join(&rel);
+        let broken = |why: String| format!("{} cannot be read: {why}", list.display());
+        let text = match std::fs::read_to_string(&list) {
+            Ok(text) => text,
+            Err(e) if e.kind() == ErrorKind::NotFound => continue,
+            Err(e) => return Err(broken(e.to_string())),
+        };
+        let all: Map<String, Value> =
+            basic_toml::from_str(&text).map_err(|e| broken(e.to_string()))?;
+        let one = |(name, command): (&String, &Value)| {
+            let command = command.as_str().filter(|c| !c.trim().is_empty());
+            let command = command.ok_or_else(|| broken(format!("`{name}` names no program")))?;
+            Ok(Listed {
+                name: name.clone(),
+                command: command.to_owned(),
+                list: list.clone(),
+                top: top.clone(),
+            })
+        };
+        return all.iter().map(one).collect();
+    }
+    super::settings::missing(root, &rel).map_or(Ok(Vec::new()), Err)
+}
+
+#[cfg(test)]
+mod tests;
