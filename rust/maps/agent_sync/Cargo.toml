@@ -1,5 +1,5 @@
 # The generated part of the agent files that repeat a page (`make agent-sync`), a verb of the map project's reviews (F532.T68). A package apart
-# from `reviews`, since the lane's tier writes the same copies and is built on it until F532.T27: it brings none of what a review owes.
+# from `reviews`, since the promotion's copies are written by it too, through `../landing` (F532.T96): it brings none of what a review owes.
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines
 [package]
 name = "l7r_maps_agent_sync"
@@ -22,6 +22,7 @@ l7r_text = { path = "../../guard/shared/text" }
 l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
 l7r_gate_review_worlds = { path = "../../gate/crates/review_worlds" }
 l7r_os = { path = "../../guard/shared/os" }
+l7r_held_git = { path = "../../guard/shared/held_git" }
 
 [lints]
 workspace = true

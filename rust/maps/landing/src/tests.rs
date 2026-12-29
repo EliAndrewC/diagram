@@ -48,8 +48,42 @@ fn the_cohort_and_the_budget_answer_and_no_other_word() {
     assert!(view.stdout.starts_with("work budget: no standing record"));
     for words in [&[][..], &["landing"], &["landing", "nope"], &["cohort"]] {
         let said = ask(&root, words, b"");
-        let usage = "usage: l7r-maps-landing landing cohort|engine-files|work-budget-view|claims|claims-carry|claims-in-flight|claims-judged|claims-owed|claims-rekey|open-claims|follow-ups|roll-over|roll-over-alone\n";
+        let usage = "usage: l7r-maps-landing landing agent-copies|cohort|engine-files|work-budget-view|claims|claims-carry|claims-in-flight|claims-judged|claims-owed|claims-rekey|open-claims|follow-ups|roll-over|roll-over-alone\n";
         assert_eq!((said.code, said.stderr.as_str()), (2, usage));
     }
     assert_eq!(dispatch(&[]).unwrap().code, 2);
+}
+
+// Would catch the text of a stale copy lost on its way to the runner, or two commits it cannot read taken for no stale copy.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion.
+#[test]
+fn the_agent_copies_stale_at_a_commit_are_answered_with_their_text() {
+    let mut first = Vec::new();
+    for (agent, sources) in l7r_maps_agent_sync::SYNC {
+        let texts: Vec<_> = sources
+            .iter()
+            .map(|s| (*s, "rule one\n".to_owned()))
+            .collect();
+        first.push((
+            *agent,
+            l7r_maps_agent_sync::render("The contract.\n", &texts),
+        ));
+        first.extend(texts);
+    }
+    let first: Vec<(&str, &str)> = first.iter().map(|(p, t)| (*p, t.as_str())).collect();
+    let page = "map-data/interactive/modals/depiction.md";
+    let (root, ids) = fixture::built("landing-copies", &[&first, &[(page, "rule two\n")]], 0);
+    let said = |input: &str| ask(&root, &["landing", "agent-copies"], input.as_bytes());
+    let got = said(&format!("{} {}\n", ids[0], ids[1]));
+    let got: serde_json::Value = serde_json::from_str(&got.stdout).unwrap();
+    assert_eq!(got["changed"], json!([page]));
+    let files = got["files"].as_object().unwrap();
+    assert_eq!(files.len(), 1);
+    let text = files[".claude/agents/modal-depiction.md"].as_str().unwrap();
+    assert!(text.contains("rule one") && text.contains("rule two"));
+    let one = said(&ids[0]);
+    assert_eq!(
+        (one.code, one.stderr.as_str()),
+        (1, "agent-copies: its input is no two commits\n")
+    );
 }

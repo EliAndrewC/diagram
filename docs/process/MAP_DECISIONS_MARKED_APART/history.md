@@ -17,6 +17,13 @@
 - **Rejected**: `rust/maps/record` as their place: the research crates of the gate would be recompiled with them.
 - **Reopens**: research put off and its category not on hold, 1 at a look.
 
+## 2026-12-29: A promotion asks the project which agent files are stale and what they should hold (F532.T96)
+
+- **Weighed**: a further attempt after F532.T27, not enough because it left the copies for their size, and after F532.T68, not enough because it gave them a package of the map project's and left the lane's tier built on it. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `agent-copies`, a new line of `.settings/project/landing.toml`, given two commits, answers with each stale file's text. The runner keeps the commit, the size bar and the swap.
+- **Rejected**: the program writing into promotion's tree: the tree would be brought to `staging`'s tip for every question, and a shorter snapshot's files would be compiled again for their new times.
+- **Reopens**: a line of the runner's log that the stale copies could not be read, 1 at a look.
+
 ## 2026-12-29: The lane asks the project which claims hold a change, and every program its close check (F532.T27)
 
 - **Weighed**: a further attempt after F532.T79, not enough because it took the landing's calls into `claims` alone, and after F532.T82, not enough because it read the spare lines by what a package's sources name, and not by its whole tree of dependencies. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.

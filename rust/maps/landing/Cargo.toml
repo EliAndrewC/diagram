@@ -14,6 +14,7 @@ l7r_gate_core = { path = "../../gate/crates/core" }
 l7r_gate_plan = { path = "../../gate/crates/plan" }
 l7r_gate_program = { path = "../../gate/programs/common" }
 l7r_gate_tree = { path = "../../gate/crates/tree" }
+l7r_maps_agent_sync = { path = "../agent_sync" }
 l7r_maps_record = { path = "../record" }
 l7r_text = { path = "../../guard/shared/text" }
 l7r_project = { path = "../../guard/shared/project" }

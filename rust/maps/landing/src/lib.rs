@@ -2,12 +2,14 @@
 // which is any project's, starts each at the top of the tree it lands and takes what it prints; an exit other than 0 is a failure, but for
 // `cohort`, `claims` and `claims-rekey`, whose exit is their answer.
 
+use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_gate_plan::plan;
 use l7r_gate_tree::{checks, delta, stamp};
+use serde_json::json;
 
 pub mod claims;
 pub mod cohort;
@@ -18,7 +20,8 @@ pub mod work_budget_view;
 pub const NAME: &str = "l7r-maps-landing";
 
 // The verbs, by their names in the list.
-const VERBS: [&str; 13] = [
+const VERBS: [&str; 14] = [
+    "agent-copies",
     "cohort",
     "engine-files",
     "work-budget-view",
@@ -54,6 +57,7 @@ fn run(root: &Path, args: &[String], input: &mut dyn Read) -> Reply {
             Ok(files) => return claims::rekey(root, rest, &files),
             Err(why) => Err(why),
         },
+        "agent-copies" => all(input).and_then(|of| agent_copies(root, &of)),
         "engine-files" => all(input).map(|files| engine_files(&files)),
         "work-budget-view" => work_budget_view::lines(root).map(|l| l.join("\n")),
         "claims-carry" => all(input).and_then(|of| claims::carry(&of)),
@@ -87,6 +91,17 @@ fn all(input: &mut dyn Read) -> Result<String, String> {
 fn engine_files(files: &str) -> String {
     let engine = files.lines().filter(|f| cohort::is_landing_engine(f));
     engine.collect::<Vec<_>>().join("\n")
+}
+
+// The agent files that repeat a page, stale at `staging`'s tip over `develop`, the input their two commits (`<develop> <staging>`): JSON,
+// `files` the text of each by its path, `changed` what moved them.
+fn agent_copies(root: &Path, input: &str) -> Result<String, String> {
+    let [d, s] = input.split_whitespace().collect::<Vec<_>>()[..] else {
+        return Err("agent-copies: its input is no two commits".to_owned());
+    };
+    let found = l7r_maps_agent_sync::promoted(root, d, s, l7r_maps_agent_sync::SYNC);
+    let files: BTreeMap<String, String> = found.files.into_iter().collect();
+    Ok(json!({"changed": found.changed, "files": files}).to_string())
 }
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {

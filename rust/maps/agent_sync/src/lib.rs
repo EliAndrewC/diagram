@@ -18,6 +18,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
+use l7r_gate_core::cohort::git;
 use l7r_gate_core::record::args::{parse, Spec};
 use l7r_gate_core::record::bundle::rstrip;
 use l7r_gate_core::record::repo::universal;
@@ -52,8 +53,7 @@ pub const SYNC: SyncTable<'static> = &[
     (".claude/agents/size-audit.md", &[LOOKUPS]),
     (".claude/agents/source-reader.md", &[LOOKUPS, SINGLE]),
 ];
-// This file, which holds the rule the copies are written by: the promotion runner leaves a snapshot that changes it to the test
-// (`lane_tier`'s `snapshot/copies.rs`).
+// This file, which holds the rule the copies are written by: a snapshot that changes it is left to the test ([`promoted`]).
 pub const RULE: &str = "rust/maps/agent_sync/src/lib.rs";
 // The heading the generated part opens under.
 pub const HEAD: &str = "## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)";
@@ -135,6 +135,56 @@ pub fn write<'a>(root: &Path, sync: SyncTable<'a>) -> Result<Vec<&'a str>, Strin
     Ok(changed.into_iter().map(|(agent, _)| agent).collect())
 }
 
+// What a promotion is to write again ([`promoted`]).
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Promoted {
+    // the paths changed since `develop` that have to do with the copies
+    pub changed: Vec<String>,
+    // each stale agent file and its text
+    pub files: Vec<(String, String)>,
+}
+
+// The agent files stale at the commit `s`, `staging`'s tip over `develop` `d`, and their text, read from git's objects, so that no tree is
+// touched for it. This program is `develop`'s build, whose rule of writing may be older than `s`'s: it answers with none where `s` changes
+// the rule's file, or `d`'s own copies are not as this build writes them. None too where a page is gone, which the test tells of.
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion
+#[must_use]
+pub fn promoted(root: &Path, d: &str, s: &str, sync: SyncTable<'_>) -> Promoted {
+    let mut asked = vec!["diff", "--name-only", "--no-renames", d, s, "--", RULE];
+    for (agent, sources) in sync {
+        asked.push(agent);
+        asked.extend(*sources);
+    }
+    let changed: Vec<String> = git(root, &asked).1.lines().map(str::to_owned).collect();
+    if changed.is_empty() || changed.iter().any(|c| c == RULE) {
+        return Promoted::default();
+    }
+    match (stale_at(root, d, sync), stale_at(root, s, sync)) {
+        (Some(before), Some(files)) if before.is_empty() && !files.is_empty() => {
+            Promoted { changed, files }
+        }
+        _ => Promoted::default(),
+    }
+}
+
+// Each agent file that differs from its sources at the commit `rev`, with the text it should have; none where one of them is not there.
+fn stale_at(root: &Path, rev: &str, sync: SyncTable<'_>) -> Option<Vec<(String, String)>> {
+    let at = |path: &str| {
+        let (found, text) = git(root, &["show", &format!("{rev}:{path}")]);
+        found.then(|| universal(&text))
+    };
+    let mut out = Vec::new();
+    for (agent, sources) in sync {
+        let have = at(agent)?;
+        let texts: Option<Vec<_>> = sources.iter().map(|s| Some((*s, at(s)?))).collect();
+        let want = render(&have, &texts?);
+        if want != have {
+            out.push(((*agent).to_owned(), want));
+        }
+    }
+    Some(out)
+}
+
 // The answer where a file could not be read or written, `why` its path and the error.
 fn raised(why: &str) -> Reply {
     let said =
@@ -190,6 +240,10 @@ pub fn cli(args: &[String], root: &Path, sync: SyncTable<'_>) -> Reply {
         Err(why) => raised(&why),
     }
 }
+
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;
 
 #[cfg(test)]
 mod tests;

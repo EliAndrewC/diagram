@@ -218,6 +218,7 @@
     "rust/gate/crates/checks/Cargo.toml",
     "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/core/src/record.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
     "rust/gate/crates/pace/src/pace/new_ties.rs",
     "rust/gate/crates/pace/src/pace/tests/ties_tests.rs",
     "rust/gate/crates/process_claims/Cargo.toml",
@@ -478,6 +479,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T95"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T96"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1153,6 +1158,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/maps/agent_sync/src/lib.rs"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/maps/record/src/attempts.rs"
     },
     {
@@ -1342,6 +1351,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T95"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T96"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-made-up-names/results.md",
@@ -1935,6 +1948,10 @@
     },
     {
       "file": "rust/gate/crates/core/src/record.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

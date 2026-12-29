@@ -6,7 +6,10 @@
 # the changed files, a path a line; `open-claims`, `claims-carry` and `follow-ups` read JSON (`rust/maps/landing/src/claims.rs`).
 # A filing (F532.T90): `roll-over` rolls each of `rolling-files` (`names.toml`) it is given past the md-size bar and prints the parts written;
 # `roll-over-alone` prints those of the staged paths it is given that a roll-over alone changed. A path a line, from the tree's top.
+# A promotion (F532.T96): `agent-copies` is given `<develop's commit> <staging's>` and prints, as JSON, `files`, the text of each agent file
+# that is stale at the second, by its path, and `changed`, the paths that moved them; the runner commits them.
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+agent-copies = "scripts/gates/l7r-gate.sh project rust/maps/landing landing agent-copies"
 cohort = "scripts/gates/l7r-gate.sh project rust/maps/landing landing cohort"
 engine-files = "scripts/gates/l7r-gate.sh project rust/maps/landing landing engine-files"
 work-budget-view = "scripts/gates/l7r-gate.sh project rust/maps/landing landing work-budget-view"

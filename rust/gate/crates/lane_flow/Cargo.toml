@@ -47,8 +47,6 @@ l7r_gate_plan = { path = "../plan" }
 l7r_gate_process_checks = { path = "../process_checks" }
 # `testkit` on this one and `research`: one feature set a library in every test build (451 T325)
 l7r_gate_review_ledger = { path = "../review_ledger" }
-# the map project's, named here until the lane asks for the copies by the project's list (F532.T27)
-l7r_maps_agent_sync = { path = "../../../maps/agent_sync" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_task_add = { path = "../task_add" }
 l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }

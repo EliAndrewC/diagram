@@ -5,7 +5,7 @@ The program `l7r-maps-landing`, started by the lines of `.settings/project/landi
 
 | file | look here when |
 |---|---|
-| `lib.rs` | the verbs |
+| `lib.rs` | the verbs, and `agent-copies` (the lane's tier asks it, `../agent_sync` answers) |
 | `cohort.rs`, `cohort/` | `l7r-gate cohort`: the check of the 48-seed landing cohort, which nothing rolls or owes while the `port` switch is at `rust-only` (`make cohort` is `rust/phases/`'s); the failures already known, the seed report, the room table |
 | `claims.rs` | the claims a landing or a hand-in owes, files, carries or waits on: the verbs `claims-*`, `open-claims`, `follow-ups` |
 | `rolls.rs` | the money `backfill.md` that a filing rolls over: the verbs `roll-over`, `roll-over-alone` |

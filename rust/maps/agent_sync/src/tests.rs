@@ -3,9 +3,10 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_review_worlds::{dir, put};
 
-use super::{cli, render, stale, write, SyncTable, HEAD, RULE, SYNC};
+use super::{cli, promoted, render, stale, write, Promoted, SyncTable, HEAD, RULE, SYNC};
 
 fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
@@ -156,4 +157,46 @@ fn a_bad_command_line_is_argparses_exit_two() {
     let got = cli(&args(&["extra"]), Path::new("."), ONE);
     assert_eq!((got.code, got.stdout.as_str()), (2, ""));
     assert!(got.stderr.contains("usage: l7r-gate reviews agent-sync"));
+}
+
+// Would catch: copies written by a rule the snapshot replaces or `develop` does not hold, a page taken away read as an empty one, and an
+// answer that names a copy in step.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion.
+#[test]
+fn a_promotion_s_copies_are_answered_only_where_this_build_s_rule_is_the_one_in_force() {
+    let d = scratch("agent-sync-promoted");
+    git(&d, &["init", "-q", "-b", "main"]);
+    git(&d, &["config", "user.email", "t@t"]);
+    git(&d, &["config", "user.name", "t"]);
+    let commit = || {
+        git(&d, &["add", "-A"]);
+        git(&d, &["commit", "-qm", "c"]);
+        git(&d, &["rev-parse", "HEAD"])
+    };
+    let none = Promoted::default();
+    let out_of_step = commit();
+    write(&d, ONE).unwrap();
+    let base = commit();
+    put(&d, "other.txt", "x\n");
+    assert_eq!(promoted(&d, &base, &commit(), ONE), none);
+    put(&d, "dev/g.md", "the rule, revised\n");
+    let page = commit();
+    let got = promoted(&d, &base, &page, ONE);
+    assert_eq!(got.changed, ["dev/g.md"]);
+    write(&d, ONE).unwrap();
+    let text = std::fs::read_to_string(d.join(".claude/agents/c.md")).unwrap();
+    assert_eq!(got.files, [(".claude/agents/c.md".to_owned(), text)]);
+    // the page and its copy changed together, nothing is stale
+    let both = commit();
+    assert_eq!(promoted(&d, &base, &both, ONE), none);
+    // `develop`'s own copies are not as this build writes them
+    assert_eq!(promoted(&d, &out_of_step, &page, ONE), none);
+    put(&d, "dev/g.md", "the rule again\n");
+    put(&d, RULE, "// another rule\n");
+    assert_eq!(promoted(&d, &both, &commit(), ONE), none);
+    std::fs::remove_file(d.join("dev/g.md")).unwrap();
+    let ruled = git(&d, &["rev-parse", "HEAD"]);
+    assert_eq!(promoted(&d, &ruled, &commit(), ONE), none);
+    std::fs::remove_file(d.join(".claude/agents/c.md")).unwrap();
+    assert_eq!(promoted(&d, &both, &commit(), ONE), none);
 }
