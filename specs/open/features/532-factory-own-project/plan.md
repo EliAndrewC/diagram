@@ -99,6 +99,7 @@ if T38 finds that much left by hand, the amendment after it files that. T39 writ
 No task changes the container. The session asks Host for one remake, done once with the GM's word, for the external drive and the project mounts
 together. In the container made anew each project on T42's list is mounted at its own path, `/karo` and `/diagram` among them, with
 `/host-l7r-repo` and the caches it mounts today. `/karo` is an empty folder until T40. How the drive is used is planned with Host, not here.
+If the drive is wanted sooner, the container is remade for it then, and once more for the project mounts; the links are made again after the first.
 
 Neither the sample nor the first work on another project waits for it, since D16's link serves until then. Only T44 does: it tries the new
 container before builders are paused for the move. The remake ends what runs in the old container, so the session and Host pick the time; the trees
@@ -114,8 +115,8 @@ are on the laptop and outlive it. That stop is the remake's, for the drive as mu
   resolves a path before it is compared, and what mends T12's lookups uses that reader.
 - After the remake the path is no link, and a work tree made before it still names the folder. So the reader takes either name of a row as the one
   project.
-- The guards ask the same reader. A commit or an edit whose resolved place is in the folder of `karo` or of the project worked passes. A link to
-  any other folder is judged by where it leads. T43 changes `HOST_REPO_NO_GIT_WRITES` and
+- The guards ask the same reader. Where the resolved place is in the folder of `karo` or of the project worked, those two rules stand aside, and
+  the guards on the main checkout and on branches judge the place as if named by the project's path. A link to any other folder is judged by where it leads. T43 changes `HOST_REPO_NO_GIT_WRITES` and
   `GM_ASSISTANT_TREE_UNWRITTEN`, which refuse these today, and the root guide's sentence that forbids them, once T15 is done with that guide.
 - The GM's repository lists its project folders in its own `.gitignore`, so a new one shows there as untracked until the GM adds it.
 
@@ -159,13 +160,13 @@ Turned down: a project made inside the container and copied out before a remake,
 | T34 a fault filed from another project | FR-025, SC-012 | a task in `karo`'s queue, with the project and the build | T33 |
 | T35 build, test and lint from the settings | FR-027 | a project with no Rust and no Makefile is worked | T13, T27 |
 | T36 the sample project | FR-028, FR-033, SC-005, SC-015 | one command makes it in its folder and links its path, and its tests pass; no remake | T35, T42, T43 |
-| T37 the proof | SC-005, SC-011, SC-012 | the sample's task landed beside one of `karo`'s; the planted faults kept apart | T30, T34, T36 |
+| T37 the proof | SC-005, SC-011, SC-012, SC-015 | the sample's task landed beside one of `karo`'s, before any remake since the sample was added; the planted faults kept apart | T30, T34, T36 |
 | T38 the renaming made ready | FR-030, FR-031 | a renamed scratch copy builds and its tests pass | T30 |
 | T39 the move tried on a copy | FR-029, FR-031, SC-013 | two repositories on the machine, every item in one of them, neither with the other side's settings; the steps, their times, the way back | T37, T38 |
 | T40 the move | FR-015, FR-029, FR-030, SC-009, SC-013 | both repositories pushed, builders started again; the session runs it | T39, T44 |
 | T41 a map task on the running build | SC-006, SC-013 | it lands while a newer good build stands unused | T40 |
-| T42 the list of projects, and a path resolved | FR-032 to FR-034, SC-015 | a project added by one command while the container runs; asked by its path or its folder, before a remake and after, the reader names the same project | T10 |
-| T43 the guards' way through | FR-035, SC-016 | a commit and an edit pass in the project worked; one in the GM's notes, in another folder, or through a link to either is refused as today | T15, T42 |
+| T42 the list of projects, and a path resolved | FR-026, FR-032 to FR-034, SC-015 | a project added by one command while the container runs; asked by its path or its folder, before a remake and after, the reader names the same project | T10 |
+| T43 the guards' way through | FR-035, SC-016 | a commit and an edit pass in a work tree of the project worked; one in `karo`'s main checkout is refused by its path and by its folder, a new branch too; one in `/host-l7r-repo/setting/`, in another folder, or through a link to either is refused as today | T15, T42 |
 | T44 the new container tried | FR-022, FR-033, SC-015 | every project on the list mounted at its path, its files as they were left; a task of `karo`'s and one of the sample's built and landed there, builders not yet paused | T37, and Host's remake (D15) |
 
 T09, T10 and T12 to T17 wait for nothing and touch no file in common.

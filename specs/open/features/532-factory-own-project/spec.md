@@ -123,9 +123,11 @@ inside the karo container, where the karo scheduler can decide which ones it's w
   folder at the same path. Nothing is copied, and nothing is checked before a remake, since the files are on the laptop from the start. The sample of
   stage 4 is added this way, so neither it nor the first work on another project waits for a remake.
 - **FR-034**: `karo` resolves a project's path, links followed, before it compares any two, since git reports the real path while the path is a link.
-- **FR-035**: The guards let commits and edits through under `/host-l7r-repo` for the projects `karo` is told to work on, and for those alone. The
-  GM's notes and every other folder there stay refused as they are today: every git write by a guard, edits by a guard in gm-assistant's main tree
-  and in the GM's download list, and elsewhere by the root guide's rule. Tests show both, what passes and what is refused.
+- **FR-035**: For the projects `karo` is told to work on, and for those alone, the two rules that keep sessions out of `/host-l7r-repo`
+  (`HOST_REPO_NO_GIT_WRITES`, `GM_ASSISTANT_TREE_UNWRITTEN`) and the root guide's sentence give way to edits and to the git writes the work needs.
+  Every other rule of such a project holds at its folder as at its path: what is refused in its main checkout, or on its branches, by the one name
+  is refused by the other. The GM's notes in `/host-l7r-repo/setting/` and every other folder there stay refused as they are
+  today: every git write by a guard, edits by a guard in gm-assistant's main tree and in the GM's download list, and elsewhere by the root guide's rule. Tests show both, what passes and what is refused.
 
 Until stage 5, `karo` and the maps share this repository and count as one project, `karo`. The other one is then stage 4's sample.
 
@@ -171,7 +173,7 @@ what we're doing, but for a Python code base as well".
   project name".
 - **SC-008** (stage 2; FR-010, FR-014): the check's tests show each case FR-014 names, and a change to a file that holds a standing tie
   passes.
-- **SC-009** (FR-015): no builder is paused for this feature before stage 5's move.
+- **SC-009** (FR-015): no builder is paused for this feature before stage 5's move. The remake of the container (plan D15) is not such a pause.
 - **SC-010** (stage 3; FR-021): with two made-up projects that hold the same task id and the same branch names, each command answers for the
   project it was asked about, and the count of places that assume one project is 0.
 - **SC-011** (stage 4; FR-022, FR-023, FR-026): tasks of `karo` and of the sample are at work at the same time under one scheduler. While a planted
@@ -184,8 +186,9 @@ what we're doing, but for a Python code base as well".
 - **SC-015** (stages 4 and 5; FR-032, FR-033, FR-034): the sample is added to a running container by a link and a task of it lands there, with no
   remake between. Asked by its path or by its folder, each command answers for the sample. After the remake the same path is a mount, its
   files as they were left.
-- **SC-016** (stage 4; FR-035): in the guards' tests a commit and an edit in a project `karo` is told to work on pass, by its path and by its
-  folder. A commit in the GM's notes, in a folder of no such project, or through a link to either is refused, and so is each edit refused today.
+- **SC-016** (stage 4; FR-035): in the guards' tests a commit and an edit in a work tree of a project `karo` is told to work on pass, by its path
+  and by its folder. A commit, an edit or a new branch in `karo`'s main checkout is refused by either name. A commit in the GM's notes in
+  `/host-l7r-repo/setting/`, in a folder of no such project, or through a link to either is refused, and so is each edit refused today.
 
 ## Choices
 
@@ -222,3 +225,5 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - 2026-12-28, round 2 of that amendment: FAITHFUL on 362ad1396e, 5 mended (four task titles after T09's results; test examples' row in plan D13).
 - 2026-12-28, after that amendment: a path for each project, a project added by a link and the guards' way through (FR-032 to FR-035, SC-015, SC-016)
   added on the GM's words of that night; the sample's folder in Choices.
+- 2026-12-28, round 1 of the paths amendment: CHANGES REQUIRED, 6 items (main checkout refused by either name; remake no pause; which GM's notes;
+  drive wanted sooner; T37 tests SC-015; T42 takes FR-026), applied.
