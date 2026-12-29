@@ -106,31 +106,17 @@ pub(super) fn listed_in(
     Some(files)
 }
 
-// The files whose citations a judgment of `change` needs, `own` the idents it reaches: its own, and those the stored lists of those idents
-// hold. None, for every file of the tree, where `own` is, or where a reached name has no list: a decision new or taken away, whose citers
-// no list tells.
+// The files whose citations a judgment of `change` needs, `inside` the idents whose own files it moves: its own, and those the stored
+// lists of those idents hold, since a citation in any other file is held to what the change leaves alone. None, for every file of the
+// tree, where a name has no list: a decision new or taken away, whose citers no list tells.
 pub(in super::super) fn citers(
     root: &Path,
     change: &[String],
-    own: Option<&BTreeSet<String>>,
+    inside: &BTreeSet<String>,
 ) -> Option<Vec<String>> {
     let form = |n: &&str| crate::checks::process_coverage::ledger::ident_form(n);
-    let names: Vec<&str> = own?.iter().map(String::as_str).filter(form).collect();
+    let names: Vec<&str> = inside.iter().map(String::as_str).filter(form).collect();
     Some(listed_in(root, &names, change)?.into_iter().collect())
-}
-
-// Those of `unwritten`, idents whose `refs.json` is not as it would be written, that `changed` touches: the rest stood so without it.
-pub(in super::super) fn moved(
-    root: &Path,
-    unwritten: &[String],
-    changed: &[String],
-) -> Vec<String> {
-    if unwritten.is_empty() {
-        return Vec::new();
-    }
-    let mut touched = touched(root, changed, changed);
-    touched.retain(|n| unwritten.contains(n));
-    touched
 }
 
 // Whether some new-layout ident is touched both by `work` and by `moved`, another's change laid under it since the lists were written.
@@ -152,6 +138,12 @@ pub(in super::super) fn shared(
 // The new-layout idents `changed` touches (the module's four ways), by name; `placed`, those of its paths whose standing it may move,
 // is what the fourth way reads.
 fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
+    let all = touched_how(root, changed, placed).into_iter();
+    all.map(|(name, _)| name).collect()
+}
+
+// [`touched`], each with whether the change moves what the ident's own files say: the first way, its `refs.json` aside, and the fourth.
+fn touched_how(root: &Path, changed: &[String], placed: &[String]) -> Vec<(String, bool)> {
     let paths = &placing(root, placed);
     // each changed file that stands, read once - none under `SPECS`, whose naming no list holds
     let texts: Vec<Vec<u8>> = changed
@@ -166,14 +158,17 @@ fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
     let asked: BTreeSet<&str> = changed.iter().map(String::as_str).collect();
     let reached = each(&all, |name| {
         let own = place(name);
-        changed.iter().any(|f| f.starts_with(&own))
+        let mut held = changed.iter().filter_map(|f| f.strip_prefix(&own));
+        let inside = held.any(|f| f != FILE) || names_one(root, name, paths);
+        let hit = inside
+            || asked.contains(format!("{own}{FILE}").as_str())
             || lists_one(root, name, &asked)
-            || named.contains(name.as_str())
-            || names_one(root, name, paths)
+            || named.contains(name.as_str());
+        (hit, inside)
     });
     all.iter()
         .zip(reached)
-        .filter_map(|(name, hit)| hit.then(|| name.clone()))
+        .filter_map(|(name, (hit, inside))| hit.then(|| (name.clone(), inside)))
         .collect()
 }
 
@@ -210,29 +205,77 @@ fn lists_one(root: &Path, name: &str, asked: &BTreeSet<&str>) -> bool {
     !lists(root, name, |f| asked.contains(f)).is_empty()
 }
 
-// The idents a builder's check judges for `changed`, `placed` those of its paths added or deleted: each it touches, each of the old
-// layout, whose files no list holds, under its own directory, and each whose code a changed test file tests, since a test that states no
-// rule names no ident.
-pub(in super::super) fn judged(
+// What a change can move of the decisions, for a builder's check.
+pub(in super::super) struct Moves {
+    // The idents it judges ([`judged`]).
+    pub judged: BTreeSet<String>,
+    // Those of them whose own files the change moves, or whose list no base tells: all of such a one is judged. Of any other its own
+    // files stand as they passed, and only what a changed file says of it is judged.
+    pub inside: BTreeSet<String>,
+    // Those the change touches, whose lists it may move.
+    touched: BTreeSet<String>,
+    // The references of the judged that are not `inside`, told from the base's lists and the changed files.
+    pub kept: Option<Scan<'static>>,
+}
+
+impl Moves {
+    // Those of `unwritten`, idents whose `refs.json` is not as it would be written, that the change touches: the rest stood so without it.
+    pub(in super::super) fn moved(&self, unwritten: &[String]) -> Vec<String> {
+        let all = unwritten.iter().filter(|n| self.touched.contains(*n));
+        all.cloned().collect()
+    }
+}
+
+// What `changed`, every path the tree holds otherwise than `base` and `placed` those added or deleted, can move.
+// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
+pub(in super::super) fn moves(
     root: &Path,
+    base: &str,
     changed: &[String],
     placed: &[String],
-) -> BTreeSet<String> {
-    let mut out: BTreeSet<String> = touched(root, changed, placed).into_iter().collect();
-    out.extend(changed.iter().filter_map(|f| {
-        let (name, _) = f.strip_prefix(DIR)?.strip_prefix('/')?.split_once('/')?;
-        Some(name.to_owned())
+) -> Moves {
+    let how = touched_how(root, changed, placed);
+    let touched: BTreeSet<String> = how.iter().map(|(n, _)| n.clone()).collect();
+    let mut inside: BTreeSet<String> = how.into_iter().filter(|h| h.1).map(|h| h.0).collect();
+    // an ident of the old layout, or one whose directory went, is touched by no list
+    inside.extend(changed.iter().filter_map(|f| {
+        let (name, file) = f.strip_prefix(DIR)?.strip_prefix('/')?.split_once('/')?;
+        (file != FILE || !touched.contains(name)).then(|| name.to_owned())
     }));
+    let judged = judged(root, changed, touched.union(&inside).cloned().collect());
+    let light: Vec<&str> = judged.difference(&inside).map(String::as_str).collect();
+    // where a list is gone from the tree none is trusted, and all is read
+    let stand = |n: &&str| root.join(place(n)).join(FILE).is_file();
+    let all = light.iter().all(stand);
+    let kept = all.then(|| super::kept::scan(root, base, &light, changed, true));
+    let kept = kept.flatten();
+    if kept.is_none() {
+        inside.clone_from(&judged);
+    }
+    Moves {
+        judged,
+        inside,
+        touched,
+        kept,
+    }
+}
+
+// The idents a builder's check judges for `changed`, `out` those it touches or whose directory it changes: these, and each whose code a
+// changed test file tests, since a test that states no rule names no ident.
+fn judged(root: &Path, changed: &[String], mut out: BTreeSet<String>) -> BTreeSet<String> {
     let tests: BTreeSet<&String> = changed.iter().filter(|f| test_files::may_be(f)).collect();
     if tests.is_empty() {
         return out;
     }
+    // told once of all the change's tests: a stored list holds hundreds of files, and each was held to each test
+    let crates: BTreeSet<&str> = tests.iter().filter_map(|t| crate_of(t)).collect();
+    let suites = tests.iter().any(|t| t.starts_with("tests/hooks/"));
     let left: Vec<String> = idents(root)
         .into_iter()
         .filter(|n| !out.contains(n))
         .collect();
     let tested = each(&left, |name| {
-        let code = lists(root, name, |f| tests.iter().any(|t| near(f, t)));
+        let code = lists(root, name, |f| near(f, &crates, suites));
         let code: Vec<String> = code.into_iter().collect();
         test_files::of(root, &code)
             .iter()
@@ -246,14 +289,15 @@ pub(in super::super) fn judged(
     out
 }
 
-// Whether `test` can be a test file of `code`, told by their paths: both of one crate, or a guard and a suite. It only spares most
-// idents the reading `test_files::of` needs to tell.
-fn near(code: &str, test: &str) -> bool {
-    if test.starts_with("tests/hooks/") {
-        return code.contains("/src/guards/");
-    }
-    let krate = |f| str::split_once(f, "/src/").map(|(k, _)| k);
-    krate(code).is_some_and(|k| krate(test) == Some(k))
+// Whether a changed test file can be one of `code`'s, told by their paths: both of one of `crates`, or a guard where a suite changed. It
+// only spares most idents the reading `test_files::of` needs to tell.
+fn near(code: &str, crates: &BTreeSet<&str>, suites: bool) -> bool {
+    crate_of(code).is_some_and(|k| crates.contains(k)) || (suites && code.contains("/src/guards/"))
+}
+
+// The crate the path `file` stands in.
+fn crate_of(file: &str) -> Option<&str> {
+    file.split_once("/src/").map(|(k, _)| k)
 }
 
 // Whether some new-layout ident's own files name one of `placed`, paths added or deleted, or a directory they made or emptied: the fourth
@@ -337,13 +381,22 @@ pub(in super::super) fn since(
     changed: &[String],
     placed: &[String],
 ) -> Result<Vec<String>, String> {
-    let start = touched(root, changed, placed);
+    settle_since(root, base, touched(root, changed, placed), changed)
+}
+
+// [`since`] for the idents `start`, found already.
+pub(in super::super) fn settle_since(
+    root: &Path,
+    base: &str,
+    start: Vec<String>,
+    changed: &[String],
+) -> Result<Vec<String>, String> {
     if start.is_empty() {
         return Ok(Vec::new());
     }
     let all = idents(root);
     let each: Vec<&str> = all.iter().map(String::as_str).collect();
-    match super::kept::scan(root, base, &each, changed) {
+    match super::kept::scan(root, base, &each, changed, false) {
         Some(scan) => settled(root, start, &all, scan),
         None => settle(root, start),
     }

@@ -58,7 +58,7 @@ pub use l7r_gate_task_base::place::feature_key;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | close-out <feature> <task> | close-out-free <feature> <task> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | check-develop [<commit>] | file-head | layout check [trees|cutover|park] | pause | unpause\n";
+const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | close-out <feature> <task> | close-out-free <feature> <task> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | check-develop [<commit>] | file-head | layout check [trees|cutover|park] | pause | unpause | left-out <tasks|feature> <feature> [<exported feature>]\n";
 const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders (feature 461 D1, D20; 463 D3): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_text::names::POOL_LOG;
@@ -766,6 +766,9 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
 )]
 pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
+    if arg(0) == "left-out" {
+        return left_out::left_out(cwd, arg(1), arg(2), arg(3));
+    }
     let landed = arg(0) == "landed";
     let p = match pool(cwd) {
         Ok(p) => p,
@@ -879,6 +882,7 @@ pub mod keep;
 mod large;
 mod launched;
 mod layout;
+mod left_out;
 pub mod occupied;
 mod park;
 pub mod pause;
@@ -908,10 +912,10 @@ pub use turn::{lock, Lock};
 pub use env::Env;
 #[cfg(test)]
 use env::{apply_words, knobs, land_words, sampler_words};
-pub use held::every_path;
 use held::held;
 #[cfg(test)]
 use held::{differing, held_of};
+pub use held::{every_path, read_rows};
 #[cfg(test)]
 use standing::size_word;
 

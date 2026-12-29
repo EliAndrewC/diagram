@@ -120,6 +120,50 @@ fn an_answer_from_a_kept_output_is_told_once() {
     assert!(ask(&w, "PostToolUseFailure", "a1", CHECK).is_empty());
 }
 
+// A red is handed over after its call, first met or asked again, and each asking again is counted apart. Catches the rest of a red left
+// for another call to fetch, and that other call not counted.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole.
+#[test]
+fn a_red_s_whole_output_comes_with_its_call() {
+    let w = built("last-run-red");
+    let logs = w.base.join("log");
+    l7r_text::env::set("GUARD_LOG_DIR", &logs);
+    let kept = own_git_dir(&w.tree).join("last-run");
+    let out = kept.join("k.log");
+    put(&out, "the finding\nthe end\n");
+    let red = format!(
+        "builder-checks\t2\t2026-01-02T03:04:05Z\t{}\n",
+        out.display()
+    );
+    let tell = |lines: &str| {
+        put(&kept.join("said-toolu_1"), lines);
+        ask(&w, "PostToolUse", "a1", &format!("{CHECK} | tail -1"))
+    };
+    let first = tell(&format!("red\t{red}"));
+    let Answer::Notice(text) = &first[0] else {
+        panic!("{first:?}")
+    };
+    assert!(text.ends_with(":\nthe finding\nthe end"), "{text}");
+    assert_eq!(
+        (first.len(), tell(&format!("{red}read\t{red}")).len()),
+        (1, 2)
+    );
+    let mut rules: Vec<String> = std::fs::read_dir(&logs)
+        .unwrap()
+        .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
+        .map(|t| serde_json::from_str::<Value>(&t).unwrap()["rule"].to_string())
+        .collect();
+    rules.sort();
+    let given = "\"red-output-given\"";
+    let expected = [
+        "\"answered-from-last-run\"",
+        given,
+        given,
+        "\"red-read-again\"",
+    ];
+    assert_eq!(rules, expected);
+}
+
 // The hand-in's release takes the tree from the registry, and its next ask must still be told how it ended; a check there is no more
 // this builder's.
 // Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.

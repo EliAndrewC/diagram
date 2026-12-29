@@ -1,3 +1,19 @@
+## A decision only named is not judged whole (2026-12-29, S2897)
+
+- **Weighed**: a further attempt after S2288, S1111 and S2391, not enough because other: each cut what was read of the tree for the decisions a change
+  touches, and none asked how much of each such decision the change can move. S1111 timed comments in a few files, which touch few decisions.
+- **Taken**: `builder_checks_cheap_first` served and unchanged. A change of ten to forty files names or edits the citers of dozens of decisions
+  and the own files of one or two. Only those one or two are judged whole now (`Moves::inside`, `refs/refresh.rs`). Of the others, what a changed file
+  can move: the lists, told from the base's and the changed files as the hand-in tells them (`refs/kept.rs`), the rules it names, the tests of the
+  changed code, an `untested_by_design` entry naming one of them or a directory above one, and a value's comment in a changed file. A list the check writes is told so too, and the tree is not read whole for it.
+- **Measurements**: measured 2026-12-29. 631 runs from 01Z to 17Z took 6.62 processor seconds at the median. Eight landed changes replayed (before the directory entries were judged) as
+  their builders had them, optimized builds by turns, three runs each, load 33 falling to 17: at a first run 2.9 to 8.8 processor seconds before, 4.6 in the
+  middle, and 0.9 to 2.8 after, 1.3 in the middle; with the lists written already 2.8 and 1.1. Words, exit and written lists were the same in every run.
+  By callgrind, on one of 20 files: 38 decisions judged, 6.3 of 9.1 G instructions in them, a third of it task ids looked for in their own histories.
+- **Rejected**: an index of what each file cites: the stored `refs.json` lists hold it already, and S1111 built one that did not pay.
+- **Rejected**: a kept green for each decision: it would hang on every file that names it, and what is left to judge costs less than the look.
+- **Reopens**: the median `cpu` of a day's runs at 2 or above (a GUESS), or a promotion red on a decision that a green check of its builder left alone.
+
 ## The gate's answer to a guard ends with the guard (2026-12-29, S2821)
 
 - **Weighed**: a first attempt at this trouble. The kernel's own signal at the asker's death; the gate looking for its asker by itself; or
@@ -135,3 +151,19 @@
 - **Rejected**: the row's `should` raised to what the check takes: it is a sum of what the work needs.
 - **Reopens**: the ninth tenth of a day's runs at twice the median run or above, each run's `cpu` over that of its own `check:md-size`, a median `cpu` of 2 or
   above (both a GUESS), or a promotion red on a setting that a green check of its builder passed over.
+
+## A crate whose green stands is not picked for (2026-12-29, S2898)
+
+- **Weighed**: a further attempt after S156, S2225, S2286, S2320, S2366 and S2374, not enough because other: each made the pick cheaper or hid it
+  beside other work, and none asked whether it was owed. A filtered green is kept by its words, which only the pick can say, so a run over documents alone scanned the crates to learn that it owed
+  nothing. S2286's sparing of the second pick was a plain bug: a file that the tests of a crate below declare they read counted as read by each crate above.
+- **Taken**: `builder_checks_cheap_first` served and unchanged. A green is kept by the crate's test key and the commit its change is taken from
+  too (`rust-checks/reached-<crate>`), and asked before the scan. Where every crate's stands the run ends there. A file the
+  checks beside it wrote calls for a second pick only where a crate's own test key reads it. The key finds a file's crate by the file's folders.
+- **Measurements**: measured 2026-12-29 (the event log's lines, a day to 17:00Z): 642 runs of `make builder-checks` picked, for 35.9 min; 300 of them built and tested
+  nothing (16.1 min), and 93 picked twice (8.9 min, a median 4.1 to 5.2 s against 1.9 to 2.0). The parts of one pick of `rustc`, optimized, at a load of about
+  20: the change 0.03 s, the tree read 0.24, the greens asked 0.19 (0.36 before the look-up by folders), the scan 0.67.
+- **Rejected**: the kept green by the crate's test key alone: the same code can be another change, whose tests were not run.
+- **Rejected**: fewer readings of the tree (`green-tree`, 17.6 min in a night): the first is what each check compares by, the next follows a file the
+  checks wrote, and the last shows that nothing moved while they ran. Each answers another question.
+- **Reopens**: a test red at promotion that a builder's run had passed over by such a green, or one run in twenty (a GUESS) still picking twice.

@@ -11,9 +11,9 @@ use l7r_text::logs_dir;
 
 use super::super::unfinished::lines;
 use super::{
-    claims_owed, copied, formatted::formatted, generated, git, io, late, must, others, own_tick,
-    page, past_filing, plan, relocated, rerun, rows, said, settled, staged, staging, stepped,
-    trial, unclosed, unreviewed, Asked, FirstPass, Hand,
+    by_reading, claims_owed, copied, formatted::formatted, generated, git, io, late, must, others,
+    own_tick, page, past_filing, plan, relocated, rerun, rows, said, settled, staged, staging,
+    stepped, trial, unclosed, unreviewed, Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -33,6 +33,8 @@ struct Written {
     rows: String,
     closing: String,
     message: String,
+    // Git's tree of all the tree holds once these are written ([`by_reading`]).
+    read: String,
 }
 
 // What the commit came to: its sha and the tick's lines.
@@ -58,7 +60,7 @@ pub(super) fn committed(
         Err(refused) => return Ok(refused),
     };
     let w = written(hand, &staged)?;
-    if let Some(refused) = first_asked(hand, first, &w.message) {
+    if let Some(refused) = first_asked(hand, first, &w) {
         return Ok(refused);
     }
     let mut made = match made(hand, &w.message)? {
@@ -157,12 +159,13 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     // the touched idents' refs.json and the claims' moved rows are written here, since the landing writes none; on a lost swap's
     // carry only those that `staging`'s move reaches
     let lists = l7r_os::cpu::began();
-    let (generated, regenerated, rekey) = generated::written(
-        &hand.tree,
-        &hand.base,
-        &hand.listed,
-        hand.cache().as_deref(),
-    )?;
+    // what stands is staged and read whole once, for the lists and for the first pass, which would each look at every file again
+    let read = staging::read(&hand.tree)?;
+    let cache = hand.cache();
+    let (generated, regenerated, rekey) = by_reading(&hand.tree, Some(&read), || {
+        generated::written(&hand.tree, &hand.base, &hand.listed, cache.as_deref())
+    })?;
+    let read = generated::read_again(&hand.tree, &regenerated)?;
     hand.f.part("lists", lists);
     hand.listed.clone_from(&hand.base);
     if let Some(said) = rekey {
@@ -181,11 +184,12 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
         rows,
         closing,
         message,
+        read,
     })
 }
 
 // The first pass asked of the work, its `first-pass` line stepped; its refusal, none where it passed or the commit was carried.
-fn first_asked(hand: &Hand, first: FirstPass, message: &str) -> Option<Reply> {
+fn first_asked(hand: &Hand, first: FirstPass, w: &Written) -> Option<Reply> {
     // a carried commit's first pass was answered before its swap was lost, and is not asked again
     if hand.carried {
         return None;
@@ -193,7 +197,8 @@ fn first_asked(hand: &Hand, first: FirstPass, message: &str) -> Option<Reply> {
     let ((tree, base), again) = (where_of(hand), rerun(hand));
     let kind = hand.f.kind().unwrap_or_default();
     let began = l7r_os::cpu::began();
-    let reasons = first(&Asked {
+    let message = w.message.as_str();
+    let asked = Asked {
         tree: &hand.tree,
         base: &hand.base,
         feature: hand.f.feature(),
@@ -201,7 +206,8 @@ fn first_asked(hand: &Hand, first: FirstPass, message: &str) -> Option<Reply> {
         note: message.lines().next().unwrap_or_default(),
         message,
         kind: &kind,
-    });
+    };
+    let reasons = by_reading(&hand.tree, Some(&w.read), || first(&asked));
     stepped(hand.f, "first-pass", began, i32::from(!reasons.is_empty()));
     (!reasons.is_empty()).then(|| said(format!("hand-in: refused by the first pass - nothing committed, the work applied onto {tree}'s base {base} uncommitted; answer each, then run it again ({again}):\n  {}\n", reasons.join("\n  ")), 2))
 }

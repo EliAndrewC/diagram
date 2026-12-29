@@ -212,7 +212,7 @@ fn tick_refuses(tree: &Path, msg: &str) -> String {
     assert_eq!(pairs, [("449".to_owned(), "T1".to_owned())]);
     let changed = super::super::changed::against(tree, "HEAD");
     let write = |_: &Path, feature: &str| panic!("{feature}'s report written");
-    super::super::own_tick::ticked(tree, &pairs, &changed, None, &write, &|_, _| ())
+    super::super::own_tick::ticked(tree, &pairs, (&changed, None), None, &write, &|_, _| ())
         .err()
         .unwrap_or_default()
 }

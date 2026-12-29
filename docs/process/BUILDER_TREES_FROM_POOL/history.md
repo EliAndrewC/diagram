@@ -100,3 +100,13 @@
 - **Rejected**: the take asked first, the hold after: the take moves the tree, which a handout could then have in the meantime.
 - **Rejected**: a free with no time: a take asked again would drop the hold that a close-out's uncommitted work stands under.
 - **Reopens**: a hold found standing after a refused take, or a close-out's brief whose `make procedure-take` is then refused.
+
+## The task a command leaves out (2026-12-29, standalone S2903)
+
+- **Weighed**: the registry asked by the `Makefile`, for a named list of targets, against each target's own tool asking it, against `T=` and `F=`
+  exported to a builder's shell at its launch.
+- **Taken**: `task_left_out`, by the `Makefile`: one place, before any recipe's own refusal.
+- **Rejected**: exported at the launch: a tree handed on or a session's own shell would hold the words of another task.
+- **Rejected**: every target that takes `T=`: for some it is another task's, and for some its absence has a meaning.
+- **Measurements**: `measurements/2026-12-29/standalone-s2903-left-out/results.md`.
+- **Reopens**: a command found to have worked on a task its caller did not mean.

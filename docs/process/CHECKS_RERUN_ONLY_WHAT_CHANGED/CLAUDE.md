@@ -24,7 +24,8 @@ In any run of a crate's tests:
   that names nothing. A crate with no test to run is compiled. For every test: `make rust-test CRATE=<dir>`. A crate only built on a given
   one is left out, by `CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation`.
 - `filtered_green_kept`: a green run of chosen tests is kept for that code and those filter words, never as the crate's green. The same
-  words on the same code build and run nothing. `make rust-test ... FRESH=1 REASON="<why>"` runs despite any kept green, for one thought to
+  words on the same code build and run nothing. `make builder-checks` asks before it picks: a crate green on this code, for a change from
+  the same commit, is not picked for. `make rust-test ... FRESH=1 REASON="<why>"` runs despite any kept green, for one thought to
   rest on the machine's state.
 - `whole_left_to_coverage`: where a coverage run of the crate follows, any such green on this code leaves the crate's whole run to it,
   if its tests are all unit tests. That is `make crate-checks`, and `make builder-checks` at `BUILDER_COVER=1`.

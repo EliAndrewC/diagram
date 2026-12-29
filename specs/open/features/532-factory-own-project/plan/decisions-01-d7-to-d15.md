@@ -16,9 +16,9 @@ builders fill them at once. Turned down: one file, which T21 to T27 would all ed
 - The running build is one that `karo`'s own promotion passed. One command moves it, forward or back, and nothing else does.
 - A free builder goes to the project with fewer at work, or to the other where that one has nothing ready (a choice, in the spec's Choices).
 
-Until the move, this repository is the project `karo`, maps included. The move needs the least of this: the path of a project and the lookups (T42, T48 to T53), and
-the running build (T33), which the map project's own small Makefile and hook settings start, since `karo`'s leave with it. Today a hand-in
-from a tree without `scripts/gates/builder-green.sh` is asked for no green, and that script leaves too, so T53 has the running build's own ask for it. `karo` and the maps are then
+Until the move, this repository is the project `karo`, maps included. The move needs the least of this: the path of a project (T42), and
+the running build (T33), which the map project's own small Makefile and hook settings start, since `karo`'s leave with it; T48 to T53 follow it (Q15). Before S2837 a hand-in
+from a tree without `scripts/gates/builder-green.sh` was asked for no green, and that script leaves too, so S2837 made the running build ask for it itself, before the move. `karo` and the maps are then
 worked in turns, as T42's setting says, until T31 works both at once and T32 keeps their promotions apart.
 
 <!-- plan-archive: T14 to T19 moved to plan-done.md, 2026-12-29 (feature 375 FR-044) -->

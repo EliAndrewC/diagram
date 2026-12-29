@@ -97,6 +97,8 @@ A builder waits for another only where it needs that one's work: T38 starts now,
 row is five tasks, such as T20, T27, T52, T39, T40. What the order costs: a tie or a Rust habit that only the sample would show is mended in `karo`
 once it is public, and the maps then take the newer build.
 
+Changed on 2026-12-29 (Q15): T30 and T48 to T53 come after the move.
+
 <!-- plan-archive: archived 2026-12-29 -->
 ### D15 What is asked of Host (T44; FR-022, FR-033)
 

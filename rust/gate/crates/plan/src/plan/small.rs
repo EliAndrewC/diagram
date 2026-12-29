@@ -163,7 +163,9 @@ type Parts = Vec<(String, String)>;
 
 fn parts(root: &Path) -> Rc<Option<Parts>> {
     super::once::made("tree's diff", root, || {
-        diff_in(root, &["HEAD"], &[]).map(|d| by_file(&d))
+        let since = l7r_base::untracked::since(root, "HEAD");
+        let since: Vec<&str> = since.iter().map(String::as_str).collect();
+        diff_in(root, &since, &[]).map(|d| by_file(&d))
     })
 }
 
@@ -212,7 +214,9 @@ fn read_whole(root: &Path) -> Option<Small> {
     let kept = kept.filter(|(path, _)| !path.starts_with("specs/"));
     let mut diff: String = kept.map(|(_, text)| text.as_str()).collect();
     for path in l7r_base::untracked::under(root, &[]) {
-        if path.starts_with("specs/") {
+        // a diff against a tree read whole holds the new files itself
+        let held = parts.iter().flatten().any(|(p, _)| *p == path);
+        if held || path.starts_with("specs/") {
             continue;
         }
         let text = read(&path);

@@ -86,12 +86,14 @@ fn stored(
 }
 
 // The scan of `root` for `names`, all its new-layout idents, `changed` every path it holds otherwise than `base`; none where the base's
-// lists cannot say it, and the tree is then to be read whole.
+// lists cannot say it, and the tree is then to be read whole. With `still`, no change moves what an ident's own files name, and `names`
+// is the base's too.
 pub(super) fn scan(
     root: &Path,
     base: &str,
     names: &[&str],
     changed: &[String],
+    still: bool,
 ) -> Option<Scan<'static>> {
     let mut moved: BTreeSet<&str> = changed.iter().map(String::as_str).collect();
     let (lists, doubted) = stored(root, base, names, &moved)?;
@@ -102,6 +104,7 @@ pub(super) fn scan(
     let mut kept: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     let mut named_by: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut rules: BTreeMap<String, Vec<Reference>> = BTreeMap::new();
+    let mut still_named = BTreeMap::new();
     for (name, stored) in names.iter().zip(lists) {
         let mut cited = entries(&stored, "citations", "citation")?;
         cited.retain(|(f, _)| stands(f));
@@ -117,6 +120,9 @@ pub(super) fn scan(
             rule,
         });
         rules.insert((*name).to_owned(), ruled.collect());
+        if still {
+            still_named.insert((*name).to_owned(), stored.get("names")?.clone());
+        }
     }
     // a path git does not list, one behind a link, is no file of the tree, though it opens one
     let read = moved
@@ -126,7 +132,13 @@ pub(super) fn scan(
     let mut scan = Scan {
         cited: &[],
         kept: Some(kept),
-        paths: Paths::of(&files),
+        still: still_named,
+        // asked only of the words of an ident's own files
+        paths: if still {
+            Paths::default()
+        } else {
+            Paths::of(&files)
+        },
         files,
         named_by,
         rules,

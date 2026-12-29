@@ -37,6 +37,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::LazyLock;
 
 use super::Outcome;
 
@@ -120,7 +121,7 @@ enum Reach<'a> {
     // what one ident's close-out asks between its rounds (`of_ident.rs`)
     One(&'a of_ident::Only<'a>),
     // what these files' change can move (`refs.rs`'s `Scan::read`), the second the idents it can
-    Change(&'a [String], &'a BTreeSet<String>),
+    Change(&'a [String], &'a refs::Moves),
 }
 
 // A figure trigger's reader: a make target's output, none where it did not run clean.
@@ -290,14 +291,15 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
 
 // [`judge`], reading as much of the tree as `reach` says.
 fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<'_>) -> Verdict {
-    let (only, change, own) = match reach {
+    let (only, change, moves) = match reach {
         Reach::One(only) => (Some(only), None, None),
-        Reach::Change(files, own) => (None, Some(files), Some(own)),
+        Reach::Change(files, moves) => (None, Some(files), Some(moves)),
         Reach::Tree => (None, None, None),
     };
     let mut problems = Vec::new();
     // read once here: the new-layout idents' references read the same citations
-    let mut cited = match change.and_then(|files| refs::citers(root, files, own)) {
+    let near = change.zip(moves);
+    let mut cited = match near.and_then(|(files, m)| refs::citers(root, files, &m.inside)) {
         Some(files) => cite::in_files(root, &files),
         None => {
             #[cfg(test)]
@@ -356,7 +358,7 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
     let found = match (only.filter(|o| !o.settings), change) {
         (Some(o), _) => settings::named_by(root, o.name),
         (None, Some(files)) => {
-            let asked = |n: &&String| own.is_none_or(|own| own.contains(*n));
+            let asked = |n: &&String| moves.is_none_or(|m| m.judged.contains(*n));
             let reached: Vec<&String> = idents.keys().filter(asked).collect();
             settings::for_delta(root, files, &reached, &mut problems)
         }
@@ -466,7 +468,7 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // and the untracked) or an ident whose directory holds one refuse; the rest are for the landing to
 // answer, and nothing owed is listed. A `tested_behaviors_stated` problem names the test file, not the code whose citation owes it,
 // so it is read against the test files of the delta's files too: a citation added to a file, or taken out of one, is the delta's
-// whichever test file it leaves unstated or unlisted.
+// whichever test file it leaves unstated or unlisted, or directory of them an entry names.
 //
 // Two things are asked of the delta alone (`exits.rs`): an exit or setting it changes citing a new-layout ident bare is refused,
 // and a clean run says which decisions the hand-in will ask a rule of, and what it would refuse of the tasks the tree holds
@@ -474,15 +476,16 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 //
 // An ident's `refs.json` that the delta left missing or stale is written here and never refused: the hand-in writes the same bytes, so a
 // refusal would only send the builder to a command. What is written is what [`refresh_since`] writes - the lists the delta touches, and
-// each those move - from the whole tree, and only where this judgment found one to write, so that the usual run, which moves none,
-// reads for it nothing. `make builder-checks` therefore asks no `--refresh-work` before it. An integrate repair's hand-in writes no
+// each those move - told from the base's lists and the changed files as the hand-in tells them (`refs/kept.rs`), and only where this
+// judgment found one to write, so that the usual run, which moves none, reads for it nothing. `make builder-checks` therefore asks no `--refresh-work` before it. An integrate repair's hand-in writes no
 // list, and has its own from this run.
 //
 // So is a rule named in full in its own decision's files, which it writes bare, and parentheses of task ids alone in a `why.md`, which
 // it cuts (`own_rules.rs`).
 //
 // The references are judged over the files the change can move and no others (`Scan::read`), and an ident's own files, references and
-// tests only where the change reaches that ident (`refs::judged`): a builder waits on this at every check. The settings are
+// tests only where the change reaches that ident (`refs::moves`): a builder waits on this at every check. Of an ident the change only
+// names, or whose code it edits, the own files are not judged again: they stand as they passed (`Moves::inside`). The settings are
 // read so too (`settings::for_delta`). What stands elsewhere is therefore not counted.
 //
 // The change is asked of git once, one status and one diff, and handed to every reader below, its base named for those that ask.
@@ -496,6 +499,12 @@ fn delta(root: &Path) -> Outcome {
     }
 }
 
+// Each directory above the file `rel`, its closing slash with it.
+fn above(rel: &str) -> Vec<String> {
+    let ends = rel.match_indices('/');
+    ends.map(|(at, _)| rel[..=at].to_owned()).collect()
+}
+
 // [`delta`], of the files `changed` against `base`, `placed` those of them added or deleted.
 fn delta_of(root: &Path, base: &str, changed: &[String], placed: &[String]) -> Outcome {
     // written before anything is judged, so that every reader below meets the file as it now stands
@@ -503,17 +512,27 @@ fn delta_of(root: &Path, base: &str, changed: &[String], placed: &[String]) -> O
         Ok(done) => done,
         Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
     };
-    let verdict = specs_alone::judged(root, changed, placed).unwrap_or_else(|| {
+    let alone = specs_alone::judged(root, changed, placed);
+    let moves = LazyLock::new(|| refs::moves(root, base, changed, placed));
+    let verdict = alone.unwrap_or_else(|| {
         let today = l7r_gate_core::record::bundle::today();
-        let own = refs::judged(root, changed, placed);
-        judge_for(root, &today, None, Reach::Change(changed, &own))
+        judge_for(root, &today, None, Reach::Change(changed, &moves))
     });
     let exits = exits::changed(root, base, changed);
     let bare = exits::bare(root, &exits);
-    let tests = l7r_gate_comments::test_files::of(root, changed);
+    // the test files of the change and of its code, and each directory above one, which an entry of `untested_by_design` may name
+    let mut tests = l7r_gate_comments::test_files::of(root, changed);
+    let gone = changed
+        .iter()
+        .filter(|f| l7r_gate_comments::test_files::may_be(f));
+    let above: BTreeSet<String> = tests.iter().chain(gone).flat_map(|f| above(f)).collect();
+    tests.extend(above);
     let stated = format::rule("tested_behaviors_stated");
-    let own = refs::moved(root, &verdict.unwritten, changed);
-    let wrote = match refs::settle(root, own.clone()) {
+    let own = match verdict.unwritten.as_slice() {
+        [] => Vec::new(),
+        unwritten => moves.moved(unwritten),
+    };
+    let wrote = match refs::settle_since(root, base, own.clone(), changed) {
         Ok(done) => done,
         Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
     };

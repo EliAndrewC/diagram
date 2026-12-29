@@ -234,6 +234,12 @@ fn a_commit_is_counted_by_itself_and_one_not_there_is_no_count() {
         put(&root, rel, &code(lines));
         assert_eq!(tree_lines(&root), Some(lines));
         git(&root, &["add", "-A"]);
+        // a file git does not track is counted once from the tree read whole, which holds it
+        let read = format!("{} {}", git(&root, &["write-tree"]), root.display());
+        git(&root, &["reset", "-q"]);
+        let by_read = l7r_base::untracked::given(&read, || tree_lines(&root));
+        assert_eq!(by_read, Some(lines));
+        git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", rel]);
         assert_eq!(commit_lines(&root, "HEAD"), Some(lines));
     }

@@ -7,6 +7,9 @@
 // answered so is said in the session's context, since the pipe may hide anything the output itself says. [`TOKEN`] with a reason
 // runs it again, and that run's output is the one kept. No other caller is touched: the lane's and a tier's runs always run.
 //
+// A RED'S WHOLE OUTPUT COMES WITH THE CALL THAT MET IT ([`red`]), whatever `tail`, `head` or `grep` kept of it: a builder that saw a part
+// asked again to read the rest, a call and a turn for what was known.
+//
 // The stand-in's check also outlives its call, which the harness stops at 10 minutes: the same command again follows the run already
 // under way to its end.
 //
@@ -102,11 +105,21 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         fire("last-run", what, detail, rule, &event.input, session);
     };
     if event.name != "PreToolUse" {
-        let said = said(&tree, &id);
-        if let Some(text) = &said {
-            record("reminded", text, "answered-from-last-run");
+        let mut told = Vec::new();
+        let lines = lines(&tree, &id);
+        if let Some(text) = said(&lines) {
+            record("reminded", &text, "answered-from-last-run");
+            told.push(Answer::Notice(text));
         }
-        return said.into_iter().map(Answer::Notice).collect();
+        let reds = red::of(&lines);
+        if reds.iter().any(|r| r.again) {
+            record("reminded", cmd, "red-read-again");
+        }
+        if let Some(text) = red::handed(&reds, &red::printed(&event.input)) {
+            record("reminded", cmd, "red-output-given");
+            told.push(Answer::Notice(text));
+        }
+        return told;
     }
     // where neither the tree nor the running build has a stand-in, make runs itself
     // PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
@@ -220,13 +233,18 @@ impl Scripts {
     }
 }
 
-// What the call `id` was answered from its last run, said once: its stand-in's lines (goal, code, when, the output's file), then gone.
-fn said(tree: &Path, id: &str) -> Option<String> {
+// What the stand-in left for the guard of the call `id`, a line a run, read once: then gone.
+fn lines(tree: &Path, id: &str) -> String {
     let file = own_git_dir(tree)
         .join("last-run")
         .join(format!("said-{id}"));
-    let text = std::fs::read_to_string(&file).ok()?;
+    let text = std::fs::read_to_string(&file).unwrap_or_default();
     let _ = std::fs::remove_file(&file);
+    text
+}
+
+// What the call was answered from its last run, by the stand-in's lines of four words: goal, exit, when, the output's file.
+fn said(text: &str) -> Option<String> {
     let runs: Vec<String> = text
         .lines()
         .map(|l| l.split('\t').collect::<Vec<_>>())
@@ -241,6 +259,8 @@ fn said(tree: &Path, id: &str) -> Option<String> {
         )
     })
 }
+
+mod red;
 
 #[cfg(test)]
 mod tests;

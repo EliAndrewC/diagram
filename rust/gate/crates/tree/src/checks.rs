@@ -91,8 +91,14 @@ pub fn delta_base(root: &Path) -> String {
 #[must_use]
 pub fn delta_files(root: &Path) -> Vec<String> {
     let base = delta_base(root);
-    let mut files = git_z(root, &["diff", "-z", "--name-only", &base]).unwrap_or_default();
-    files.extend(l7r_base::untracked::under(root, &[]));
+    let since = l7r_base::untracked::since(root, &base);
+    let sides: Vec<&str> = since.iter().map(String::as_str).collect();
+    let diff = [&["diff", "-z", "--name-only"], &sides[..]].concat();
+    let mut files = git_z(root, &diff).unwrap_or_default();
+    // a diff against a tree read whole names the new files itself
+    if sides.len() == 1 {
+        files.extend(l7r_base::untracked::under(root, &[]));
+    }
     files
 }
 

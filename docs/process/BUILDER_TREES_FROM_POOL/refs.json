@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_TREES_FROM_POOL.task_left_out"
+    },
+    {
       "file": "docs/instructions/builder-brief.md",
       "citation": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->"
     },
@@ -66,6 +70,10 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/left_out.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.task_left_out"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/occupied.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.working_tree_not_released"
     },
@@ -110,6 +118,10 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.put_back_file_compiled"
     },
     {
+      "file": "scripts/gates/last-run.sh",
+      "citation": "# PROCESS: BUILDER_TREES_FROM_POOL.task_left_out"
+    },
+    {
       "file": "scripts/hooks/lib/put-back.sh",
       "citation": "# PROCESS: BUILDER_TREES_FROM_POOL.put_back_file_compiled"
     },
@@ -140,6 +152,7 @@
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-41.md",
     ".tooling/logs/review-ledger/2026-12-45.md",
+    "Makefile",
     "docs/instructions/builder-brief.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
@@ -220,6 +233,7 @@
     "rust/gate/crates/task_tree/src/builder_tree/built_times.rs",
     "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
     "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/left_out.rs",
     "rust/gate/crates/task_tree/src/builder_tree/occupied.rs",
     "rust/gate/crates/task_tree/src/builder_tree/rehold.rs",
     "rust/gate/crates/task_tree/src/builder_tree/shed.rs",
@@ -232,22 +246,26 @@
     "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/launched.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/left_out.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/occupied.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/shed.rs",
     "rust/gate/crates/task_tree/src/dones/tests/reheld.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
+    "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/chill.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
     "rust/guard/shared/text/src/builder_pool.rs",
     "rust/guard/shared/text/src/given_times.rs",
+    "scripts/gates/last-run.sh",
     "scripts/hooks/lib/put-back.sh",
     "scripts/make/plans.mk",
     "scripts/make/trees.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-builder-pool-hooks.sh",
-    "tests/hooks/test-l7r-gate.21.sh"
+    "tests/hooks/test-l7r-gate.21.sh",
+    "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
     {
@@ -321,6 +339,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "S1986"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S2903"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -681,6 +703,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "S2068"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "S2903"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -1795,6 +1821,10 @@
       "name": "S1749"
     },
     {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-29/standalone-s2903-left-out/results.md",
+      "name": "S2903"
+    },
+    {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/looks.jsonl",
       "name": "rust/gate/crates"
     },
@@ -1836,6 +1866,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "Makefile",
+      "rule": "BUILDER_TREES_FROM_POOL.task_left_out"
+    },
     {
       "file": "docs/instructions/builder-brief.md",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
@@ -1957,6 +1991,10 @@
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/left_out.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.task_left_out"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/occupied.rs",
       "rule": "BUILDER_TREES_FROM_POOL.working_tree_not_released"
     },
@@ -2013,6 +2051,10 @@
       "rule": "BUILDER_TREES_FROM_POOL.made_beside_busy"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/left_out.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.task_left_out"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
@@ -2035,6 +2077,10 @@
     {
       "file": "rust/gate/crates/task_tree/src/dones/tests/reheld.rs",
       "rule": "BUILDER_TREES_FROM_POOL.freed_work_held_again"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.task_left_out"
     },
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
@@ -2067,6 +2113,10 @@
     {
       "file": "rust/guard/shared/text/src/given_times.rs",
       "rule": "BUILDER_TREES_FROM_POOL.put_back_file_compiled"
+    },
+    {
+      "file": "scripts/gates/last-run.sh",
+      "rule": "BUILDER_TREES_FROM_POOL.task_left_out"
     },
     {
       "file": "scripts/hooks/lib/put-back.sh",
@@ -2103,6 +2153,10 @@
     {
       "file": "tests/hooks/test-l7r-gate.21.sh",
       "rule": "BUILDER_TREES_FROM_POOL.put_back_file_compiled"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "BUILDER_TREES_FROM_POOL.task_left_out"
     }
   ]
 }

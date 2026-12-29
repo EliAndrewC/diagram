@@ -100,7 +100,7 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
     let why = ticked(
         dir.path(),
         &pairs(&[("9001", "T01")]),
-        &[],
+        (&[], None),
         None,
         write,
         &|_, _| {},
@@ -110,7 +110,7 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
     let said = ticked(
         dir.path(),
         &pairs(&[("9003", "T01")]),
-        &[],
+        (&[], None),
         None,
         write,
         &|_, _| {},
@@ -130,7 +130,7 @@ fn a_report_the_closing_ticks_cannot_write_refuses_them() {
     let why = ticked(
         dir.path(),
         &pairs(&[("9001", "T01")]),
-        &[],
+        (&[], None),
         None,
         &refused,
         &|_, _| {},
@@ -153,7 +153,7 @@ fn a_tick_refused_refuses_them_with_its_words() {
     let why = ticked(
         dir.path(),
         &pairs(&[("9001", "T05")]),
-        &[],
+        (&[], None),
         None,
         write,
         &mark,

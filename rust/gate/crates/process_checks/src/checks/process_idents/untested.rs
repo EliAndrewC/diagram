@@ -379,6 +379,7 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
     let tests = super::tested::listed(
         root,
         &refs::Scan::read(root, &cited, &[name], None).code(name),
+        None,
     );
     let card = rules::card(root, name, &mut Vec::new());
     let units = units(&tests, &|t| stated(name, &card, t), &entries);

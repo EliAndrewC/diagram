@@ -26,6 +26,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
+use memchr::memmem::Finder;
 use serde_json::{Map, Value};
 
 use super::follow::Mark;
@@ -194,20 +195,29 @@ impl Rows {
     // text is not kept: `serde_json` writes each key and value a token quotes as the log's writers do, so no line [`super::lines_with`]
     // keeps is missed.
     fn holding(&self, tokens: &[&str], from: usize) -> Vec<usize> {
-        let mut text = Vec::new();
+        let (mut text, tokens) = (Vec::new(), Tokens::of(tokens));
         let mut holds = |v: &Value| {
             text.clear();
             let _ = serde_json::to_writer(&mut text, v);
-            holds(&text, tokens)
+            tokens.held(&text)
         };
         (from..self.len()).filter(|i| holds(&self[*i])).collect()
     }
 }
 
-// Whether `text` holds one of `tokens`.
-pub(super) fn holds(text: &[u8], tokens: &[&str]) -> bool {
-    let mut each = tokens.iter();
-    each.any(|t| memchr::memmem::find(text, t.as_bytes()).is_some())
+// Some tokens searched for in many texts, made ready once: a search made anew for each line and token was most of the work of a sweep, whose
+// lines are tens of thousands and whose tokens may be a hundred commits.
+pub(super) struct Tokens<'a>(Vec<Finder<'a>>);
+
+impl<'a> Tokens<'a> {
+    pub(super) fn of(tokens: &[&'a str]) -> Self {
+        Self(tokens.iter().map(|t| Finder::new(*t)).collect())
+    }
+
+    // Whether `text` holds one of them.
+    pub(super) fn held(&self, text: &[u8]) -> bool {
+        self.0.iter().any(|t| t.find(text).is_some())
+    }
 }
 
 // One file's kept reading: how far it was read, and its complete lines' rows.
@@ -355,7 +365,7 @@ pub(super) fn lines_holding(file: &Path, tokens: &[&str]) -> Option<Vec<Value>> 
     kept_here(file).then(|| {
         let (rows, unended) = read(file);
         let at = held_rows(file, &rows, tokens);
-        let last = Some(unended).filter(|l| holds(l.as_bytes(), tokens));
+        let last = Some(unended).filter(|l| Tokens::of(tokens).held(l.as_bytes()));
         let last = last.and_then(|l| Some(object(&l)?.0));
         at.into_iter()
             .map(|i| rows[i].clone())

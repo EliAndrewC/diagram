@@ -18,6 +18,12 @@ pub(super) fn all(tree: &Path) -> Result<(), String> {
     all_on(tree, None)
 }
 
+// Everything `tree` holds staged, and git's tree of it: what the hand-in's later steps read in place of the disk ([`super::by_reading`]).
+pub(super) fn read(tree: &Path) -> Result<String, String> {
+    all(tree)?;
+    super::must(tree, &["write-tree"])
+}
+
 // [`all`], in the index at `index` where one is given, the tree's own untouched.
 pub(super) fn all_on(tree: &Path, index: Option<&Path>) -> Result<(), String> {
     let said = status(tree, index)?;

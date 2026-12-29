@@ -78,6 +78,10 @@
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/reached.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
     },
@@ -164,6 +168,7 @@
     "rust/gate/crates/rustc/src/rustc/kept/part.rs",
     "rust/gate/crates/rustc/src/rustc/kept/program.rs",
     "rust/gate/crates/rustc/src/rustc/kept/reach.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/reached.rs",
     "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
     "rust/gate/crates/rustc/src/rustc/kept/specs.rs",
     "rust/gate/crates/rustc/src/rustc/kept/test_files.rs",
@@ -1303,6 +1308,10 @@
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/reached.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
     },
@@ -1361,6 +1370,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/readers.rs",

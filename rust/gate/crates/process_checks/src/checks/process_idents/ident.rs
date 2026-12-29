@@ -73,13 +73,16 @@ pub(super) fn read(
     reach: Reach<'_>,
     problems: &mut Vec<String>,
 ) -> BTreeMap<String, Ident> {
-    let (only, change, own) = match reach {
+    let (only, change, moves) = match reach {
         Reach::Tree => (None, None, None),
         Reach::One(one) => (Some(one.name), None, None),
-        Reach::Change(files, own) => (None, Some(files), Some(own)),
+        Reach::Change(files, moves) => (None, Some(files), Some(moves)),
     };
+    // whether its own files are judged, not only what a changed file says of it
+    let inside = |n: &String| moves.is_none_or(|m| m.inside.contains(n));
     // whether an ident is judged, not only read for what the citations of it are held to
-    let asked = |n: &String| only.is_none_or(|o| o == n) && own.is_none_or(|own| own.contains(n));
+    let asked =
+        |n: &String| only.is_none_or(|o| o == n) && moves.is_none_or(|m| m.judged.contains(n));
     let mut names: Vec<String> = std::fs::read_dir(root.join(DIR))
         .into_iter()
         .flatten()
@@ -98,7 +101,11 @@ pub(super) fn read(
             continue;
         }
         super::format::name(&name, problems);
-        let new = files(&name, &dir, problems);
+        let new = if inside(&name) {
+            files(&name, &dir, problems)
+        } else {
+            of_new(&dir)
+        };
         let Ok(raw) = std::fs::read_to_string(dir.join("ident.json")) else {
             continue;
         };
@@ -113,12 +120,13 @@ pub(super) fn read(
     // every new-layout ident's references read in one pass of the tree: a pass for each would grow with the number of idents
     let fresh: Vec<&str> = parsed
         .iter()
-        .filter(|(n, .., new)| *new && asked(n))
+        .filter(|(n, .., new)| *new && asked(n) && inside(n))
         .map(|(n, ..)| n.as_str())
         .collect();
     let scan = super::refs::Scan::read(root, cited, &fresh, change);
     // read here, git being asked on this thread alone
     let stood = change.map(|files| super::tested::Stood::at(root, files));
+    let kept = moves.and_then(|m| m.kept.as_ref());
     let judged = each(&parsed, |(name, v, dir, new)| {
         let mut problems = Vec::new();
         if !asked(name) {
@@ -134,7 +142,7 @@ pub(super) fn read(
             root,
             (name, v, dir, *new),
             &known,
-            (&scan, stood.as_ref()),
+            (kept.filter(|_| !inside(name)), &scan, stood.as_ref()),
             &mut problems,
         );
         (name.clone(), ident, problems)
@@ -149,23 +157,36 @@ pub(super) fn read(
 }
 
 // One ident's own checks, over its `ident.json` `v` in `dir`, `new` where it is of the new layout: read beside the others', so nothing
-// here may ask `l7r_base::untracked`, whose answer the main thread alone holds.
+// here may ask `l7r_base::untracked`, whose answer the main thread alone holds. With `kept`, the references of one whose own files the
+// change leaves alone, those files stand as they passed, and what a changed file can move is judged: its lists, the rules named of it,
+// its tests, a value's comment and what it names elsewhere.
 fn judged(
     root: &Path,
     (name, v, dir, new): (&str, &Value, &Path, bool),
     known: &std::collections::BTreeSet<String>,
-    (scan, stood): (&super::refs::Scan<'_>, Option<&super::tested::Stood<'_>>),
+    (kept, scan, stood): (
+        Option<&super::refs::Scan<'_>>,
+        &super::refs::Scan<'_>,
+        Option<&super::tested::Stood<'_>>,
+    ),
     problems: &mut Vec<String>,
 ) -> Ident {
-    fields(name, v, &dir.join("measurements.jsonl"), problems);
+    let (inside, scan) = (kept.is_none(), kept.unwrap_or(scan));
+    if inside {
+        fields(name, v, &dir.join("measurements.jsonl"), problems);
+    }
     let unwritten = new && super::refs::stale(root, name, scan, problems);
-    if new {
+    if new && inside {
         measured_by_runs(name, v, dir, problems);
-        super::rules::check(root, name, scan, problems);
         looked_at(root, name, v, problems);
         super::format::check(name, dir, v, problems);
-        super::tested::check(root, name, &scan.code(name), v, stood, problems);
-        super::measurement::check(root, name, dir, v, problems);
+    }
+    if new {
+        super::rules::check(root, name, scan, problems);
+        let near = stood.filter(|_| !inside).map(super::tested::Stood::near);
+        super::tested::check(root, name, &scan.code(name), v, (stood, near), problems);
+        let moved = |at: &str| inside || stood.is_some_and(|s| s.changes(at));
+        super::measurement::check(root, name, dir, v, &moved, problems);
     }
     checklist_file(name, v, dir, problems);
     super::criteria::check(root, name, v, problems);
@@ -213,10 +234,15 @@ fn layout(dir: &Path) -> Option<(Vec<&'static str>, &'static str)> {
     }
 }
 
+// Whether `dir`'s layout is the new one.
+fn of_new(dir: &Path) -> bool {
+    layout(dir).is_some_and(|(required, _)| required.contains(&NEW_LAYOUT[1]))
+}
+
 // The directory's files: its layout's required ones, each holding some text, and no file of an unknown name. True where its layout is
 // the new one.
 fn files(name: &str, dir: &Path, problems: &mut Vec<String>) -> bool {
-    let new = layout(dir).is_some_and(|(required, _)| required.contains(&NEW_LAYOUT[1]));
+    let new = of_new(dir);
     // a directory of neither layout is refused once, its decision files not refused again as unknown
     let (required, holds, admitted) = layout(dir).map_or_else(
         || {

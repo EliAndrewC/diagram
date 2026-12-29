@@ -481,7 +481,7 @@ fn an_ident_is_found_as_a_whole_word_alone() {
 
 // Catches a list a change moves left as it stood where the change holds no file of its decision, for `make builder-checks` asks nothing
 // else to write one: a file that begins to name the decision, then one renamed. A list that stood wrong before the change is not the
-// change's and stays, and a run with no list to write searches the tree once.
+// change's and stays, and a run with no list to write makes no search of the tree, as no decision's own files moved.
 // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn the_lists_the_delta_touches_are_written_in_the_one_run() {
@@ -501,7 +501,7 @@ fn the_lists_the_delta_touches_are_written_in_the_one_run() {
     assert!(list("NEW_RULE").unwrap().contains("docs/a.md"));
     assert_eq!(list("OLD_RULE").unwrap(), old);
     let once = greps(|| assert!(!super::run(&root, &["--delta"]).stdout.contains("written")));
-    assert_eq!(once, 1);
+    assert_eq!(once, 0);
     commit(&root);
     based(&root);
     git(&root, &["mv", "docs/a.md", "docs/b.md"]);
