@@ -83,6 +83,27 @@ fn filters_by_guard_since_and_event() {
     assert_eq!(last(&ask(&d, &["--event", "passed"])), "2 firing(s)");
 }
 
+// Catches a rule counted with another's firings, a session's spaced name read as a column, and a share of none that is no number.
+// Asserts GUARD_FIRINGS_LOGGED.census_rates.
+#[test]
+fn a_rule_is_counted_alone_and_for_each_hundred_of_another() {
+    let row = |rule: &str| json!({"utc": "2026-09-09T10:00:00", "session_name": "a b", "guard": "last-run", "event": "reminded", "rule": rule, "command": "z y/x"});
+    let d = log(&[
+        row("read"),
+        row("answered"),
+        row("answered"),
+        row("answered"),
+    ]);
+    let count =
+        |words: &[&str]| ask(&d, &[&["--guard", "last-run", "--count"], words].concat()).stdout;
+    assert_eq!(count(&["answered"]), "3 firing(s) of answered\n");
+    let share = "1 firing(s) of read, 33.3 for each 100 of the 3 of answered\n";
+    assert_eq!(count(&["read", "--of", "answered"]), share);
+    let none = "1 firing(s) of read, 100.0 for each 100 of the 0 of gone\n";
+    assert_eq!(count(&["read", "--of", "gone"]), none);
+    assert_eq!(count(&["gone"]), "0 firing(s) of gone\n");
+}
+
 // Asserts GUARD_FIRINGS_LOGGED.census_rates.
 #[test]
 fn full_form_prints_the_whole_command_and_the_context() {
