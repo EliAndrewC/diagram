@@ -110,6 +110,14 @@ fn a_build_of_another_commit_whose_program_is_the_running_one_is_taken_as_the_ru
         "{why}"
     );
     assert_eq!(own_id(own), next);
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    // a project's runner, whose tree has no launcher, follows the running build
+    l7r_os::testkit::tools_elsewhere(tree, &tree.join("kept"));
+    let moved = asked().unwrap().unwrap();
+    assert_eq!(
+        moved.launcher,
+        tree.join("kept/scripts/gates").join(LAUNCHER)
+    );
 }
 
 // Catches validation taken along when promotion stopped waiting: its query, its log lines and its start's build carry no word that they

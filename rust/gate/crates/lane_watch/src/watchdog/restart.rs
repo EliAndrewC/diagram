@@ -91,7 +91,7 @@ pub fn again(
     exec: &dyn Fn(&mut Command) -> std::io::Error,
 ) -> Reply {
     let tree = l7r_text::layout::Layout::from_common(common).coordinator();
-    let gate = env(GATE_VAR).map_or_else(|| tree.join("scripts/gates/l7r-gate.sh"), PathBuf::from);
+    let gate = env(GATE_VAR).map_or_else(|| l7r_os::kept_build::launcher(&tree), PathBuf::from);
     l7r_os::tool::flock_released(&held);
     drop(held);
     let mut c = Command::new(&gate);
@@ -107,6 +107,7 @@ pub fn again(
     ] {
         c.env_remove(v);
     }
+    l7r_os::kept_build::serve(&mut c, &tree);
     let e = exec(&mut c);
     reply(
         String::new(),

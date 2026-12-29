@@ -45,6 +45,13 @@ fn another_area_s_verb_goes_through_the_launcher() {
     ] {
         assert_eq!(of(exe, area), want, "{exe} asked for {area}");
     }
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    let d = l7r_os::tempdir::TempDir::new("program-kept");
+    std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
+    std::fs::write(d.join("scripts/gates/l7r-gate.sh"), "").unwrap();
+    l7r_os::testkit::tools_elsewhere(d.path(), &d.join("kept"));
+    let served = answering_in(Path::new("/x/l7r-gate-task"), LAND, d.path());
+    assert_eq!(served, d.join("kept/scripts/gates/l7r-gate.sh"));
 }
 
 #[test]

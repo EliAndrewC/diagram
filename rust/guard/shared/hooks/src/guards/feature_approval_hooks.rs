@@ -327,10 +327,9 @@ fn owes_close(
             _ => Close::Owes,
         };
     }
-    let script = root.join("scripts/gates/l7r-gate.sh");
     let d = l7r_records::features::spec_dir::rel(root, dir);
     let args = ["close-check", "--reasons-json", d.as_str(), "specs"];
-    let said = ask_gate_within(root, &script, &args, limit);
+    let said = ask_gate_within(root, root, &args, limit);
     if !said.ok() {
         // an error of the check itself, as `close-check` reports one: exit 1 after its trace
         let raised = said.code == 1

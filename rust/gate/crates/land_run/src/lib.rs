@@ -261,9 +261,16 @@ impl Land {
         }
     }
 
-    // A tool of the gate tree's `scripts/`.
+    // The tree whose tools judge the landing: `scripts`' parent.
+    fn gate_tree(&self) -> &Path {
+        self.scripts.parent().unwrap_or(&self.scripts)
+    }
+
+    // A tool of the gate tree's `scripts/`, else of the running build's.
     fn script(&self, rel: &str) -> String {
-        self.scripts.join(rel).to_string_lossy().into_owned()
+        l7r_os::kept_build::script(self.gate_tree(), &format!("scripts/{rel}"))
+            .to_string_lossy()
+            .into_owned()
     }
 
     // `scripts/gates/l7r-gate.sh`.
@@ -280,6 +287,7 @@ impl Land {
         for k in self.unset {
             c.env_remove(k);
         }
+        l7r_os::kept_build::serve(&mut c, self.gate_tree());
         for (k, v) in self.exported.borrow().iter() {
             c.env(k, v);
         }
@@ -509,13 +517,7 @@ impl Land {
     fn tick_env(&self) -> impl Fn(&str) -> Option<String> + '_ {
         move |k: &str| {
             if k == "L7R_GATE_TREE" {
-                return Some(
-                    self.scripts
-                        .parent()
-                        .unwrap_or(&self.scripts)
-                        .to_string_lossy()
-                        .into_owned(),
-                );
+                return Some(self.gate_tree().to_string_lossy().into_owned());
             }
             self.root.opt(k)
         }

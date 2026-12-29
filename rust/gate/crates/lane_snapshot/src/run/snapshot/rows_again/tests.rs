@@ -9,6 +9,7 @@ use serde_json::json;
 
 use super::*;
 use crate::run::described::{words, world, World};
+use l7r_os::kept_build::LAUNCHER;
 
 const POINTER: &str =
     "sync-with-main: a pointer does not resolve (above) - it said: f/t2.md:1: no such page\n";
@@ -233,7 +234,7 @@ fn the_rows_command_s_refusal_is_a_row_and_its_failed_build_is_none() {
         let exec = std::os::unix::fs::PermissionsExt::from_mode(0o755);
         std::fs::set_permissions(at, exec).unwrap();
     };
-    put(&gate, "touch gate-asked");
+    put(&gate, "touch gate-asked; echo \"$L7R_PROJECT_TREE\" > told");
     let marked = b.tree.join("gate-asked");
     let of = |text: &str| {
         put(&launcher, text);
@@ -252,4 +253,12 @@ fn the_rows_command_s_refusal_is_a_row_and_its_failed_build_is_none() {
     );
     assert!(said.starts_with(REFUSED), "{said}");
     assert!(said.contains("f/a.md:1: no page"), "{said}");
+    // a project with no scripts of its own is asked of the running build's, each told the tree it judges
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    l7r_os::testkit::tools_elsewhere(&b.tree, &b.tree.join("kept"));
+    std::fs::remove_file(&marked).unwrap();
+    let _ = of("echo \"sync-with-main: $L7R_PROJECT_TREE\"");
+    assert!(marked.exists());
+    let told = std::fs::read_to_string(b.tree.join("told")).unwrap();
+    assert_eq!(told, format!("{}\n", b.tree.display()));
 }

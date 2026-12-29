@@ -680,6 +680,11 @@ fn the_make_page_row_runs_in_process() {
         .get_program()
         .to_string_lossy()
         .ends_with("l7r-gate.sh"));
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    l7r_os::testkit::tools_elsewhere(&root, &root.join("kept"));
+    let served = super::row_command(&tools(&root, true), &docs[0], &root);
+    let kept = root.join("kept/scripts/gates/l7r-gate.sh");
+    assert_eq!(served.get_program(), kept.as_os_str());
 }
 
 // Would catch a row of the record's asked by a call into its crate, which the push is not built on.

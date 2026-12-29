@@ -6,7 +6,7 @@ use std::path::Path;
 
 use l7r_base::escape::{enough, reason};
 use l7r_hooks::protocol::Answer;
-use l7r_os::tool::{ask_gate, Said};
+use l7r_os::tool::{ask_gate_of, Said};
 
 use super::{first_chars, no_reason, refused, stale_refusal, Ctx, Outcome, STALE_TOKEN};
 
@@ -125,12 +125,11 @@ pub(super) fn stale_check(
         }
         return Ok(Search::Escaped(format!(" {STALE_TOKEN}: {why}")));
     }
-    let gate = ctx.tree.join("scripts/gates/l7r-gate.sh");
     // PROCESS: GUARD_MESSAGE_TERSE.list_capped
     // The gate shows the first few candidates and this command for the rest; the whole list can run to thousands of characters.
-    let said = ask_gate(
+    let said = ask_gate_of(
         root,
-        &gate,
+        &ctx.tree,
         &[
             "record",
             "stale-dirs",

@@ -14,7 +14,7 @@ use l7r_base::state::{field, session_file};
 use l7r_hooks::protocol::{Answer, Event, Guard, OnPass};
 use l7r_os::log::fire;
 use l7r_os::session::Session;
-use l7r_os::tool::ask_gate;
+use l7r_os::tool::ask_gate_of;
 use l7r_text::shape::{strip_heredocs, strip_quotes};
 use l7r_tree_walk::tree::written::written;
 use l7r_tree_walk::tree::{realpath, walk};
@@ -408,9 +408,9 @@ fn streak(_event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Vec<Answer> {
         return vec![counted];
     }
     log("reminded", "first-run-reminded");
-    let cost = ask_gate(
+    let cost = ask_gate_of(
         &s.tree,
-        &l7r_base::kept_tree::files(&s.tree).join("scripts/gates/l7r-gate.sh"),
+        &l7r_base::kept_tree::files(&s.tree),
         &["measure", "gatecost", "done", "full"],
         "",
     );

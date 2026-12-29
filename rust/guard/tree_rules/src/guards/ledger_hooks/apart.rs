@@ -22,6 +22,7 @@ pub(super) fn ask_gate_apart(
 ) -> Option<String> {
     let mut setsid = command("setsid");
     hook_query(&mut setsid);
+    l7r_os::kept_build::serve(&mut setsid, dir);
     #[cfg(test)]
     {
         let s = script.to_string_lossy();

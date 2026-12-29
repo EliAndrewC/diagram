@@ -22,8 +22,13 @@ pub(super) fn rerun(hand: &Hand) -> String {
     };
     // the coordinator's tree by the layout resolver, never the common directory's parent, which can be the main checkout instead
     let top = l7r_text::layout::Layout::from_common(hand.f.common()).coordinator();
-    let launcher = top.join("scripts/gates/l7r-gate.sh");
+    let launcher = l7r_os::kept_build::launcher(&top);
     let mut script = hand.f.script_command(&launcher, true);
+    // the running build's launcher answers for the tree it is told, which a person's shell does not name
+    let kept = !launcher.starts_with(&top);
+    if let Some((name, tree)) = l7r_os::kept_build::told(&top).filter(|_| kept) {
+        script = script.replacen("&& ", &format!("&& {name}={} ", tree.display()), 1);
+    }
     if hand.named.bring {
         script = script.replacen("&& ", &format!("&& {}=1 ", onto_staging::VAR), 1);
     }

@@ -152,7 +152,7 @@ pub fn own_id(handed: &str) -> String {
 // it would go on serving batches by the rules of its old build until someone restarted it.
 //
 // `None`, with nothing built, for a runner handed no id (a test's, or a binary no launcher started: there is nothing to compare,
-// and a runner started again would be handed none either) or a tree with no launcher. `None` too where the launcher wrote no id.
+// and a runner started again would be handed none either) or a tree that no launcher serves. `None` too where the launcher wrote no id.
 //
 // # Errors
 //
@@ -169,7 +169,7 @@ fn compared(
     own: Option<&str>,
     build: Build,
 ) -> Result<(Option<Moved>, bool), String> {
-    let launcher = tree.join("scripts/gates").join(LAUNCHER);
+    let launcher = l7r_os::kept_build::launcher(tree);
     let own = own.map(str::trim).filter(|o| !o.is_empty());
     let (Some(own), true) = (own, launcher.is_file()) else {
         return Ok((None, false));
@@ -267,7 +267,7 @@ pub fn tool_moved_ahead(
 
 // Whether the launcher is asked at all: an id was handed down, and the tree has a launcher.
 fn asks(tree: &Path, own: Option<&str>) -> bool {
-    own.is_some_and(|o| !o.trim().is_empty()) && tree.join("scripts/gates").join(LAUNCHER).is_file()
+    own.is_some_and(|o| !o.trim().is_empty()) && l7r_os::kept_build::launcher(tree).is_file()
 }
 
 // The `rebuilt` line of an ask begun at `t0` that ended as `moved`.

@@ -176,6 +176,9 @@ fn a_passed_over_amount_taken_out_is_refused_and_a_check_that_cannot_run_is_said
     assert!(ok, "{owed:?}");
     let broken = ask("echo 'no build' >&2; exit 2").unwrap_err();
     assert_eq!(broken, "the record's money check did not run: no build");
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    l7r_os::testkit::tools_elsewhere(&root, &root.join(".git/kept"));
+    assert_eq!(brought(&root, &start, &missing).unwrap_err(), broken);
 }
 
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.

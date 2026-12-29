@@ -207,11 +207,13 @@ pub fn ask_gate_of(dir: &Path, tree: &Path, args: &[&str], stdin: &str) -> Said 
 }
 
 // [`ask_gate`] for a hook's query that a stale binary answers as well as a fresh one (`own-make`, `lock held`, `reviews ledger-owed`),
-// with no stdin, and neither passing nor keeping `GATE_FRESH`. Building a binary here instead would hold the hook behind a build slot
-// until its timeout killed it.
+// with no stdin, asked of the launcher that serves `tree` ([`ask_gate_of`]), and neither passing nor keeping `GATE_FRESH`. Building a binary here
+// instead would hold the hook behind a build slot until its timeout killed it.
 #[must_use]
-pub fn ask_gate_built(dir: &Path, script: &Path, args: &[&str]) -> Said {
-    let bash = gate_command();
+pub fn ask_gate_built(dir: &Path, tree: &Path, args: &[&str]) -> Said {
+    let mut bash = gate_command();
+    crate::kept_build::serve(&mut bash, tree);
+    let script = crate::kept_build::launcher(tree);
     let s = script.to_string_lossy();
     let all: Vec<&str> = std::iter::once(s.as_ref())
         .chain(args.iter().copied())
@@ -222,10 +224,13 @@ pub fn ask_gate_built(dir: &Path, script: &Path, args: &[&str]) -> Said {
     })
 }
 
-// [`ask_gate`] with no stdin and a limit, as [`ask_within`] asks a program. A call killed at its limit answers -1 and keeps nothing.
+// [`ask_gate_of`] with no stdin and a limit, as [`ask_within`] asks a program. A call killed at its limit answers -1 and keeps nothing.
 #[must_use]
-pub fn ask_gate_within(dir: &Path, script: &Path, args: &[&str], limit: Duration) -> Said {
-    gate_asked(script, args, |bash, all| said_within(bash, dir, all, limit))
+pub fn ask_gate_within(dir: &Path, tree: &Path, args: &[&str], limit: Duration) -> Said {
+    gate_asked(&crate::kept_build::launcher(tree), args, |mut bash, all| {
+        crate::kept_build::serve(&mut bash, tree);
+        said_within(bash, dir, all, limit)
+    })
 }
 
 // The gate launcher's call made by `run` (the `bash` command and its arguments), `L7R_GATE_FRESH` passed and kept as [`ask_gate`] says.
@@ -972,6 +977,10 @@ mod tests {
         crate::testkit::tools_elsewhere(&tree, &d.path().join("kept"));
         let said = ask_gate_of(d.path(), &tree, &["plan"], "");
         assert_eq!(said.out, format!("{} plan", tree.display()));
+        // the bounded asker and the one that never builds ask it alike
+        let within = ask_gate_within(d.path(), &tree, &["plan"], Duration::from_secs(20));
+        let built = ask_gate_built(d.path(), &tree, &["plan"]);
+        assert_eq!((&within.out, &built.out), (&said.out, &said.out));
         let nowhere = d.path().join("gone");
         assert_eq!(ask_gate_of(&nowhere, &tree, &["plan"], "").code, -1);
     }
@@ -990,7 +999,7 @@ mod tests {
         l7r_text::env::set("L7R_GATE_TARGET", "/t");
         let base = std::env::var("L7R_GATE_FRESH").unwrap_or_default();
         let limit = Duration::from_secs(5);
-        let within = |w: &str, l: Duration| ask_gate_within(d.path(), &a, &[w], l);
+        let within = |w: &str, l: Duration| ask_gate_within(d.path(), &d.path().join("a"), &[w], l);
         let slept = within("sleep", Duration::from_millis(100));
         assert_eq!((slept.code, slept.out.as_str()), (-1, ""));
         assert_eq!(within("plan", limit).out, format!("fresh={base} plan"));
@@ -1000,19 +1009,19 @@ mod tests {
             "fresh=/t/tool/l7r-gate plan"
         );
         assert_eq!(
-            ask_gate_within(d.path(), Path::new("/no/such.sh"), &["plan"], limit).code,
+            ask_gate_within(d.path(), Path::new("/no/such"), &["plan"], limit).code,
             127
         );
     }
 
-    // The askers whose child must end with them, by number: each runs `<dir>/a.sh`.
+    // The askers whose child must end with them, by number: each runs the launcher of the tree `dir`.
     fn asked_by(way: &str, dir: &Path) {
-        let a = dir.join("a.sh");
+        let a = dir.join(crate::kept_build::LAUNCHER);
         let (script, limit) = (a.to_string_lossy(), Duration::from_secs(60));
         match way {
-            "0" => drop(ask_gate_within(dir, &a, &[], limit)),
+            "0" => drop(ask_gate_within(dir, dir, &[], limit)),
             "1" => drop(ask_gate(dir, &a, &[], "")),
-            "2" => drop(ask_gate_built(dir, &a, &[])),
+            "2" => drop(ask_gate_built(dir, dir, &[])),
             "3" => drop(ask_within(dir, "bash", &[&script], limit)),
             _ => (),
         }
@@ -1034,7 +1043,8 @@ mod tests {
         let d = crate::tempdir::TempDir::new("asker-killed");
         let (pid, nap) = (d.path().join("pid"), d.path().join("nap"));
         let script = "echo $$ > pid.new; mv pid.new pid; exec sleep \"$(cat nap)\"\n";
-        std::fs::write(d.path().join("a.sh"), script).unwrap();
+        std::fs::create_dir_all(d.path().join("scripts/gates")).unwrap();
+        std::fs::write(d.path().join(crate::kept_build::LAUNCHER), script).unwrap();
         let until = |done: &dyn Fn() -> bool| {
             let start = std::time::Instant::now();
             while !done() {
@@ -1165,7 +1175,8 @@ mod tests {
             .set_modified(std::time::UNIX_EPOCH + Duration::from_secs(86_400))
             .unwrap();
         // the seams reach the launcher, a child process, by a wrapper: `l7r_text::env` is the test thread's map alone
-        let wrap = d.path().join("l7r-gate.sh");
+        let wrap = stub_gate(d.path(), "wrap");
+        let tree = d.path().join("wrap");
         std::fs::write(
             &wrap,
             format!(
@@ -1176,7 +1187,7 @@ mod tests {
             ),
         )
         .unwrap();
-        let said = ask_gate_built(d.path(), &wrap, &["lock", "held", "/g"]);
+        let said = ask_gate_built(d.path(), &tree, &["lock", "held", "/g"]);
         assert_eq!((said.code, said.out.as_str()), (0, "ran lock held /g"));
         assert!(!built.exists());
         std::fs::remove_file(&bin).unwrap();
@@ -1184,7 +1195,7 @@ mod tests {
         let held = within_by("flock", &d.path().join("tool/.cargo-lock"), 0.0)
             .unwrap()
             .unwrap();
-        let none = ask_gate_built(d.path(), &wrap, &["own-make", ""]);
+        let none = ask_gate_built(d.path(), &tree, &["own-make", ""]);
         assert_eq!((none.code, built.exists()), (UNBUILT, false));
         assert!(none.unbuilt() && none.err.contains("a compile holds the tool profile"));
         drop(held);
@@ -1221,7 +1232,8 @@ mod tests {
         .unwrap();
         std::fs::set_permissions(&cargo, std::os::unix::fs::PermissionsExt::from_mode(0o755))
             .unwrap();
-        let wrap = d.path().join("l7r-gate.sh");
+        let wrap = stub_gate(d.path(), "wrap");
+        let tree = d.path().join("wrap");
         std::fs::write(
             &wrap,
             format!(
@@ -1235,7 +1247,7 @@ mod tests {
         let first = ask_gate(d.path(), &wrap, &["plan", "x"], "");
         assert_eq!((first.code, bin.exists()), (UNBUILT, false), "{first:?}");
         assert!(first.err.contains("started detached"), "{first:?}");
-        let second = ask_gate_within(d.path(), &wrap, &["plan", "x"], Duration::from_secs(20));
+        let second = ask_gate_within(d.path(), &tree, &["plan", "x"], Duration::from_secs(20));
         assert!(second.unbuilt() && second.err.contains("a detached build of it runs"));
         std::fs::write(&go, "").unwrap();
         let kick = d.path().join("tool/.gate-detached.lock");

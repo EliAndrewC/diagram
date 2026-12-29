@@ -141,16 +141,11 @@ pub fn session_env(
 
 // Each check pass of the session that ended gets its review-ledger row, filled from the agent's own reply, its acted-on cell naming the
 // brief's directory (where the session records its checks). A headless session writes none itself, and the push refuses until each pass
-// has one. The write is the `reviews` crate's `ledger-owed`, asked in process, and what it answers is not read; a root with no gate of
-// its own (the runner's own tests) writes none.
+// has one. The write is the `reviews` crate's `ledger-owed`, asked in process, and what it answers is not read; a root that no
+// gate serves (the runner's own tests) writes none.
 pub fn ledger_rows(run: &Run, item: &Value) {
     let root = &run.ctx.root;
-    if !Path::new(&py_join(
-        &py_join(&py_join(root, "scripts"), "gates"),
-        "l7r-gate.sh",
-    ))
-    .is_file()
-    {
+    if !l7r_os::kept_build::launcher(Path::new(root)).is_file() {
         return;
     }
     // no repository above the root: no log for the passes, so no row

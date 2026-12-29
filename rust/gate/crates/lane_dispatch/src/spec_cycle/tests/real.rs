@@ -229,8 +229,11 @@ fn the_runner_starts_an_ask_and_says_its_end() {
         let w = World::new("cycle-sweep", "");
         let (common, env, proc) = (w.common(), w.env(), Path::new("/proc"));
         let home = l7r_text::layout::Layout::from_common(&common).coordinator();
-        std::fs::create_dir_all(home).unwrap();
-        executable(&w.at("cycle"), does);
+        std::fs::create_dir_all(&home).unwrap();
+        // told the coordinator's tree, which has no launcher of its own
+        // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+        let told = format!("[ \"$L7R_PROJECT_TREE\" = '{}' ] || exit 1", home.display());
+        executable(&w.at("cycle"), &format!("{told}\n{does}"));
         let at = At {
             common: &common,
             env: &env,

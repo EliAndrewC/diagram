@@ -32,7 +32,7 @@ fn at_staged(tree: &Path) -> bool {
 pub(super) fn row_filed(d: &Path, trigger: &str) -> (String, i32) {
     // in either layout of `specs/`
     let tree = place_of(d).0;
-    filed_by(d, &tree, trigger, &tree.join("scripts/gates/l7r-gate.sh"))
+    filed_by(d, &tree, trigger, &l7r_os::kept_build::launcher(&tree))
 }
 
 // [`row_filed`] with the gate's launcher `gate`.
@@ -47,7 +47,8 @@ pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> (St
         return (format!("arbiter-ruled: its row is written but NOT committed ({why}) - the ruling stands, never record it again; run in {at}: make file-staged MSG=\"{msg}\" FILES=\"{}\"\n", rels.join(" ")), 1);
     }
     let kept = clone_kept::keep(tree, "HEAD");
-    let ran = Command::new(gate)
+    let mut land = Command::new(gate);
+    let ran = l7r_os::kept_build::serve(&mut land, tree)
         .args(["land", "--file-staged"])
         .env("COMMITTED", "1")
         .env_remove("MSG")

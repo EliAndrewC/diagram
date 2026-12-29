@@ -38,11 +38,21 @@ pub fn launcher(tree: &Path) -> PathBuf {
 // hook its main checkout and by a recipe the tree `make` runs in, so one asked about a work tree would answer for another.
 // PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 pub fn serve<'a>(asked: &'a mut Command, tree: &Path) -> &'a mut Command {
+    match told(tree) {
+        Some((name, tree)) => asked.env(name, tree),
+        None => asked,
+    }
+}
+
+// What [`serve`] sets for `tree`, as the variable and its value: for a command that is written out, or that another function starts. None
+// where the tree has a launcher of its own.
+#[must_use]
+pub fn told(tree: &Path) -> Option<(&'static str, PathBuf)> {
     if tree.join(LAUNCHER).is_file() {
-        return asked;
+        return None;
     }
     let tree = std::path::absolute(tree).unwrap_or_else(|_| tree.to_path_buf());
-    asked.env("L7R_PROJECT_TREE", tree)
+    Some(("L7R_PROJECT_TREE", tree))
 }
 
 // The command that starts [`launcher`]'s for `tree`, no words given yet.

@@ -65,14 +65,14 @@ pub(crate) struct Ctx {
 }
 
 impl Ctx {
-    // The gate's wrapper: the repository's own copy, else this tree's.
+    // The gate's wrapper: the repository's own copy, else this tree's, else the running build's.
     fn gate(&self, root: &str) -> PathBuf {
         let name = "scripts/gates/l7r-gate.sh";
         let own = Path::new(root).join(name);
         if own.is_file() {
             own
         } else {
-            self.tree.join(name)
+            l7r_os::kept_build::launcher(&self.tree)
         }
     }
 

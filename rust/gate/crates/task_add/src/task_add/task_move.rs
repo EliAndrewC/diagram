@@ -631,12 +631,12 @@ pub(super) fn held(common: &Path, num: &str) -> BTreeSet<String> {
 
 // A further successor claimed by `make claim` from the repository at `root`: the directory it made.
 fn claim_in(root: &Path, slug: &str) -> Result<PathBuf, String> {
-    let gate = root.join("scripts/gates/l7r-gate.sh");
-    let out = std::process::Command::new(&gate)
+    let mut gate = l7r_os::kept_build::start(root);
+    let out = gate
         .args(["claim", "--", slug])
         .current_dir(root)
         .output()
-        .map_err(|e| format!("{}: {e}", gate.display()))?;
+        .map_err(|e| format!("{}: {e}", gate.get_program().display()))?;
     // where `make claim` made it, open or closed
     let made = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()

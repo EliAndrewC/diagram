@@ -276,7 +276,6 @@ fn unseen(c: &Gate, extra: &[&str]) -> bool {
     let top = c.top.to_string_lossy();
     let gate_dir = ask(&c.top, "git", &["rev-parse", "--absolute-git-dir"], "").out;
     let snap = format!("{gate_dir}/gate-tree.json");
-    let tool = c.top.join("scripts/gates/l7r-gate.sh");
     let mut args = vec![
         "preflight",
         "--root",
@@ -285,7 +284,7 @@ fn unseen(c: &Gate, extra: &[&str]) -> bool {
         snap.as_str(),
     ];
     args.extend_from_slice(extra);
-    let said = ask_gate_within(&c.top, &tool, &args, Duration::from_secs(20));
+    let said = ask_gate_within(&c.top, &c.top, &args, Duration::from_secs(20));
     said.ok() || said.unbuilt()
 }
 

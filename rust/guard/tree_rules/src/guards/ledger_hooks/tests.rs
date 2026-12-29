@@ -322,6 +322,17 @@ fn the_repositorys_own_tools_come_first_and_nothing_else_is_read() {
     std::fs::write(format!("{at}/scripts/gates/l7r-gate.sh"), "echo own-owed\n").unwrap();
     let got = run("git commit -m x", &at, &tree);
     assert!(matches!(&got[..], [Answer::Notice(t)] if t.contains("own-owed")));
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    // where neither the repository nor the guard's tree has one, the running build's, told the repository
+    let kept = tree.parent().unwrap().join("kept");
+    l7r_os::testkit::tools_elsewhere(Path::new(&at), &kept);
+    std::fs::write(
+        kept.join("scripts/gates/l7r-gate.sh"),
+        "echo \"owed of $L7R_PROJECT_TREE\"\n",
+    )
+    .unwrap();
+    let got = run("git commit -m x", &at, &tree.join("none"));
+    assert!(matches!(&got[..], [Answer::Notice(t)] if *t == format!("owed of {at}")));
     std::fs::write(
         format!("{at}/.tooling/logs/review-ledger/2026-10.md"),
         [0xff_u8, 0xfe],

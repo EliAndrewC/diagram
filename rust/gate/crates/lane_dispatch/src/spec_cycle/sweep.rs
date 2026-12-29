@@ -53,14 +53,16 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
 fn start(at: At<'_>, mut v: Value) -> Option<Value> {
     let tree = l7r_text::layout::Layout::from_common(at.common).coordinator();
     let own = crate::gate::exe().map(|_| {
-        tree.join("scripts/gates/l7r-gate.sh")
+        l7r_os::kept_build::launcher(&tree)
             .to_string_lossy()
             .into_owned()
     });
     let program = (at.env)(PROGRAM).or(own)?;
     let feature = text(&v, "feature");
     let cmd = [&program, "lane", "spec-cycle", "run", &feature].map(str::to_owned);
-    let sent = dispatch::start_said(at.common, &tree, &marker(&feature), &cmd).ok()?;
+    let told = l7r_os::kept_build::told(&tree).map(|(k, t)| (k, t.to_string_lossy().into_owned()));
+    let vars: Vec<(&str, &str)> = told.iter().map(|(k, t)| (*k, t.as_str())).collect();
+    let sent = dispatch::start_told(at.common, &tree, &marker(&feature), &cmd, &vars).ok()?;
     v["pid"] = json!(sent.pid);
     v["agent_log"] = json!(sent.log.to_string_lossy());
     ask::keep(at.common, &v).ok()?;

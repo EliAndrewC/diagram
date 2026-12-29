@@ -726,6 +726,15 @@ fn the_runner_runs_the_coordinator_s_wrapper_and_inherits_none_of_the_hand_in_s_
     // The spawn asks the launcher for the tools' build.
     let tools = c.get_envs().find(|(k, _)| *k == super::TOOLS);
     assert_eq!(tools.and_then(|(_, v)| v), Some(std::ffi::OsStr::new("1")));
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    // a project's runner is the running build's, told the coordinator's tree and not that of the builder whose hand-in starts it
+    let home = crate::built::launcher_tree(&common);
+    l7r_os::testkit::tools_elsewhere(&home, &home.join("kept"));
+    let kept = home.join("kept/scripts/gates/l7r-gate.sh");
+    assert_eq!(super::runner_exe(&common, mine), kept);
+    let c = super::spawn_command("setsid", &argv(&kept, &common));
+    let told = c.get_envs().find(|(k, _)| *k == "L7R_PROJECT_TREE");
+    assert_eq!(told.and_then(|(_, v)| v), Some(home.as_os_str()));
 }
 
 // A word of the caller's `make` that no list names is off the runner's start and its own replacement. This test runs itself again

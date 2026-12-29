@@ -72,7 +72,7 @@ pub fn answering(exe: &Path, area: &str) -> PathBuf {
 #[must_use]
 pub fn answering_in(exe: &Path, area: &str, tree: &Path) -> PathBuf {
     if is_gate(exe) && !answers(exe, area) {
-        return tree.join("scripts/gates/l7r-gate.sh");
+        return l7r_os::kept_build::launcher(tree);
     }
     exe.to_path_buf()
 }

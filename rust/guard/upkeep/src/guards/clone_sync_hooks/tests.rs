@@ -582,6 +582,14 @@ fn a_tree_behind_under_a_make_or_a_gate_lock_waits() {
         &w.edit("s", "", &w.clone.join("a.txt")),
         "but a make runs in it"
     ));
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    // Catches a gate that runs in a project with no launcher of its own, its tree moved under it.
+    let kept = w.main.join(".git/kept");
+    testkit::tools_elsewhere(&w.clone, &kept);
+    testkit::launcher(&kept.join(GATE), |words| {
+        says(i32::from(!Path::new(words[2]).join("held").is_file()), "")
+    });
+    assert!(super::locked(&w.clone));
 }
 
 // Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.

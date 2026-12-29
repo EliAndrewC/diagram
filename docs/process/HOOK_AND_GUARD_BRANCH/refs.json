@@ -172,21 +172,37 @@
     "docs/process/process-decisions.md",
     "docs/process/process-decisions/part-10.md",
     "docs/process/reviewer-notes/part-15.md",
+    "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs",
+    "rust/gate/crates/cohort/src/push/tests.rs",
+    "rust/gate/crates/core/src/program/tests.rs",
     "rust/gate/crates/land_base/src/tools_look/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/layout.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/tools.rs",
+    "rust/gate/crates/lane_batch/src/built/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
+    "rust/gate/crates/lane_runner/src/runner/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs",
     "rust/gate/crates/lane_tier/src/snapshot/untested.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/restart/tests.rs",
+    "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/pages/src/research_claims/tests.rs",
     "rust/gate/crates/pages/src/runner/work/tests.rs",
     "rust/gate/crates/pool/src/cache/engine/tests.rs",
     "rust/gate/crates/pool/src/maps/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs",
+    "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs",
     "rust/guard/shared/base/src/kept_tree.rs",
     "rust/guard/shared/os/src/bounded.rs",
     "rust/guard/shared/os/src/kept_build.rs",
     "rust/guard/shared/os/src/listed.rs",
     "rust/guard/shared/os/src/listed/tests.rs",
     "rust/guard/shared/os/src/tool.rs",
+    "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
+    "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
     "rust/maps/guards/src/guards/check_bundle_hooks/tests.rs",
     "rust/maps/guards/src/guards/pair_hooks/state/tests.rs",
     "rust/maps/guards/src/guards/pair_hooks/tests.rs",
@@ -305,6 +321,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S2843"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S2844"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -428,6 +448,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S2844"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "532 T33"
     },
     {
@@ -489,7 +513,35 @@
       "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
     },
     {
+      "file": "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/core/src/program/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "rust/gate/crates/land_base/src/tools_look/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/layout.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/tools.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/built/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
@@ -501,12 +553,32 @@
       "rule": "HOOK_AND_GUARD_BRANCH.failed_build_opens_repair"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.left_tests_run_next"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/untested.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.left_tests_run_next"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/restart/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/preflight/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
@@ -522,6 +594,14 @@
     },
     {
       "file": "rust/gate/crates/pool/src/maps/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
@@ -546,6 +626,14 @@
     },
     {
       "file": "rust/guard/shared/os/src/tool.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

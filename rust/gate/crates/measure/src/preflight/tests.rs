@@ -520,6 +520,9 @@ fn the_pointer_check_proves_itself_before_it_is_believed() {
         std::fs::read_to_string(&log).unwrap(),
         "check research-pointers --selftest\n"
     );
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    l7r_os::testkit::tools_elsewhere(&root, &root.join(".git/kept"));
+    assert!(go(&asked(&root), &t).1.contains("why-broken"));
 }
 
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.

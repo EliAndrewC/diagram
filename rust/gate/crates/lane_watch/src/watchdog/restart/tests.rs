@@ -37,6 +37,9 @@ fn the_new_watch_runs_in_the_old_one_s_place_with_its_lock_free_and_its_build_un
     assert!(ran.contains("l7r-gate.sh\" \"lane\" \"watchdog\""), "{ran}");
     assert!(ran.contains("L7R_GATE_TOOLS=\"1\""), "{ran}");
     assert!(ran.contains("-u L7R_GATE_FRESH"), "{ran}");
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    let held_2 = ran.contains("L7R_PROJECT_TREE=");
+    assert!(held_2, "a tree with no launcher: {ran}");
 }
 
 // The command run whole: asked once it runs, the watch ends and gives its place to the program named - here none, the failure said.

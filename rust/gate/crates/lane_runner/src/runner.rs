@@ -192,6 +192,9 @@ fn spawn_command(launcher: &str, words: &[String]) -> std::process::Command {
     ask::no_builder_settings(&mut c);
     // The launcher is to run the tools' build, not the tree's own ([`TOOLS`]). It is set after the variables above are taken off.
     c.env(TOOLS, "1");
+    // a kept launcher answers for the coordinator's tree, whichever tree's `make` starts the runner
+    let common = words.last().map_or(".", String::as_str);
+    l7r_os::kept_build::serve(&mut c, &launcher_tree(Path::new(common)));
     c
 }
 
@@ -212,13 +215,13 @@ fn unbuilt_why(by: Option<&str>) -> String {
     })
 }
 
-// The program the runner runs: `scripts/gates/l7r-gate.sh` of the tree that starts the runners ([`launcher_tree`]: the
-// coordinator's), where that script stands. It sees that the tool is built, develop's build of it ([`TOOLS`]), and `exec`s it, so the runner's command line is still
+// The program the runner runs: the launcher that serves the tree that starts the runners ([`launcher_tree`]: the
+// coordinator's), its own or the running build's (`l7r_os::kept_build`), where one stands. It sees that the tool is built, develop's build of it ([`TOOLS`]), and `exec`s it, so the runner's command line is still
 // `<binary> lane --work <common>`, which the stall watchdog looks for. The caller's own binary, `fallback`, would be a builder's
 // tree's, rebuilt or removed under the runner; it serves only where there is no such tree yet, or in a scratch repository.
 #[must_use]
 pub fn runner_exe(common: &Path, fallback: &Path) -> PathBuf {
-    Some(launcher_tree(common).join("scripts/gates/l7r-gate.sh"))
+    Some(l7r_os::kept_build::launcher(&launcher_tree(common)))
         .filter(|p| p.is_file())
         .unwrap_or_else(|| fallback.to_path_buf())
 }

@@ -180,7 +180,7 @@ pub(super) fn cli_by(
         };
     }
     let gate = l7r_text::env::opt(GATE_VAR)
-        .map_or_else(|| tree.join("scripts/gates/l7r-gate.sh"), PathBuf::from);
+        .map_or_else(|| l7r_os::kept_build::launcher(&tree), PathBuf::from);
     let run = || {
         let mut asked = Command::new(&gate);
         asked
@@ -193,7 +193,7 @@ pub(super) fn cli_by(
             .env("CLAUDE_CODE_SESSION_ID", field(&input, "session_id"))
             .stdin(Stdio::null())
             .stderr(Stdio::null());
-        run(&mut asked)
+        run(l7r_os::kept_build::serve(&mut asked, &tree))
     };
     let mut out = run();
     for _ in 0..RESTARTS {

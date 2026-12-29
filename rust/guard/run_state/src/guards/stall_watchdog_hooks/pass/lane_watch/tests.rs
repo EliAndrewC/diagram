@@ -148,4 +148,24 @@ fn one_that_cannot_be_started_says_so_and_an_unwritten_line_is_said_again() {
         assert!(said.contains("no stand-in could be started"), "{said}");
     }
     assert_eq!(seen(&w.common).1, None);
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    // a project's, with no launcher of its own: the running build's is started, told the coordinator's tree
+    let kept = w.common.join("kept");
+    std::fs::create_dir_all(kept.join("scripts/gates")).unwrap();
+    let gate = kept.join("scripts/gates/l7r-gate.sh");
+    let told = w.common.join("told");
+    let says = format!(
+        "#!/bin/sh\necho \"$L7R_PROJECT_TREE\" > {0}.new\nmv {0}.new {0}\n",
+        told.display()
+    );
+    l7r_os::testkit::write_executable(&gate, &says);
+    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    assert!(super::start(&w.p, &w.common));
+    let since = std::time::Instant::now();
+    while !told.exists() && since.elapsed() < std::time::Duration::from_secs(30) {
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let tree = l7r_text::layout::Layout::from_common(&w.common).coordinator();
+    let said = std::fs::read_to_string(&told).unwrap();
+    assert_eq!(said, format!("{}\n", tree.display()));
 }

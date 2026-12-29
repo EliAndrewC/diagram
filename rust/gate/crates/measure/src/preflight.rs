@@ -379,7 +379,7 @@ fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (boo
     }
     // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main
     let check = |on: &Path| {
-        let mut c = Command::new(root.join("scripts/gates/l7r-gate.sh"));
+        let mut c = l7r_os::kept_build::start(root);
         c.args(["check", "research-pointers"])
             .arg(on)
             .current_dir(root);

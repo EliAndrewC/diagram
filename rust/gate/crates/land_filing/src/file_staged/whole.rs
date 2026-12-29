@@ -268,13 +268,13 @@ fn refused(reply: &Reply, own: &dyn Fn(&str) -> bool) -> Vec<String> {
 // The record's amounts of money owed a decision at `at`. The command stands in another program of the gate, so the launcher of `tree`
 // is asked for it.
 fn money(tree: &Path, at: &Path) -> Result<Vec<String>, String> {
-    let launcher = tree.join("scripts/gates/l7r-gate.sh");
+    let mut asked = l7r_os::kept_build::start(tree);
     let done = l7r_gate_core::spawn::output(
-        Command::new(&launcher)
+        asked
             .args(["record", "money-candidates", "--check"])
             .current_dir(at),
     )
-    .map_err(|e| format!("{}: {e}", launcher.display()))?;
+    .map_err(|e| format!("{}: {e}", asked.get_program().display()))?;
     if done.status.success() {
         return Ok(Vec::new());
     }

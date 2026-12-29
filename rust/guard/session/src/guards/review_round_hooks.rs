@@ -24,7 +24,7 @@ use l7r_check_rounds::checks::rounds::STALE;
 use l7r_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
 use l7r_os::log::{self, civil};
 use l7r_os::session::Session;
-use l7r_os::tool::{ask, ask_gate};
+use l7r_os::tool::{ask, ask_gate_of};
 use l7r_records::features::review_record;
 use l7r_text::layout;
 use l7r_text::py_text::lines_kept;
@@ -576,10 +576,9 @@ fn plan_cap_refusal(root: &Path, here: Option<&Path>, prompt: &str, ctx: &Ctx) -
 fn active_task(root: &Path, ctx: &Ctx) -> (PathBuf, String) {
     // The gate answers `[dir, task]`. A failed run, unreadable JSON or a null in the pair names no task, and an empty task holds
     // nothing either.
-    let gate = ctx.tree.join("scripts/gates/l7r-gate.sh");
-    let said = ask_gate(
+    let said = ask_gate_of(
         root,
-        &gate,
+        &ctx.tree,
         &["plan", "door", "active-task", &root.to_string_lossy()],
         "",
     );

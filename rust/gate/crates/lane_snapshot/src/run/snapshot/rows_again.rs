@@ -37,8 +37,6 @@ use crate::place::Place;
 // The lane log's event of the rows asked again: `batch`, `n` (the refused attempt), `set`, `red` (the rows' units), `minutes`, `attempt`. Of a
 // prefix asked before a change they name (`red/bisect/rows.rs`): `prefix`, `k`, `target` and `code` in place of the set and the units.
 pub(super) const ROWS_AGAIN: &str = "rows-again";
-// The candidate's launcher, from its root.
-const LAUNCHER: &str = "scripts/gates/l7r-gate.sh";
 // The first pass's gates asked beside the rows, scripts beside the launcher (the module's doc says which is left out).
 const GATES: [&str; 3] = ["claims-gate.sh", "plan-gate.sh", "entry-gate.sh"];
 // A refused first pass's opening, as `make land` prints it and `attribute` reads it.
@@ -48,7 +46,7 @@ const REFUSED: &str =
 // What the rows asked again came to.
 #[derive(Debug, PartialEq)]
 pub(super) enum Again {
-    // They name no change to take out, or the tree has no launcher: the next attempt runs.
+    // They name no change to take out, or no launcher serves the tree: the next attempt runs.
     Clear,
     // The changes they name, ejected.
     Ejected(Out),
@@ -69,7 +67,7 @@ pub(super) fn eject(
     todo: &[&HandIn],
     (n, fix): (usize, Option<&str>),
 ) -> Result<Again, String> {
-    let launcher = s.tree.join(LAUNCHER);
+    let launcher = l7r_os::kept_build::launcher(s.tree);
     if !launcher.is_file() {
         return Ok(Again::Clear);
     }
@@ -148,7 +146,8 @@ fn asked(s: &Snap, launcher: &Path, args: &LandArgs) -> String {
         ("L7R_LANE_BATCH", s.id),
         ("L7R_LAND_TICKS", ticks.as_str()),
     ];
-    let run = l7r_os::spawn::output(&mut program_in(s.tree, launcher, &push_rows(&root), &env));
+    let mut cmd = program_in(s.tree, launcher, &push_rows(&root), &env);
+    let run = l7r_os::spawn::output(l7r_os::kept_build::serve(&mut cmd, s.tree));
     let (code, out, err) = crate::ask::outcome(run);
     let text = out + &err;
     let refused = code == 1 && text.lines().any(|x| x.starts_with("sync-with-main: "));
@@ -178,11 +177,12 @@ fn ticks(args: &LandArgs) -> String {
 // Each of [`GATES`] in `tree` that refused, as the first pass says it, all run at once under `env`. A claims refusal a check in flight
 // may still answer is none, as the landing waits on it; nor is one whose marks in flight cannot be read.
 fn gates(tree: &Path, env: &[(&str, &str)]) -> Vec<String> {
-    let at = |g: &str| tree.join("scripts/gates").join(g);
+    let at = |g: &str| l7r_os::kept_build::script(tree, &format!("scripts/gates/{g}"));
     let there = GATES.into_iter().filter(|g| at(g).is_file());
     let begun: Vec<_> = there
         .map(|g| {
             let mut c = program_in(tree, &at(g), &[], env);
+            l7r_os::kept_build::serve(&mut c, tree);
             (g, l7r_os::spawn::started(&mut c))
         })
         .collect();

@@ -633,7 +633,6 @@ pub fn cli(root: &Path) -> Outcome {
     );
     let common = Path::new(common.trim());
     let tree = l7r_text::layout::Layout::from_common(common).coordinator();
-    let launcher = tree.join("scripts/gates/l7r-gate.sh");
     let make = |target: &str| {
         let words = format!("make -s {target}");
         let mut c = kept(Command::new("timeout"));
@@ -645,7 +644,7 @@ pub fn cli(root: &Path) -> Outcome {
         Some(String::from_utf8_lossy(&done.stdout).into_owned())
     };
     let file = |sha: &str| {
-        let mut c = kept(Command::new(&launcher));
+        let mut c = kept(l7r_os::kept_build::start(&tree));
         c.args(["land", "--file-beside", sha]).current_dir(&tree);
         let done = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
         let said = String::from_utf8_lossy(&done.stderr).trim().to_owned();

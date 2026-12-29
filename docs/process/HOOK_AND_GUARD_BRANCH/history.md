@@ -190,3 +190,12 @@
 - **Rejected**: the engines kept in the project's place under the shared tools, as its other programs are: a tree that edits an engine is to draw by its own code.
 - **Rejected**: a recipe of its own in that project's Makefile: the generation cache asks the launcher, not `make`, and would need a second answer.
 - **Reopens**: a map of the map project drawn by an engine of other code than its tree's, or not drawn for want of an engine.
+
+## The factory's own code asks the running build (2026-12-29, S2844)
+
+- **Weighed**: a further attempt after S2841, not enough because it mended the map project's code and filed the factory's: the lane, the hand-in, the filings and
+  nine guards started the launcher of the tree they work on. Read in the code; no such project stands yet.
+- **Taken**: `running_build_named`, unchanged: they ask `l7r_os::kept_build`, and the guards' askers take a tree and no script. A lane runner is told the coordinator's tree,
+  not that of the builder whose hand-in starts it.
+- **Rejected**: leaving out the call to tell the tree, since `make` and the hooks name one: theirs is the tree the command runs in, which is often not the one asked about.
+- **Reopens**: a command of the lane, a hand-in or a guard in another project that does not start for want of a launcher, or answers for another tree.

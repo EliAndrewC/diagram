@@ -30,6 +30,7 @@
     {"tests": "rust/gate/crates/measure/src/preflight/tests.rs::flags_are_read", "why": "a parser's corner: the command's flags"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/side.rs", "why": "how a crate's built test binaries are run and in what order within it, not which crates' run first"},
     {"tests": "rust/guard/shared/os/src/tool.rs::what_a_killed_asker_asked_ends_with_it", "why": "that a question to the gate ends with the guard that asked it, not what the guard then refuses"},
+    {"tests": "rust/guard/shared/os/src/tool.rs::a_bounded_gate_call_shares_the_walk_and_stops_at_its_limit", "why": "how a question to the gate is limited and spared a walk, not what the guard that asks it refuses"},
     {"tests": "rust/guard/shared/os/src/tool.rs::an_asker_asks_as_it_is_told", "why": "the asker that the test above starts and kills; by itself it asserts nothing"}
   ]
 }

@@ -58,4 +58,20 @@ fn in_the_layout_at_staged_the_script_form_is_the_coordinator_s_launcher() {
         &said.stderr,
         &format!("cd {t} && MSG='9001 T01: the work' GUARD='the reason' L7R_GATE_STALE_OK=1 {c}/scripts/gates/l7r-gate.sh land --hand-in T01 9001 (make cannot parse"),
     );
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    // the running build's launcher, told the tree the recipe would have run it from
+    let kept = root.join(".git/kept");
+    put(&kept, "scripts/gates/l7r-gate.sh", "");
+    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    let said = run(
+        &args,
+        &tree,
+        ("9001 T01: the work", "the reason", ""),
+        &super::clear,
+    );
+    let k = kept.display();
+    has(
+        &said.stderr,
+        &format!("cd {t} && L7R_PROJECT_TREE={c} MSG='9001 T01: the work' GUARD='the reason' L7R_GATE_STALE_OK=1 {k}/scripts/gates/l7r-gate.sh land"),
+    );
 }

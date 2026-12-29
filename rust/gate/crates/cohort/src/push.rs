@@ -344,7 +344,7 @@ fn row_command(tools: &Tools, row: &Row, root: &Path) -> Command {
         .iter()
         .map(|a| a.replace("{root}", &root_text))
         .collect();
-    let mut command = Command::new(tools.tree.join("scripts/gates/l7r-gate.sh"));
+    let mut command = l7r_os::kept_build::start(&tools.tree);
     command.args(&args).current_dir(root);
     command
 }
@@ -360,7 +360,7 @@ pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
         hold: |_| None,
         binary: None,
     };
-    let mut whole = Command::new(tree.join("scripts/gates/l7r-gate.sh"));
+    let mut whole = l7r_os::kept_build::start(tree);
     whole.arg("push-checks").arg(root).current_dir(root);
     let mut rows = vec![("push checks (one process)".to_owned(), Some(whole))];
     rows.extend(CHECKS.iter().map(|row| {

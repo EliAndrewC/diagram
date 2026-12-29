@@ -677,7 +677,7 @@ impl Trial {
         }
         // The recorded run was dispatched on a green gate. A case's own clone has no gate record, and the reviewer's contract stops on a
         // red `make review-paired-gate`, so the stamp is written, in the case's clone alone.
-        let _ = Command::new("scripts/gates/l7r-gate.sh")
+        let _ = l7r_os::kept_build::start(&tree)
             .args(["stamp", "--write", "diagram"])
             .current_dir(&tree)
             .output();

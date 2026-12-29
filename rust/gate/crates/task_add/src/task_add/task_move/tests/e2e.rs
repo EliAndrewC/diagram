@@ -27,4 +27,7 @@ fn a_further_successor_is_claimed_through_the_gate() {
         .unwrap_err()
         .contains("made no directory: nothing"));
     assert!(claim_in(&dir.join("nowhere"), "z").is_err());
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    l7r_os::testkit::tools_elsewhere(&root, &dir.join("kept"));
+    assert!(claim_in(&root, "z-4").is_ok(), "the running build's");
 }

@@ -111,17 +111,15 @@ impl Ctx<'_> {
     // rebuilding a stale gate here would run the hook past its timeout.
     // PROCESS: SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate
     fn making(&self, clone: &Path) -> bool {
-        let gate = self.tree.join("scripts/gates/l7r-gate.sh");
-        ask_gate_built(clone, &gate, &["own-make", ""]).ok()
+        ask_gate_built(clone, &self.tree, &["own-make", ""]).ok()
     }
 }
 
-// A running gate's lock in `clone` (`l7r-gate lock held`), asked of the clone's own launcher, by the binary there is as above.
+// A running gate's lock in `clone` (`l7r-gate lock held`), asked of the launcher that serves the clone, by the binary there is as above.
 fn locked(clone: &Path) -> bool {
-    let lock = clone.join("scripts/gates/l7r-gate.sh");
-    lock.is_file() && {
+    l7r_os::kept_build::launcher(clone).is_file() && {
         let gitdir = git(clone, &["rev-parse", "--absolute-git-dir"]).out;
-        ask_gate_built(Path::new("/"), &lock, &["lock", "held", &gitdir]).ok()
+        ask_gate_built(Path::new("/"), clone, &["lock", "held", &gitdir]).ok()
     }
 }
 

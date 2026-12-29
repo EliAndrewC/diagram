@@ -11,13 +11,12 @@ use std::process::{Command, Stdio};
 use l7r_gate_core::Reply;
 use serde_json::{json, Value};
 
-// The launcher the step runs through: the tree the program was started from (`L7R_GATE_TREE`, which the launcher sets on every
+// The launcher the step runs through, the one that serves (`l7r_os::kept_build`) the tree the program was started from (`L7R_GATE_TREE`, which the launcher sets on every
 // exec), else the repository here.
 #[must_use]
 pub fn launcher() -> PathBuf {
-    std::env::var_os("L7R_GATE_TREE")
-        .map_or_else(l7r_gate_tree::top, PathBuf::from)
-        .join("scripts/gates/l7r-gate.sh")
+    let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(l7r_gate_tree::top, PathBuf::from);
+    l7r_os::kept_build::launcher(&tree)
 }
 
 // The lane's step `step` asked with `input` from `cwd` through `launcher` (the tree's: [`launcher`]): the step's reply.

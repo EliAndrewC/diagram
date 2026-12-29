@@ -67,3 +67,25 @@ fn pins() -> Vec<String> {
     all.sort();
     all
 }
+
+// Catches a landing of a project with no scripts of its own that looks for its gates in that project's tree, or judges another's.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_tree_with_no_scripts_is_judged_by_the_running_build_s() {
+    let d = l7r_os::tempdir::TempDir::new("hand-in-tools-kept");
+    let tree = d.join("tree");
+    std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
+    std::fs::write(tree.join("scripts/gates/l7r-gate.sh"), "").unwrap();
+    let land = crate::Land::own_tools(&tree);
+    let told = || {
+        let c = land.command(&["true"]);
+        let mut all = c.get_envs();
+        all.find(|(k, _)| *k == "L7R_PROJECT_TREE")
+            .and_then(|(_, v)| v.map(std::path::PathBuf::from))
+    };
+    assert_eq!(told(), None);
+    l7r_os::testkit::tools_elsewhere(&tree, &d.join("kept"));
+    let kept = d.join("kept/scripts/gates/l7r-gate.sh");
+    assert_eq!(land.gate(), kept.to_string_lossy());
+    assert_eq!(told(), Some(tree));
+}

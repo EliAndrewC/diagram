@@ -762,11 +762,10 @@ fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<V
     let aside = Path::new(common.trim()).join(format!("l7r-close-refs-{}", std::process::id()));
     let place = aside.to_string_lossy().into_owned();
     git(root, &["worktree", "add", "-q", "--detach", &place, commit])?;
-    let script = root.join("scripts/gates/l7r-gate.sh");
     let same = touched
         .into_iter()
         .filter(|(x, path, removed)| {
-            let mut run = Command::new(&script);
+            let mut run = l7r_os::kept_build::start(root);
             run.args(["check", "process-idents", "--refs", x])
                 .arg(&aside);
             let ran = l7r_os::spawn::output(&mut run).is_ok_and(|o| o.status.success());

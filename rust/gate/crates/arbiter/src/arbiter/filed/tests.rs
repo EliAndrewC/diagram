@@ -30,13 +30,26 @@ fn a_ruling_s_row_in_the_new_layout_is_committed_where_it_stands() {
     let d = world("moved");
     let row = "specs/open/features/492-y/arbiter.jsonl";
     write(&d, row, "{}\n");
-    // no launcher stands under the tree, so the filing after the commit is what is said to fail
+    // no launcher serves the tree, so the filing after the commit is what is said to fail
     let (got, code) = row_filed(&d.join("specs/open/features/492-y"), "ask:x");
     assert!(code == 1 && got.contains("could not run"), "{got}");
     assert_eq!(
         out(&d, &["show", "--name-only", "--format=", "HEAD"]).trim(),
         row
     );
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    // with the running build's, the row is filed by it, told the tree
+    let kept = d.parent().unwrap().join("kept");
+    std::fs::create_dir_all(kept.join("scripts/gates")).unwrap();
+    l7r_gate_core::write_executable(
+        &kept.join("scripts/gates/l7r-gate.sh"),
+        "#!/bin/sh\necho \"$2 of $L7R_PROJECT_TREE\"\n",
+    );
+    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    write(&d, row, "{}\n{}\n");
+    let (got, code) = row_filed(&d.join("specs/open/features/492-y"), "ask:x");
+    let told = format!("--file-staged of {}", d.display());
+    assert!(code == 0 && got.contains(&told), "{got}");
 }
 
 // A checkout whose coordinator's tree stands at `staging`: that tree.

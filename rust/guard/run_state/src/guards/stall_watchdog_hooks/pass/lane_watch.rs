@@ -28,7 +28,7 @@ const SESSIONS: [&str; 3] = [
 // PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`
 fn start(p: &Paths, common: &Path) -> bool {
     let tree = Layout::from_common(common).coordinator();
-    let own = tree.join("scripts/gates/l7r-gate.sh");
+    let own = l7r_os::kept_build::launcher(&tree);
     let gate = p.lane_gate.as_deref().unwrap_or(&own);
     let mut c = Command::new("setsid");
     c.arg("-f")
@@ -43,6 +43,7 @@ fn start(p: &Paths, common: &Path) -> bool {
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
+    l7r_os::kept_build::serve(&mut c, &tree);
     for v in SESSIONS {
         c.env_remove(v);
     }

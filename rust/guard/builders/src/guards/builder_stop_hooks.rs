@@ -96,8 +96,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     }
     let ask = |root: &Path, args: &[&str]| {
         // through the shared gate asker, so the walk of the tree is shared with this hook process's other gate calls
-        let script = root.join("scripts/gates/l7r-gate.sh");
-        let said = ask_gate_within(root, &script, args, ASK_LIMIT);
+        let said = ask_gate_within(root, root, args, ASK_LIMIT);
         (said.code, said.out)
     };
     let procs = Procs {
