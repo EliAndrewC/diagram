@@ -162,3 +162,10 @@
 - **Measurements**: measured 2026-12-28 by `make token-spend`: 28.56 million an hour over 12Z to 17Z before the complaint, 10.62 over the six hours on the
   keys. A point of the week went with 5.3 to 13.1 million over nine days.
 - **Reopens**: a program of ours found to spend more than 5 million a day in no hour line (S2735 has the hooks' reads), or the GM raising it again while it stands within its bar.
+
+## A figure read before any hour was logged asks no further attempt (2026-12-28, standalone S2742, withdrawn)
+
+- **Weighed**: standalone S2742, filed because S2733's look 1 found no share for the source `other`: its window held no whole logged hour.
+- **Taken**: nothing changes in `complaint_proved`; the task is withdrawn, and S2743 holds the look that reads too early.
+- **Rejected**: a further attempt at the rule: from 23:00Z the same command read 0.0%, under the line of 5.
+- **Reopens**: a later look at S2733 that reads the share past 5.
