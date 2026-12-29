@@ -13,6 +13,7 @@ reads = [".settings/project/", "scripts/gates/"]
 readers = [
   "tests::this_project_s_own_names_are_read_from_its_tree",
   "listed::tests::this_project_s_own_commands_are_there",
+  "projects::tests::this_repository_s_own_list_holds_the_tools",
 ]
 
 [lib]

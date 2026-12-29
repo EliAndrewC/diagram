@@ -46,6 +46,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
+      "file": "rust/guard/shared/project/src/projects.rs",
+      "citation": "// PROCESS: NO_MACHINE_PATH_IN_CODE.no_machine_constant, MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
       "file": "rust/guard/shared/project/src/settings.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     }
@@ -56,6 +60,7 @@
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
+    "docs/process/NO_MACHINE_PATH_IN_CODE/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
@@ -78,6 +83,8 @@
     "rust/guard/shared/project/src/lib.rs",
     "rust/guard/shared/project/src/listed.rs",
     "rust/guard/shared/project/src/listed/tests.rs",
+    "rust/guard/shared/project/src/projects.rs",
+    "rust/guard/shared/project/src/projects/tests.rs",
     "rust/guard/shared/project/src/settings.rs",
     "rust/guard/shared/project/src/settings/tests.rs",
     "rust/guard/shared/project/src/tests.rs",
@@ -95,6 +102,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": ".settings/project/projects.toml"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
@@ -155,6 +166,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": "532 T27"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "532 T42"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -303,6 +318,10 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/refs.json",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
       "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
@@ -384,6 +403,14 @@
     },
     {
       "file": "rust/guard/shared/project/src/listed/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/project/src/projects.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/project/src/projects/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {

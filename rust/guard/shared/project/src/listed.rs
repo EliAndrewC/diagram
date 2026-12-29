@@ -56,35 +56,45 @@ impl Listed {
     }
 }
 
+// The text of the settings file `rel` and the top of the tree it was read from: `root`'s own, or where that is older than the file, its
+// checkout's or that checkout's coordinator's; none where none of them has it.
+//
+// # Errors
+// The file cannot be read, or is missing from a tree of this project.
+pub(crate) fn text(root: &Path, rel: &str) -> Result<Option<(PathBuf, String)>, String> {
+    for top in std::iter::once(root.to_path_buf()).chain(super::trees(root)) {
+        match std::fs::read_to_string(top.join(rel)) {
+            Ok(text) => return Ok(Some((top, text))),
+            Err(e) if e.kind() == ErrorKind::NotFound => {}
+            Err(e) => return Err(format!("{} cannot be read: {e}", top.join(rel).display())),
+        }
+    }
+    super::settings::missing(root, rel).map_or(Ok(None), Err)
+}
+
 // The programs of `kind` that the project of the tree at `root` lists, in the list's order; none where the project has no such list.
 //
 // # Errors
 // The list is broken, cannot be read, or is missing from a tree of this project.
 pub fn read(root: &Path, kind: &str) -> Result<Vec<Listed>, String> {
     let rel = file(kind);
-    for top in std::iter::once(root.to_path_buf()).chain(super::trees(root)) {
-        let list = top.join(&rel);
-        let broken = |why: String| format!("{} cannot be read: {why}", list.display());
-        let text = match std::fs::read_to_string(&list) {
-            Ok(text) => text,
-            Err(e) if e.kind() == ErrorKind::NotFound => continue,
-            Err(e) => return Err(broken(e.to_string())),
-        };
-        let all: Map<String, Value> =
-            basic_toml::from_str(&text).map_err(|e| broken(e.to_string()))?;
-        let one = |(name, command): (&String, &Value)| {
-            let command = command.as_str().filter(|c| !c.trim().is_empty());
-            let command = command.ok_or_else(|| broken(format!("`{name}` names no program")))?;
-            Ok(Listed {
-                name: name.clone(),
-                command: command.to_owned(),
-                list: list.clone(),
-                top: top.clone(),
-            })
-        };
-        return all.iter().map(one).collect();
-    }
-    super::settings::missing(root, &rel).map_or(Ok(Vec::new()), Err)
+    let Some((top, text)) = text(root, &rel)? else {
+        return Ok(Vec::new());
+    };
+    let list = top.join(&rel);
+    let broken = |why: String| format!("{} cannot be read: {why}", list.display());
+    let all: Map<String, Value> = basic_toml::from_str(&text).map_err(|e| broken(e.to_string()))?;
+    let one = |(name, command): (&String, &Value)| {
+        let command = command.as_str().filter(|c| !c.trim().is_empty());
+        let command = command.ok_or_else(|| broken(format!("`{name}` names no program")))?;
+        Ok(Listed {
+            name: name.clone(),
+            command: command.to_owned(),
+            list: list.clone(),
+            top: top.clone(),
+        })
+    };
+    all.iter().map(one).collect()
 }
 
 #[cfg(test)]

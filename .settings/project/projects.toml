@@ -1,0 +1,13 @@
+# The projects this container holds, for the tools to work on (F532.T42). A row gives a project's path in the container and its folder under
+# `shared`, the laptop's folder: until the container is next remade the path of an added project is a link to that folder, after it a mount.
+# `rust/guard/shared/project/src/projects.rs` reads this and takes either as the project; `make project-add` writes a row and makes its link.
+shared = "/host-l7r-repo"
+# The project that holds the tools themselves; it is always worked.
+factory = "karo"
+# The one other project worked beside it, by the name of its row; empty for none. Changed by hand.
+other = ""
+
+# The tools and the maps share this repository, and so are one project, until the tools move to one of their own.
+[projects.karo]
+path = "/diagram"
+folder = "diagram"

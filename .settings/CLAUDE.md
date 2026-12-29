@@ -38,7 +38,8 @@ never taking the setting as unset.
   Its place - never moved: a list of where files belong, corrected where a file is on the wrong side, and no figure judges it.
 - `project/` - what this project tells the tools about itself, a file for each kind of thing, read from the tree a command works in by
   `rust/guard/shared/project`. `names.toml` holds its names: folders, files and lists, each under the key the code asks for. A name the tools need is
-  added there and never written in their code. Every other file lists programs the tools start and build on none of, one kind to a file, each
+  added there and never written in their code. `projects.toml` lists the projects the container holds, each by its path and its folder, and names
+  the other one worked, read by `src/projects.rs` there: `make project-add` writes a row, `other` is changed by hand. Every other file lists programs the tools start and build on none of, one kind to a file, each
   `<name> = "<program and its words>"`, read by `src/listed.rs` there and started by `rust/guard/shared/os/src/listed.rs`: `commands.toml` holds the
   commands (`reviews-owed`: the reviews it owes, for the hourly checkpoint). This project's own programs stand in `rust/maps/`. Edited by hand.
   Its place - never moved: the names of what stands in this repository, and no figure judges them.

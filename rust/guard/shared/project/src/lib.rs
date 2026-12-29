@@ -19,6 +19,8 @@ use serde_json::{Map, Value};
 
 // The programs it hands over, a list a kind.
 pub mod listed;
+// The projects one container holds.
+pub mod projects;
 pub mod settings;
 
 // The file, from the tree's top.

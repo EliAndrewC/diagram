@@ -28,7 +28,7 @@ its recipe there (`grep -n -A12 '^<target>:' scripts/make/<file>`), never the wh
 | `tasks.mk` | The tasks and features: filed, started, moved, ticked, set down. | accept approach-withdraw check-closed claim feature-report filing-labels found-* impl-check open-features research-backlog section-sha set-down task-add task-files task-move task-start task-tag task-unstart task-withdraw tick tunables |
 | `plans.mk` | The plan sections and their review, the round arbiter, the procedures. | arbiter-* archive-split decide hand-fix plan-* procedure-* request-split speed-aims |
 | `lane.mk` | The landing lane: its runner, watchdog, holds, repairs, and the landing. | land land-batch land-stop lane-* repair-moot status-line watchdog watchdog-* |
-| `trees.mk` | The builder trees: taken, released, moved. | builder-tree builder-tree-* builder-trees layout-* paperwork-* |
+| `trees.mk` | The builder trees: taken, released, moved; a project added to the container. | builder-tree builder-tree-* builder-trees layout-* paperwork-* project-add |
 | `builders.mk` | A builder's brief, hand-in, steps and restarts. | builder-brief builder-done builder-step-judged builder-steps builder-steps-cost builders-start restart-* run-stop |
 | `queue.mk` | The builder queue and pool: order, holds, pauses, the next builder. | builder-next designate feature-rank lane open-tasks pool-hold pool-pause pool-resume pool-run prioritize queue |
 | `tiers.mk` | The tiers between staging and main: checks, reviews, carries, filings. | carry carry-stacked check-tier develop-fix file-* promotion-mend tier-carry tier-findings tier-review tiers-init |

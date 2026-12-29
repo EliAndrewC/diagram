@@ -86,3 +86,9 @@
 - **Taken**: `deny` and `ask` refuse, and an answer that says something the guard does not read is no answer: passed over, another project's refusal would let the call through unsaid.
 - **Rejected**: a refusal for a program that crashed: one bad landing would stop every tree, and the mending of it.
 - **Reopens**: a listed guard that went unasked for hours, seen in the log's `failed-open` entries of `listed-hooks`.
+
+## The list of projects is such a record (2026-12-28, F532.T42)
+
+- **Weighed**: a first attempt for this file, new here. F532.T10 did the same for the project's names.
+- **Taken**: `never_read_as_unset`, unchanged: `.settings/project/projects.toml` missing or broken is an error, in any repository, since read as empty no place would be in a project.
+- **Reopens**: a place found in no project because the list was not read.

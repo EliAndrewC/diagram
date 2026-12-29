@@ -3,6 +3,7 @@
 // asks of the landing lane ([`lane_door`]).
 
 pub mod lane_door;
+mod project_add;
 
 use std::path::Path;
 
@@ -23,6 +24,7 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "own-split" => own_split::cli(args),
         // a paperwork dispatch's own tree, made off staging's tip and dropped when it reports
         "paperwork-tree" => paperwork_tree::cli(args, cwd),
+        "project-add" => project_add::cli(args, cwd, &l7r_project::projects::LINK),
         "queue" | "builder-next" => builder_queue::cli(verb, args, cwd),
         "tick" => tick::cli(args, cwd),
         "task-start" => task_start::cli(args, cwd),

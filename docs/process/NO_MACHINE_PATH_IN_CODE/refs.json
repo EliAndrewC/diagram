@@ -12,11 +12,24 @@
     {
       "file": "docs/process/rust-code.md",
       "citation": "<!-- PROCESS: NO_MACHINE_PATH_IN_CODE.root_asked_of_git -->"
+    },
+    {
+      "file": "rust/guard/shared/project/src/projects.rs",
+      "citation": "// PROCESS: NO_MACHINE_PATH_IN_CODE.no_machine_constant, MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "scripts/make/trees.mk",
+      "citation": "# PROCESS: NO_MACHINE_PATH_IN_CODE.no_machine_constant"
     }
   ],
   "named_by": [
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
-    "docs/process/rust-code.md"
+    "docs/process/rust-code.md",
+    "rust/gate/crates/task/src/project_add/tests.rs",
+    "rust/guard/shared/project/src/projects.rs",
+    "rust/guard/shared/project/src/projects/tests.rs",
+    "scripts/make/trees.mk"
   ],
   "names": [
     {
@@ -29,6 +42,14 @@
     },
     {
       "file": "docs/process/NO_MACHINE_PATH_IN_CODE/history.md",
+      "name": ".settings/project/projects.toml"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/history.md",
+      "name": "rust/guard/shared/project/src/projects.rs"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/history.md",
       "name": "496 T09"
     },
     {
@@ -36,11 +57,39 @@
       "name": "503 T66"
     },
     {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/history.md",
+      "name": "532 T10"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/history.md",
+      "name": "532 T42"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/ident.json",
+      "name": ".settings/project/projects.toml"
+    },
+    {
       "file": "docs/process/NO_MACHINE_PATH_IN_CODE/ident.json",
       "name": "docs/process/rust-code.md"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/ident.json",
+      "name": "532 T42"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/ident.json",
+      "name": "532 T43"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/ident.json",
+      "name": "532 T48"
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
+      "rule": "NO_MACHINE_PATH_IN_CODE.no_machine_constant"
+    },
     {
       "file": "docs/process/rust-code.md",
       "rule": "NO_MACHINE_PATH_IN_CODE.constant_questioned"
@@ -52,6 +101,22 @@
     {
       "file": "docs/process/rust-code.md",
       "rule": "NO_MACHINE_PATH_IN_CODE.root_asked_of_git"
+    },
+    {
+      "file": "rust/gate/crates/task/src/project_add/tests.rs",
+      "rule": "NO_MACHINE_PATH_IN_CODE.no_machine_constant"
+    },
+    {
+      "file": "rust/guard/shared/project/src/projects.rs",
+      "rule": "NO_MACHINE_PATH_IN_CODE.no_machine_constant"
+    },
+    {
+      "file": "rust/guard/shared/project/src/projects/tests.rs",
+      "rule": "NO_MACHINE_PATH_IN_CODE.no_machine_constant"
+    },
+    {
+      "file": "scripts/make/trees.mk",
+      "rule": "NO_MACHINE_PATH_IN_CODE.no_machine_constant"
     }
   ]
 }
