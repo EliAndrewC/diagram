@@ -2,7 +2,7 @@
 name: source-filter
 description: Judges each uncited page in a bundle KEEP or NOT-KEPT against the record's threshold, a NOT-KEPT with its reasons from a fixed set - run on the bundles `make uncited DO=bundle` writes (feature 312).
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 tools: Read, Write
 ---
