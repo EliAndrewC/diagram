@@ -147,7 +147,8 @@ const SPEC_MD: &str =
     "# Feature 900\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
 
 // The feature's plan: no decision and no task section, so no tick asks a plan review of it.
-const PLAN: &str = "# Plan - feature 900, the flow test's feature\n";
+// Its price stands, or the runner asks the session for one (`dispatch::run::priced`).
+const PLAN: &str = "# Plan - feature 900, the flow test's feature\n\n**Price**: 9 points, told 2026-12-01T00:00Z\n";
 
 // The gate's tools, a stand-in in the world.
 const TOOL: &str = "scripts/gates/l7r-gate.sh";
