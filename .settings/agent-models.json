@@ -4,7 +4,7 @@
   "building-review": {"model":"opus","effort":"high","why":"Sonnet missed known findings","tried":"trial","when":"2026-10-17","where":"F383/research.md"},
   "claims-triage": {"model":"opus","effort":"medium","why":"impl-drift's question pre-sorted, a judgment; no lower tier tried","tried":"no","when":"","where":""},
   "close-out-runner": {"model":"sonnet","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
-  "complaint-count": {"model":"opus","effort":"medium","why":"chooses the number a complaint of the GM's is judged by, and counts its sources (a GUESS)","tried":"no","when":"","where":""},
+  "complaint-count": {"model":"opus","effort":"low","why":"low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs","tried":"no","when":"","where":""},
   "complaint-read": {"model":"opus","effort":"low","why":"its effort was never measured; moved ahead of its reading at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); S2783 reads its live runs, ten first","tried":"no","when":"","where":""},
   "decision-quiz-grader": {"model":"session","effort":"session","why":"grading an answer in other words is judgment, tried on the session's model","tried":"live","when":"2026-12-12","where":"docs/process/audits/decision-quiz-agents.md"},
   "decision-quiz-reader": {"model":"sonnet","effort":"medium","why":"answers a quiz from its bundle alone, reading; the tier of the trial's readers (a GUESS)","tried":"no","when":"","where":""},

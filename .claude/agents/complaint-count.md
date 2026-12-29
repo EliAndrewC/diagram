@@ -2,7 +2,7 @@
 name: complaint-count
 description: Chooses the number a complaint of the GM's is judged by, and counts everything that makes the complaint up with the task that mends each part - started by the lane's runner on `make complaints`, never dispatched by hand.
 model: opus
-effort: medium
+effort: low
 tools: Read, Grep, Bash
 omitClaudeMd: true
 ---
