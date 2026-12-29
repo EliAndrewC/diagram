@@ -19,7 +19,7 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   `plan-done.md`, by section; dated sections both sides added to a `request.md`;
   the make page and a `refs.json`, regenerated; a `.jsonl`, by record; whole lines or blocks both sides added at one place; a decision's
   history, by entry, over its file and its rolled-over parts; findings both added to a page of `docs/process/audits/`; rows both added to a
-  table that lists code; notes folded into a task's file beside its filled section; names both added to a Makefile's list of them; a page's checks brief, where one side's text opens with the other's; the reviewer's notes, by
+  table that lists code; notes folded into a task's file beside its filled section; the `waits-on:` and `touches:` of a task's file, each as a set, what either side took out gone; names both added to a Makefile's list of them; a page's checks brief, where one side's text opens with the other's; the reviewer's notes, by
   item; and an `ident.json`, each of its lists by entry and a look by figure. A passage of any
   other file that both sides changed stops, prose as code, though their words do not meet.
 - `keyed_files_by_key`: a file a tool writes as records under keys (the claims' indexes and their stores, the guard messages' verdicts,

@@ -100,3 +100,13 @@
   conflict, for 1 stop in 332.
 - **Reopens**: a merged `ident.json` lacks an entry or a figure one side wrote, or holds two wordings of one entry.
 - **Measurements**: `measurements/2026-12-28/s2527-ident-lists/`: 62 of the 63 `ident.json` conflicts of 332 stopped carries merge, none lost or doubled.
+
+## The waits of a task's file are merged as a set (2026-12-28, S2764)
+
+- **Weighed**: a further attempt after S1280, S2210 and S2527, not enough because other: each mended the files it had met, and S1280 took
+  a task's file for its folded-in notes alone. Four hand-ins stopped on a `waits-on:` line to which two sides had each added other ids. **The cause**: S1280's, a
+  conflict of place asked of git's lines, here one line that holds a whole list.
+- **Taken**: `conflict_ruled_or_stopped` merges `waits-on:` and `touches:` by entry, and lays the result on all three sides before the text merge.
+- **Rejected**: `type:` and `questions:`, lists as well: a type is chosen as a whole and the questions follow from it. `make carry` still leaves such a file to a person.
+- **Reopens**: a task's merged list lacks an id one side added, or holds one a side took out.
+- **Measurements**: `measurements/2026-12-28/s2764-waits-lists/`: the four on record merge, no id lost or doubled.

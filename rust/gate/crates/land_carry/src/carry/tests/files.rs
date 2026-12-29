@@ -623,3 +623,38 @@ fn names_both_sides_added_to_a_makefile_s_list_are_kept() {
     assert_eq!(make([sides[0], sides[1], "\tLEFT QUOTE lower\n"]), stop);
     assert_eq!(on(Prose::Markdown, sides), stop);
 }
+
+// Two filings each gave an open task a wait: one line to git, on which hand-ins stopped (S2764).
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn the_waits_both_sides_gave_a_task_are_kept_beside_its_other_fields_and_notes() {
+    let task = |waits: &str, kind: &str, note: &str, why: &str| {
+        format!("---\nid: S1\nwaits-on: {waits}\nkind: {kind}\n---\n\n{note}### S1 ({why})\n")
+    };
+    let (one, two) = (
+        "specs/open/standalone-tasks/S1.md",
+        "specs/open/standalone-tasks/S2.md",
+    );
+    let fields = [
+        task("S3 S4", "a", "", "x"),
+        task("S3, S4, S5", "a", "", "x"),
+        task("S4 S6", "b", "", "x"),
+    ];
+    let noted = "      folded in: more\n\n";
+    let notes = [
+        task("S3", "a", "", "<why>"),
+        task("S3 S4", "a", noted, "<why>"),
+        task("S3 S5", "a", "", "filled"),
+    ];
+    let (_dir, root, (code, out, err)) = met(
+        "carry-waits",
+        &[
+            (one, [&fields[0], &fields[1], &fields[2]]),
+            (two, [&notes[0], &notes[1], &notes[2]]),
+        ],
+    );
+    assert_eq!(code, 0, "{out}{err}");
+    has(&out, "the lists of its header by entry");
+    assert_eq!(read(&root, one), task("S4, S5, S6", "b", "", "x"));
+    assert_eq!(read(&root, two), task("S3 S4 S5", "a", noted, "filled"));
+}

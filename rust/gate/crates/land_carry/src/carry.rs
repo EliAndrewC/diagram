@@ -42,6 +42,7 @@
 // - a part of the process reviewer's notes, by item ([`notes`]).
 // - a decision's history, its file and its rolled-over parts, by entry ([`history`]).
 // - a task's own file, where a note folded in met its filled plan section ([`noted`]).
+// - a task's own file, the lists `waits-on:` and `touches:` of its header, by entry ([`id_lists`]).
 // - `docs/process/<IDENT>/ident.json` ([`ident_json`]): its lists by whole entry, each as a set, the rest as text. The
 //   ident's `refs.json` is regenerated after it, conflicted or not.
 // - the process claims' index and the decision blocks beside it, `docs/process/claims-index.json` and `claims-blocks.json`
@@ -88,6 +89,7 @@ pub mod foresee;
 mod generated;
 pub use generated::anew;
 mod history;
+mod id_lists;
 pub mod keyed;
 pub mod ledger;
 mod once;
@@ -403,6 +405,15 @@ fn ruled(
         return Ok((history::merged(root, path, sha, sides)?, history::BY_ENTRY));
     }
     if noted::is_task(path) {
+        if let Some(laid) = id_lists::laid(sides) {
+            for (file, text) in files.iter().zip(&laid) {
+                std::fs::write(file, text).map_err(super::io)?;
+            }
+            let text = merge_file(root, &files)?;
+            if !crossed::conflicted(&text) {
+                return Ok((text, id_lists::LISTS));
+            }
+        }
         if let Some(text) = noted::merged(&merge_file(root, &files)?) {
             return Ok((text, noted::NOTES));
         }
