@@ -39,6 +39,17 @@ fn a_blank_or_none_for_the_session_owes_nothing_and_bullets_under_it_are_its_ite
         owes(Some(open)),
         Some("STATE: 477 T1; NOT met: the review - FOR THE SESSION: none".to_owned())
     );
+    // said so in words that hold `handed in` (S2839, 2026-12-29)
+    for (said, done) in [
+        ("built, not handed in: red", false),
+        ("built, NOT yet handed in", false),
+        ("nothing handed in", false),
+        ("STOP POINT met; handed in: x", true),
+        ("its rows not handed in before are handed in", true),
+    ] {
+        let text = format!("STATE: 477 T1, {said}\nFOR THE SESSION: nothing owed\n");
+        assert_eq!(owes(Some(&text)).is_none(), done, "{said}");
+    }
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.

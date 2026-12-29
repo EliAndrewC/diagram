@@ -66,3 +66,18 @@
   when the GM asked why; the work waited for the shared tools to be built.
 - **Taken**: `answered_waits`. A report held off with no time or landing named still asks, since nothing it waits for would come.
 - **Reopens**: a tree named as waiting that nothing takes up.
+
+## A wait read as a hand-in, and what an empty tree is called (2026-12-29, S2848)
+
+- **Weighed**: a further attempt after `answered_waits` (S1930), not enough for a plain bug in what it reads: b7's report (S2839) named the
+  landing it waits for (`until S2834 lands`) and said `not handed in: ...`, which the runner read as `handed in:`. It logged no hold,
+  noted `handed in, nothing owed`, and would have left the tree so once S2834 landed.
+- **Taken**: `answered_waits` unchanged. The runner's two readings of a STATE ask one function, which tells `not handed in` apart; the hold
+  it then logs ends at the landing, and the task is briefed again in its tree (`POOL_TREES_KEPT_BUSY.too_early_held_off`).
+  `empty_says_why`: the GM, 2026-12-29: "I don't understand what showing me that B7 is empty is doing if there's not a builder associated
+  with it".
+- **Rejected**: the report's STATE quoted on the line: it runs to 240 characters. `make lane` and the report hold it.
+- **Reopens**: a tree named under `no builder` whose report names a landing or a time it waits for.
+- **Measurements**: the new reading over every report in `.git/l7r-reports`
+  - `2026-12-29`: of 4,829 whose STATE holds `handed in:`, one is now held off, S2839's, and no finished task is. 49 said in words that they
+    had not handed in and were read as if they had; all 49 are read right

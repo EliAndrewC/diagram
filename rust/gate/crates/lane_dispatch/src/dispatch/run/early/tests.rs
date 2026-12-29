@@ -122,6 +122,18 @@ fn a_bare_task_number_is_of_the_stopped_task_s_own_feature() {
     assert_eq!(after("standalone S9", "T70 lands"), None);
 }
 
+// Would catch S2839's report of 2026-12-29, its `not handed in:` read as a hand-in: no hold was set, and its tree stood empty.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_builder_that_says_it_did_not_hand_in_is_held_till_the_landing_it_names() {
+    let text = state("S2839, the runner is built and checked but not handed in: S2834 (`TOOLS_AT`), which it stands on, was reverted as red (4c1f4987c2); `NOT met: the hand-in`; its tree held; nothing staged or committed on a branch, until S2834 lands");
+    let mv = of("standalone S2839", Some(&text)).unwrap();
+    assert_eq!(
+        (&mv["after"], &mv[BUILT]),
+        (&json!("standalone S2834"), &json!(true))
+    );
+}
+
 // The words a builder briefed again is told to report a wait in are words the runner reads.
 // Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]

@@ -173,7 +173,8 @@ pub fn said(lines: &[serde_json::Value], after: f64) -> Vec<(String, String)> {
 
 // The report that the hold `t` left under `common` (`<common>/l7r-reports/<feature number>-<task>.md`, its tasks tried in order), with
 // the time it was written. One older than the hold's `since` is an earlier run's and is not read.
-fn report(common: &Path, t: &Tree) -> Option<(f64, String)> {
+#[must_use]
+pub fn report(common: &Path, t: &Tree) -> Option<(f64, String)> {
     let since = l7r_os::iso::parse(&t.since)?;
     let number = t.feature.split('-').next().unwrap_or(&t.feature);
     let dir = common.join("l7r-reports");

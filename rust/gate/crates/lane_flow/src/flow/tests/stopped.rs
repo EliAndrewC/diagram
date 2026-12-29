@@ -39,7 +39,8 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     put(&w.root, &log, &lines.map(|l| format!("{l}\n")).concat());
     let name = w.tree.file_name().unwrap().to_string_lossy().into_owned();
     let line = ask(&["segment"], &w.root).stdout;
-    assert!(line.contains(&format!("(empty: {name})")), "{line}");
+    let said = format!("(no builder: 900 T01 in {name} (its builder ended with no report))");
+    assert!(line.contains(&said), "{line}");
     let args = ["900".to_owned()];
     let next = || l7r_gate_task_brief::builder_queue::run("builder-next", &args, &w.root, 3).stdout;
     let first = format!("builder-next: FIRST, ahead of any new pick - 900 T01 holds {name} with no builder in it (its builder ended 2026-12-22T03:18:00Z): brief it again there (resume 1 of 2)\n  make builder-brief T=T01 F=900 KIND=fix\n");

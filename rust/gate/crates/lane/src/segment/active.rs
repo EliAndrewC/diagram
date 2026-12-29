@@ -8,7 +8,8 @@
 // A held tree with no builder in which its own hand-in or filing still runs ([`own_work`]) is named by that work
 // ([`Active::handing_in`], [`Active::filing`]). The other held trees with no builder are named as waiting ([`Active::waiting`])
 // where each task of theirs is held by `make pool-hold` or held off until what their builder's report names
-// (`orphan::on_hold`), since such a tree stands idle on purpose, and as empty ([`Active::empty`]) otherwise. A tree whose builder ended with a question for the session (`orphan::asked`) is never empty, since the
+// (`orphan::on_hold`), since such a tree stands idle on purpose, and as empty ([`Active::empty`]) otherwise, its task and the cause
+// beside it ([`Active::empty_why`]). A tree whose builder ended with a question for the session (`orphan::asked`) is never empty, since the
 // session holds it: once the question has stood unanswered for [`ASKING_S`] it is named as waiting for an answer
 // ([`Active::asking`]), and until then the line leaves it out ([`Active::asked`]). Once the session has answered in a handoff
 // (`l7r_queue::handout::idle::answered`) nothing is owed any more: it waits to be taken up again. Left out of both is a tree whose brief is under way, and, unless its builder's end is
@@ -32,6 +33,7 @@ use l7r_queue::handout::idle::{at_work, held_idle_in, stopped};
 use l7r_text::builder_pool::Tree;
 use serde_json::Value;
 
+use super::why;
 use crate::watchdog::orphan;
 
 // The feature a pool tree held by a repair carries (`make builder-done T=r<n> F=main`).
@@ -69,6 +71,8 @@ pub(super) struct Active {
     // question answered, on a builder; then of the rest.
     pub(super) waiting: Vec<String>,
     pub(super) empty: Vec<String>,
+    // The task of each of [`Active::empty`], and why nobody works on it ([`why`]).
+    pub(super) empty_why: Vec<String>,
     // The names of those whose builder's question to the session has stood for [`ASKING_S`], and of those whose question is younger.
     pub(super) asking: Vec<String>,
     pub(super) asked: Vec<String>,
@@ -147,7 +151,10 @@ pub(super) fn count(
             }
             Some(at) if secs - at >= bound => out.asking.push(name(t)),
             Some(_) => out.asked.push(name(t)),
-            None => out.empty.push(name(t)),
+            None => {
+                out.empty.push(name(t));
+                out.empty_why.push(why::said(common, &briefs, t, end));
+            }
         }
     }
     let outside = repairs::runner_held_for(logs, &working);
@@ -166,7 +173,7 @@ pub(super) fn count(
 }
 
 // The name of `t`'s directory, `b1`.
-fn name(t: &Tree) -> String {
+pub(super) fn name(t: &Tree) -> String {
     let name = t.tree.file_name().unwrap_or_default();
     name.to_string_lossy().into_owned()
 }

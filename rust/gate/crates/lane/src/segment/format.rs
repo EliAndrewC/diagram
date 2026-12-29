@@ -66,7 +66,7 @@ impl Kind {
 //   sum of `lr`, `fu` and `cr` (of lane repairs, of fix-ups, of correctness-tier repairs), `max` the builders the system allows,
 //   `handing_in` and `filing` the held trees with no builder in them whose own hand-in or filing still runs, `waiting` those with
 //   neither whose every task `make pool-hold` holds, `asking` those whose builder's question to the session has stood 15 minutes and `asked`
-//   those whose question is younger, `empty` the rest, `queued` the tasks that wait for a builder,
+//   those whose question is younger, `empty` the rest and `empty_why` their tasks, each with why nobody works on it, `queued` the tasks that wait for a builder,
 //   `designated` whether `make designate` stands, when `queued` counts its work alone,
 //   `on_hold` each category of tasks on hold with how many wait for it (`97 research`);
 // - `promoting_state` an open snapshot's state (`checking`, `finding bad commit`, `rechecking`, `stuck`, `stopped`), empty with
@@ -103,6 +103,7 @@ pub(super) const NAMES: &[(&str, Kind)] = &[
     ("filing", Kind::List),
     ("waiting", Kind::List),
     ("empty", Kind::List),
+    ("empty_why", Kind::List),
     ("asking", Kind::List),
     ("asked", Kind::List),
     ("queued", Kind::Number),

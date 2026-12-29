@@ -11,5 +11,7 @@ The status line never drops out, and calls a held tree empty only where nothing 
   leaves it out. `empty` is a tree that could work and that nothing fills or holds.
 - `answered_waits`: a tree reads as `waiting for an answer` only while one is owed. Once a handoff of its task is written after its builder
   ended, or where the builder's report names the time or the landing it waits for, it reads as `waiting`.
+- `empty_says_why`: a tree the line would call empty is named by its task, with why nobody works on it: `no builder: S2839 in b7 (its builder
+  stopped unfinished)`.
 
 Nothing is refused, so there is no escape.

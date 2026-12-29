@@ -274,6 +274,65 @@ fn a_held_tree_answered_or_waiting_on_a_named_event_is_waiting() {
     assert!(a.empty.is_empty());
 }
 
+// Would catch `empty: b7` of 2026-12-29, which told the GM neither the task nor what was wrong.
+// Asserts STATUS_SEGMENT_KEPT.empty_says_why.
+#[test]
+fn an_empty_tree_is_said_with_its_task_and_why_nobody_works_on_it() {
+    let dir = repo("lane-segment-active-why");
+    let root = dir.path();
+    let tree = |name: &str| format!("{}/{name}", root.display());
+    let held = |name: &str, key: &str, task: &str| json!({"tree": tree(name), "feature": key, "tasks": [task], "since": stamp(9000)});
+    let registry = json!({"trees": [
+        held("b1", "standalone", "S1"), held("b2", "524", "T2"), held("b3", "524", "T3"), held("b4", "524", "T4"),
+        held("b5", "524", "T5"), held("b6", "524", "T6"),
+    ]});
+    put(root, ".git/builder-pool.json", &format!("{registry:#}"));
+    let brief = |name: &str, secs: u64| json!({"utc": stamp(secs), "event": "brief", "tree": tree(name), "hand": true});
+    let mut repair = brief("b6", 8000);
+    repair["repair"] = json!("r9");
+    let gone = root.join("gone.jsonl");
+    let end = json!({"utc": stamp(2000), "event": "builder-ended", "tree": tree("b4"), "started": stamp(7900), "transcript": gone});
+    let log = [
+        brief("b1", 8000),
+        brief("b2", 8000),
+        // briefed again since its report
+        brief("b3", 1000),
+        brief("b4", 8000),
+        repair,
+        end,
+    ];
+    let log: String = log.iter().map(|l| format!("{l}\n")).collect();
+    put(root, ".git/builder-pool.log", &log);
+    for (name, state) in [
+        ("standalone-S1", "NOT met: its trial"),
+        ("524-T2", "STOP POINT met; refused: its tick"),
+        ("524-T3", "NOT met: its trial"),
+    ] {
+        let rel = format!(".git/l7r-reports/{name}.md");
+        put(
+            root,
+            &rel,
+            &format!("STATE: x; {state}\nFOR THE SESSION: none\n"),
+        );
+        let f = std::fs::File::options().write(true).open(root.join(rel));
+        let at = SystemTime::now() - Duration::from_secs(2100);
+        f.unwrap().set_modified(at).unwrap();
+    }
+    let a = read(root);
+    assert_eq!(a.empty, ["b1", "b2", "b3", "b4", "b5", "b6"]);
+    assert_eq!(
+        a.empty_why,
+        [
+            "S1 in b1 (its builder stopped unfinished)",
+            "524 T2 in b2 (its hand-in was refused)",
+            "524 T3 in b3 (its builder died)",
+            "524 T4 in b4 (its builder ended with no report)",
+            "524 T5 in b5 (none was started)",
+            "repair r9 in b6 (its builder died)",
+        ]
+    );
+}
+
 // Asserts STATUS_SEGMENT_KEPT.asking_not_empty.
 #[test]
 fn the_knob_moves_how_long_a_question_stands_before_it_is_named() {

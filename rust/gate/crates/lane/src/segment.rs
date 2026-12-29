@@ -13,7 +13,7 @@
 //   many work now ([`active`]). The light builders, which compile nothing, follow as `6 + 2doc / 6 builders`, and those the count
 //   does not bound (of a lane repair, a batch's fix-up or a correctness-tier repair) as one sum, `6 + 1fix / 6 builders`. Then
 //   come the held trees with no builder in them, by what still runs there (`l7r_queue::handout::idle::own_work`), `(handing in: b1;
-//   filing: b2; waiting: b9; empty: b3; waiting for an answer: light3)`, `waiting` those whose every task `make pool-hold` holds and the
+//   filing: b2; waiting: b9; no builder: S7 in b3 (its builder died); waiting for an answer: light3)`, `waiting` those whose every task `make pool-hold` holds and the
 //   last those whose builder's question to the session stands unanswered, and the tasks that wait for a
 //   builder, `, 17 queued`, or `, 17 designated queued` while `make designate` stands.
 // - Promotion, from `staging` to `develop` ([`promotion`]): the correctness runner's last snapshot, `<n> promoting since H:MM
@@ -174,6 +174,7 @@ pub(crate) fn line(common: &Path, cwd: &Path, asks: &dyn Asks) -> String {
     // with the scheduler off, held trees stand empty by design. Only the line drops them: the watchdog's reading ([`shown`]) keeps them
     if !l7r_lane::tiers::run_dispatches(common) {
         fields.set("empty", Vec::<String>::new());
+        fields.set("empty_why", Vec::<String>::new());
     }
     let (line, note) = format::line(&l7r_lane_facts::knobs::clone_of(common), common, &fields);
     match note {
@@ -310,6 +311,7 @@ fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
     f.set("filing", active.filing.clone());
     f.set("waiting", active.waiting.clone());
     f.set("empty", active.empty.clone());
+    f.set("empty_why", active.empty_why.clone());
     f.set("asking", active.asking.clone());
     f.set("asked", active.asked.clone());
     f.count("queued", queued);
@@ -891,6 +893,7 @@ mod recent;
 mod stuck;
 mod tree_hold;
 pub mod waits;
+mod why;
 
 #[cfg(test)]
 mod tests;

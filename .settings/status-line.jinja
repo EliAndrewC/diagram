@@ -27,6 +27,7 @@
 #   asking                      those whose builder ended with a question for the session, unanswered for 15 minutes, a list
 #   asked                       those whose question is younger, a list the line leaves out
 #   empty                       the other held trees with neither, a list; none while the scheduler is off
+#   empty_why                   the same trees as `S2839 in b7 (its builder stopped unfinished)`: the task, the tree, why nobody works on it (S2848)
 #   promoting_state             an open snapshot's state, empty with none open: the names in `promotion_words` below
 #   promoting, promoting_run    its hand-ins, 0 where it carries filings alone; its run, 1 the first
 #   promoting_since, promoting_minutes   its start as H:MM; the whole minutes since
@@ -105,7 +106,7 @@
   ({% if handing_in %}handing in: {{ handing_in | join(", ") }}{% endif %}
   {% if filing %}{% if handing_in %};{% endif %} filing: {{ filing | join(", ") }}{% endif %}
   {% if waiting %}{% if handing_in or filing %};{% endif %} waiting: {{ waiting | join(", ") }}{% endif %}
-  {% if empty %}{% if handing_in or filing or waiting %};{% endif %} empty: {{ empty | join(", ") }}{% endif %}
+  {% if empty %}{% if handing_in or filing or waiting %};{% endif %}{% if empty_why %} no builder: {{ empty_why | join(", ") }}{% else %} empty: {{ empty | join(", ") }}{% endif %}{% endif %}
   {% if asking %}{% if handing_in or filing or waiting or empty %};{% endif %} waiting for an answer: {{ asking | join(", ") }}{% endif %})
 {% endif %}
 {% if designated %}, {{ queued }} designated queued{% elif queued %}, {{ queued }} queued{% endif %}

@@ -56,7 +56,7 @@ pub fn of(name: &str, text: Option<&str>) -> Option<Value> {
     // ASCII alone, so that a place found in it is the same place in `state`
     let lower = state.to_ascii_lowercase();
     // one that handed in may tell of such a stop as its own work (S163)
-    if lower.contains("already built") || lower.contains("handed in:") {
+    if lower.contains("already built") || super::asks::says_handed_in(state, "handed in:") {
         return None;
     }
     let stopped = lower.find(STOPPED).map(|at| at + STOPPED.len());

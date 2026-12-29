@@ -38,7 +38,7 @@ pub fn owed(
         .find_map(|l| l.strip_prefix("STATE:").map(str::trim))
         .unwrap_or_default();
     let mut handed =
-        back || state.contains("handed in") || state.contains("stopped before building");
+        back || says_handed_in(state, "handed in") || state.contains("stopped before building");
     let Some(mut items) = session_of(text) else {
         return Some(format!(
             "its report has no FOR THE SESSION line (STATE: {state})"
@@ -68,6 +68,20 @@ pub fn owed(
         (true, false) => Some(format!("FOR THE SESSION: {said}")),
         (false, _) => Some(format!("STATE: {state} - FOR THE SESSION: {said}")),
     }
+}
+
+// Whether STATE `state` says by `words` (`handed in`, or `handed in:` with its commit) that its builder handed in: one that says `not
+// handed in: S2834 was reverted` (S2839, 2026-12-29) did not, and was read as done, its tree left with no one to take it up.
+// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
+pub(super) fn says_handed_in(state: &str, words: &str) -> bool {
+    let lower = state.to_lowercase();
+    lower.match_indices(words).any(|(at, _)| {
+        let mut before = lower[..at]
+            .split_whitespace()
+            .rev()
+            .skip_while(|w| *w == "yet");
+        !matches!(before.next(), Some("not" | "never" | "nothing"))
+    })
 }
 
 // Whether item `i` is the step that gives a light builder's task to a Rust builder.

@@ -58,7 +58,11 @@ fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_
     assert_eq!(whole(root), format!("{}{rest}", head(0, 3)));
     // two trees held, no builder in either: none active, both named
     super::pool(root, "HEAD");
-    let none = head(0, 3).replacen(" builders", " builders (empty: b1, b2)", 1);
+    let none = head(0, 3).replacen(
+        " builders",
+        " builders (no builder: 470 T1 in b1 (none was started), 468 T2 in b2 (none was started))",
+        1,
+    );
     assert_eq!(whole(root), format!("{none}{rest}"));
     // Asserts STATUS_LINE_SAYS_EACH_ONCE.empty_while_scheduled.
     // with the scheduler off they are not named, and are again once it is on
