@@ -833,6 +833,14 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2121"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2397"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": "S2430"
     },
     {
@@ -849,7 +857,19 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2583"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": "S2591"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2593"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2594"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
@@ -866,6 +886,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": "S2609"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2612"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
@@ -893,6 +917,10 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2642"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": "S2644"
     },
     {
@@ -909,7 +937,31 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2657"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2673"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": "S2692"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2700"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2703"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2715"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
+      "name": "S2726"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/results/2026-12-23T17-31-51Z/commands.txt",
