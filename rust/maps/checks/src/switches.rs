@@ -1,5 +1,5 @@
 // The iteration switches `claims`, `port` and `research`: `.settings/switches.toml` holds each that differs from its default. `research` is read by
-// `l7r_lane_facts::switches`, which takes a missing or malformed entry as `open`. For the other two:
+// `l7r_maps_shared::switches`, which takes a missing or malformed entry as `open`. For the other two:
 //
 // - No file, and a file without the entry, is the defaults, except in a tree of this project, where the file should be: there it closes as a malformed one does,
 //   and says MISSING.
@@ -146,7 +146,7 @@ fn axis(
 
 // The research axis through its one reader, which the guard and the tick share.
 fn research_axis(root: &Path) -> Axis {
-    let r = l7r_lane_facts::switches::research(root);
+    let r = l7r_maps_shared::switches::research(root);
     Axis {
         state: r.state,
         why: r.why,
@@ -244,7 +244,7 @@ pub fn write(
     let allowed = match name {
         "claims" => CLAIMS_STATES,
         "port" => PORT_STATES,
-        "research" => l7r_lane_facts::switches::RESEARCH_STATES,
+        "research" => l7r_maps_shared::switches::RESEARCH_STATES,
         _ => ["", ""],
     };
     if state.is_empty() || !allowed.contains(&state) {

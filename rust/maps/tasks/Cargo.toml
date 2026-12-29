@@ -17,10 +17,9 @@ l7r_project = { path = "../../guard/shared/project" }
 l7r_text = { path = "../../guard/shared/text" }
 l7r_os = { path = "../../guard/shared/os" }
 l7r_base = { path = "../../guard/shared/base" }
-# the research switch and the answers a research box takes, which the guard and the gate's scan of the whole tree read too
-l7r_lane_facts = { path = "../../guard/shared/lane_facts" }
+# the parked stages, the research switch and the answers a research box takes, which the map project's guards and checks read too
+l7r_maps_shared = { path = "../shared" }
 l7r_records = { path = "../../guard/shared/records" }
-l7r_tree_walk = { path = "../../guard/shared/tree_walk" }
 serde_json = { workspace = true }
 
 [dev-dependencies]

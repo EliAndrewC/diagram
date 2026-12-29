@@ -166,7 +166,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/lane_facts/src/knobs.rs refuses on it, and switches.rs beside it, rust/maps/checks/src/switches.rs, cohort.rs and checkpoint.rs of the gate say it with their answer"
+      "what": "rust/guard/shared/lane_facts/src/knobs.rs refuses on it; rust/maps/shared/src/switches.rs, rust/maps/checks/src/switches.rs, cohort.rs and checkpoint.rs of the gate say it with their answer"
     },
     {
       "kind": "tool",
@@ -189,7 +189,7 @@
       "why": "the knobs' values, their list and where the record is found, with the record present or in a scratch tree"
     },
     {
-      "tests": "rust/guard/shared/lane_facts/src/switches/tests.rs",
+      "tests": "rust/maps/shared/src/switches/tests.rs",
       "why": "how a research entry that is there reads"
     },
     {

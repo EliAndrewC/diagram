@@ -56,11 +56,12 @@ pub const GUARD: Guard = Guard {
 // pattern that must cross the path before it writes `[\w./-]*` itself, and one that needs no path does not, since that run, tried again
 // from each byte of a path, is most of what a search costs.
 static GUARD_FILE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
-    // the project's own guards stand in the folder its names give, held as the tooling's are (`guard_files::named`)
-    let own = l7r_paths::guard_files::own_folder().map_or_else(String::new, |folder| {
+    // the project's own guards and their libraries stand in the folders its names give, held as the tooling's are (`guard_files::named`)
+    let own = l7r_paths::guard_files::own_folders().map(|folder| {
         let folder = fancy_regex::escape(folder);
         format!(r"|{folder}/(?:src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|Cargo\.toml)")
     });
+    let own: String = own.collect();
     format!(
         r"(?:Makefile|scripts/make/[\w-]+\.mk|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches\.toml|work-budget\.json)|\.settings/project/guards\.toml|crates/trials/work-budget\.json|rust/guard/(?:[a-z_]+/){{0,2}}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){{0,2}}Cargo\.toml|(?<![\w-])l7r-(?:guard|kept)\.sh|(?<![\w.-])l7r-hook(?![\w.-]){own})"
     )
@@ -310,11 +311,14 @@ fn runs_foreign(cmd: &str) -> bool {
 fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize, looped: bool) -> bool {
     // the crates' directory and what stands below it may be named apart (`cd rust/guard && sed -i .. shared/os/src/log.rs`)
     let apart = |text: &str| text.contains("rust/guard") && text.contains("src/");
-    // the project's own guards, as the tools' below: `rust/` may be named apart
-    let own = l7r_paths::guard_files::own_folder().map(|own| own.trim_start_matches("rust/"));
+    // the project's own guards and their libraries, as the tools' below: `rust/` may be named apart
+    let own = |text: &str| {
+        l7r_paths::guard_files::own_folders()
+            .any(|own| text.contains(own.trim_start_matches("rust/")))
+    };
     let names = |text: &str| {
         apart(text)
-            || own.is_some_and(|own| text.contains(own))
+            || own(text)
             || GUARD_NAMES
                 .iter()
                 .chain(SOURCE_NAMES)

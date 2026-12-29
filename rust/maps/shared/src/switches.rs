@@ -1,7 +1,7 @@
-// The research switch's one reader: the `research` entry of `.settings/switches.toml`, `open` (research runs when a decision
+// The research switch as the map project's programs read it: the `research` entry of `.settings/switches.toml`, `open` (research runs when a decision
 // needs it) or `deferred` (no search pass and no page session starts unasked, and a physical task's boxes may be answered
-// `deferred: UNRESEARCHED`). The guard, the tick and the switches tool (`l7r-gate switches`) all read it here, since the guard
-// builds on no gate crate.
+// `deferred: UNRESEARCHED`). The guard, the tick's boxes, the brief and the switches tool (`l7r-gate switches`) all read it here.
+// The lane, which is built on no crate of the project's, reads the entry's state for its hold of the category `research` alone.
 //
 // A missing or malformed entry reads `open`, a malformed one saying MALFORMED in its why. `open` is the state in which the
 // research rules bind, so a broken file never silently defers research.

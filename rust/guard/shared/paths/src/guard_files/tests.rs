@@ -83,6 +83,14 @@ fn the_projects_own_guards_are_held_as_the_tools_are() {
     ] {
         assert_eq!(named(&format!("/{own}/{rest}")), held, "{rest}");
     }
+    // and the libraries they judge by
+    let libraries = l7r_project::here().list("guard-libraries");
+    assert!(!libraries.is_empty());
+    for library in libraries {
+        assert!(places().contains(&library), "{library}");
+        assert!(named(&format!("/{library}/src/a.rs")), "{library}");
+        assert!(!named(&format!("/{library}/src/a/tests.rs")), "{library}");
+    }
     assert!(!named(&format!("/x{own}/src/a.rs")));
     assert!(!named(&format!("/{own}-more/src/a.rs")));
 }

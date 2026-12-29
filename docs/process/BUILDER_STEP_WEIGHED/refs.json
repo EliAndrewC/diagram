@@ -1472,10 +1472,6 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
-      "name": "rust/guard/shared/tree_walk/src/parked/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
       "name": "rust/guard/shared/tree_walk/src/tree/verdict.rs"
     },
     {

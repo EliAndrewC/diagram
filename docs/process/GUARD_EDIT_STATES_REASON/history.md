@@ -122,3 +122,10 @@
 - **Taken**: `files_held`: the sources and the manifest of the package that `names.toml` gives as `guards`, its tests free, as for the tools' own.
 - **Rejected**: its path in the code: the tools hold no name of the project they work on.
 - **Reopens**: a project whose guards stand in more than one folder.
+
+## 2026-12-29: the libraries a project's guards judge by are guard files (F532.T81)
+
+- **Weighed**: a further attempt after F532.T63, not enough because the rule was too loose: it held the one package of the project's guards, and its `Reopens` came true. F532.T65, F532.T90 and F532.T91 took libraries those guards refuse by out of `rust/guard/`, and F532.T81 takes three modules more.
+- **Taken**: `files_held`: the sources and manifests of the folders that `names.toml` lists as `guard-libraries`. A test of `rust/maps/guards` holds each library of `rust/maps` in its manifest to that list. The shell's route reads the same folders.
+- **Rejected**: the three modules inside `rust/maps/guards`: the project's tasks and checks would be built on its guards.
+- **Reopens**: an edit that loosened a guard's rule in a file that asked no reason.

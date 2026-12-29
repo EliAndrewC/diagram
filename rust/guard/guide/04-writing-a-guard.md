@@ -52,7 +52,7 @@ means running the shell; and a program a shell runs from its `-c` string (`sh -c
 walk's guards (make-only, no-poll and readme read the string themselves). The walk would have to unquote the string it blanks, read
 `-c` among bundled options, walk it where the shell stands and give its writes a segment no guard finds in the command (451 T453's
 section). Since 451 T453 the rest read `spelled` too: a quoted `"git"` at the history guard, and claims-file's git exemption,
-`shared/parked.rs`'s `git mv`, phase-source's readers, house-style's held `$(git grep ...)` and shell-check's `is_git_commit` -
+`rust/maps/shared/src/parked.rs`'s `git mv`, phase-source's readers, house-style's held `$(git grep ...)` and shell-check's `is_git_commit` -
 which also read `git -C <dir> commit` as no commit, 456 real calls in the week, their `-m` messages never judged.
 
 <!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->

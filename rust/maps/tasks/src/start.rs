@@ -2,7 +2,7 @@
 // [{"id", "text"}]}`, and answers by its exit: 0, what it prints added to what the tool says; 2, refused, its errors the refusal.
 //
 // The parked stages wait for the GM (`F449/request.md`, "2026-11-21, stop before the parked hamlet stages (T244)"). A task whose line or
-// block names a parked stage (`phase: homesteads`, [`l7r_tree_walk::parked`]) that no row has resumed is refused, naming the ruling. This is
+// block names a parked stage (`phase: homesteads`, [`l7r_maps_shared::parked`]) that no row has resumed is refused, naming the ruling. This is
 // asked before the scheduling policy's check, so that the session is told to stop and not to escape with `SCHED_OK`.
 //
 // The escape, `GM_RESUMED="<the GM's words resuming it>"` (the guard's `phase_source_hooks` holds the words to a message the GM wrote this
@@ -12,9 +12,9 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use l7r_base::escape::enough;
+use l7r_maps_shared::parked;
 use l7r_os::log::Entry;
 use l7r_text::py_text::strip;
-use l7r_tree_walk::parked;
 use serde_json::{json, Value};
 
 use crate::{

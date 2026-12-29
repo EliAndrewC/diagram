@@ -1,5 +1,5 @@
 // The answers an unticked research box of a `research: physical` task may carry, read here by the tick and by the scan of the whole tree
-// (the project's own scan `research-boxes`), so that both take the same words.
+// (`rust/maps/checks`' `research-boxes`), so that both take the same words.
 //
 // - `deferred: UNRESEARCHED` ([`DEFERRED_ANSWER`]) answers every box on its line: the GM had put research off.
 // - `none owed: <why>` ([`NONE_OWED`]) answers its own box alone, one of [`CHECKS`]: the work gave that check nothing to read. The box is

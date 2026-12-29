@@ -46,14 +46,6 @@
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
     },
     {
-      "file": "rust/guard/shared/lane_facts/src/switches.rs",
-      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
-    },
-    {
-      "file": "rust/guard/shared/lane_facts/src/switches.rs",
-      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent"
-    },
-    {
       "file": "rust/guard/shared/records/src/features/open_work.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
     },
@@ -100,6 +92,14 @@
     {
       "file": "rust/maps/guards/src/guards/research_switch_hooks.rs",
       "citation": "// PROCESS: `RESEARCH_WAITS_ON_SWITCH`"
+    },
+    {
+      "file": "rust/maps/shared/src/switches.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
+    },
+    {
+      "file": "rust/maps/shared/src/switches.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
     {
       "file": "rust/maps/tasks/src/boxes.rs",
@@ -167,8 +167,6 @@
     "rust/gate/crates/task_tick/src/project/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/category.rs",
     "rust/guard/shared/lane/src/pool_hold/category/tests.rs",
-    "rust/guard/shared/lane_facts/src/switches.rs",
-    "rust/guard/shared/lane_facts/src/switches/tests.rs",
     "rust/guard/shared/records/src/features/open_work.rs",
     "rust/guard/shared/records/src/features/open_work/tests.rs",
     "rust/maps/checks/src/research_boxes.rs",
@@ -177,6 +175,8 @@
     "rust/maps/guards/src/guards/research_switch_hooks.rs",
     "rust/maps/guards/src/guards/research_switch_hooks/tests.rs",
     "rust/maps/landing/src/claims/tests.rs",
+    "rust/maps/shared/src/switches.rs",
+    "rust/maps/shared/src/switches/tests.rs",
     "rust/maps/tasks/src/boxes.rs",
     "rust/maps/tasks/src/boxes/tests.rs",
     "rust/maps/tasks/src/briefed.rs",
@@ -309,23 +309,11 @@
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
-      "name": "rust/gate/crates/task_tick/src/tick/text.rs"
-    },
-    {
-      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
       "name": "rust/guard/shared/lane/src/pool_hold/category.rs"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
       "name": "rust/guard/shared/lane/src/pool_hold/category/tests.rs"
-    },
-    {
-      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
-      "name": "rust/guard/shared/lane_facts/src/switches.rs"
-    },
-    {
-      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
-      "name": "rust/guard/shared/lane_facts/src/switches/tests.rs"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
@@ -342,6 +330,18 @@
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
       "name": "rust/maps/guards/src/guards/research_switch_hooks.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "name": "rust/maps/shared/src/switches.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "name": "rust/maps/shared/src/switches/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "name": "rust/maps/tasks/src/boxes.rs"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/measurements/CLAUDE.md",
@@ -490,22 +490,6 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.work_ends_at_its_page"
     },
     {
-      "file": "rust/guard/shared/lane_facts/src/switches.rs",
-      "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
-    },
-    {
-      "file": "rust/guard/shared/lane_facts/src/switches.rs",
-      "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
-    },
-    {
-      "file": "rust/guard/shared/lane_facts/src/switches/tests.rs",
-      "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
-    },
-    {
-      "file": "rust/guard/shared/lane_facts/src/switches/tests.rs",
-      "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
-    },
-    {
       "file": "rust/guard/shared/records/src/features/open_work.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
     },
@@ -580,6 +564,22 @@
     {
       "file": "rust/maps/landing/src/claims/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.follow_up_filed"
+    },
+    {
+      "file": "rust/maps/shared/src/switches.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
+    },
+    {
+      "file": "rust/maps/shared/src/switches.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
+    },
+    {
+      "file": "rust/maps/shared/src/switches/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
+    },
+    {
+      "file": "rust/maps/shared/src/switches/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
     {
       "file": "rust/maps/tasks/src/boxes.rs",

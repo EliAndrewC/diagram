@@ -115,6 +115,28 @@ fn each_switch_holds_its_own_tasks_and_one_filed_later() {
     assert_eq!(pool_hold::read(&common).len(), 1);
 }
 
+// Catches research held by an entry of another state or by a record that does not read or is gone, each of which leaves it open.
+// Asserts RESEARCH_WAITS_ON_SWITCH.tasks_passed_over.
+// Asserts BUILDER_SCHEDULING_POLICY.category_held.
+#[test]
+fn research_is_held_by_its_switch_put_off_alone() {
+    let (root, common) = clone("states");
+    switched(&root, "deferred", "on");
+    let all = standing(&common);
+    let said = (
+        all[0].name.as_str(),
+        all[0].reason.as_str(),
+        all[0].utc.as_str(),
+    );
+    assert_eq!(said, (RESEARCH, "the GM's words", "2026-12-25T19:17:29Z"));
+    switched(&root, "later", "on");
+    assert_eq!(standing(&common), []);
+    l7r_os::testkit::knobs::write(&root, "not a table");
+    assert_eq!(standing(&common), []);
+    std::fs::remove_file(root.join(l7r_text::settings_file::SWITCHES)).unwrap();
+    assert_eq!(standing(&common), []);
+}
+
 // Catches a category that takes the wrong tasks, one held twice standing twice, and a lift that leaves it or takes another.
 // Asserts BUILDER_SCHEDULING_POLICY.category_held.
 #[test]

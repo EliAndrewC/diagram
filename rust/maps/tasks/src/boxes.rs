@@ -10,8 +10,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_lane_facts::research_boxes::{self, NONE_OWED};
-use l7r_lane_facts::switches::{research, DEFERRED_ANSWER};
+use l7r_maps_shared::research_boxes::{self, NONE_OWED};
+use l7r_maps_shared::switches::{research, DEFERRED_ANSWER};
 use l7r_records::features::splitlines;
 use l7r_text::py_text::SPACE_CLASS;
 use serde_json::{json, Value};
@@ -27,11 +27,11 @@ static PHYSICAL: LazyLock<Regex> = LazyLock::new(|| {
 // Why `task` may not be ticked: a `research: physical` task with a research box unticked, unless this tick ticks them (`ticks`).
 //
 // A box answered `deferred: UNRESEARCHED` on its line is no refusal while the research switch is `deferred` (`research_deferred`,
-// `l7r_lane_facts::switches`). While it is `open` the answer is refused, `BOXES=1` or not, since that does not tick an answered box and the
+// `l7r_maps_shared::switches`). While it is `open` the answer is refused, `BOXES=1` or not, since that does not tick an answered box and the
 // standing rule (the scan `research-boxes`, `rust/maps/checks`) accepts it whatever the switch says.
 //
 // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.box_none_owed
-// A check's box answered `none owed: <why>` (`l7r_lane_facts::research_boxes`) is no refusal, whatever the switch says.
+// A check's box answered `none owed: <why>` (`l7r_maps_shared::research_boxes`) is no refusal, whatever the switch says.
 fn refusal(told: &Told, ticks: bool, research_deferred: bool) -> String {
     let Told { task, text, lines } = told;
     let physical = |l: &&str| PHYSICAL.is_match(l).unwrap_or(false);

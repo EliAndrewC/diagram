@@ -1,3 +1,13 @@
+## 2026-12-29: The parked stages, the research switch and the boxes' answers leave the guards' shared libraries (F532.T81)
+
+- **Weighed**: a further attempt after F532.T71, not enough because code of three open tasks still called the three modules, and after F532.T90 and those it names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `parked.rs`, `switches.rs` and `research_boxes.rs` stand in `rust/maps/shared`, a library that the map project's tasks, checks and guards read.
+- **Taken**: the lane's hold of the category `research` reads the state of the entry in `.settings/switches.toml` itself.
+- **Taken**: the two libraries that the project's guards judge by, `rust/maps/shared` and `rust/maps/record`, are named in `guard-libraries` of `.settings/project/names.toml`, so an edit of one states its reason as under `rust/guard`; the second had asked none since F532.T65.
+- **Rejected**: a program of the project's asked for that hold: every reading of the pool's holds would start it.
+- **Rejected**: `rust/maps/record` as their place: the research crates of the gate would be recompiled with them.
+- **Reopens**: research put off and its category not on hold, 1 at a look.
+
 ## 2026-12-29: The lane asks the project which claims hold a change, and every program its close check (F532.T27)
 
 - **Weighed**: a further attempt after F532.T79, not enough because it took the landing's calls into `claims` alone, and after F532.T82, not enough because it read the spare lines by what a package's sources name, and not by its whole tree of dependencies. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.

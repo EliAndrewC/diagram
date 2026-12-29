@@ -15,6 +15,7 @@ l7r_gate_tree = { path = "../../gate/crates/tree" }
 l7r_hooks = { path = "../../guard/shared/hooks" }
 l7r_lane_facts = { path = "../../guard/shared/lane_facts" }
 l7r_maps_record = { path = "../record" }
+l7r_maps_shared = { path = "../shared" }
 l7r_os = { path = "../../guard/shared/os" }
 l7r_records = { path = "../../guard/shared/records" }
 l7r_text = { path = "../../guard/shared/text" }
@@ -26,6 +27,8 @@ serde_json = { workspace = true }
 # one feature set a library in every test build (feature 451 T325): named for `testkit` alone
 l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
 l7r_os = { path = "../../guard/shared/os", features = ["testkit"] }
+# the project's names, which hold the libraries these guards judge by
+l7r_project = { path = "../../guard/shared/project" }
 l7r_held_git = { path = "../../guard/shared/held_git" }
 
 [[bin]]

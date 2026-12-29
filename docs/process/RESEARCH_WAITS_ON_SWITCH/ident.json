@@ -10,8 +10,8 @@
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/maps/guards/src/guards/research_switch_hooks.rs refuses a research-pass dispatch and make page-session while the switch is deferred or its record is missing"},
-    {"kind": "tool", "what": "rust/guard/shared/lane_facts/src/switches.rs reads the switch, a malformed entry as open"},
-    {"kind": "tool", "what": "rust/gate/crates/task_tick/src/tick/text.rs takes a box answered deferred: UNRESEARCHED while research is deferred and refuses it while open; rust/maps/checks/src/research_boxes.rs passes a ticked task holding one"},
+    {"kind": "tool", "what": "rust/maps/shared/src/switches.rs reads the switch, a malformed entry as open"},
+    {"kind": "tool", "what": "rust/maps/tasks/src/boxes.rs takes a box answered deferred: UNRESEARCHED while research is deferred and refuses it while open; rust/maps/checks/src/research_boxes.rs passes a ticked task holding one"},
     {"kind": "tool", "what": "rust/maps/checks/src/switches.rs throws the switch, refused without a reason and, in the develop branch layout, outside the coordinator's tree"},
     {"kind": "tool", "what": "rust/gate/crates/claims/src/claims/backlog.rs files the task for the UNRESEARCHED decisions none holds, called by rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs"},
     {"kind": "tool", "what": "rust/guard/shared/lane/src/pool_hold/category.rs holds the category research while the switch is deferred, for every reader of the pool's holds"},
@@ -24,7 +24,7 @@
   "untested_by_design": [
     {"tests": "rust/maps/checks/src/research_boxes.rs", "why": "which boxes a ticked physical task owes and which files the scan reads, whatever the switch says; the answered box is asserted beside them"},
     {"tests": "rust/maps/checks/src/switches/tests.rs", "why": "the claims and port switches, the knobs and how the show and the command line answer; the throw's reason is asserted beside them"},
-    {"tests": "rust/guard/shared/lane_facts/src/switches/tests.rs::a_thrown_entry_reads_with_its_reason", "why": "the reading of an entry's fields, which the guard's tests assert as a refusal"},
+    {"tests": "rust/maps/shared/src/switches/tests.rs::a_thrown_entry_reads_with_its_reason", "why": "the reading of an entry's fields, which the guard's tests assert as a refusal"},
     {"tests": "rust/gate/crates/claims/src/claims/backlog/tests.rs", "why": "what the backlog lists, by which file, and its errors; the filing is asserted beside them"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs", "why": "the hand-in's ticks themselves, which are TASK_TICK_BRANCH.tick_in_hand_in's; the filing at a hand-in is asserted in the lane's flow tests"},
     {"tests": "rust/gate/crates/pages/src/runner/work/tests.rs", "why": "the page queue's continuations, its environment, its ledger rows and its end, whatever the switch says; its stop at the page once research is put off is asserted beside them"},

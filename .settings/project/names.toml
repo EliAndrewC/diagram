@@ -29,6 +29,8 @@ budget-runs = ".tooling/logs/work-budget"
 # The folders whose Rust packages are this project's own tools: they are checked, and their work filed, as the gate's own; the checks of a
 # setting's and a refusal's process decision read them too.
 tools = ["rust/maps"]
+# The libraries that this project's guards judge by: their sources are guard files as those of `guards` above are.
+guard-libraries = ["rust/maps/shared", "rust/maps/record"]
 # The project's logs that stood in `docs/records/` until 503 T67: a commit made before that names each by its old path.
 logs = [
   ".tooling/logs/deferred-reviews.jsonl",

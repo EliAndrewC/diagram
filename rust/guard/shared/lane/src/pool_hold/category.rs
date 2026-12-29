@@ -30,7 +30,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_lane_facts::{knobs, switches};
+use l7r_lane_facts::knobs;
 use l7r_os::change_kind;
 use l7r_records::features::lookup::At;
 use l7r_records::features::open_work::{self, OpenWork};
@@ -47,6 +47,8 @@ const KEPT: &str = "l7r-cache/open-work.json";
 // The two categories a switch holds.
 pub const RESEARCH: &str = "research";
 pub const MAP: &str = "map";
+// The state of the switch `research` that holds its category.
+const DEFERRED: &str = "deferred";
 // The type whose name marks a task of no kind as the map's.
 const MAP_TYPE: &str = "Map";
 // The kind of work on the record's own pages, which is not the map's.
@@ -160,24 +162,23 @@ pub fn recorded(common: &Path) -> Vec<Category> {
 pub fn standing(common: &Path) -> Vec<Category> {
     let clone = knobs::clone_of(common);
     let mut out = Vec::new();
-    let research = switches::research(&clone);
-    if research.deferred() {
-        out.push(Category {
-            name: RESEARCH.to_owned(),
-            reason: research.why,
-            utc: research.utc,
-            goes_on: false,
-        });
-    }
-    if knobs::value(&clone, crate::tiers::MAP_WORK).is_ok_and(|v| v == "off") {
-        let entry = crate::tiers::entry(&clone, crate::tiers::MAP_WORK).unwrap_or_default();
+    let thrown = |name: &str, entry: &Value| {
         let word = |k: &str| entry[k].as_str().unwrap_or_default().to_owned();
-        out.push(Category {
-            name: MAP.to_owned(),
+        Category {
+            name: name.to_owned(),
             reason: word("why"),
             utc: word("utc"),
             goes_on: false,
-        });
+        }
+    };
+    // no entry, or a record that does not read, is a switch that stands open
+    let research = crate::tiers::entry(&clone, RESEARCH).unwrap_or_default();
+    if research["state"] == DEFERRED {
+        out.push(thrown(RESEARCH, &research));
+    }
+    if knobs::value(&clone, crate::tiers::MAP_WORK).is_ok_and(|v| v == "off") {
+        let map = crate::tiers::entry(&clone, crate::tiers::MAP_WORK).unwrap_or_default();
+        out.push(thrown(MAP, &map));
     }
     out.extend(recorded(common));
     out

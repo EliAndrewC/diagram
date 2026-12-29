@@ -170,7 +170,7 @@ pub fn write_hits(path: &str, new: &str, old: &str) -> Vec<Hit> {
         .collect()
 }
 
-// What a shell command resumes: each write the tree walk finds ([`crate::tree::walk_judged`] from `start`) of a parked stage's file under
+// What a shell command resumes: each write the tree walk finds ([`l7r_tree_walk::tree::walk_judged`] from `start`) of a parked stage's file under
 // `rust/phases/src/`, of `lib.rs` in a segment naming a parked stage's `mod`, or of the directory itself in a segment naming a parked
 // stage's path (`rust/parked/src/<stage>`, or the bare stage where the segment stands in `rust/parked/src/`). A command naming none of
 // `parked`, `phases` and `lib.rs`, from outside `rust/phases`, is not walked.
@@ -183,7 +183,7 @@ pub fn shell_hits(cmd: &str, start: &str, home: &str) -> Vec<Hit> {
     {
         return Vec::new();
     }
-    let walk = crate::tree::walk_judged(cmd, Some(start), "", home);
+    let walk = l7r_tree_walk::tree::walk_judged(cmd, Some(start), "", home);
     let mut hits = Vec::new();
     for target in &walk.targets {
         let Some(at) = target.path.as_deref() else {
@@ -195,7 +195,7 @@ pub fn shell_hits(cmd: &str, start: &str, home: &str) -> Vec<Hit> {
         let path = if GIT_MV.is_match(seg).unwrap_or(false) {
             let last = seg.split_whitespace().last().unwrap_or_default();
             let last = last.trim_matches(|c| c == '"' || c == '\'');
-            crate::tree::normpath(&if last.starts_with('/') {
+            l7r_tree_walk::tree::normpath(&if last.starts_with('/') {
                 last.to_owned()
             } else {
                 format!("{at}/{last}")

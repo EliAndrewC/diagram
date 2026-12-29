@@ -50,11 +50,19 @@ pub fn own_folder() -> Option<&'static str> {
     l7r_project::here().folder("guards")
 }
 
-// Whether `file` is a source or the manifest of the project's own guards, as [`GUARD_SOURCE`] has it of the tools'.
+// The folders whose sources are held as guards: the project's own guards, and the libraries they judge by, which its names list. A rule
+// that a guard refuses by could else be loosened there with no reason stated.
+pub fn own_folders() -> impl Iterator<Item = &'static str> {
+    let libraries = l7r_project::here().list("guard-libraries");
+    own_folder().into_iter().chain(libraries)
+}
+
+// Whether `file` is a source or the manifest of one of [`own_folders`], as [`GUARD_SOURCE`] has it of the tools'.
 fn projects_own(file: &str) -> bool {
-    let within = own_folder().and_then(|own| file.split_once(own));
-    within.is_some_and(|(above, rest)| {
-        above.ends_with('/') && (rest.starts_with("/src/") || rest == "/Cargo.toml")
+    own_folders().any(|own| {
+        file.split_once(own).is_some_and(|(above, rest)| {
+            above.ends_with('/') && (rest.starts_with("/src/") || rest == "/Cargo.toml")
+        })
     })
 }
 
@@ -87,12 +95,12 @@ const PLACES: &[&str] = &[
     l7r_text::settings_dir::NEW,
 ];
 
-// [`PLACES`], and last the project's own guards and its table of time budgets, which its settings name.
+// [`PLACES`], and last the project's own guards, their libraries and its table of time budgets, which its settings name.
 #[must_use]
 pub fn places() -> &'static [&'static str] {
     static ALL: LazyLock<Vec<&str>> = LazyLock::new(|| {
         let budgets = l7r_project::here().file("budget-table");
-        let own = own_folder().into_iter().chain(budgets);
+        let own = own_folders().chain(budgets);
         PLACES.iter().copied().chain(own).collect()
     });
     &ALL

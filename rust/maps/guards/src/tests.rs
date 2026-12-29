@@ -176,3 +176,21 @@ fn the_longest_messages_are_handed_over_with_their_lists_kept_in_the_common_dire
         batch.contains("common40\" FOR=modal-depiction, batched") && batch.contains("BATCH_OK=")
     );
 }
+
+// Asserts GUARD_EDIT_STATES_REASON.files_held.
+// Catches a library of `rust/maps` that these guards are built on and whose edits ask no reason.
+#[test]
+fn the_libraries_these_guards_judge_by_are_held_as_guard_files() {
+    let manifest = include_str!("../Cargo.toml");
+    let built_on = manifest
+        .lines()
+        .filter_map(|l| l.split_once("path = \"../"))
+        .filter_map(|(_, rest)| rest.split('"').next())
+        .filter(|path| !path.starts_with(".."));
+    let built_on: Vec<String> = built_on.map(|path| format!("rust/maps/{path}")).collect();
+    assert!(built_on.contains(&"rust/maps/shared".to_owned()));
+    let held = l7r_project::here().list("guard-libraries");
+    for library in built_on {
+        assert!(held.contains(&library.as_str()), "{library}");
+    }
+}

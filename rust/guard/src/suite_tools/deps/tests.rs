@@ -177,10 +177,15 @@ fn a_suite_that_drives_the_rust_guard_is_keyed_by_its_sources() {
     put(&root, "rust/guard/src/a.rs", "fn b() {}\n");
     let after = Tree::at(&root).key_for("rusty-hooks.sh");
     assert_ne!(after, before);
-    // the project's own guards, a program that the guard starts
-    let own = l7r_paths::guard_files::own_folder().unwrap();
-    put(&root, &format!("{own}/src/a.rs"), "fn b() {}\n");
-    assert_ne!(Tree::at(&root).key_for("rusty-hooks.sh"), after);
+    // the project's own guards, a program that the guard starts, and each library they judge by
+    let mut last = after;
+    assert!(l7r_paths::guard_files::own_folders().count() > 1);
+    for own in l7r_paths::guard_files::own_folders() {
+        put(&root, &format!("{own}/src/a.rs"), "fn b() {}\n");
+        let moved = Tree::at(&root).key_for("rusty-hooks.sh");
+        assert_ne!(moved, last, "{own}");
+        last = moved;
+    }
 }
 
 #[test]

@@ -419,7 +419,7 @@ impl Tree {
             let mut found: Vec<PathBuf> = RUST_GUARD
                 .iter()
                 .copied()
-                .chain(l7r_paths::guard_files::own_folder())
+                .chain(l7r_paths::guard_files::own_folders())
                 .flat_map(|r| {
                     let at = self.root.join(r);
                     if at.is_file() {

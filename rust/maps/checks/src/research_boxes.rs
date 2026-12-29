@@ -9,11 +9,11 @@
 // lived in - carries the boxes `research pass`, `source-reader confirmed` and `recorded and cited`, with `quote-check confirmed` and
 // `source-applicability confirmed` in the features filed since those two were asked. The check fails when a task marked `[x]` and
 // `research: physical` has a box missing, or one unticked that carries no answer of
-// `l7r_lane_facts::research_boxes`. A task without a `research:` line is older than the rule and is not judged.
+// `l7r_maps_shared::research_boxes`. A task without a `research:` line is older than the rule and is not judged.
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::research_boxes::answers;
+use l7r_maps_shared::research_boxes::answers;
 use l7r_records::features::task_view;
 
 use l7r_gate_tree::scans::{re, read};
