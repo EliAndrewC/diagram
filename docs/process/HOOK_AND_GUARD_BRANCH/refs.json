@@ -164,6 +164,14 @@
     {
       "file": "scripts/make/trees.mk",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/take-tip.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     }
   ],
   "named_by": [
@@ -201,6 +209,8 @@
     "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
     "rust/gate/crates/lane_runner/src/runner/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/checkout/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs",
     "rust/gate/crates/lane_tier/src/snapshot/untested.rs",
     "rust/gate/crates/lane_watch/src/watchdog/restart/tests.rs",
@@ -241,6 +251,9 @@
     "scripts/hooks/lib/tool-source.sh",
     "scripts/land-tooling.sh",
     "scripts/make/trees.mk",
+    "scripts/sync-with-main.sh",
+    "scripts/take-tip.sh",
+    "tests/hooks/sync-with-main-cases.sync.sh",
     "tests/hooks/test-l7r-gate.17.sh",
     "tests/hooks/test-l7r-gate.19.sh",
     "tests/hooks/test-l7r-guard.sh",
@@ -260,18 +273,6 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "docs/process/audits/build-slot/part-8.md"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "docs/process/audits/tools-red-repair.md"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "docs/process/process-decisions/part-10.md"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "rust/phases"
     },
     {
@@ -280,23 +281,7 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "scripts/hooks/l7r-guard.sh"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "scripts/hooks/l7r-hook"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "scripts/hooks/lib/tool-source.sh"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "scripts/make/project.mk"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "tests/hooks/test-one-build.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -304,23 +289,7 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "S94"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "S1416"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "S1833"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "S1974"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "S2249"
+      "name": "tests/hooks/test-sync-with-main.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -360,34 +329,6 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "464 T62"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "477 T33"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "477 T45"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "477 T72"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "503 T42"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "527 T06"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
-      "name": "528 T48"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "532 T33"
     },
     {
@@ -395,7 +336,87 @@
       "name": "532 T39"
     },
     {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "docs/process/audits/build-slot/part-8.md"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "docs/process/audits/tools-red-repair.md"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "docs/process/process-decisions/part-10.md"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "scripts/hooks/l7r-guard.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "scripts/hooks/l7r-hook"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "scripts/hooks/lib/tool-source.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "tests/hooks/test-one-build.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "S94"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "S1416"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "S1833"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "S1974"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "S2249"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "464 T62"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "477 T33"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "477 T45"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "477 T72"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "503 T42"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "527 T06"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "528 T48"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
+      "name": "532 T33"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
       "name": "532 T40"
     },
     {
@@ -493,6 +514,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S2856"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S2861"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -634,6 +659,14 @@
     },
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/checkout/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
@@ -842,6 +875,18 @@
     },
     {
       "file": "scripts/make/trees.mk",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/take-tip.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

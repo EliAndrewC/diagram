@@ -143,14 +143,16 @@ pub fn push(tree: &Path, to: &str) -> Result<(), String> {
     Err(last.trim().to_owned())
 }
 
-// The production mirror refresh (step 3): `scripts/sync-with-main.sh mirror` in `tree`; `Err` its last line.
+// The production mirror refresh (step 3): `scripts/sync-with-main.sh mirror`, the tree's or the running build's, in `tree`; `Err`
+// its last line.
 //
 // # Errors
 //
 // The refresh's failure, its last line.
 // PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
 pub fn mirror(tree: &Path) -> Result<(), String> {
-    let done = Command::new(tree.join("scripts/sync-with-main.sh"))
+    let script = l7r_os::kept_build::script(tree, "scripts/sync-with-main.sh");
+    let done = Command::new(script)
         .arg("mirror")
         .current_dir(tree)
         .stdin(std::process::Stdio::null())

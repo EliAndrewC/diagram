@@ -8,6 +8,7 @@ use super::SCRIPT;
 // Every production move of `develop` calls `snapshot::tools`, so a move that forgot the checkout would show here; a script that fails
 // stops nothing.
 // Asserts SYNC_IN_LOCK_BOUNDED.checkout_follows_develop.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
 #[test]
 fn a_move_of_develop_asks_the_coordinator_s_script_to_follow() {
     let (_dir, root) = held::repo("checkout-follow");
@@ -19,4 +20,12 @@ fn a_move_of_develop_asks_the_coordinator_s_script_to_follow() {
     let clone = l7r_text::layout::Layout::from_common(&common).coordinator();
     let asked = std::fs::read_to_string(common.join("asked")).unwrap_or_default();
     assert_eq!(asked, format!("follow {}\n", clone.display()));
+    // a project that holds none of our scripts: the running build's, in the same tree
+    std::fs::remove_file(clone.join(SCRIPT)).unwrap();
+    let kept = common.join("kept");
+    put(&kept, SCRIPT, "echo \"kept $PWD\" > .git/asked\n");
+    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    super::follow(&common);
+    let asked = std::fs::read_to_string(common.join("asked")).unwrap();
+    assert_eq!(asked, format!("kept {}\n", clone.display()));
 }

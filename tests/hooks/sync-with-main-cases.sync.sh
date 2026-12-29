@@ -798,3 +798,35 @@ git -C "$D/github.git" merge-base --is-ancestor "$gh" main && git -C "$D/github.
 for _ in $(seq 1 300); do [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && break; sleep 0.05; done
 follows "$M" && [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "the landing did not leave the mirror at develop with main followed"
 }
+
+case_51() {  # S2861: not yet measured
+# Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+# Catches a line of sync-with-main.sh or take-tip.sh that starts a script of the tree's own, or asks our GitHub for another project's main
+echo "51. a project that holds none of our scripts: the running build's sync-in, take and push serve it (S2861)"
+D=$(topology no-scripts)
+local M c K t=specs/open/features/461-x/tasks.md gh; M="$D/main"; c="$M/.worktrees/c"; K="$D/good.1"
+mkdir "$K"; cp -r "$HERE/../../scripts" "$K/"; echo "$HERE" > "$K/main-checkout"
+ln -s "$(L7R_GATE_PRINT_FRESH=1 "$HERE/../../scripts/gates/l7r-gate.sh" layout common)" "$K/l7r-gate"
+kept() { ( cd "$c" && env -u L7R_PROJECT_TREE CI_ROUTE=DIRECT CI_MERGE=false GITHUB_TOKEN=unused "$K/scripts/sync-with-main.sh" "$@" 2>&1 ); }
+( cd "$D/seed" && git rm -rqf scripts rust && mkdir -p "${t%/*}" && printf -- '- [ ] T1 one\n- [ ] T2 two\n' > "$t" && printf '# plan\n' > "${t%/*}/plan.md" \
+  && printf 'owed = "true"\ndeferred = "true"\n' > .settings/project/reviews.toml \
+  && printf 'record = "true"\n' > .settings/project/commands.toml && git add -A && git commit -qm "no scripts" && git push -q "$D/github.git" HEAD:main )
+git -C "$M" fetch -q origin && git -C "$M" merge -q --ff-only origin/main && git -C "$c" checkout -q --detach origin/main
+[ ! -e "$c/scripts" ] && [ ! -e "$M/scripts" ] && yes_ || no_ "the fixture still holds scripts"
+# its origin is the owner's, over SSH; what is asked of GitHub by address is that repository, over HTTPS
+git -C "$M" remote set-url origin git@github.com:me/shop.git
+git -C "$M" config --add "url.$D/github.git.insteadOf" https://github.com/me/shop
+git -C "$M" config --add "url.$D/github.git.insteadOf" git@github.com:me/shop.git
+( cd "$D/seed" && printf -- '- [ ] T2 two\n' > "$t" && git add -A && git commit -qm tick && git push -q "$D/github.git" HEAD:main )
+printf -- '- [ ] T1 one\n- [ ] T2 two\n- [ ] T3 filed\n' > "$c/$t"
+OUT=$(kept sync-in); check "sync-in over an uncommitted tasks.md" 0 $?
+gh=$(git -C "$D/github.git" rev-parse main)
+expect_out "a pull would stop on the clone's uncommitted $t"
+grep -q 'No such file' <<<"$OUT" && no_ "a script was looked for in the tree: $OUT" || yes_
+git -C "$c" merge-base --is-ancestor "$gh" HEAD && [ "$(git -C "$M" rev-parse HEAD)" = "$gh" ] && yes_ || no_ "the tree or the mirror did not take its own GitHub main: $OUT"
+[ "$(cat "$c/$t")" = "$(printf -- '- [ ] T2 two\n- [ ] T3 filed')" ] && yes_ || no_ "the tick and the filing not both kept, by the driver: $(cat "$c/$t")"
+git -C "$c" checkout -q -- . && ( cd "$c" && echo docs > note.md && git add note.md && git commit -qm docs )
+OUT=$(kept push); check "push" 0 $?
+grep -q 'No such file' <<<"$OUT" && no_ "a script was looked for in the tree: $OUT" || yes_
+[ "$(git -C "$D/github.git" rev-parse main)" = "$(git -C "$c" rev-parse HEAD)" ] && yes_ || no_ "GitHub main did not receive the push: $OUT"
+}

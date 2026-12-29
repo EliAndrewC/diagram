@@ -22,6 +22,11 @@
 # tests/hooks/test-sync-with-main.sh.
 set -u
 ROOT=$(git rev-parse --show-toplevel) || exit 2
+# THE GATE'S LAUNCHER: the tree's own, else, in a project that holds none of our scripts, the one beside this script, the running build's,
+# told the tree it answers for (S2861)
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+export TAKE_GATE=$ROOT/scripts/gates/l7r-gate.sh
+[ -f "$TAKE_GATE" ] || { TAKE_GATE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/gates/l7r-gate.sh; export L7R_PROJECT_TREE=$ROOT; }
 if [ "${1:-}" = "--owed" ]; then MODE=owed; shift; else MODE=take; fi
 TIP=${1:?usage: take-tip.sh [--owed] <tip>}
 
@@ -211,7 +216,7 @@ def in_features(root, paths):
     asked = [p for p in paths if p.startswith('specs/')]
     if not asked:
         return {}
-    gate = os.path.join(root, 'scripts', 'gates', 'l7r-gate.sh')
+    gate = os.environ['TAKE_GATE']
     r = subprocess.run(['bash', gate, 'find', '--paths'], cwd=root, input=''.join(p + '\n' for p in asked).encode(),
                        capture_output=True, env=dict(os.environ, L7R_GATE_STALE_OK='1'))
     if r.returncode:
@@ -227,7 +232,7 @@ def archive_merge(root, old, tip, msg, conflicted):
     # them, both indexes in one. The merge's sha, or None where any other path conflicts, the tree has no gate, or the rule refuses.
     # A scratch worktree, not a merge driver: the rule renames a part (git mv), which a driver cannot; the tree itself is never
     # touched, so a refusal moves nothing.
-    gate = os.path.join(root, 'scripts', 'gates', 'l7r-gate.sh')
+    gate = os.environ['TAKE_GATE']
     if not conflicted or not os.access(gate, os.X_OK):
         return None
     feats = in_features(root, conflicted)

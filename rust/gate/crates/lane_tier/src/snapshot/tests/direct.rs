@@ -428,6 +428,15 @@ fn the_production_push_and_mirror_say_their_failures() {
         direct::mirror(&tree),
         Err("the mirror refresh failed".to_owned())
     );
+    // a project that holds none of our scripts: the running build's
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    let kept = dir.join("kept");
+    std::fs::create_dir_all(&kept).unwrap();
+    std::fs::rename(tree.join("scripts"), kept.join("scripts")).unwrap();
+    let script = kept.join("scripts/sync-with-main.sh");
+    l7r_gate_core::write_executable(&script, "#!/bin/sh\necho \"kept ${PWD##*/}\" >&2\nexit 1\n");
+    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    assert_eq!(direct::mirror(&tree), Err("kept t".to_owned()));
 }
 
 // A done ref for `task` at `sha`.

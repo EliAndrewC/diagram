@@ -45,6 +45,9 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git check
 # Exported for the merge drivers below, which git runs in a shell of its own.
 TS=$ROOT/scripts; [ -d "$TS/gates" ] || TS=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 export L7R_SCRIPTS=$TS
+# the running build's launcher is told the tree it answers for (S2861): run by hand or by the lane, none has, or has named another
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+[ "$TS" = "$ROOT/scripts" ] || export L7R_PROJECT_TREE=$ROOT
 SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh"
 # PROCESS: SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate
 # A HOOK'S RUN BUILDS NO GATE (477 T184, T189; GUARD_EDIT_OK: the hook's path builds nothing it waits on, nothing refused is loosened):
@@ -159,6 +162,11 @@ PULL_STUBS='L7R_GATE_STALE_OK=1 "$L7R_SCRIPTS"/gates/l7r-gate.sh land --pull-stu
 # refs/remotes/origin/main, which the guards here and in clone-sync-hooks read - its remote's URL
 # is never touched.
 GITHUB_URL=${CLONE_GITHUB:-https://github.com/EliAndrewC/diagram}
+# a project that holds none of our scripts has a GitHub main of its own: its origin's, over HTTPS as ours is (S2861)
+if [ -z "${CLONE_GITHUB:-}" ] && [ "$TS" != "$ROOT/scripts" ]; then
+  GITHUB_URL=$(git -C "$ROOT" config --get remote.origin.url) || die "$ROOT names no origin, so its GitHub main is unknown"
+  GITHUB_URL=$(sed -E 's#^(ssh://)?git@github\.com[:/]#https://github.com/#; /^https:\/\/github\.com\//s#\.git$##' <<<"$GITHUB_URL")
+fi
 # PROCESS: SECRET_NEVER_COMMITTED.token_through_environment
 # THE TOKEN IS ASKED ONLY WHERE SOMETHING IS PUSHED (494 T93): a fetch of the public repository needs none, and the lookup is a gate
 # launch (120-170 ms) every run paid.
@@ -676,7 +684,7 @@ push_cmd() {
     # re-run would be the wrong cure, so the exit stays - but the tip belongs in the message rather
     # than in a doc nobody re-reads (project rule: tips live in error output).
     echo "sync-with-main: NOTE - render-sync did NOT run, so main's diagram renders are now STALE." >&2
-    echo "sync-with-main: once the gate is green again, run:  scripts/sync-with-main.sh render-sync" >&2
+    echo "sync-with-main: once the gate is green again, run:  $TS/sync-with-main.sh render-sync" >&2
     exit 3
   fi
   echo "sync-with-main: pushed clean (no overlap with incoming changes)"
