@@ -11,7 +11,7 @@ guard-messages: ## [tests] the guard messages the suites rendered that owe a rev
 	@exec < /dev/null; : "NO STEP READS THE CALLER'S STDIN (527 T36): a run in the background holds one that never ends, and a step that read it hung"; \
 	: "SAID BEFORE ANY STEP (S123): the first of them can build the guard"; \
 	if [ -n "$(SUITE)" ] && [ -z "$$KEY$(REHEAD)$(BUNDLE)$(PRUNE)" ]; then echo "guard-messages: the guard is made ready, then the suite of $(SUITE) runs; in a builder's tree a call cut short is followed on by the same command"; fi; \
-	root=$$(git rev-parse --show-toplevel); g="$(TOOLS_AT)/scripts/hooks/l7r-guard.sh"; c=$$("$$g" messages store "$$root") || exit 1; r="$$root/$(LOGS)/guard-messages.tsv"; \
+	root=$$(git rev-parse --show-toplevel); g="$$root/scripts/hooks/l7r-guard.sh"; c=$$("$$g" messages store "$$root") || exit 1; r="$$root/$(LOGS)/guard-messages.tsv"; \
 	: "EACH TREE'S AND SUITE'S OWN BUNDLE (477 T21): one /tmp/l7r-check/guard-messages/MANIFEST.md for every bundle let a second builder's replace the first's before its message-check read it; a bundle is <that dir>/<tree, - for />/<guard|all>/MANIFEST.md, its path printed"; \
 	: "THE OLD WORDINGS NAMED AND DROPPED (477 T101): a recorded wording no suite renders now - workflow-hooks' three UNTYPED rows, cut by 451 T216 - was read as a live finding by 477 T96's audit; a guard the store lacks is unknown here, never stale"; \
 	: "ONE GUARD'S SUITE, ITS WORDINGS JUDGED ALONE (470 T09): only make hooks-test filled the store, a run the first tier forbids, so a builder's changed wording met its review at the landing tier (467 T21, T22, T32, T51 on 2026-12-01); a wording no case renders is owed nothing, so a new one gets a case"; \
@@ -39,32 +39,32 @@ guard-messages: ## [tests] the guard messages the suites rendered that owe a rev
 # PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour
 guard-edit: export GUARD_WHY = $(WHY)
 guard-edit:     ## [project] permit edits to one guard file for an hour, the reason recorded in the guard log - the root Makefile takes no marker comment (feature 170 amendment 1)   FILE=Makefile WHY="<why the edit is legitimate>"
-	@"$(TOOLS_AT)/scripts/hooks/l7r-guard.sh" permit grant "$(abspath $(FILE))" "$$GUARD_WHY"
+	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" permit grant "$(abspath $(FILE))" "$$GUARD_WHY"
 
 # D9's per-agent permit (feature 451 T13): the key is the tree's top level, not a bare `context-cap:<id>`, so the permit store is found.
 # PROCESS: BUILDER_CONTEXT_CAP.cap
 context-ok: export CONTEXT_WHY = $(WHY)
 context-ok:     ## [project] let one builder past the context cap for an hour, after its resume was escaped with CONTEXT_OK - each call it lets through recorded in the guard log (feature 451 T13, plan D9)   AID=<agent id> WHY="<why this builder goes on past the cap>"
 	@[ -n "$(AID)" ] && [ -n "$$CONTEXT_WHY" ] || { echo 'Usage: make context-ok AID=<agent id> WHY="<why this builder goes on past the cap>"' >&2; exit 2; }
-	@"$(TOOLS_AT)/scripts/hooks/l7r-guard.sh" permit grant "$$(git rev-parse --show-toplevel)/context-cap:$(AID)" "$$CONTEXT_WHY"
+	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" permit grant "$$(git rev-parse --show-toplevel)/context-cap:$(AID)" "$$CONTEXT_WHY"
 
 # PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why
 call-cost:      ## [project] what the shipped guard spends on one ordinary tool call, in millions of instructions, counted by callgrind so that load does not move it; and KEPT, the share of the last two hours' calls that read no task start again (S2299)   [GUARD=<another built guard>]
 	@d="$$(git rev-parse --show-toplevel)/docs/process/STOP_HOOKS_TIME_BUDGET/measurements"; bash "$$d/kept-share.sh" && bash "$$d/call-instructions.sh" $(GUARD)
 
 guard-log:      ## [project] the guard firings, listed - GUARD=<name> SINCE=YYYY-MM-DD EVENT=blocked|rewrote|escaped|reminded|passed FULL=1
-	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" measure guard-log $(if $(GUARD),--guard $(GUARD)) $(if $(SINCE),--since $(SINCE)) $(if $(EVENT),--event $(EVENT)) $(if $(FULL),--full)
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure guard-log $(if $(GUARD),--guard $(GUARD)) $(if $(SINCE),--since $(SINCE)) $(if $(EVENT),--event $(EVENT)) $(if $(FULL),--full)
 
 hook-output:    ## [project] a session transcript's hook-output firings and bytes per window: the l7r-hook UserPromptSubmit notes and the Stop holds (alone: the hold the Stop's only text, an extra turn), each block's bytes as the session reads it and by its form; the patterns default to the owed reminders' (468 T133, 468 T116's replay.py; the method: F468/measurements/2026-12-03/468-t116-owed-after/results.md)   TRANSCRIPT=<the session's .jsonl> FROM=<ISO UTC> TO=<ISO UTC> [NOTE=<regex>] [HOLD=<regex>] [LIST=1] [JSON=1]
 	@if [ -z "$(TRANSCRIPT)" ] || [ -z "$(FROM)" ] || [ -z "$(TO)" ]; then printf 'make hook-output: TRANSCRIPT=, FROM= and TO= are required, e.g. TRANSCRIPT=%s FROM=2026-12-03T04:41:49Z TO=2026-12-03T06:41:49Z\n' "$$(ls -t $$HOME/.claude/projects/-diagram/*.jsonl 2>/dev/null | head -1)" >&2; exit 2; fi
-	@"$(TOOLS_AT)/scripts/gates/l7r-gate.sh" measure hook-output --transcript "$(TRANSCRIPT)" --from "$(FROM)" --to "$(TO)" $(if $(NOTE),--note "$$NOTE",) $(if $(HOLD),--hold "$$HOLD",) $(if $(LIST),--list,) $(if $(JSON),--json,)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure hook-output --transcript "$(TRANSCRIPT)" --from "$(FROM)" --to "$(TO)" $(if $(NOTE),--note "$$NOTE",) $(if $(HOLD),--hold "$$HOLD",) $(if $(LIST),--list,) $(if $(JSON),--json,)
 
 # PROCESS: HOUSE_STYLE_CORRECTED.exemption_replayed
 hookbench:      ## [project] replay the frozen command window through a guard decision, in process   GUARD=house-style [AGAINST=<ref>] | REFRESH=1
 ##  GUARD=<name>         any guard of the l7r-guard binary, with or without its -hooks
 ##  AGAINST=<ref>        also print the verdict diff against the guard develop's refresh keeps of <ref> (none is built; with none kept it names the nearest) - what an exemption change owes
 ##  REFRESH=1            freeze a new dated window of real commands into tests/hooks/fixtures/ instead
-	@"$(TOOLS_AT)/scripts/hooks/l7r-guard.sh" bench $(if $(REFRESH),--refresh,$(GUARD) $(if $(AGAINST),--against $(AGAINST),))
+	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" bench $(if $(REFRESH),--refresh,$(GUARD) $(if $(AGAINST),--against $(AGAINST),))
 
 guards: ## [project] what is enforced, printed now and written nowhere: each file citing a process ident with PROCESS: and its idents, and under each what its docs/process/<IDENT>/ident.json gives - label, values, triggers, enforcement, self_assessment, retired; GUESS and NONE left out (481 T17, plan D20, docs/process/process-idents.md)
-	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" check process-idents --view "$$(git rev-parse --show-toplevel)"
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --view "$$(git rev-parse --show-toplevel)"

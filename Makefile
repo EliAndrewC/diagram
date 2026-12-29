@@ -28,10 +28,11 @@ $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),
 # watchdog's does not; undefined, no target ran there, the looks at process changes among them. Make itself reads no other of them.
 $(foreach v,$(filter-out MAKE% .% SHELL,$(.VARIABLES)),$(if $(filter default,$(origin $(v))),$(eval undefine $(v))))
 
-.PHONY: rust-changed lint-changed hooks-changed audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim open-features audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-sweep disk-audit hooks-test guard-messages \
+.PHONY: rust-changed lint-changed hooks-changed audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim open-features audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-sweep disk-audit hooks-test guard-messages citations fragment-move \
 	 switches _switch research-deferred research-open tiers tiers-init \
-	 idle-tests \
-	 help \
+	 map maps cohort cohort-landing hamlet placement-stages pool-index pool-index-if-stale compound render-sync idle-tests \
+	 pack-audit help \
+	 notes-census glossary page-lit picture-diff \
 	 ci-status gated-check
 
 # PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
@@ -51,13 +52,7 @@ FRESH_ESCAPE = $(if $(FRESH),$(LOGESCAPE) FRESH "$$REASON",@:)
 static rust-test counters-inert: export L7R_RUST_FRESH := $(if $(FRESH),1,$(L7R_RUST_FRESH))
 done: export L7R_RUST_FRESH := $(if $(FULL),1,)
 
-# WHERE THE TOOLS STAND (S2834): this tree; for a project with no tools of its own, the running build (`make running-build`), named by its
-# own Makefile, which then includes this one. A recipe starts a tool's script as "$(TOOLS_AT)/scripts/...", and reads or writes the project's
-# files from the tree's top.
-# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
-TOOLS_AT ?= $$(git rev-parse --show-toplevel)
-
-STATE_WRITE = "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" state write
+STATE_WRITE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state write
 
 # the logs the tools write and read, from the tree's top (`rust/guard/shared/text/src/logs_dir.rs` names each)
 LOGS = .tooling/logs
@@ -65,15 +60,15 @@ LOGS = .tooling/logs
 COHORT_FRESH = 4
 
 # ---- iteration switches (.settings/switches.toml) ----
-SWITCH = "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" switches
+SWITCH = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" switches
 
 done land: export DISK_OK := $(DISK_OK)
 # THE FLOOR BUILDS A NEVER-BUILT GUARD (451 T286): its call is often a tree's first of its own guard binary (hooks run the mirror's), and
 # past the hook limit (45 s, passed by a cold build at load 56 on 2026-11-26) it died with none built; L7R_GUARD_COLD_SECS (600, a GUESS
 # knob: ten times the slowest cold build the guard suite has measured, 60.0 s on 2026-11-11) bounds the wait and the build instead.
 # PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.floor_waits_for_guard
-DISK_FLOOR = $(if $(DISK_OK),$(LOGESCAPE) DISK_OK "$$DISK_OK",@L7R_GUARD_COLD_SECS="$${L7R_GUARD_COLD_SECS:-600}" "$(TOOLS_AT)/scripts/hooks/l7r-guard.sh" --scratch-sweep floor </dev/null)
-SCRATCH_TREES = "$(TOOLS_AT)/scripts/hooks/l7r-guard.sh" --scratch-sweep trees </dev/null
+DISK_FLOOR = $(if $(DISK_OK),$(LOGESCAPE) DISK_OK "$$DISK_OK",@L7R_GUARD_COLD_SECS="$${L7R_GUARD_COLD_SECS:-600}" "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep floor </dev/null)
+SCRATCH_TREES = "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep trees </dev/null
 
 # READ UNBUILT (470 T83, 472 T34): a quick read or write whose answer no landing trusts as a verdict - plan-section, task-add,
 # builder-next, lane, tiers, help - runs develop's shared tools build (L7R_GATE_TOOLS) where the tools are on, else the tree's own
@@ -99,34 +94,33 @@ UNBUILT = $(if $(L7R_GATE_OWN_BUILD),,L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1)
 # A STEP TIMED INTO ITS PHASE LINE (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes"):
 # $(call TIMED,<src>,<step>,<command>) runs the command, then hands its span and exit to the one Phase writer, and exits as it did
 # (its lines feed the task time breakdown, make task-time, 451 T243)
-TIMED = t0=$$(date +%s.%N); $(3); rc=$$?; "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" measure event-log phase --root "$$(git rev-parse --show-toplevel)" --src $(1) "$(2):$$t0:$$(date +%s.%N):$$rc" >/dev/null 2>&1; exit $$rc
+TIMED = t0=$$(date +%s.%N); $(3); rc=$$?; "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure event-log phase --root "$$(git rev-parse --show-toplevel)" --src $(1) "$(2):$$t0:$$(date +%s.%N):$$rc" >/dev/null 2>&1; exit $$rc
 
-LOGBYPASS = "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" log bypass '$(MAKECMDGOALS)$(if $(FULL), FULL,)'
+LOGBYPASS = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" log bypass '$(MAKECMDGOALS)$(if $(FULL), FULL,)'
 
 # PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
 # PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
-LOGESCAPE = @bash -c '. "$$0/scripts/hooks/lib/guardlog.sh"; \
+LOGESCAPE = @root=$$(git rev-parse --show-toplevel) && bash -c '. "$$0/scripts/hooks/lib/guardlog.sh"; \
   printf "%s" "$$2" | "$$0/scripts/gates/l7r-gate.sh" escape reason-ok >/dev/null || { \
     printf "BLOCKED: %s needs a REASON (two words, eight characters) - it is what a later audit reads.\n" "$$1" >&2; \
     guard_log make blocked "$$2" "$$1-no-reason"; exit 2; }; \
-  guard_log make escaped "$$2" "$$(printf "%s" "$$1" | tr "[:upper:]_" "[:lower:]-")"' "$(TOOLS_AT)"
+  guard_log make escaped "$$2" "$$(printf "%s" "$$1" | tr "[:upper:]_" "[:lower:]-")"' "$$root"
 
 QUICK_BUDGET = 60
 
-.PHONY: review-yield task-add task-tag task-unstart task-withdraw set-down where-time task-time callgrind measure-compare how-sure tasks-landed trials trial-figures trial-look census tier-counts task-progress land-batch fix-yield
+.PHONY: review-yield cohort-seeds task-add task-tag task-unstart task-withdraw set-down where-time task-time callgrind measure-compare how-sure tasks-landed trials trial-figures trial-look census tier-counts task-progress land-batch fix-yield
 
 # THE TARGETS stand in scripts/make/<subject>.mk; scripts/make/CLAUDE.md says which file holds which. A new target goes into its
 # subject's file and that file's row of the index. Every tool that reads the targets reads them through `l7r_text::makefile`, which
-# follows the lines below: `include $(MAKE_PARTS)<subject>.mk`, one a line, in this form alone. A PROJECT'S OWN TARGETS (S2834) are the
-# files its scripts/make/project.mk includes in the same way by PROJECT_PARTS, the folder beside the Makefile that make was started on; every
-# project has that file.
-MAKE_PARTS := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))scripts/make/
-PROJECT_PARTS := $(dir $(abspath $(firstword $(MAKEFILE_LIST))))scripts/make/
-include $(PROJECT_PARTS)project.mk
+# follows the lines below: `include $(MAKE_PARTS)<subject>.mk`, one a line, in this form alone.
+MAKE_PARTS := $(dir $(abspath $(firstword $(MAKEFILE_LIST))))scripts/make/
+include $(MAKE_PARTS)budgets.mk
 include $(MAKE_PARTS)gate.mk
 include $(MAKE_PARTS)rust.mk
 include $(MAKE_PARTS)switches.mk
+include $(MAKE_PARTS)maps.mk
 include $(MAKE_PARTS)upkeep.mk
+include $(MAKE_PARTS)record.mk
 include $(MAKE_PARTS)files.mk
 include $(MAKE_PARTS)hooks.mk
 include $(MAKE_PARTS)hooks-test.mk
@@ -141,6 +135,7 @@ include $(MAKE_PARTS)tiers.mk
 include $(MAKE_PARTS)reviews.mk
 include $(MAKE_PARTS)gm.mk
 include $(MAKE_PARTS)process.mk
+include $(MAKE_PARTS)sources.mk
 include $(MAKE_PARTS)builder-checks.mk
 
 # EVERY MAKE INVOCATION RECORDS ITS RUN (feature 406 T02, D161; the GM 2026-10-19: "it is notionally possible for us to see how
@@ -156,5 +151,5 @@ include $(MAKE_PARTS)builder-checks.mk
 # T31 could join only from holds.jsonl after the fact.
 export L7R_MAKE_GOAL ?= $(firstword $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)))
 ifeq (,$(findstring n,$(filter-out --%,$(firstword $(MAKEFLAGS))))$(findstring q,$(filter-out --%,$(firstword $(MAKEFLAGS)))))
-_TOOL_YIELD_RAN := $(shell L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 L7R_GATE_TOOLS=1 "$(MAKE_PARTS)../gates/l7r-gate.sh" log goals $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)) >/dev/null 2>&1)
+_TOOL_YIELD_RAN := $(shell L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 L7R_GATE_TOOLS=1 "$(dir $(abspath $(firstword $(MAKEFILE_LIST))))scripts/gates/l7r-gate.sh" log goals $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)) >/dev/null 2>&1)
 endif

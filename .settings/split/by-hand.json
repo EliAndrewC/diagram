@@ -246,7 +246,6 @@
   {"path": "rust/maps/guards/src/guards/pair_hooks.rs", "factory": "held", "reason": "the hourly step-back asked before a gate or any agent, beside the holds on map reviews"},
   {"path": "rust/maps/checks/src/switches/", "factory": "used", "reason": "the tests of the research, claims and port switches"},
   {"path": "rust/maps/agent_sync/", "factory": "used", "reason": "the modal guides copied into the modal checks' agents: the files it writes"},
-  {"path": "scripts/make/project.mk", "side": "project settings", "reason": "which files of make targets are this project's own; each repository will have its own, the factory's empty"},
   {"path": "rust/Cargo.lock", "side": "project settings", "reason": "written by cargo from the manifests of both sides' packages, which hold the ties it repeats; each repository will have its own"},
   {"path": "rust/maps/tasks/", "factory": "used", "reason": "what the map project asks of its tasks as they start and stop: the commands it tells of"},
   {"path": "rust/maps/guards/", "factory": "used", "reason": "the map project's guards: the commands and files their refusals tell of"},

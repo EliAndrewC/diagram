@@ -46,34 +46,6 @@ fn a_missing_piece_is_an_error_that_names_it() {
     assert_eq!(files(&root), ["Makefile"]);
 }
 
-// Catches a project's own targets missed: they stand a file further in, and a project with no tools of its own names the tools' Makefile alone.
-#[test]
-fn a_project_s_own_pieces_are_read_through_its_project_mk() {
-    let own = ("scripts/make/project.mk", "include $(PROJECT_PARTS)m.mk\n");
-    let maps = ("scripts/make/m.mk", "map:\n");
-    let one = "include $(PROJECT_PARTS)project.mk\ninclude $(MAKE_PARTS)a.mk\n";
-    let whole = tree(&[("Makefile", one), own, maps, ("scripts/make/a.mk", "a:\n")]);
-    assert_eq!(text(&whole).unwrap(), "map:\na:\n");
-    assert_eq!(
-        files(&whole),
-        [
-            "Makefile",
-            "scripts/make/project.mk",
-            "scripts/make/a.mk",
-            "scripts/make/m.mk"
-        ]
-    );
-    let apart = tree(&[
-        ("Makefile", "TOOLS_AT := /t\ninclude $(TOOLS_AT)/Makefile\n"),
-        own,
-        maps,
-    ]);
-    assert_eq!(text(&apart).unwrap(), "TOOLS_AT := /t\nmap:\n");
-    for t in [whole, apart] {
-        std::fs::remove_dir_all(t).unwrap();
-    }
-}
-
 #[test]
 fn a_revision_from_before_the_split_reads_as_it_stands() {
     let old = "include other.mk\na:\n";
