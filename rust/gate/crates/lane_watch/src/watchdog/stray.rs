@@ -54,6 +54,9 @@ pub const BUILDS: &str = "stray-builds";
 // `side/src` the search and browser programs (`tools_side_build`). A test holds these to the script's own.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.stray_code_said`
 const SOURCES: [&str; 2] = ["src", "side/src"];
+// Where it checks out another project's own programs: `src` in a folder of this one for each project (`tools_side_of`).
+// PROCESS: `COORDINATOR_KEPT_AWAKE.stray_code_said`
+const PROJECTS: &str = "projects";
 
 // What a tree's launcher is made of: the scripts that decide which tool is built and run.
 const LAUNCHES: [&str; 2] = ["scripts/gates/l7r-gate.sh", "scripts/hooks/lib"];
@@ -344,10 +347,12 @@ fn unowned(tools: &Path, now: f64, least: f64) -> Vec<Built> {
         .collect()
 }
 
-// Whether somebody owns the source tree `tree`: it is a place the shared tools are built from today ([`SOURCES`]) or a worktree, a
-// builder's among them. One that is gone can be built into no more.
+// Whether somebody owns the source tree `tree`: it is a place the shared tools are built from today ([`SOURCES`]), a project's
+// own ([`PROJECTS`]) or a worktree, a builder's among them. One that is gone can be built into no more.
 fn owned(tools: &Path, tree: &Path) -> bool {
+    let project = || tree.parent().and_then(Path::parent) == Some(&*tools.join(PROJECTS));
     SOURCES.iter().any(|s| tree == tools.join(s))
+        || (tree.ends_with("src") && project())
         || !tree.is_dir()
         || l7r_text::layout::settled_git_dir(tree).is_some()
 }

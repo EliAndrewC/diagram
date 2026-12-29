@@ -462,6 +462,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.stray_code_said`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/stray.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.stray_code_said`"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/twice.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.compiled_twice_said`"
     },

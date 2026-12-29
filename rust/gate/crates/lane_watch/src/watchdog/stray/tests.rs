@@ -76,6 +76,9 @@ fn world(tag: &str) -> World {
         "store",
         "side/src",
         "side/target",
+        "projects/map/src",
+        "projects/map/old/src",
+        "projects/map/target",
         "staging/src",
         "staging/target/tool",
     ] {
@@ -313,6 +316,8 @@ fn binaries_are_strays_only_where_nobody_owns_their_tree() {
     w.built(&tools.join("src"), 9, "-");
     // the case of 2026-12-25T08:11Z: three builds of the search and browser programs in 33 minutes, said as a stray's
     w.built(&tools.join("side/src"), 3, "-");
+    // another project's own programs (S2833)
+    w.built(&tools.join("projects/map/src"), 3, "-");
     w.built(&w.land, 9, "-");
     w.built(&w.dir.path().join("gone"), 9, "-");
     let staging = tools.join("staging/src");
@@ -322,6 +327,13 @@ fn binaries_are_strays_only_where_nobody_owns_their_tree() {
     let line = w.found(&[], w.now).remove(0).line;
     let asked = "no process of it lives now; the last was asked by make lane-start; find";
     assert!(line.contains(asked), "{line}");
+    // nothing else under a project's place is its source
+    for other in ["projects/map/target", "projects/map/old/src"] {
+        w.built(&tools.join(other), 3, "-");
+        let found = w.found(&[], w.now).remove(0);
+        assert_eq!(found.evidence["tree"], json!(tools.join(other)));
+        std::fs::remove_dir_all(tools.join(other)).unwrap();
+    }
     // a tree with no target beside it is its own folder
     let bare = w.dir.path().join("bare/tree");
     std::fs::create_dir_all(&bare).unwrap();
@@ -339,15 +351,18 @@ fn binaries_are_strays_only_where_nobody_owns_their_tree() {
 #[test]
 fn the_shared_tools_are_built_from_the_folders_the_scripts_name() {
     let refresh = include_str!("../../../../../../../scripts/hooks/lib/tool-refresh.sh");
-    // each checkout as the script sets it: `src="$TOOLS/src"`, and `src=$dir/src` under `dir=$TOOLS/side`
+    // each checkout as the script sets it: `src="$TOOLS/src"`, and `src=$SIDE_AT/src`, where `tools_side_of` sets SIDE_AT
     let set: Vec<&str> = refresh
         .split_whitespace()
         .filter_map(|w| w.strip_prefix("src="))
         .collect();
-    assert_eq!(set, ["\"$TOOLS/src\"", "$dir/src"]);
-    let (_, side) = refresh.split_once("tools_side_build() {").unwrap();
-    assert!(side.contains("dir=$TOOLS/side "));
-    assert_eq!(SOURCES, ["src", "side/src"]);
+    assert_eq!(set, ["\"$TOOLS/src\"", "$SIDE_AT/src"]);
+    let places: Vec<&str> = refresh
+        .split_whitespace()
+        .filter_map(|w| w.strip_prefix("SIDE_AT=$TOOLS/"))
+        .collect();
+    assert_eq!(places, ["side", "projects/${SIDE_AT//\\//+}"]);
+    assert_eq!((SOURCES, PROJECTS), (["src", "side/src"], "projects"));
     let home = |k: &str| (k == "HOME").then(|| "/h".to_owned());
     let named = |k: &str| (k == "L7R_TOOLS_DIR").then(|| "/t".to_owned());
     assert_eq!(tools(&home), Path::new("/h/.cache/l7r-tools"));
