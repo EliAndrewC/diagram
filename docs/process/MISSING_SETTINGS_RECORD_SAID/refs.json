@@ -22,6 +22,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
+      "file": "rust/guard/shared/hooks/src/guards/listed_hooks.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/knobs.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
@@ -49,6 +53,7 @@
   "named_by": [
     ".settings/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
@@ -62,6 +67,8 @@
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/core/src/cohort.rs",
     "rust/gate/crates/core/src/cohort/tests.rs",
+    "rust/guard/shared/hooks/src/guards/listed_hooks.rs",
+    "rust/guard/shared/hooks/src/guards/listed_hooks/tests.rs",
     "rust/guard/shared/lane_facts/src/knobs.rs",
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "rust/guard/shared/lane_facts/src/switches.rs",
@@ -73,7 +80,8 @@
     "rust/guard/shared/project/src/listed/tests.rs",
     "rust/guard/shared/project/src/settings.rs",
     "rust/guard/shared/project/src/settings/tests.rs",
-    "rust/guard/shared/project/src/tests.rs"
+    "rust/guard/shared/project/src/tests.rs",
+    "tests/hooks/test-listed-hooks.sh"
   ],
   "names": [
     {
@@ -154,6 +162,10 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": ".settings/project/guards.toml"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs"
     },
     {
@@ -163,6 +175,14 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/core/src/cohort/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/guard/shared/hooks/src/guards/listed_hooks.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/guard/shared/hooks/src/guards/listed_hooks/tests.rs"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -191,6 +211,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/guard/shared/project/src/settings.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "tests/hooks/test-listed-hooks.sh"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -315,6 +339,14 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
+      "file": "rust/guard/shared/hooks/src/guards/listed_hooks.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/listed_hooks/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/knobs.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
@@ -365,6 +397,10 @@
     {
       "file": "rust/guard/shared/project/src/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "tests/hooks/test-listed-hooks.sh",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
     }
   ]
 }

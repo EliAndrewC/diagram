@@ -106,6 +106,8 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/CLAUDE.md",
@@ -281,6 +283,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "rule": "HOOK_AND_GUARD_BRANCH.crash_falls_back"
+    },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "HOOK_AND_GUARD_BRANCH.left_tests_run_next"

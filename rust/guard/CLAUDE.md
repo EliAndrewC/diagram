@@ -3,7 +3,7 @@
 One binary, `l7r-guard`. Claude Code calls it once a hook event through `scripts/hooks/l7r-guard.sh`; it reads the input, runs every
 guard in a fixed order and merges their answers (`F449/contracts/guard-protocol.md`).
 
-**Where a guard stands.** `src/` holds `guards()`, the fixed order, with the command line, the suites' tools and the test of the Stop guards' one-second budget (`stop_budget.rs`). All but five guards are in seven
+**Where a guard stands.** `src/` holds `guards()`, the fixed order, with the command line, the suites' tools and the test of the Stop guards' one-second budget (`stop_budget.rs`). All but six guards are in seven
 family crates, each under its `src/guards/`:
 
 - `run_state/`: what runs or ran - the gate and its review, builds, finished runs, the watchdog, the pool.
@@ -14,7 +14,7 @@ family crates, each under its `src/guards/`:
 - `questions/`: what the session says and owes the GM - its questions, promises and owed list - and its calls a wake.
 - `tree_rules/`: what a call writes or reads in the tree.
 
-The five stand in the shared crates: `conflict_marker_hooks`, `feature_approval_hooks` and `house_style_hooks` in
+The six stand in the shared crates: `conflict_marker_hooks`, `feature_approval_hooks`, `house_style_hooks` and `listed_hooks` in
 `shared/hooks/src/guards/`, `event_log_hooks` in `shared/event_log/`, `set_down_hooks` in `shared/set_down/`.
 
 <!-- PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead -->

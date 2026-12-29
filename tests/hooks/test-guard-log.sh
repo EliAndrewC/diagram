@@ -132,6 +132,8 @@ fires source-block-hooks escaped source-edit-ok pretool "$(edit_in "$R/notes.md"
 fires discard-hooks blocked would-discard-dirty pretool "$(bash_in 'git checkout -- dirty.md')"
 O=$(printf '<%.0s' {1..7}); M=$(printf '=%.0s' {1..7}); X=$(printf '>%.0s' {1..7})
 printf '%s a\nx\n%s\ny\n%s b\n' "$O" "$M" "$X" > "$R/marked.md"
+L="$T/listed"; mkdir -p "$L/.git" "$L/.settings/project"; echo '<<<' > "$L/.settings/project/guards.toml"
+fires listed-hooks blocked list-broken pretool "$(bash_in 'ls' "$(jq -nc --arg c "$L" '{cwd: $c}')")"
 fires conflict-marker-hooks blocked staged-conflict pretool "$(bash_in 'git add marked.md')"
 mkdir -p "$R/specs/open/features/900-new"; printf '# 900\n\n**Status**: Draft\n' > "$R/specs/open/features/900-new/spec.md"
 fires feature-approval-hooks blocked unapproved-feature pretool "$(bash_in 'git add specs/open/features/900-new/spec.md')"

@@ -27,6 +27,27 @@
           "no_command": "a make target for the one count would be longer than the change"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T21",
+      "rule": "guard_unanswered_said",
+      "past_cases": "none on record: no project listed a guard before",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: entries of `make guard-log GUARD=listed SINCE=<the day before> FULL=1` with the event failed-open, those of a suite left out; 0 on 2026-12-28, above 10 a day is a miss",
+          "no_command": "the target lists the entries of every event; which came of a real fault is settled by reading them",
+          "ongoing": true
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: entries of the same target with EVENT=blocked where no list was broken; 0 on 2026-12-28, above 0 is a miss, minor",
+          "no_command": "whether the list was broken is settled by reading the entry's text"
+        },
+        "used": {
+          "by_hand": "the look's reader: lines of the form event = \"program\" in .settings/project/guards.toml, counted; 0 on 2026-12-28, still 0 once the task that moves the map project's guards has landed is a miss, minor",
+          "no_command": "a make target for the one count would be longer than the change"
+        }
+      }
     }
   ],
   "enforcement": [
@@ -41,6 +62,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/shared/os/src/listed.rs answers an error for a program of the project's lists that gave no answer, rust/guard/shared/project/src/listed.rs for a list that cannot be read"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/hooks/src/guards/listed_hooks.rs asks the guards a project lists, says and logs one that gave no answer, and refuses where the tree's own list is broken"
     }
   ],
   "self_assessment": [
@@ -73,6 +98,14 @@
     {
       "tests": "rust/guard/shared/os/src/listed/tests.rs",
       "why": "the input a program is given and what it answers, where it was started"
+    },
+    {
+      "tests": "rust/guard/shared/hooks/src/guards/listed_hooks/tests.rs",
+      "why": "when a listed guard is asked, with what, and how its answer is read, where it gave one"
+    },
+    {
+      "tests": "tests/hooks/test-listed-hooks.sh",
+      "why": "the refusal and the pass of a listed guard that answered"
     }
   ]
 }

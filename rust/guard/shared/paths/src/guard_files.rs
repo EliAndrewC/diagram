@@ -53,6 +53,8 @@ pub fn named(file: &str) -> bool {
         || HOOK_SCRIPT.is_match(file)
         || file.ends_with("/.claude/settings.json")
         || file.ends_with("/tests/rolls.py")
+        // the list of the guards a project hands over: a line taken out turns one off
+        || file.ends_with("/.settings/project/guards.toml")
         || ["switches.toml", "work-budget.json"]
             .iter()
             .any(|name| l7r_text::settings_dir::is_file(file, name));
