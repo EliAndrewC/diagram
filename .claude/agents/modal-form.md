@@ -3,7 +3,7 @@ name: modal-form
 description: Judges a map modal's FORM against the modal guidelines in its agent file - does it answer its kind's questions in order, in the voice and length, with guesses on the Guesses tab - run on the modals `make record-owed` names, from `make modal-bundle FOR=modal-form`.
 tools: Read, Grep
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 ---
 
