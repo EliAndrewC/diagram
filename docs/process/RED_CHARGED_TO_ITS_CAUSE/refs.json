@@ -258,6 +258,8 @@
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/failed-test-again.md",
     "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
     "rust/gate/crates/lane_base/src/attribute/afresh.rs",

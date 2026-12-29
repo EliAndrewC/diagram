@@ -85,3 +85,18 @@
   whose records stand alone.
 - **Measurements**: the three stops on record, replayed: S1776 (settings' names) and S2314 merge; S2415 stops still, rightly, since one side
   raised a module's number and the other took its row out.
+
+## Every list of an `ident.json` is merged by entry, and a look by figure (2026-12-28, S2527)
+
+- **Weighed**: a further attempt after S2210 and S1280, not enough because other: S2210's looks read 41 and 13 stops a day, nearly all from before
+  S1280 landed at 20:42Z on 2026-12-28; of the 19 stops after it to 02:36Z none is of a history or an `ident.json`. Two forms were left.
+  A line of `enforcement` added beside one the other side reworded (S2292), and one look whose two sides reworded different figures (S2532).
+  **The cause**: S1280's, a conflict of place asked of git's lines. S2210 took two lists of the file and left the others to them.
+- **Taken**: `conflict_ruled_or_stopped` merges every list of the file by entry, and a look both sides changed by its fields and figures. An entry
+  with no name (an event, a value, a line of `enforcement`) that both sides took out, each writing another, stops: they may be two rewordings of one,
+  and by whole entry alone both stayed, in the events S2210 had merged.
+- **Rejected**: a value told by its name: five decisions hold one name twice, for two files. One figure both changed: a choice (T15's stop of 2026-12-26).
+- **Rejected**: one entry rolled over by both sides into parts of two numbers (S1805): a merge would have to rewrite a part that is in no
+  conflict, for 1 stop in 332.
+- **Reopens**: a merged `ident.json` lacks an entry or a figure one side wrote, or holds two wordings of one entry.
+- **Measurements**: `measurements/2026-12-28/s2527-ident-lists/`: 62 of the 63 `ident.json` conflicts of 332 stopped carries merge, none lost or doubled.

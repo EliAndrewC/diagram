@@ -4,3 +4,5 @@
   stop is not told apart by its shape without reading the row's `conflicts`.
 - `2026-11-26/carry-replay/` - the 30 carries of one day that had conflicted, replayed under the wider rules.
 - `2026-12-25/s1468-past-applies/` - 2,333 resolved applies looked at for lost or doubled work, by kind of file.
+- `2026-12-28/s1280-stopped-carries/` - 316 stopped carries replayed before and after S1280's rules.
+- `2026-12-28/s2527-ident-lists/` - what still stopped on a history or an `ident.json` after S1280, and 63 `ident.json` merges counted for lost entries.

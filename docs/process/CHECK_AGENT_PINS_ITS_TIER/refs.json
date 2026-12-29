@@ -87,6 +87,8 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/builder-effort.md",
     "docs/process/audits/builder-model.md",
     "docs/process/audits/declined-escalation-sonnet.md",

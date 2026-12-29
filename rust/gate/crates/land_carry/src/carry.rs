@@ -42,7 +42,7 @@
 // - a part of the process reviewer's notes, by item ([`notes`]).
 // - a decision's history, its file and its rolled-over parts, by entry ([`history`]).
 // - a task's own file, where a note folded in met its filled plan section ([`noted`]).
-// - `docs/process/<IDENT>/ident.json` ([`ident_json`]): its `untested_by_design` list by whole entry, as a set, the rest as text. The
+// - `docs/process/<IDENT>/ident.json` ([`ident_json`]): its lists by whole entry, each as a set, the rest as text. The
 //   ident's `refs.json` is regenerated after it, conflicted or not.
 // - the process claims' index and the decision blocks beside it, `docs/process/claims-index.json` and `claims-blocks.json`
 //   ([`claims_rows`]): the index key by key, the blocks then those its rows cite. A row both sides changed stops only where one day's

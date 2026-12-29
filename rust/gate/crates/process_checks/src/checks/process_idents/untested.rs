@@ -12,8 +12,11 @@
 // THE MERGE ([`merged`]): by whole entry, keyed by the `tests` it names, as a set - one either side added kept, one either side took
 // out gone, one both changed differently stopped - and an added entry left out where another kept one covers it for the same why.
 //
-// The merge takes the file's `triggers` the same way, each keyed by its kind, task and rule, since every process change adds its own
-// look to that list, and two that landed side by side stopped the later one's hand-in. A merged list is laid an entry a line.
+// The merge takes the file's other lists the same way, since every process change adds to them and two that landed side by side stopped
+// the later one's hand-in: a trigger keyed by its kind, task and rule, and any other entry (an event, a value, a line of
+// `enforcement` or `self_assessment`) by its whole text. An entry so told has no name to tell a rewording by, so where both sides took
+// one out and each wrote one the other has not, the merge stops ([`reworded`]). The figures of one look are read each alone, so a look
+// both sides changed in different figures takes both ([`one_look`]). A merged list is laid an entry a line.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -44,8 +47,17 @@ fn wider(wide: &str, narrow: &str) -> bool {
     wide != narrow && covers(wide, file, name)
 }
 
-// The key of an ident's list of triggers.
-const TRIGGERS: &str = "triggers";
+// An ident's lists merged by entry, in the order they are put back.
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
+const LISTS: [&str; 5] = [
+    DESIGN,
+    "triggers",
+    "enforcement",
+    "self_assessment",
+    "values",
+];
+// The key of a look's figures.
+const FIGURES: &str = "figures";
 
 // One entry: its text as the file holds it, and its value.
 #[derive(Clone)]
@@ -59,14 +71,20 @@ impl Entry {
         self.value[key].as_str().unwrap_or_default()
     }
 
-    // What tells it from the others: the tests it names, or a trigger's kind, task and rule, or the whole of one that has neither.
-    fn key(&self) -> String {
-        let named = |key: &str| self.value[key].as_str();
-        match (named("tests"), named("task"), named("rule")) {
-            (Some(tests), _, _) => tests.to_owned(),
-            (None, Some(task), Some(rule)) => format!("{} {task} {rule}", self.field("kind")),
-            _ => self.value.to_string(),
+    // The name that tells it from the others: the tests it names, or a trigger's kind, task and rule. A value's name
+    // is none: two files of one decision may each hold a constant of it.
+    fn named(&self) -> Option<String> {
+        let field = |key: &str| self.value[key].as_str();
+        if let Some(tests) = field("tests") {
+            return Some(tests.to_owned());
         }
+        let (task, rule) = (field("task")?, field("rule")?);
+        Some(format!("{} {task} {rule}", self.field("kind")))
+    }
+
+    // [`Entry::named`], or the whole of one that has no name.
+    fn key(&self) -> String {
+        self.named().unwrap_or_else(|| self.value.to_string())
     }
 }
 
@@ -102,7 +120,11 @@ fn opening(text: &str, name: &str) -> Option<usize> {
     let mut at = 0;
     for line in text.split_inclusive('\n') {
         if line.trim_start().starts_with(&key) {
-            return line.find('[').map(|n| at + n + 1);
+            // the key's value is a list: `enforcement` is an object in some files, with a bracket in its words
+            let (head, value) = line.split_once(':')?;
+            let start = value.len() - value.trim_start().len();
+            let list = value[start..].starts_with('[');
+            return list.then(|| at + head.len() + start + 2);
         }
         at += line.len();
     }
@@ -124,6 +146,51 @@ fn joined(rest: &str, entries: &[Entry], name: &str) -> String {
     format!("{},\n  \"{name}\": [{list}]\n{end}", body.trim_end())
 }
 
+// Whether both sides took out one entry that has no name and each wrote one the other has not: two rewordings, as it may be, of one.
+fn reworded([base, ours, theirs]: [&[Entry]; 3]) -> bool {
+    let lacks = |side: &[Entry], e: &Entry| !side.iter().any(|x| x.value == e.value);
+    let new = |side: &[Entry], other: &[Entry]| {
+        side.iter()
+            .any(|e| e.named().is_none() && lacks(base, e) && lacks(other, e))
+    };
+    let gone = |e: &Entry| e.named().is_none() && lacks(ours, e) && lacks(theirs, e);
+    base.iter().any(gone) && new(ours, theirs) && new(theirs, ours)
+}
+
+// The fields of `sides` merged by name, one both changed merged by `both`; none where that has no answer.
+fn by_field(
+    [base, ours, theirs]: [&Value; 3],
+    both: &dyn Fn(&str, [&Value; 3]) -> Option<Value>,
+) -> Option<Value> {
+    let (mine, yours) = (ours.as_object()?, theirs.as_object()?);
+    let mut out = serde_json::Map::new();
+    for name in mine.keys().chain(yours.keys()) {
+        let [b, o, t] = [base, ours, theirs].map(|side| side.get(name));
+        let one = if o == t || t == b {
+            o.cloned()
+        } else if o == b {
+            t.cloned()
+        } else {
+            Some(both(name, [b?, o?, t?])?)
+        };
+        if let Some(one) = one {
+            out.insert(name.clone(), one);
+        }
+    }
+    Some(Value::Object(out))
+}
+
+// The one look of three `sides` that both changed, in different fields or different figures; none where they changed one figure, or one
+// other field, differently, or where it is no look.
+fn one_look(sides: [&Value; 3]) -> Option<Value> {
+    if sides.iter().any(|side| !side[FIGURES].is_object()) {
+        return None;
+    }
+    by_field(sides, &|name, of| {
+        (name == FIGURES).then(|| by_field(of, &|_, _| None))?
+    })
+}
+
 // The three sides' entries merged as a set (the module's doc): ours in their order, then the ones theirs added.
 fn by_entry([base, ours, theirs]: [&[Entry]; 3], name: &str) -> Result<Vec<Entry>, String> {
     // two entries of one key in one side cannot be told apart, and the later would be dropped
@@ -137,6 +204,11 @@ fn by_entry([base, ours, theirs]: [&[Entry]; 3], name: &str) -> Result<Vec<Entry
                 ));
             }
         }
+    }
+    if reworded([base, ours, theirs]) {
+        return Err(format!(
+            "both sides took one {name} entry out and each wrote another"
+        ));
     }
     let find = |side: &[Entry], key: &str| side.iter().find(|e| e.key() == key).cloned();
     let mut seen = BTreeSet::new();
@@ -155,9 +227,14 @@ fn by_entry([base, ours, theirs]: [&[Entry]; 3], name: &str) -> Result<Vec<Entry
         } else if same(&o, &b) {
             t
         } else {
-            return Err(format!(
-                "both sides changed the {name} entry {key}, differently"
-            ));
+            let of = [&b, &o, &t].map(|e| e.as_ref().map_or(&Value::Null, |e| &e.value));
+            let Some(value) = one_look(of) else {
+                return Err(format!(
+                    "both sides changed the {name} entry {key}, differently"
+                ));
+            };
+            let raw = l7r_text::pyjson::dumps(&value, None, false);
+            Some(Entry { raw, value })
         };
         kept.extend(taken);
     }
@@ -171,7 +248,7 @@ fn by_entry([base, ours, theirs]: [&[Entry]; 3], name: &str) -> Result<Vec<Entry
     Ok(kept)
 }
 
-// The `ident.json` two sides changed, from its three `sides` - base, ours, theirs: its two lists by whole entry, the rest by `text`,
+// The `ident.json` two sides changed, from its three `sides` - base, ours, theirs: its lists by whole entry, the rest by `text`,
 // a merge of three texts.
 //
 // # Errors
@@ -183,7 +260,7 @@ pub fn merged(
 ) -> Result<String, String> {
     let mut rest = sides.map(str::to_owned);
     let mut lists = Vec::new();
-    for name in [DESIGN, TRIGGERS] {
+    for name in LISTS {
         let mut of = Vec::new();
         for side in &mut rest {
             let (left, entries) = cut(side, name)?;

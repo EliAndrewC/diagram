@@ -319,6 +319,98 @@ fn a_look_each_side_added_is_kept_and_one_both_changed_stops() {
     );
 }
 
+// Two figures of one look, each reworded by one side, are both taken; one figure both changed, or a field with no figure, is left to a hand.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn a_look_both_sides_changed_in_different_figures_takes_both() {
+    let of = |works: &str, used: &str, past: &str| {
+        looks(&format!(
+            "\n    {{\"kind\": \"looks\", \"task\": \"S1\", \"rule\": \"bites\"{past}, \"figures\": {{\"works\": {{\"by_hand\": \"{works}\"}}{used}}}}}\n  "
+        ))
+    };
+    let used = |w: &str| format!(", \"used\": {{\"by_hand\": \"{w}\"}}");
+    let base = of("w", &used("u"), "");
+    let past = ", \"past_cases\": \"none\"";
+    assert_eq!(
+        met(
+            &base,
+            &of("new", &used("u"), past),
+            &of("w", &used("other"), "")
+        ),
+        Ok(of("new", &used("other"), past))
+    );
+    // one side took a figure out where the other reworded another
+    assert_eq!(
+        met(&base, &of("new", &used("u"), ""), &of("w", "", "")),
+        Ok(of("new", "", ""))
+    );
+    let differently =
+        Err("both sides changed the triggers entry looks S1 bites, differently".to_owned());
+    for (ours, theirs) in [
+        (of("x", &used("u"), ""), of("y", &used("u"), "")),
+        (of("w", "", ""), of("w", &used("y"), "")),
+        (
+            of("w", &used("u"), ", \"past_cases\": \"one\""),
+            of("w", &used("u"), past),
+        ),
+        (looks(&look("S1", "x")), of("w", &used("y"), "")),
+    ] {
+        assert_eq!(met(&base, &ours, &theirs), differently);
+    }
+}
+
+// The lists that say how a rule is enforced and judged, and its numbers, are merged by entry too: a line one side added beside one the
+// other reworded is no conflict (S2292). An object of the same key, a bracket in its words, stays text.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn every_list_of_an_ident_is_merged_by_entry() {
+    let of = |key: &str, list: &[&str]| {
+        format!(
+            "{{\n  \"summary\": \"s\",\n  \"{key}\": [\n    {}\n  ]\n}}\n",
+            list.join(",\n    ")
+        )
+    };
+    let [a, b, new] = ["a", "b", "new"].map(|w| format!(r#"{{"kind": "tool", "what": "{w}"}}"#));
+    for key in ["enforcement", "self_assessment", "triggers"] {
+        let base = of(key, &[&a]);
+        assert_eq!(
+            met(&base, &of(key, &[&b]), &of(key, &[&a, &new])),
+            Ok(of(key, &[&b, &new]))
+        );
+        // each side reworded the one line: which of the two stands is a choice
+        assert_eq!(
+            met(&base, &of(key, &[&b]), &of(key, &[&new])),
+            Err(format!(
+                "both sides took one {key} entry out and each wrote another"
+            ))
+        );
+        // reworded alike, one side adding another
+        assert_eq!(
+            met(&base, &of(key, &[&b]), &of(key, &[&b, &new])),
+            Ok(of(key, &[&b, &new]))
+        );
+    }
+    let value =
+        |name: &str, n: u8| format!(r#"{{"name": "{name}", "value": {n}, "date": "d{n}"}}"#);
+    // two files may each hold a constant of one name
+    let [one, two, more] = [value("ONE", 1), value("ONE", 2), value("ONE", 9)];
+    let base = of("values", &[&one]);
+    assert_eq!(
+        met(&base, &of("values", &[&two]), &of("values", &[&one, &more])),
+        Ok(of("values", &[&two, &more]))
+    );
+    assert_eq!(
+        met(
+            &base,
+            &of("values", &[&two]),
+            &of("values", &[&value("ONE", 3)])
+        ),
+        Err("both sides took one values entry out and each wrote another".to_owned())
+    );
+    let object = "{\n  \"enforcement\": {\"kind\": \"agent\", \"what\": \"reads [it]\"}\n}\n";
+    assert_eq!(met(object, object, object), Ok(object.to_owned()));
+}
+
 // A guard's suite is a test file outside every crate's `src/`: its cases fold into it, and no directory of suites is named.
 #[test]
 fn the_fold_names_a_guard_s_suite_and_never_the_suites_directory() {
