@@ -46,6 +46,10 @@
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/effort.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
@@ -106,6 +110,9 @@
     "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
     "rust/gate/crates/checks/src/checks/documents/agent_models/set/tests.rs",
     "rust/gate/crates/lane/src/lane/tests/e2e.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/effort.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/effort/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs",
     "rust/gate/crates/plan/src/plan/second.rs",
@@ -251,6 +258,10 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2879"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "470 T103"
     },
     {
@@ -356,6 +367,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2864"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2879"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/look.py",
@@ -1538,6 +1553,18 @@
     {
       "file": "rust/gate/crates/lane/src/lane/tests/e2e.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.set_by_command"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/effort.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/effort/tests.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",

@@ -53,6 +53,7 @@ const BUILDS: Asks = Asks {
         Ok(Some(Built {
             sent,
             tree: common.join("pool-r1"),
+            effort: None,
         }))
     },
     ..ALONE

@@ -63,14 +63,20 @@ pub const SHELL: &str = "L7R_LANE_SHELL";
 pub struct Built {
     pub sent: Sent,
     pub tree: PathBuf,
+    // What it was started at ([`super::effort`]); none where the user's settings decide.
+    pub effort: Option<&'static str>,
 }
 
 impl Built {
-    // The fields its `owed` line carries: the agent's, moved, and its tree.
+    // The fields its `owed` line carries: the agent's, moved, its tree and its effort.
     #[must_use]
     pub fn fields(&self) -> Map<String, Value> {
         let mut m = self.sent.fields();
         m.insert(FIELD.to_owned(), json!(self.tree.to_string_lossy()));
+        m.extend(
+            self.effort
+                .map(|e| (super::effort::FIELD.to_owned(), json!(e))),
+        );
         m
     }
 }
@@ -322,9 +328,15 @@ pub fn send_as(
     let (block, tree) = brief(common, env, brief_cmd, marker).ok_or(None)?;
     let mut cmd = command(&program);
     cmd.extend(flags(env("HOME").as_deref(), &tree));
+    let effort = super::effort::of(common, super::effort::NO_TASK);
+    cmd.extend(
+        effort
+            .iter()
+            .flat_map(|e| ["--effort".to_owned(), (*e).to_owned()]),
+    );
     // launched under the pool's turn, refused where a live builder the runner launched works the tree
     match super::alone::start(common, &tree, marker, &cmd, (&prompt(&block), &account)) {
-        Ok(sent) => Ok(Built { sent, tree }),
+        Ok(sent) => Ok(Built { sent, tree, effort }),
         Err(u) => Err(Some((tree, u))),
     }
 }

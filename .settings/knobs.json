@@ -169,7 +169,7 @@
       "by-turns"
     ],
     "default": "by-turns",
-    "sets": "the effort the lane's runner starts a run-list builder at: what the user's settings file says (session), low or medium for all, or a trial of the two (by-turns): a task whose first id is odd at low, one whose id is even at medium, its later builders at the same; a builder that mends a red is always at the user's",
+    "sets": "the effort the lane's runner starts a builder at, one that mends a red too: what the user's settings file says (session), low or medium for all, or a trial of the two (by-turns): a task whose first id is odd at low, one whose id is even at medium, its later builders at the same, and a batch's fix-up, which has no task, at the user's",
     "why": "On trial from S2548: whether a finished task costs less at low effort, its second builders and its reds at promotion counted (`docs/process/audits/builder-effort.md`). To end the trial at once: `session`.",
     "place": "sheet: model-and-effort"
   },

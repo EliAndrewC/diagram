@@ -7,7 +7,7 @@ measurement: docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort
 command: python3 docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/read.py <the landing's UTC time> <now>
 falsifier: low's price a finished task no lower than medium's, or a larger share of its tasks with a second builder, put out of promotion for a red or with a bug filed against them, or its builders plainly longer from start to staging
 threshold: 15% less in price is the smallest saving to act on (GUESS), which 342 finished tasks an arm show 4 times in 5, some three days
-cost: what low effort loses in tasks built worse while the trial runs; builders that mend a red stay at the user's effort
+cost: what low effort loses in tasks built worse while the trial runs
 last-audited: 2026-12-28
 cadence-days: 30
 covers: builder-effort
@@ -19,7 +19,8 @@ value that stands. To end it sooner: `make tiers SET=builder-effort=session REAS
 
 - **Turned down**: the arm drawn at each start: a task's second builder could take the other arm, and its price would belong to neither.
 - **Turned down**: a day at low and a day at medium: the days differ in what is built and in how full the machine is.
-- **Turned down**: low for fix-ups and repairs too: a red may be what low effort cost, and mending it so would hide that.
+- **Turned down** while the trial ran: low for fix-ups and repairs too: a red may be what low effort cost, and mending it so would hide that.
+  Taken since S2879 (2026-12-29): they start at the setting too.
 
 ## The first look (S2560, 2026-12-28)
 

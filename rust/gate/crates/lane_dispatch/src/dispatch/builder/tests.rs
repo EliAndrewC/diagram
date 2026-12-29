@@ -483,6 +483,38 @@ fn a_folded_finding_is_in_the_next_fix_up_s_list_and_handed_to_that_batch_alone(
     assert_eq!(mend(&common, "lane-130", line).len(), 2);
 }
 
+// Catches a fix-up or a tier's repair started at another effort than the setting's, or its line silent on it.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
+#[test]
+fn a_builder_that_mends_a_red_starts_at_the_setting_s_effort() {
+    let (t, common, _) = repo("s2879-send");
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let stub = t.path().join("stub");
+    stand::script(&stub, "#!/bin/sh\necho \"given $*\"\n");
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    let start = |repair: &str| {
+        let tree = t.path().join(repair);
+        std::fs::create_dir_all(&tree).unwrap();
+        let built = send(&common, &env, ("lane-9", repair), &block_of(&tree), &[]).unwrap();
+        let said = std::fs::read_to_string(&built.sent.log).unwrap();
+        (built.fields(), said)
+    };
+    // a clone that does not list the setting passes none
+    let (line, said) = start("r7");
+    assert!(line.get("effort").is_none() && !said.contains("--effort"));
+    let knobs = t.path().join(".settings/knobs.json");
+    std::fs::create_dir_all(knobs.parent().unwrap()).unwrap();
+    std::fs::write(
+        &knobs,
+        r#"{"builder-effort": {"takes": ["low"], "default": "low", "sets": "x"}}"#,
+    )
+    .unwrap();
+    let (line, said) = start("r8");
+    assert_eq!(line["effort"], "low");
+    assert!(said.contains(" --effort low"), "{said}");
+}
+
 // Asserts AGENT_OMITS_ROOT_CLAUDE_MD.user_file_left_out.
 #[test]
 fn the_builder_launch_carries_the_prompt_cache_s_flags() {

@@ -182,3 +182,13 @@
 - **Rejected**: telling such a task by its title: "move" and "rename" open work that decides where a line is cut too.
 - **Rejected**: a setting of its own: `builder-model` ends it, and a mark taken off ends it for one task.
 - **Reopens**: S2868's figures: of ten built again on Sonnet, one or more wrong after its brief was mended, or a finished task that costs no less.
+
+## A builder that mends a red at the setting too (2026-12-29, S2879, `session_tier_named`, the GM)
+
+- **Weighed**: a further attempt after S2548, not enough because other: it, and the move of 2026-12-28 after it, left the menders at the user's own
+  effort, so that a mend at low would not hide what the trial cost. That trial has ended (S2560). The GM: "have we measured anything that
+  indicates that medium is better than low". Nothing has.
+- **Taken**: `builder-effort` holds for a repair on the run list, a batch's fix-up and the correctness tier's repair, and the line of the last two keeps
+  the effort they started at. By turns, the last two have no task and so no arm.
+- **Rejected**: a setting of its own for the menders: no figure asks for another value.
+- **Reopens**: menders at low that leave the same red standing more often than those before 2026-12-29.

@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use super::{of, FIELD, KNOB};
+use super::{of, FIELD, KNOB, NO_TASK};
 use crate::dispatch::run::next;
 use crate::dispatch::stand::{self, repo};
 use crate::dispatch::PROGRAM;
@@ -14,7 +14,8 @@ fn set(root: &std::path::Path, state: &str) {
     std::fs::write(root.join(".settings/knobs.json"), row.to_string()).unwrap();
 }
 
-// Catches a task whose builders change arm, a bundle told by a later id, and a red mended at the effort that may have made it.
+// Catches a task whose builders change arm, a bundle told by a later id, and a red mended at another effort than the setting's.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
 #[test]
 fn the_effort_is_the_setting_s_and_by_turns_the_first_id_s() {
     let (t, common) = repo("s2548-of");
@@ -29,14 +30,16 @@ fn the_effort_is_the_setting_s_and_by_turns_the_first_id_s() {
         set(t.path(), state);
         assert_eq!(of(&common, "standalone S2549"), odd, "{state}");
         assert_eq!(of(&common, "499 T26,T27"), even, "{state}");
-        assert_eq!(of(&common, "477 T455 (repair r492)"), None, "{state}");
+        assert_eq!(of(&common, "477 T455 (repair r492)"), odd, "{state}");
     }
     // by turns, a name with no id has no arm
     assert_eq!(of(&common, "standalone"), None);
+    assert_eq!(of(&common, NO_TASK), None);
     assert_eq!(of(&common, "standalone Sx"), None);
 }
 
 // Catches an effort read and not passed to the builder, or passed and not kept for the trial's reader.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
 #[test]
 fn a_start_passes_the_effort_and_its_dispatch_line_keeps_it() {
     let (t, common) = repo("s2548-start");
