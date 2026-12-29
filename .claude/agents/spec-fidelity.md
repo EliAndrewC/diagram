@@ -2,7 +2,7 @@
 name: spec-fidelity
 description: Adjudicates whether a spec, a plan's decisions or a proposed exception do what the GM actually asked - run before implementing any feature and before any 'except when'.
 model: opus
-effort: high
+effort: medium
 tools: Read, Grep, Bash
 omitClaudeMd: true
 ---
