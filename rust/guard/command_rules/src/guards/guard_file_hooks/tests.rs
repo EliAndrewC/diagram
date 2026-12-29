@@ -700,26 +700,29 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     assert!(refused_here);
 }
 
-// A guard's source in a builder's tree is free until the hand-in asks its reason. Catches the freedom reaching a file that acts in that tree
-// at once, another tree's guards, or, through `..`, a tree beside the builder's.
+// A guard's source and the Makefile's pieces in a builder's tree are free until the hand-in asks their reason. Catches the freedom reaching a
+// hook entry or a setting, a file that only ends as a piece does, another tree's guards, or, through `..`, a tree beside the builder's.
 #[test]
-fn a_guards_source_in_a_builders_tree_is_held_by_the_hand_in_alone() {
+fn a_guards_source_or_a_makefile_in_a_builders_tree_is_held_by_the_hand_in_alone() {
     // Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
     let b = "/diagram/.worktrees/b6";
     for free in [
-        "src/lib.rs",
-        "session/Cargo.toml",
-        "shared/lane/src/tiers.rs",
+        "rust/guard/src/lib.rs",
+        "rust/guard/session/Cargo.toml",
+        "rust/guard/shared/lane/src/tiers.rs",
+        "Makefile",
+        "scripts/make/a.mk",
     ] {
         for tree in [b, "/diagram/.worktrees/light2"] {
-            let file = format!("{tree}/rust/guard/{free}");
+            let file = format!("{tree}/{free}");
             assert!(!super::held(&file), "{file}");
             assert!(l7r_paths::guard_files::named(&file), "{file}");
         }
     }
     for kept in [
-        "/Makefile",
-        "/scripts/make/a.mk",
+        "/web/Makefile",
+        "/../coordinator/Makefile",
+        "/../../scripts/make/a.mk",
         "/scripts/hooks/l7r-guard.sh",
         "/.claude/settings.json",
         "/.settings/switches.toml",
@@ -732,12 +735,31 @@ fn a_guards_source_in_a_builders_tree_is_held_by_the_hand_in_alone() {
         "/diagram/.worktrees/coordinator",
         "/diagram/.worktrees/land",
     ] {
-        let file = format!("{tree}/rust/guard/src/lib.rs");
-        assert!(super::held(&file), "{file}");
+        for name in ["rust/guard/src/lib.rs", "Makefile", "scripts/make/a.mk"] {
+            let file = format!("{tree}/{name}");
+            assert!(super::held(&file), "{file}");
+        }
     }
     assert!(super::held(
         "rust/guard/x/.worktrees/b6/rust/guard/src/lib.rs"
     ));
+}
+
+// Catches a marker let into a Makefile because its tree is a builder's, where no reason is asked at the edit.
+#[test]
+fn a_builders_makefile_takes_an_edit_with_no_reason_and_still_no_marker() {
+    // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
+    // Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
+    let d = world("builders-makefile");
+    let at = d.join(".worktrees/b6");
+    std::fs::create_dir_all(at.join("scripts/make")).unwrap();
+    l7r_os::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]);
+    for name in ["Makefile", "scripts/make/a.mk"] {
+        let file = p(&at, name);
+        assert!(edit(&file, "x").is_empty(), "{name}");
+        let marked = edit(&file, "GUARD_EDIT_OK: a reason here");
+        assert!(refused(&marked, "which take none"), "{name}");
+    }
 }
 
 // `$TMPDIR` is scratch where it names a place of its own - not `/`, the home directory or a place holding it - and a

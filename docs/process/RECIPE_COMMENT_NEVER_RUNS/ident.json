@@ -19,6 +19,10 @@
     },
     {
       "kind": "tool",
+      "what": "rust/guard/command_rules/src/guards/guard_file_hooks/after.rs refuses a shell command that spells such a comment for a Makefile, and tells of one a command left there"
+    },
+    {
+      "kind": "tool",
       "what": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs scans the tracked Makefiles with the same detector"
     }
   ],

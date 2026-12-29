@@ -38,7 +38,7 @@ check() { local rc; rc=$(run "$2" "${3:-x}" "${4:-Edit}")
 echo "1. IT FIRES on the files that ARE guards (FR-015)"
 # Asserts GUARD_EDIT_STATES_REASON.reason_stated.
 # Asserts GUARD_EDIT_STATES_REASON.files_held.
-check blocked "$ROOT/Makefile"
+check blocked "/w/Makefile"  # not this tree's: in a builder's it is asked at the hand-in (S2541)
 check blocked "$ROOT/scripts/hooks/gate-hooks.sh"
 check blocked "$ROOT/scripts/hooks/make-only-hooks.sh"
 check blocked "$ROOT/scripts/hooks/guard-file-hooks.sh"
@@ -53,6 +53,7 @@ check blocked "$ROOT/rust/gate/crates/trials/work-budget.json" "x" "Write"
 HELD=/diagram/.worktrees/coordinator
 # Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
 check ok "/diagram/.worktrees/b6/rust/guard/src/main.rs"
+check ok "/w/.worktrees/b6/scripts/make/a.mk"
 check blocked "/diagram/.worktrees/b6/scripts/hooks/l7r-guard.sh"
 # feature 449 T229 - the guards' own sources (the port moved what a guard refuses into rust/guard/src/ and the dispatcher script)
 check blocked "$HELD/rust/guard/command_rules/src/guards/make_only_hooks.rs"
@@ -165,7 +166,7 @@ ctx=$(ev "$ROOT/map-data/settlement/hamletgen.py" "" "Read" | "$HOOK" pretool 2>
 n=$(grep -rl read-reminder "$GUARD_LOG_ROOT" 2>/dev/null | wc -l)
 if [ -z "$ctx" ] && [ "$n" -eq 0 ]; then echo "  ok      an ordinary Read says nothing and records nothing"; PASS=$((PASS+1))
 else echo "  FAIL    an ordinary Read said '$ctx' or recorded $n entries"; FAIL=$((FAIL+1)); fi
-ev "$ROOT/Makefile" "" "Read" | "$HOOK" pretool >/dev/null 2>&1
+ev "$ROOT/scripts/hooks/gate-hooks.sh" "" "Read" | "$HOOK" pretool >/dev/null 2>&1
 n=$(grep -rl read-reminder "$GUARD_LOG_ROOT" 2>/dev/null | wc -l)
 if [ "$n" -eq 1 ]; then echo "  ok      a guard file's Read records its reminder"; PASS=$((PASS+1))
 else echo "  FAIL    a guard file's Read recorded $n entries, not 1"; FAIL=$((FAIL+1)); fi

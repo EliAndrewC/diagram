@@ -1,11 +1,15 @@
 // The guard files that a script, or a write whose files the command does not name, left changed (`l7r_hooks::after_script`): one with
-// no reason in the command and no permit is told.
+// no reason in the command and no permit is told, and so is a Makefile left with a recipe comment that would run what it names.
 
 use std::path::Path;
 
+use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::{budget, held, permit_reason, project_makefile, real_path, TOKEN};
+use super::{
+    budget, hazard_text, held, permit_reason, project_makefile, re, real_path, recipe_hazards,
+    shown, TOKEN,
+};
 use l7r_base::escape::{enough, reasons_used};
 use l7r_base::make::invoked;
 use l7r_base::state::field;
@@ -14,6 +18,18 @@ use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_paths::guard_files::places;
+use l7r_text::makefile::top_of;
+use l7r_text::regex::Lazy;
+
+// A Makefile, or a piece of the root one, that a redirect or a file tool writes by name: `unread` passes it, since its file is named, but what
+// its recipe comments would run is read from the file alone.
+static WRITES_A_MAKEFILE: Lazy = Lazy::new(names_a_makefile, || -> Regex {
+    re(r"(?:>|(?:^|[\s;&|(])(?:tee|cp|mv|install)\s)[^;|&\n<>]*(?:Makefile|\.mk)")
+});
+
+fn names_a_makefile(cmd: &str) -> bool {
+    cmd.contains("Makefile") || cmd.contains(".mk")
+}
 
 fn look() -> Look<'static> {
     Look {
@@ -48,6 +64,41 @@ fn text(trees: &[&str], files: &[String]) -> String {
     )
 }
 
+// PROCESS: RECIPE_COMMENT_NEVER_RUNS.shell_write_read
+// The recipe comments that a command would write into a Makefile it names, as far as its own words show them, a program's `\t`, `\n` and
+// `\"` read as what they stand for: refused before it runs, since the same command may go on to run the recipe.
+fn hazards_said(cmd: &str) -> Vec<String> {
+    if !names_a_makefile(cmd) || !cmd.contains(": ") {
+        return Vec::new();
+    }
+    let spelled = recipe_hazards(cmd);
+    if !spelled.is_empty() {
+        return shown(spelled);
+    }
+    let read = cmd.replace("\\t", "\t").replace("\\n", "\n");
+    shown(recipe_hazards(&read.replace("\\\"", "\"")))
+}
+
+// PROCESS: RECIPE_COMMENT_NEVER_RUNS.shell_write_read
+// What is told of each Makefile among `files` that a recipe comment of would run something, whatever reason or permit there is.
+fn hazards(files: &[String]) -> Vec<String> {
+    let told = |f: &String| {
+        let found = shown(recipe_hazards(&std::fs::read_to_string(f).ok()?));
+        let did = "This command has put";
+        (!found.is_empty()).then(|| hazard_text(did, f, &found))
+    };
+    files
+        .iter()
+        .filter(|f| top_of(f).is_some())
+        .filter_map(told)
+        .collect()
+}
+
+fn comment_fired(detail: &str, event: &Event, session: &Session) {
+    let rule = "recipe-comment-substitution";
+    log::fire("guard-file", "blocked", detail, rule, &event.input, session);
+}
+
 // PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after
 // A Bash call: before it runs, the mark of one that starts a script or writes files it does not name; after it, the guard files changed
 // since.
@@ -55,42 +106,55 @@ pub(super) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
     let null = Value::Null;
     let cmd = field(event.input.get("tool_input").unwrap_or(&null), "command");
     if event.name == "PreToolUse" {
-        if !unread(cmd) {
+        if !unread(cmd) && !WRITES_A_MAKEFILE.is_match(cmd) {
             return Vec::new();
+        }
+        let found = hazards_said(cmd);
+        if !found.is_empty() {
+            let shown: String = cmd.chars().take(200).collect();
+            comment_fired(&shown, event, session);
+            let did = "BLOCKED: this command puts";
+            return vec![Answer::Refuse(hazard_text(did, "a Makefile", &found))];
         }
         return look().before(event, &trees(cmd, Path::new(field(&event.input, "cwd"))));
     }
     let was = look().after(event);
+    let written: Vec<String> = was.iter().flat_map(|w| w.files.iter().cloned()).collect();
+    let ran = hazards(&written);
+    if !ran.is_empty() {
+        comment_fired(&written.join(" "), event, session);
+    }
+    let mut told: Vec<Answer> = ran.into_iter().map(Answer::Refuse).collect();
     let reasons = reasons_used(cmd, TOKEN);
     let reasoned = reasons.iter().any(|why| enough(why));
     // the switches and the budgets have make targets of their own, which write them for a reason those targets ask
     let made = !invoked(cmd).is_empty();
-    let files: Vec<String> = was
-        .iter()
-        .flat_map(|w| w.files.iter().cloned())
+    let files: Vec<String> = written
+        .into_iter()
         .filter(|f| held(f))
         .filter(|f| !(reasoned && !project_makefile(&real_path(f))))
         .filter(|f| !(made && (budget(f) || l7r_text::settings_dir::is_file(f, "switches.toml"))))
         .filter(|f| permit_reason(f, at).is_empty())
         .collect();
     if files.is_empty() {
-        return Vec::new();
+        return told;
     }
     let trees: Vec<&str> = was
         .iter()
         .map(|w| w.tree.as_str())
         .filter(|t| files.iter().any(|f| Path::new(f).starts_with(t)))
         .collect();
-    let shown = files.join(" ");
+    let detail = files.join(" ");
     log::fire(
         "guard-file",
         "blocked",
-        &shown,
+        &detail,
         "script-write",
         &event.input,
         session,
     );
-    vec![Answer::Refuse(text(&trees, &files))]
+    told.push(Answer::Refuse(text(&trees, &files)));
+    told
 }
 
 #[cfg(test)]

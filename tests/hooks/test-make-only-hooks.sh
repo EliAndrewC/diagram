@@ -27,7 +27,10 @@ trap 'rm -rf "$GUARD_LOG_ROOT" "$HOOK_ERR" "$MO_OUT"' EXIT
 
 PASS=0; FAIL=0
 
-ev() { jq -nc '{"session_id":"m1","tool_name":"Bash","tool_input":{"command":$ARGS.positional[0]}}' --args -- "$1"; }
+# where the commands start: this tree, or the main checkout where this is a builder's, whose own Makefile is asked its reason at the hand-in (S2541)
+AT=$PWD
+case $AT/ in */.worktrees/b[0-9]*/* | */.worktrees/light[0-9]*/*) AT=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") ;; esac
+ev() { jq -nc '{"session_id":"m1","tool_name":"Bash","cwd":$ARGS.positional[1],"tool_input":{"command":$ARGS.positional[0]}}' --args -- "$1" "$AT"; }
 run() { ev "$1" | "$HOOK" pretool >"$MO_OUT" 2>"$HOOK_ERR"; echo $?; }
 
 check() { # label expected(ok|blocked) command
@@ -188,6 +191,8 @@ EOF"
 HELD=/diagram/.worktrees/coordinator
 # Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
 check "S2220: a guard source in a builder's tree" ok      "cd /diagram/.worktrees/b6; sed -i 's/a/b/' rust/guard/src/lib.rs"
+check "S2541: a piece of the Makefile there"     ok      "cd /w/.worktrees/b6; sed -i 's/a/b/' scripts/make/a.mk"
+check "S2541: a hook entry there"                blocked "cd /w/.worktrees/b6; sed -i 's/a/b/' .claude/settings.json"
 check "T229: sed -i over a guard source"         blocked "cd $HELD; sed -i 's/a/b/' rust/guard/command_rules/src/guards/make_only_hooks.rs"
 check "T229: a heredoc into the dispatcher script" blocked "cat > scripts/hooks/l7r-guard.sh <<'EOF'
 x

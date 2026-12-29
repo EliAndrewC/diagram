@@ -8,8 +8,8 @@ reads any Makefile, since the shell treats each alike. It stops at these places:
 
 - An Edit is judged by the file it leaves, since its new text can be a fragment inside a comment that opens outside it. A comment
   that would run already, and that the Edit does not change, does not refuse it: the way to mend the file stays open.
-- A write from a shell is not read here: the rule reads the Edit and Write tools alone, and no source explains why.
-  `GUARD_EDIT_STATES_REASON` and `EVERYTHING_RUNS_THROUGH_MAKE` say which of those writes are refused.
+- A write from a shell is read by `shell_write_read`, since a builder writes its own tree's Makefile so. The command's words are read
+  before it runs. A script file's are not, so the file it leaves is read after it: a recipe run by that same script has run by then.
 - A comment in a make variable's value (`X = true; : "..."`) is not read, though a recipe that uses the variable runs it: the line
   does not say whether a recipe does.
 - `$${` is refused with `$$(`, though a plain `$${HOME}` runs no command; no source explains why it was included.

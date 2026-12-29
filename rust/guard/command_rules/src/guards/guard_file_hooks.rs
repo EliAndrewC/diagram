@@ -381,24 +381,27 @@ fn hazards_left(input: &Value) -> Vec<String> {
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.files_held
-// Whether the file is one this guard holds: a guard file by its name, but not in scratch nor a guard's source in a builder's tree.
+// Whether the file is one this guard holds: a guard file by its name, but not in scratch nor one of [`asked_at_hand_in`].
 // `make_only_hooks` reads this for a write from the shell too, so the two hold the same files.
 pub(crate) fn held(file: &str) -> bool {
     named(file) && !scratch(file) && !asked_at_hand_in(file)
 }
 
-// A guard's source in a builder's tree of the pool (`.worktrees/b6`, `.worktrees/light2`).
-static BUILDERS_SOURCE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"/\.worktrees/(?:b|light)\d+/rust/guard/"));
+// A guard's source, or the Makefile or a piece of it, in a builder's tree of the pool (`.worktrees/b6`, `.worktrees/light2`).
+static BUILDERS_OWN: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"/\.worktrees/(?:b|light)\d+/(?:rust/guard/|Makefile$|scripts/make/[^/]+\.mk$)")
+});
 
 // PROCESS: GUARD_EDIT_STATES_REASON.builders_source_at_hand_in
 // Whether the reason for an edit of this file is asked by `make builder-done` alone. A hook runs `develop`'s guards, so a guard's source in
-// a builder's tree guards nothing before it lands, and the hand-in, the one way out of that tree, refuses it with no `GUARD=` reason. The
-// files that act in the tree as soon as they are written (the settings' hook entries, `scripts/hooks/`, the Makefile) stay held.
+// a builder's tree guards nothing before it lands, and the hand-in, the one way out of that tree, refuses it with no `GUARD=` reason. A
+// recipe does act in the tree as soon as it is written, but a permit's reason held it back no longer than the next call (S2541); what a
+// recipe comment would run is looked for at the edit and after a command (`after.rs`). The settings' hook entries, `scripts/hooks/` and the
+// switches stay held.
 fn asked_at_hand_in(file: &str) -> bool {
     file.starts_with('/')
         && hit(
-            &BUILDERS_SOURCE,
+            &BUILDERS_OWN,
             &l7r_tree_walk::tree::realpath(Path::new(file)).to_string_lossy(),
         )
 }
@@ -535,9 +538,10 @@ Take the marker out of the text and run this first, then make the same edit:
 Put the reason in the commit message too.";
 
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS.no_escape
-fn hazard_text(file: &str, found: &[String]) -> String {
+// `did` is what put it there: `BLOCKED: this edit puts`, or what a command that has run did.
+fn hazard_text(did: &str, file: &str, found: &[String]) -> String {
     format!(
-        "BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of {file}:\n\n{}\n\nA `: \"...\"` recipe comment is a shell string, and a backtick or a $$( inside it RUNS.\nWrite the name without backticks, or escape them (\\` and \\$$( are literal), or use single quotes.\nThere is no escape token for this. (rust/guard/command_rules/src/guards/guard_file_hooks.rs)",
+        "{did} a COMMAND SUBSTITUTION inside a recipe comment of {file}:\n\n{}\n\nA `: \"...\"` recipe comment is a shell string, and a backtick or a $$( inside it RUNS.\nWrite the name without backticks, or escape them (\\` and \\$$( are literal), or use single quotes.\nThere is no escape token for this. (rust/guard/command_rules/src/guards/guard_file_hooks.rs)",
         found.join("\n")
     )
 }
@@ -624,14 +628,19 @@ pub(crate) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
     if file.ends_with("/Makefile") || Path::new(file).extension().is_some_and(|e| e == "mk") {
         let found = hazards_left(input);
         if !found.is_empty() {
-            return refuse("recipe-comment-substitution", hazard_text(file, &found));
+            return refuse(
+                "recipe-comment-substitution",
+                hazard_text("BLOCKED: this edit puts", file, &found),
+            );
         }
+    }
+    // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
+    // asked in a builder's tree too, where the file is not held: a marker is kept out of it, whoever asks the reason
+    if !scratch(file) && project_makefile(&real_path(file)) && adds_marker(input) {
+        return refuse("makefile-marker", MAKEFILE_MARKER.to_owned());
     }
     if !held(file) {
         return Vec::new();
-    }
-    if project_makefile(&real_path(file)) && adds_marker(input) {
-        return refuse("makefile-marker", MAKEFILE_MARKER.to_owned());
     }
     // PROCESS: GUARD_EDIT_STATES_REASON.reason_stated
     if let Some(why) = edit_reason(input, TOKEN) {

@@ -43,6 +43,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour"
     },
     {
@@ -174,9 +178,9 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/why.md",
+    "docs/process/RECIPE_COMMENT_NEVER_RUNS/history.md",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/ident.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/refs.json",
-    "docs/process/RECIPE_COMMENT_NEVER_RUNS/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TOOL_CALLS_BATCHED/history.md",
@@ -269,6 +273,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "scripts/hooks"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "scripts/make"
     },
     {
@@ -346,6 +354,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S2473"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S2541"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -749,7 +761,23 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S2541"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "491 T56"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2541-shell-refusals/results.md",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2541-shell-refusals/results.md",
+      "name": "S2220"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2541-shell-refusals/results.md",
+      "name": "S2541"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
@@ -896,6 +924,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "docs/process/RECIPE_COMMENT_NEVER_RUNS/history.md",
+      "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",

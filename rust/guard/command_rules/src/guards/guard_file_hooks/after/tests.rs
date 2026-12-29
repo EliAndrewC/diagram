@@ -276,3 +276,40 @@ fn a_tree_the_command_or_its_script_names_is_looked_at() {
     let note = format!("python3 e.py {there}/.git/note");
     assert!(during(&d, &note, change("d\n")).is_empty());
 }
+
+// Catches a recipe comment that would run what it names written by a shell: spelled in the command, which could go on to run it, or known
+// only from the file a script left. A safe form, a command that writes no Makefile and one that only prints such a line pass.
+#[test]
+fn a_shell_write_of_a_recipe_comment_that_would_run_is_refused() {
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.shell_write_read.
+    let d = committed("after-comment");
+    let runs = "\t: \"see `make b`\"";
+    for cmd in [
+        format!("cat >> scripts/make/a.mk <<'E'\na:\n{runs}\nE"),
+        "python3 - <<'E'\nsub('Makefile','a:','a:\\n\\t: \\\"see `make b`\\\"\\n')\nE".to_owned(),
+    ] {
+        let said = ask("PreToolUse", &d, &cmd);
+        assert!(refused(&said, "BLOCKED: this command puts a"), "{cmd}");
+    }
+    for cmd in [
+        format!("cat >> a.txt <<'E'\n{runs}\nE"),
+        format!("grep -n '{runs}' Makefile"),
+        "cat >> Makefile <<'E'\na:\n\t: 'see `make b`'\nE".to_owned(),
+        "tee a.mk <<'E'\na:\nE".to_owned(),
+    ] {
+        assert!(!refused(&ask("PreToolUse", &d, &cmd), "BLOCKED"), "{cmd}");
+    }
+    // no word of the command shows it, and a reason given does not pass it
+    for cmd in [
+        "python3 /tmp/e.py  # GUARD_EDIT_OK: a target of its own",
+        "cp /tmp/m Makefile",
+    ] {
+        write(&d, "Makefile", "all:\n", -60);
+        let left = during(&d, cmd, || {
+            write(&d, "Makefile", &format!("a:\n{runs}\n"), 10);
+        });
+        // the reason owed for the file is told beside it
+        assert!(refused(&left[..1], "This command has put a"), "{cmd}");
+        assert!(refused(&left[1..], "GUARD FILES were changed"), "{cmd}");
+    }
+}

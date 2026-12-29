@@ -19,7 +19,12 @@ static SHELL_WRITES: [Lazy; 3] = [
     ),
     Lazy::new(
         |t| t.contains("sed"),
-        || re(&format!(r"sed\s+-i\b[^;|&]*?{GUARD_FILE}(?:[\s;&|)]|$)")),
+        // to the end of its own line, or of the lines a `\` joins to it: the next line is another command's, which may only read the file
+        || {
+            re(&format!(
+                r"sed\s+-i\b(?:\\\n|[^;|&\n])*?{GUARD_FILE}(?:[\s;&|)]|$)"
+            ))
+        },
     ),
     Lazy::new(
         |t| t.contains("tee"),

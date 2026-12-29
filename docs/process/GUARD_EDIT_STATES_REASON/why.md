@@ -20,8 +20,10 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
   directory or a place holding it counts for no scratch, for no reason a source gives.
 - `builders_source_at_hand_in`: hooks run `develop`'s guards, so a guard's source in a builder's tree guards nothing until it lands, and
   the only way for it to land is the hand-in, which asks the reason for the commit's message. A refusal before that asked the same thing a
-  second time, and the whole command was sent again for it. The settings' hook entries, `scripts/hooks/`, the switches and the Makefile act in the tree as soon as
-  they are written, so they stay held; a weakened guard's source is seen in the commit, where its reason stands.
+  second time, and the whole command was sent again for it. The Makefile and its pieces are free there too, though a recipe acts as soon as
+  it is written: a permit's reason held one back no longer than the next call, and what a recipe comment would run is read from the
+  command and from the file it leaves (`RECIPE_COMMENT_NEVER_RUNS.shell_write_read`). The settings' hook entries, `scripts/hooks/` and the
+  switches act on the session itself as soon as they are written, so they stay held; a weakened guard's source is seen in the commit, where its reason stands.
 - `permit_an_hour`: a permit keeps the reason out of the file, where a marker outlives its edit. It is kept in the git directory of
   the file's tree, so an edit in another tree wants its own. The 60 minutes (`PERMIT_SECONDS`) are a GUESS: no source gives a reason
   for them. After them the edit is refused again; run `make guard-edit` again. A file in no repository has nowhere to keep a

@@ -77,3 +77,12 @@
 - **Rejected**: any backtick on a recipe line: it would refuse a command that is meant to run one. Refusing for a comment the Edit does
   not touch: no edit elsewhere in the file could then be made until that comment was mended.
 - **Reopens**: an Edit refused for a comment it left as it was, or one let through though its comment then ran.
+
+## 2026-12-29: a shell's write is read too (S2541)
+
+- **Weighed**: a builder's shell may now write its own tree's Makefile (`GUARD_EDIT_STATES_REASON.builders_source_at_hand_in`), a route only `tree_scanned`
+  read. The command read before it runs, the file read after it, or both.
+- **Taken**: both, `shell_write_read`: a comment spelled in the command is refused before the same command can go on to run it; one a script file holds is
+  told right after. Of 3,158 commands of a day that name a Makefile it refuses none.
+- **Rejected**: the look after alone: `sed -i .. && make x` would have run it. A script's own text read beforehand: a program's words do not say which of them reach the file.
+- **Reopens**: a recipe comment that ran in the command that wrote it; or a command refused that writes none.

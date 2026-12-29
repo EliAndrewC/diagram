@@ -358,7 +358,15 @@ fn a_builders_write_of_a_guards_source_in_its_tree_passes() {
         (format!("{b} sed -i s/a/b/ rust/guard/src/lib.rs"), "ok"),
         (format!("{b} {py}\nE"), "ok"),
         (
-            format!("{b} {py}\nsub('Makefile','a','b')\nE"),
+            format!("{b} {py}\nsub('Makefile','a','b')\nsub('scripts/make/a.mk','a','b')\nE"),
+            "ok",
+        ),
+        (
+            format!("{b} {py}\nsub('.claude/settings.json','a','b')\nE"),
+            "guard-write",
+        ),
+        (
+            format!("cd /w/.worktrees/coordinator; {py}\nsub('Makefile','a','b')\nE"),
             "guard-write",
         ),
         (
@@ -376,6 +384,34 @@ fn a_builders_write_of_a_guards_source_in_its_tree_passes() {
     ] {
         let got = v(&cmd);
         assert_eq!(got, want, "{cmd}");
+    }
+}
+
+// Catches a `sed -i` of an ordinary file refused for the guard file that the next line only reads, and one that a `\` carries onto the
+// next line, where the guard file stands, let through.
+#[test]
+fn a_sed_is_read_to_the_end_of_its_own_command() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let c = "cd /w;";
+    for (cmd, want) in [
+        (
+            "sed -i 's/a/b/' notes.md\ngrep -n x scripts/make/a.mk",
+            "ok",
+        ),
+        (
+            "sed -i 's/a/b/' notes.md\nsed -i 's/a/b/' scripts/make/a.mk",
+            "guard-write",
+        ),
+        (
+            "sed -i 's/a/b/' notes.md \\\n  scripts/make/a.mk",
+            "guard-write",
+        ),
+        (
+            "find . -name x -exec sed -i s/a/b/ \\\n Makefile \\;",
+            "guard-write",
+        ),
+    ] {
+        assert_eq!(v(&format!("{c} {cmd}")), want, "{cmd}");
     }
 }
 

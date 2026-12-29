@@ -154,3 +154,18 @@
 - **Taken**: `builders_source_at_hand_in`: a green or red `make builder-checks` names the guard files the work changes and the `GUARD=` owed.
 - **Rejected**: a more general word in the brief: its hand-in line shows `[GUARD="<why>"]` already, and does not say which files are meant.
 - **Reopens**: the files named and the hand-in still refused for want of the reason.
+
+## 2026-12-29: a builder's Makefile is asked its reason at the hand-in too (S2541)
+
+- **Weighed**: a further attempt after S2220 and S2473, not enough because S2220 freed `rust/guard/` alone and left the Makefile's pieces, which
+  83 of the 119 commands refused since name; S2473 mended the hand-in's side. Beside that a plain bug, which S2340, S2055 and S2056 passed by, as they read programs alone: the pattern for `sed -i` ran on past
+  the end of its line, so a guard file only read on the next line was taken for written. Freeing the pieces; telling builders beforehand once
+  more; or a higher line for the figure.
+- **Taken**: the first, `builders_source_at_hand_in`, and the pattern stops at its command's end. S2220 kept the pieces held for two reasons.
+  A recipe acts at once: so it does under a permit, whose reason is asked and not read by anyone before the next call. Its comments' hazards
+  are looked for at the edit: they are now looked for in a shell's command and in the file it leaves
+  (`RECIPE_COMMENT_NEVER_RUNS.shell_write_read`). `makefile_permit_only` keeps the marker out there too. 95 of the 119 pass.
+- **Rejected**: telling beforehand: S2220 found it said already, to no effect. The hook entries, `scripts/hooks/` and the switches: they act on the session
+  itself, and few of the refusals are theirs.
+- **Reopens**: a recipe written by a builder's shell that did harm before its hand-in; or a Makefile changed on `develop` by a commit with no reason.
+- **Measurements**: `docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2541-shell-refusals/results.md`.
