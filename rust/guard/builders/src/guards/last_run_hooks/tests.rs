@@ -132,6 +132,19 @@ fn a_hand_in_that_freed_its_tree_is_given_the_stand_in_and_a_check_is_not() {
     assert!(ask(&w, "PreToolUse", "a1", CHECK).is_empty());
 }
 
+// Catches a builder's slow check in a project with none of our scripts run bare, and so killed with its call.
+// Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+#[test]
+fn a_tree_with_no_stand_in_is_given_the_running_build_s() {
+    let w = world("last-run-kept", &["T06"], "");
+    l7r_text::env::set("L7R_TOOLS_DIR", &w.base);
+    assert!(ask(&w, "PreToolUse", "a1", CHECK).is_empty());
+    put(&w.base.join("good/scripts/gates/last-run/make"), "");
+    let kept = w.base.join("good/scripts/gates/last-run");
+    let path = format!("export PATH=\"{}:$PATH\"", kept.display());
+    assert!(left(&w, CHECK).starts_with(&path));
+}
+
 // The guard reads the script a call runs. Catches a slow check in a file, one with an operator right after its name
 // or one the same call writes, that make runs bare.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.

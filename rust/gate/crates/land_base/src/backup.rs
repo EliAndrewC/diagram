@@ -57,7 +57,7 @@ pub const LOCK_WAIT_S: f64 = 1.0;
 
 // The two branches by their short names, as `l7r-gate backup-push` takes them.
 const BRANCHES: [&str; 2] = ["staging", "develop"];
-// git's askpass helper of the tree, answering from `GITHUB_TOKEN` (`sync-with-main.sh`'s).
+// git's askpass helper, the tree's own or the running build's, answering from `GITHUB_TOKEN` (`sync-with-main.sh`'s).
 const ASKPASS: &str = "scripts/git-askpass-token.sh";
 // The credential store the container's helper reads in a git directory (`builder_tree::credentials`'s file).
 const CREDENTIALS: &str = "github-credentials";
@@ -291,7 +291,9 @@ pub fn push_env(root: &Path, token: &str) -> Vec<(String, String)> {
     if !token.is_empty() {
         env.push((
             "GIT_ASKPASS".to_owned(),
-            root.join(ASKPASS).to_string_lossy().into_owned(),
+            l7r_os::kept_build::script(root, ASKPASS)
+                .to_string_lossy()
+                .into_owned(),
         ));
         env.push(("GITHUB_TOKEN".to_owned(), token.to_owned()));
     }

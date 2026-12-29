@@ -54,7 +54,11 @@ fn a_red_the_live_script_kept_is_read_while_nothing_moved() {
     on_git();
     let (_dir, _root, t01, _t02) = world("confirmed-red-live");
     let live = script().with_file_name("last-run.sh");
-    put(&t01, KEEPER, &std::fs::read_to_string(live).unwrap());
+    // the running build's, the tree having none
+    // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+    let kept = t01.join("../kept");
+    put(&kept, KEEPER, &std::fs::read_to_string(live).unwrap());
+    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
     put(&t01, "docs/a.md", "ours\n");
     let red = || super::super::red(&t01);
     assert_eq!(red(), None);

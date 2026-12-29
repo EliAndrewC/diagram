@@ -14,6 +14,10 @@
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.left_tests_run_next"
     },
     {
+      "file": "rust/guard/builders/src/guards/last_run_hooks.rs",
+      "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "rust/guard/shared/base/src/kept_tree.rs",
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
@@ -56,6 +60,10 @@
     {
       "file": "scripts/gates/l7r-gate.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/gates/last-run.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "scripts/hooks/l7r-guard.sh",
@@ -175,11 +183,14 @@
     "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs",
     "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/core/src/program/tests.rs",
+    "rust/gate/crates/land_base/src/backup/tests.rs",
     "rust/gate/crates/land_base/src/tools_look/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/layout.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/tools.rs",
     "rust/gate/crates/lane_batch/src/built/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs",
     "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
@@ -194,6 +205,9 @@
     "rust/gate/crates/pool/src/cache/engine/tests.rs",
     "rust/gate/crates/pool/src/maps/tests.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs",
+    "rust/guard/builders/src/guards/last_run_hooks.rs",
+    "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
+    "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs",
     "rust/guard/shared/base/src/kept_tree.rs",
     "rust/guard/shared/os/src/bounded.rs",
@@ -213,6 +227,7 @@
     "scripts/container/setup-dev-env.sh",
     "scripts/gates/callgrind.sh",
     "scripts/gates/l7r-gate.sh",
+    "scripts/gates/last-run.sh",
     "scripts/hooks/l7r-guard.sh",
     "scripts/hooks/l7r-hook",
     "scripts/hooks/l7r-kept.sh",
@@ -328,6 +343,14 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S2856"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S2861"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "464 T62"
     },
     {
@@ -408,6 +431,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "scripts/gates/last-run"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "scripts/hooks/l7r-guard.sh"
     },
     {
@@ -449,6 +476,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S2844"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S2856"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -525,11 +556,19 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "rust/gate/crates/land_base/src/backup/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
       "file": "rust/gate/crates/land_base/src/tools_look/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
@@ -542,6 +581,10 @@
     },
     {
       "file": "rust/gate/crates/lane_batch/src/built/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_check.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
@@ -598,6 +641,18 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
@@ -683,6 +738,10 @@
     {
       "file": "scripts/gates/l7r-gate.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "scripts/gates/last-run.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "scripts/hooks/l7r-guard.sh",

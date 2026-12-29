@@ -217,7 +217,8 @@ pub(super) fn applied(hand: &Hand) {
 // Why the work may not go in where the tree's last kept check ended red and nothing has moved since; none where the script cannot say.
 fn red(tree: &Path) -> Option<String> {
     let mut script = std::process::Command::new("bash");
-    script.arg(tree.join(KEEPER)).args(["--last", "0"]);
+    script.arg(l7r_os::kept_build::script(tree, KEEPER));
+    script.args(["--last", "0"]);
     let out = l7r_os::spawn::output(script.current_dir(tree)).ok()?;
     let said = String::from_utf8_lossy(&out.stdout).into_owned();
     let fields: Vec<&str> = said.trim_end().split('\t').collect();

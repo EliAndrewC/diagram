@@ -37,6 +37,8 @@ TREE=${HERE%/scripts/hooks}
 # their kept paths (lib/writer-alive.sh, the watchdog's loop); a hook's call takes l7r-kept.sh instead.
 if [ -r "$TREE/main-checkout" ]; then
   read -r L7R_GUARD_TREE < "$TREE/main-checkout"; export L7R_GUARD_TREE
+  # another project's tree, where its hooks or our own code name one, as in l7r-kept.sh
+  [ -z "${L7R_PROJECT_TREE:-}" ] || L7R_GUARD_TREE=$L7R_PROJECT_TREE
   exec "$TREE/l7r-guard" "$@"
 fi
 TARGET=${L7R_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${TREE##*/}}
