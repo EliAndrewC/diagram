@@ -150,9 +150,31 @@
           "no_command": "whether a plan rests on a result is read in it"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T11",
+      "rule": "marked_stay_behind",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: of 20 modules drawn at random from the factory's Rust files under rust/gate/crates and rust/guard that hold a tie (make split-count TIES=words, the files not under tests, through shuf -n 20), those whose opening lines say they serve maps, the research record or their checks alone; 35 such modules in all before, 0 known on 2026-12-28, above 1 of 20 is a miss, minor",
+          "no_command": "what a module is mainly for is settled by reading it"
+        },
+        "unbroken": {
+          "target": "split-count",
+          "figure": "factory matter: [0-9]+; not marked: ([0-9]+)",
+          "above": 0
+        },
+        "used": {
+          "target": "split-count",
+          "figure": "([0-9]+) .*  dependencies: ",
+          "below": 1
+        }
+      }
     }
   ],
-  "enforcement": [
+  "enforcement"
+: [
     {
       "kind": "tool",
       "what": "make split-count reads the mark as the decision's side, and refuses a row of .settings/split/ that places a decision's folder and a mark of another word (rust/gate/crates/split/src/sides.rs); a mark left out is told by docs/process/process-idents.md alone"

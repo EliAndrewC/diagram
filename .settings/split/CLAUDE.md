@@ -35,6 +35,8 @@ without it is the factory's (`MAP_DECISIONS_MARKED_APART`). A row that places a 
 An open or closed task's own file that no row or pattern places takes the side of most of the files its title and `touches` name, or where it names
 none, of its `kind`. One on the wrong side gets a row in `by-hand.json`, `specs/*/standalone-tasks/S12.md`, which holds once it closes too.
 
-Place a file by its main use, never by how many words of the other side it holds. A file that nobody has judged stays unplaced: give it no
+<!-- PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind -->
+Place a file by its main use, never by how many words of the other side it holds. Read each module of a crate, never the crate's name: the marks of the decisions it
+cites first, then who calls it, since a map module may cite none and a general one a marked decision alone. A file that nobody has judged stays unplaced: give it no
 side by a guess. A feature's folder is placed where the tags of its spec's `**Affects**:` line are all of one side:
 an open one as `specs/*/features/<name>/`, so that it keeps its side when it closes.

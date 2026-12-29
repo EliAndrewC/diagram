@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".settings/split/CLAUDE.md",
+      "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind -->"
+    },
+    {
       "file": "docs/process/process-idents.md",
       "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.marked_stay_behind, MAP_DECISIONS_MARKED_APART.mark_alone_places -->"
     },
@@ -166,6 +170,10 @@
       "name": "532 T09"
     },
     {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T11"
+    },
+    {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": ".settings/split"
     },
@@ -180,6 +188,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/building_maps"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -310,6 +322,30 @@
       "name": "532 T11"
     },
     {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-other-crates/marks.pl",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-other-crates/marks.pl",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-other-crates/marks.pl",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-other-crates/results.md",
+      "name": ".settings/split"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-other-crates/results.md",
+      "name": "tests/hooks/fixtures"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-other-crates/results.md",
+      "name": "532 T11"
+    },
+    {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "docs/process"
     },
@@ -359,6 +395,10 @@
     }
   ],
   "rules": [
+    {
+      "file": ".settings/split/CLAUDE.md",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"

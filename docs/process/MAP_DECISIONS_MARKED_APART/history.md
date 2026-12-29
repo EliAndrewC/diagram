@@ -115,3 +115,13 @@
 - **Rejected**: the names of the reviews moved to settings and all the code kept as the factory's: it reads hamlets, compounds and the engines' drawing code, which no setting can name for another project.
 - **Measurements**: `measurements/2026-12-28/f532-one-crate-trial/results.md`: 14,488 ties before, 13,335 after.
 - **Reopens**: factory code found on the map project's side, or a refusal that the command of `reviews-owed` failed.
+
+## The other crates' map modules placed on the maps' side (2026-12-28, F532.T11)
+
+- **Weighed**: a further attempt after F532.T09, not enough because it read one crate and left the rest to this task. The cause: a crate was placed by its name, so what a module in it is for was not asked.
+- **Taken**: `marked_stay_behind` for code, unchanged: 35 modules, 16 suites and scripts, in `.settings/split/sides.json`, by main use, the marks of the decisions a module cites read first and its callers where they left doubt. Modules under 3 ties with no marked decision were gone through by name alone.
+- **Taken**: three modules with a part of the factory's go whole to the maps' side, that part marked `held`, so that it is counted until it is moved.
+- **Rejected**: placement by the marks alone: `phase_source_hooks` cites no decision and serves the engine's stages only, and `core`'s `build.rs` cites a marked one alone and serves the lane too.
+- **Rejected**: the modules moved to crates of their own now: that waits for the list by which a project hands over its guards and commands.
+- **Measurements**: `measurements/2026-12-28/f532-other-crates/results.md`: 13,334 ties before, 11,819 after.
+- **Reopens**: a module on the maps' side found to serve the factory with no `held` mark, or one of the maps' found among the factory's.

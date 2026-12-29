@@ -9,8 +9,23 @@ time, or need reading file by file. One trial task on a single package would set
 **After the trial (F532.T09, the same day): about 80 to 120 tasks, before T11.** A program cannot do it: on `rust/gate/crates/review_owed` it changed 699 of the 852 ties in
 tests, and 98 of 191 tests then failed, since most names are what the code compares with. So the 3 tasks below are out and the 36 stand. But the trial also found
 most of that crate to be map work sorted as the factory's: put on the maps' side, 1,153 of 14,488 ties went in one task, with 47 of them read by hand. The task took a builder 15 minutes. If other crates are
-like it, the number falls; F532.T11 reads them. The figures are in `docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/results.md`; what follows is the
-estimate as it was given.
+like it, the number falls; F532.T11 read them. The figures are in `docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/results.md`.
+
+**After the other crates were read (F532.T11, the same day): about 75 to 112 tasks.** 35 modules and 16 suites and scripts more were map work, and are on the maps' side now: 11,819 ties
+stand where 13,334 did, and 809 files with ties in tests and comments alone where 842 did. So the rest of the gate was no second `review_owed`: most of the saving had been made.
+
+| what | tasks | rests on |
+|---|---|---|
+| the list by which a project hands over its checks, guards and commands, and the code that calls them | 8 to 14 (GUESS) | 364 ties, 236 of them working, from 220 and 102: the 35 modules are called from the factory's code |
+| one place in the settings for names, and its reader | 1 to 2 (GUESS) | as below |
+| working names and words | 12 to 21 | 308 files not written by a program, at 15 to 26 a task |
+| tests and comments alone | 31 | 809 files at 26 a task, each read |
+| decisions and documents | 15 to 26 | not counted again |
+| the maps' files holding factory matter | 4 to 6 (GUESS) | 50 files, from 47 |
+| the renaming | 4 to 12 | not counted again |
+| **all** | **75 to 112** | |
+
+The figures are in `docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-other-crates/results.md`. What follows is the estimate as it was given.
 
 ## The sort
 
