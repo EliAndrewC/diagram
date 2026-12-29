@@ -219,6 +219,10 @@
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "S1294"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "S2167"
     },
     {
@@ -290,6 +294,10 @@
       "name": "S139"
     },
     {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "S1294"
+    },
+    {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/looks.jsonl",
       "name": "S139"
     },
@@ -300,6 +308,10 @@
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/results/2026-12-24T05-30-00Z/commands.txt",
       "name": "519 T61"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/measurements/results/2026-12-29T16-45-00Z/commands.txt",
+      "name": "S1294"
     }
   ],
   "rules": [

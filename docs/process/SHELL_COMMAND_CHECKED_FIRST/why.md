@@ -41,7 +41,16 @@ matter, as one made to be thrown away.
 `sed -i` or a pipe into `cut`, even where permissions are bypassed; no one answers, and the call is denied after 120 s, the wait of
 the hook that denies it. The whole form is refused, since the program's own list of what it asks for is not published. The text
 itself raises the prompt, wherever it stands, so the rule reads no quoting; its name is from the time it read heredocs alone. It stops
-at `$$(`: `$(`, a bare `$$`, `\$\$(` and `$$''(` ran with no prompt when tried, and the last two are the ways out. The refusal does not name the escape, since a comment is one of the things that raise the prompt.
+at `$$(`, `$${` and `$$[`: `$(`, a bare `$$`, `\$\$(` and `$$''(` ran with no prompt when tried, and the last two are the ways out. The refusal does not name the escape, since a comment is one of the things that raise the prompt.
+A `{` in an expansion's default and a `$` at the end of a continued line raise it alone, but not in a heredoc's body, so for those two the
+bodies are not read.
+
+**`rm_prompt`.** Claude Code asks before an `rm` that could reach `/` or empty a folder nobody named, were a variable empty or a `cd` gone
+wrong, and asks even where permissions are bypassed. The care is right; what is wrong is that no one is there to answer, so the call waits
+120 s and is lost. `${v:?}` stops the command on an empty variable and runs unasked, so the refusal asks for the safer command and not for
+a way round. It stops at the forms seen to prompt: `$S/a.txt`, `$S/x*` and `*.txt` ran. Where Claude Code can tell
+the variable's value it lets `$S/*` through, and the rule refuses it all the same, since a `cd` or a loop beside it is enough to
+bring the prompt back. The refusal does not name the escape: past it the command would stop on the prompt.
 
 **`sed_address`.** An empty variable leaves no address, so `sed` edits every line, and the damage reads like each line's own text. It
 stops at a script that opens on `$n`, `${n}` or `$(...)` with an edit in place: `${n:?}` stops the command, `${n:-1}` and

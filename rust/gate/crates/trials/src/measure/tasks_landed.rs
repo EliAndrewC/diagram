@@ -8,7 +8,7 @@ use std::path::Path;
 use l7r_gate_core::record::args::{parse_with, Parsed, Spec};
 
 use super::how_sure::known::{cut, Figure, Period, TELLING_TASKS};
-use super::how_sure::pool::HandIn;
+use super::how_sure::pool::{unpriced, HandIn};
 use super::how_sure::sums::{middle, num, FEWEST};
 use super::how_sure::{end, held, settings_moved, stamp};
 use super::reply;
@@ -79,6 +79,7 @@ fn table(root: &Path, p: &Parsed, now: f64) -> Result<String, String> {
             setting was moved, and for the minutes over those of 8 compiled tasks or more. A single hour that moves less than twice that has shown nothing.\nTwo sides of a trial are compared by \
             make how-sure MATTERS= BEFORE= AFTER= FIGURE=.\nResearch is the sessions the lane's runner started; one started by hand is in \
             no log and is not counted.\n";
+    out += &unpriced(&all);
     Ok(out)
 }
 

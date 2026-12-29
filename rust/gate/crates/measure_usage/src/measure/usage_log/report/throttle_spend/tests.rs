@@ -53,6 +53,20 @@ fn number(hours: u64, each: &[Value], stays: Vec<Stay>) -> String {
     out.lines().next_back().unwrap().to_owned()
 }
 
+// Catches a figure that rests on another model's price and does not say so.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_model_with_no_price_of_its_own_is_named() {
+    let mut row = hour(1, &[("builders", 40)]);
+    row["sources"]["builders"]["claude-sonnet-5-7"] = json!({"turns": 1, "fresh": 40_000_000});
+    let (out, why) = over(2, &[hour(2, &[]), row, task(2000, "S1")], pool(6, 2, 0));
+    assert_eq!(why, None);
+    let named = "No price is known for claude-sonnet-5-7: weighed as claude-sonnet-5-6.\n";
+    assert!(out.contains(named), "{out}");
+    // 40 million at Opus's price and 40 at half of it, over twelve builder-hours
+    assert!(out.contains("NUMBER 30.00"), "{out}");
+}
+
 // Catches a rate by the clock, or by the builder count: idle hours, or fewer builders with as much less spent and done, would move it.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
