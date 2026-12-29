@@ -585,6 +585,10 @@ work() {
 
 # What the call was answered with where it started nothing, for the guard: the code, when, the output's file.
 said() { [ -z "$id" ] || [ -n "$hand" ] || printf '%s\t%s\t%s\t%s\n' "$goals" "$1" "$(date -u -r "$2" +%FT%TZ)" "$2" >> "$store/said-$id"; }
+# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole
+# A red this call was answered with, for the guard, which hands over what the call did not print of it: `red`, or `read` for one kept from an
+# earlier call, so asked again on the same code to read it; its goals, its exit $2, when, the output $3. A hand-in too.
+red() { [ -z "$id" ] || [ "$2" = 0 ] || printf "%s\t%s\t%s\t%s\t%s\n" "$1" "$goals" "$2" "$(date -u -r "$3" +%FT%TZ)" "$3" >> "$store/said-$id"; }
 # The call answered from the output kept for its words and code, where there is one.
 kept() {
   [ -z "$again" ] && [ -f "$store/$k.log" ] || return 0
@@ -594,6 +598,7 @@ kept() {
   [ -n "$rc" ] || return 0
   exec 8>&-
   said "$rc" "$store/$k.log"
+  red read "$rc" "$store/$k.log"
   cat "$store/$k.log"
   exit "$rc"
 }
@@ -720,13 +725,14 @@ main() {
   rc=$line
   [ -n "$rc" ] || { echo "last-run: ${what/its/the} was stopped before its end" >&2; exit 143; }
   : > "$d/given"
-  [ -n "$joined" ] || exit "$rc"
+  [ -n "$joined" ] || { red red "$rc" "$d/part"; exit "$rc"; }
   case $(told_as "$d" "$rc") in
     unread) once_more "the code could not be read while this ran, so its answer may be another code's - asked once more, the rest from its kept greens" "$@" ;;
     green) once_more "green, but specs/, docs/, a crate's notes, a crate it does not build or the base with develop moved since it began - asked once more for what reads them, the rest from its kept greens" "$@" ;;
     red) echo "last-run: specs/, docs/, a crate's notes, a crate it does not build or the base with develop moved since it began - a red above that names one of them may be mended already" >&2 ;;
   esac
   said "$rc" "$d/part"
+  red red "$rc" "$d/part"
   exit "$rc"
 }
 
