@@ -3,14 +3,16 @@
 // - `session`: no `--model` is passed, so every builder runs on the session's model.
 // - `measurements-on-sonnet`: a builder whose tasks are all plain measurements ([`plain`]) runs on Sonnet, every other on the
 //   session's. The GM asked for it ahead of a trial (S2591); S2582 reads how it went.
+//   A task marked [`MECHANICAL`] in its own file runs on Sonnet too, under this value and each below (S2864): it moves files, renames, or
+//   repeats a change whose pattern is settled. S2868 reads how it went.
 // - `small-by-turns`: that, and a trial (S2596): of the tasks whose filing shows a small change to tooling ([`small`]), one whose first
 //   id has a 1 for its second binary digit (2 and 3 of every four ids) is started on Sonnet, any other on the session's model. The
 //   last binary digit, odd or even, is the effort trial's (`super::effort`), so neither trial's arms lean to one of the other's.
 // - `small-on-sonnet`: every such task on Sonnet, for when the trial says so.
 //
 // A builder that mends a red (a repair on the run list; a batch's fix-up, which `super::builder` starts) is given none. A plain
-// measurement that [`STOPS`] Sonnet builders have worked on goes to the session's model, a small change after one builder. The dispatch
-// line keeps the model in its field [`FIELD`], and a trial task's arm in [`ARM`]: its file may read otherwise by the time the trial is read.
+// measurement that [`STOPS`] Sonnet builders have worked on goes to the session's model, a small change or a marked task after one builder. The
+// dispatch line keeps the model in its field [`FIELD`], and a trial task's arm in [`ARM`]: its file may read otherwise by the time the trial is read.
 // A Sonnet builder runs at the knob [`EFFORT_KNOB`]'s effort, whatever `builder-effort` says.
 // PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named
 
@@ -41,6 +43,9 @@ pub const EFFORT_KNOB: &str = "sonnet-builder-effort";
 pub const EFFORT: &str = "medium";
 // The dispatch line's field that keeps the arm of a small change's first builder, [`SONNET`] or [`SESSION`].
 pub const ARM: &str = "small_trial";
+// The field of a task's own file that marks it mechanical, `mechanical: yes`; which tasks are marked is said by
+// docs/process/question-lists/overhaul.md.
+pub const MECHANICAL: &str = "mechanical";
 // The arm on the session's model.
 const SESSION: &str = "session";
 // How many Sonnet builders of a plain measurement may end with it still to do before the session's model takes it: the GM's.
@@ -80,6 +85,13 @@ pub fn of(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Start {
         })
     };
     if all(plain, Some(SONNET), STOPS) {
+        return Start {
+            model: Some(SONNET),
+            arm: None,
+        };
+    }
+    // before the trial's arms are dealt, so that a marked task is in neither
+    if all(mechanical, None, 1) {
         return Start {
             model: Some(SONNET),
             arm: None,
@@ -132,6 +144,11 @@ fn plain(t: &TaskFile) -> bool {
         rest.split([':', '(']).next().map(str::trim)
     });
     first == MEASUREMENT && docs && matches!(sort, Some("one figure" | "quick count"))
+}
+
+// Whether `t` is marked as mechanical work. The mark alone says it, whatever its kind, its rule or its title.
+fn mechanical(t: &TaskFile) -> bool {
+    t.other(MECHANICAL) == Some("yes")
 }
 
 // Whether the filing of `t` shows a small change to tooling: its kind `local`, its rule served or none (one it changes or adds, or has not

@@ -172,3 +172,13 @@
 - **Rejected**: the other agents in the same change: one at a time, so that a fault has one cause. They are S2783's.
 - **Reopens**: S2782's figures: over 5% serious faults or 20% edge cases, or a run that costs no less.
 - **Measurements**: `measurements/2026-12-29/s2778-low-session-desk/results.md`.
+
+## Tasks marked mechanical, on Sonnet ahead of their trial (2026-12-29, S2864, the GM)
+
+- **Weighed**: a first attempt for this work, after S2591 and S2596, which moved other kinds. Left to the small changes' trial, a move or a rename is
+  on Sonnet only where its kind is `local` and its rule is served, and then by turns.
+- **Taken**: `session_tier_named` with a third exception, told by a mark in the task's own file and not by its words. A marked task is in
+  neither arm of the small changes' trial. The GM: "that kind of renaming things or moving things around could be a Sonnet task".
+- **Rejected**: telling such a task by its title: "move" and "rename" open work that decides where a line is cut too.
+- **Rejected**: a setting of its own: `builder-model` ends it, and a mark taken off ends it for one task.
+- **Reopens**: S2868's figures: of ten built again on Sonnet, one or more wrong after its brief was mended, or a finished task that costs no less.

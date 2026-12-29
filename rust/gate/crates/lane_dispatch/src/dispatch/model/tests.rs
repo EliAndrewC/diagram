@@ -204,6 +204,54 @@ fn a_small_change_one_builder_stopped_on_stays_on_the_session_s_model() {
     }
 }
 
+// Catches a marked task built on the session's model, one put in the small changes' trial, a repair of one on Sonnet, a second builder
+// on Sonnet after a stop, and a task unmarked or marked by another word that is on Sonnet.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
+#[test]
+fn a_task_marked_mechanical_is_on_sonnet_until_a_builder_stops_on_it() {
+    let (t, common) = repo("s2864-mechanical");
+    let tree = t.path();
+    let on = |lines: &[Value], name: &str| of(&common, tree, lines, name);
+    let marked = super::Start {
+        model: Some("sonnet"),
+        arm: None,
+    };
+    let none = super::Start::default();
+    let rule = "title: a\nrule: changes A.b";
+    // S20 and S21 would be the session's arm of the trial, were they not marked
+    for (id, kind, more) in [
+        ("S20", SMALL.1, format!("{}\nmechanical: yes", SMALL.2)),
+        ("S21", "structural/map", format!("{rule}\nmechanical: yes")),
+        ("S22", "structural/map", rule.to_owned()),
+        ("S23", "structural/map", format!("{rule}\nmechanical: no")),
+    ] {
+        small(tree, id, ("Move", kind, &more));
+    }
+    for state in [
+        "measurements-on-sonnet",
+        "small-by-turns",
+        "small-on-sonnet",
+    ] {
+        set(tree, state);
+        for id in ["S20", "S21", "S20,S21"] {
+            assert_eq!(on(&[], &format!("standalone {id}")), marked, "{state} {id}");
+        }
+        for id in ["S22", "S23", "S21,S22", "S21 (repair r9)"] {
+            assert_eq!(on(&[], &format!("standalone {id}")), none, "{state} {id}");
+        }
+    }
+    let mut lines = vec![
+        json!({"event": moves::MOVE, "move": DISPATCHED, "task": "standalone S20", FIELD: "sonnet", "agent_log": "a"}),
+    ];
+    assert_eq!(on(&lines, "standalone S20"), none);
+    assert_eq!(on(&lines, "standalone S21"), marked);
+    // one the session stopped is no stop of its own
+    lines.push(json!({"event": moves::MOVE, "move": stop::STOPPED, "agent_log": "a"}));
+    assert_eq!(on(&lines, "standalone S20"), marked);
+    set(tree, "session");
+    assert_eq!(on(&[], "standalone S20"), none);
+}
+
 // Catches a model or an arm read and not passed to the builder or kept for the reading after, and a Sonnet builder at the effort
 // trial's low.
 // Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.

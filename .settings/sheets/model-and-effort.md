@@ -83,6 +83,7 @@ Looked at and left off: `builders` and `compiler-places`, which move the minutes
 | 2026-12-28 on, S2596 | small tooling changes on Sonnet | by turns; Sonnet at medium, the other arm mostly at low since the cut-over | open: S2606 |
 | 2026-12-29, S2644 | `measure-reader`, low against medium | 60 kept figures read again at both, those that differ worked by hand | 23% less in price; one serious case of 36 missed at each: low stands |
 | 2026-12-29 on, S2778 | `session-desk`, low against medium | ahead of its reading: it cannot be replayed; 94 runs at medium to compare | open: S2782 |
+| 2026-12-29 on, S2864 | builders of tasks marked `mechanical: yes` on Sonnet | ahead of its trial, at the GM's word; Sonnet at medium | open: S2868, ten built again and the live runs |
 | 2026-12-28 on, S2609 | plan review on Sonnet | ahead of its trial; one in ten read on Opus too | open: S2645 |
 
 The builders' two settings since: `make trials SET=<setting>`.

@@ -129,6 +129,10 @@ fn an_unknown_bracket_stays_and_a_misspelled_one_is_said() {
     assert_eq!(fields, [("perf".to_owned(), "yes".to_owned())]);
     assert_eq!(title, "[P] [knd: a/b] x");
     assert!(warned.contains("`kind` misspelled"), "{warned}");
+    // the mark by which the lane's runner starts a task on Sonnet
+    let (fields, title, _) = tags("[mechanical] y");
+    assert_eq!(fields, [("mechanical".to_owned(), "yes".to_owned())]);
+    assert_eq!(title, "y");
 }
 
 #[test]
