@@ -62,3 +62,13 @@
     the laptop, the middle ratio of the rounds 0.85, outside slower in 3 of 10. In 5 minutes a write waited 62.1 ms on the image and 1.5 ms outside.
 - **Rejected**: moving the shared compiler cache outside now: every tree's build would then hang on the drive that can be unplugged.
 - **Reopens**: `by-turns.sh` with the limit off showing the external drive clearly slower; or a builder's build failed because the drive went away.
+
+## The tools' targets on the external drive (2026-12-29, S2854)
+
+- **Weighed**: a further attempt after S2737 and S2840, not enough because the setting moves builders' folders alone, and the
+  tool builds wrote 3.8 of the image's 8.7 GB in five minutes. Some of the 3.8 was the script's: it counted a program once for each of its links.
+- **Taken**: `tool_targets_outside`, after writing less (`TOOL_BUILD_SHARED_BY_CONTENT.kept_build_linked`). `measurements/drive-writes.sh` counts a
+  linked file once and names the new folder.
+- **Rejected**: the whole of `l7r-tools`, or the store, outside: calls would stop with an unplugged drive. The old folders copied over: most of
+  their 15 GB is state that later builds replaced.
+- **Reopens**: develop's tools stamped failed for the drive's sake, or a drive that hangs a build and does not fail it.

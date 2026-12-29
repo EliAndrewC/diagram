@@ -53,7 +53,22 @@ tool_store_list() {
   STORE_LIST=$(cd "$tree" 2>/dev/null && find "${TOOLS_PATHS[@]#"$tree"/}" "${TOOLS_OUTSIDE[@]#"$tree"/}" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml rust-toolchain \
     rust-toolchain.toml "${others[@]}" \( -type d \( -name tests -o -name guide \) -prune \) -o -type f ! -name tests.rs ! -name '*_tests.rs' ! -name '*.md' -print 2>/dev/null \
     | LC_ALL=C sort -u)
-  [ -n "$STORE_LIST" ]
+  [ -n "$STORE_LIST" ] || return 1
+  d=$(tool_store_named "$tree") && [ -z "$d" ] || STORE_LIST=$(printf '%s\n' "$STORE_LIST" "$d" | LC_ALL=C sort -u)
+}
+
+# tool_store_named <tree>: the files of STORE_LIST's crates that bear a test's name, `*_tests.rs`, but that a program's module names with no
+# `#[cfg(test)]` over it. WHY (S2854): `lane_tier/src/snapshot/git_tests.rs` is one; left out by its name, it made every build of
+# l7r-gate `unkept`, 646 of the refresh's 735 asks in the day to 2026-12-29T15:43Z
+tool_store_named() {
+  ( cd "$1" && grep '\.rs$' <<< "$STORE_LIST" | xargs -r -d '\n' awk '
+      FNR == 1 { gate = "" }
+      /^[ \t]*#\[/ { gate = gate $0; next }
+      /^[ \t]*(pub(\([a-z]+\))? )?mod [a-z0-9_]+_tests;/ && gate !~ /test/ {
+        name = $0; sub(/;.*/, "", name); sub(/.*mod /, "", name); at = FILENAME
+        if (at ~ /\/(lib|main|mod)\.rs$/) sub(/\/[^\/]*$/, "", at); else sub(/\.rs$/, "", at)
+        print at "/" name ".rs" }
+      { gate = "" }' | while IFS= read -r f; do [ ! -f "$f" ] || printf '%s\n' "$f"; done )
 }
 
 # tool_store_shared <tree>: the workspace's lockfile and manifest less what no build of the crates in TOOLS_PATHS reads: the lockfile's

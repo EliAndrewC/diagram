@@ -35,6 +35,8 @@ below, read by hand.
 3. **What writes there, and are builders' folders a large part?** The same command's lines by place. Under a tenth (GUESS), a move changes nothing.
    - 2026-12-29, 5 minutes, 8.7 GB asked of the image: 3.4 GB in builders' folders and 3.8 in the tool builds, which this setting does not
      move. Half a gigabyte or so was the trial's own.
+   - Since S2854 the tools are compiled on the external drive too, whichever trees this setting names; only `none` brings them back. The 3.8 GB
+     counted a program once for each of its links, so it was too high.
    - The shared compiler cache, `~/.cache/l7r-sccache` (21 GB), is on the laptop outside the image and no setting moves it. Outside, it would take its writes off
      the laptop, but every tree's build, promotion's too, would hang on a drive that can be unplugged. Left where it is.
 4. **How much room has each drive?** `df -h ~/.cache/l7r-cargo-target /ext/builds ~/.cache`. A builder's folder is 1.5 to 6.6 GB. Under 100 GB
@@ -49,6 +51,7 @@ below, read by hand.
      tree at a later hand-out, with another rebuild.
    - **A build under way** fails with an input or output error, and so does each later one of that builder: nothing looks at the drive during
      its work. Its source, commits and notes are on the image and are kept. The tree has to be handed out again.
+   - **The shared tools** go on: their programs are on the laptop, and a build of them that loses the drive begins again there (`tool_targets_outside`).
    - **Promotion** (`land`, `check`, `check-develop`) and the coordinator go on, since their folders never move. Builders' large scratch in `/ext/builds/scratch/` is lost to them.
    - So each tree outside is one more builder stopped at once. Before unplugging it: `make tiers SET=builds-outside=none REASON="<why>"`, and wait until each tree was handed out again.
 

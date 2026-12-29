@@ -110,17 +110,17 @@ roled land; echo b > "$L/rust/gate/crates/core/lib.rs"
 is "the lane's tree, an edit of l7r-rust's own sources: develop's" "develop v1 l7r-rust y 0" "$(lgate rust y) $(owns)"
 pooled
 
-# 3. develop moves: a tree at the new tip whose tools did not change shares the new build; a tree left at the old tip, when the tools
+# 3. develop moves: a tree at the new tip whose tools did not change shares the build taken over for it, none made (S2854); a tree left at the old tip, when the tools
 # did change, shares the build kept from before
 develop v2
 refresh; tree
-is "develop moved, tools unchanged: the new build" "develop v2 l7r-gate x" "$(lgate x)"
+is "develop moved, tools unchanged: the build taken over" "develop v1 l7r-gate x" "$(lgate x)"
 tree "$dev1"
-is "a tree at the old tip, tools unchanged since: the new build" "develop v2 l7r-gate x" "$(lgate x)"
+is "a tree at the old tip, tools unchanged since: the same" "develop v1 l7r-gate x" "$(lgate x)"
 dev2=$(git -C "$C" rev-parse develop)
 develop v3 rust/gate/lib.rs c
 refresh; tree "$dev2"
-is "a tree behind a tools change: the build kept from before" "develop v2 l7r-gate x" "$(lgate x)"
+is "a tree behind a tools change: the build kept from before" "develop v1 l7r-gate x" "$(lgate x)"
 roled land "$dev1"; echo z > "$L/rust/gate/lib.rs"
 is "a lane's tree matching no kept build: develop's" "develop v3 l7r-gate x 0" "$(lgate x) $(owns)"
 pooled
@@ -129,7 +129,7 @@ pooled
 # them the oldest goes
 dev3=$(git -C "$C" rev-parse develop)
 develop v4 rust/gate/lib.rs d; refresh; dev4=$(git -C "$C" rev-parse develop); tree "$dev2"
-is "two tools changes behind, its build kept: shared" "develop v2 l7r-gate x" "$(lgate x)"
+is "two tools changes behind, its build kept: shared" "develop v1 l7r-gate x" "$(lgate x)"
 # (the builder's tree removed first: a tree standing at a build keeps it, 3b; the checkout's and the coordinator's HEADs, at dev1,
 # keep dev1's)
 git -C "$C" worktree remove --force "$L"
@@ -259,13 +259,13 @@ git -C "$C" update-ref refs/heads/develop "$d6"
 develop v10; refresh
 git -C "$C" checkout -q --detach develop
 cgate() { L7R_GATE_TARGET="$TMP/c-target" "$C/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
-is "switch home at develop: a check runs the tools" "develop v10 l7r-gate check x" "$(cgate check x)"
+is "switch home at develop: a check runs the tools" "develop v9 l7r-gate check x" "$(cgate check x)"
 rm -f "$OWN_CALLS"
 echo c > "$C/rust/gate/crates/checks/lib.rs"; git -C "$C" commit -qm staging -- rust/gate/crates/checks/lib.rs
-is "switch home past develop in the checks crate: the tools still" "develop v10 l7r-gate check x" "$(cgate check x)"
-is "a runner's call too" "develop v10 l7r-gate check x" "$(L7R_GATE_TOOLS=1 cgate check x)"
+is "switch home past develop in the checks crate: the tools still" "develop v9 l7r-gate check x" "$(cgate check x)"
+is "a runner's call too" "develop v9 l7r-gate check x" "$(L7R_GATE_TOOLS=1 cgate check x)"
 echo d > "$C/rust/gate/crates/rustc/lib.rs"; echo n > "$C/rust/gate/crates/lane/new.rs"
-is "switch home, an uncommitted edit and a new file: the tools" "develop v10 l7r-rust y, develop v10 l7r-gate lane x" "$(cgate rust y), $(cgate lane x)"
+is "switch home, an uncommitted edit and a new file: the tools" "develop v9 l7r-rust y, develop v9 l7r-gate lane x" "$(cgate rust y), $(cgate lane x)"
 is "none of them built a thing" 0 "$(owns)"
 git -C "$C" checkout -q -- rust; rm -f "$C/rust/gate/crates/lane/new.rs"; git -C "$C" checkout -q --detach develop
 
@@ -282,17 +282,17 @@ staging() {
 look() { L7R_TOOLS_DIR="$TOOLS" HOME="$TMP" bash "$C/scripts/hooks/lib/tool-source.sh" check "$C"; }
 develop v11; refresh; staging s1 rust/gate/lib.rs s1
 pooled; tree staging; look
-is "a builder's tree at staging, ahead of develop in a tool: the nearest kept build" "develop v11 l7r-gate x 0" "$(lgate x) $(owns)"
+is "a builder's tree at staging, ahead of develop in a tool: the nearest kept build" "develop v9 l7r-gate x 0" "$(lgate x) $(owns)"
 roled land staging
-is "a tree at staging, l7r-rust's own sources develop's: develop's build of it" "develop v11 l7r-rust y 0" "$(lgate rust y) $(owns)"
-is "a tree at staging, ahead of develop in a tool: develop's, none built" "develop v11 l7r-gate x 0" "$(lgate x) $(owns)"
+is "a tree at staging, l7r-rust's own sources develop's: develop's build of it" "develop v9 l7r-rust y 0" "$(lgate rust y) $(owns)"
+is "a tree at staging, ahead of develop in a tool: develop's, none built" "develop v9 l7r-gate x 0" "$(lgate x) $(owns)"
 tree staging; sleep 1
 is "neither the look nor a tree's call built staging's tools" "0 no" "$(staged_build s1) $([ -e "$TOOLS/staging" ] && echo yes || echo no)"
 staging s2; tree staging
-is "staging moved, no tool changed: develop's kept build answers, nothing built" "develop v11 l7r-gate x 0" "$(lgate x) $(owns)"
+is "staging moved, no tool changed: develop's kept build answers, nothing built" "develop v9 l7r-gate x 0" "$(lgate x) $(owns)"
 
 staging s4 rust/gate/lib.rs s4; tree staging
-is "a hook's query at staging, ahead of develop in a tool: develop's, none built" "develop v11 l7r-gate x 0" "$(L7R_GATE_HOOK=1 lgate x) $(owns)"
+is "a hook's query at staging, ahead of develop in a tool: develop's, none built" "develop v9 l7r-gate x 0" "$(L7R_GATE_HOOK=1 lgate x) $(owns)"
 git -C "$C" update-ref refs/heads/develop "$(git -C "$C" rev-parse staging)"; refresh
 is "develop promoted to staging's tip: its tools built then, once" "develop s4 l7r-gate lane 1" "$(L7R_GATE_TOOLS=1 cgate lane) $(staged_build s4)"
 

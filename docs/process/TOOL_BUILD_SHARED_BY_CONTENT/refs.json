@@ -79,6 +79,10 @@
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.kept_build_linked"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
     },
     {
@@ -169,6 +173,7 @@
     "tests/hooks/test-l7r-gate.13.sh",
     "tests/hooks/test-l7r-gate.16.sh",
     "tests/hooks/test-l7r-gate.17.sh",
+    "tests/hooks/test-l7r-gate.23.sh",
     "tests/hooks/test-l7r-gate.5.sh",
     "tests/hooks/test-l7r-gate.6.sh",
     "tests/hooks/test-l7r-guard.sh",
@@ -210,6 +215,14 @@
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "S1921"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "S2067"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "S2854"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
@@ -281,6 +294,10 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
+      "name": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/drive-writes.sh"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
       "name": "rust/gate/crates/lane_watch/src/watchdog/needless.rs"
     },
     {
@@ -310,6 +327,10 @@
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
       "name": "S1921"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
+      "name": "S2854"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
@@ -1290,6 +1311,10 @@
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_build_linked"
+    },
+    {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way"
     },
@@ -1383,6 +1408,10 @@
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_build_linked"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
     },
     {
@@ -1440,6 +1469,14 @@
     {
       "file": "tests/hooks/test-l7r-gate.17.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.23.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_build_linked"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.23.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
     },
     {
       "file": "tests/hooks/test-l7r-gate.5.sh",

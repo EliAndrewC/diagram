@@ -331,7 +331,7 @@ flock -w 30 "$T12/lock" true
 # the first tip's refresh (`flock -n`) and exits; the running refresh reads develop again when its build ends and builds the newer tip
 printf '#!/usr/bin/env bash\nwhile [ ! -e "%s" ]; do sleep 0.05; done\nexec "%s" "$@"\n' "$TMP/go13" "$TMP/cargo" > "$TMP/cargo13"
 chmod +x "$TMP/cargo13"; rm -f "$TMP/go13"
-git -C "$R" commit -q --allow-empty -m first13; git -C "$R" update-ref refs/heads/develop HEAD
+mkdir -p "$R/rust/gate/src"; echo 'fn f13() {}' > "$R/rust/gate/src/f13.rs"; git -C "$R" add -A; git -C "$R" commit -qm first13; git -C "$R" update-ref refs/heads/develop HEAD
 first13=$(git -C "$R" rev-parse HEAD)
 L7R_TOOLS_DIR="$T12" L7R_TOOLS_CARGO="$TMP/cargo13" bash "$C/scripts/hooks/lib/tool-source.sh" check "$R"
 # wait for the first tip's refresh to be BUILDING, not for the lock alone: its "building" line is written under the lock before its

@@ -189,3 +189,15 @@
 - **Rejected**: the launcher: a lane runner's calls and the hand-in carry the same setting and are to compile nothing whatever is exported.
 - **Taken**: `unchanged_tool_not_built`, unchanged: the command names no copy, and the launcher rules on the own build as on any call.
 - **Reopens**: an own build so made for a task that changed no tool.
+
+## A move that changes no tool runs no build (2026-12-29, S2854)
+
+- **Weighed**: a further attempt after 516 T51 and 526 T12, not enough because both left sources that did not move at
+  all to the build, trusting the store to serve it. The store did not: `git_tests.rs`, a program's module, bears a test file's name, so the key left it
+  out and l7r-gate was `unkept` in 646 of the refresh's 735 asks in the day to 2026-12-29 15:43Z.
+- **Taken**: `rebuilt_on_program_change` takes such a move over too, and `kept_build_linked`. The key (`one_build_serves_all`) holds a file with a
+  test's name where a program's module names it with no `#[cfg(test)]`.
+- **Rejected**: the file renamed: the next one so named would do the same. Every `*_tests.rs` in the key: each edit of a test would build the tools.
+- **Rejected**: incremental compiling off, which writes most: a rebuild took 77 s of processor against 9 (S2067). Its folder moved to the
+  external drive instead (`BUILD_CACHE_OUTLIVES_CONTAINER.tool_targets_outside`).
+- **Reopens**: `unkept` on more than 5% of a day's refresh asks (a GUESS), or a kept program that changed under its name.

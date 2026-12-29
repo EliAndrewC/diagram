@@ -7,7 +7,9 @@ Which copy a call runs is `HOOK_AND_GUARD_BRANCH`'s to say; this is when one is 
 - `kept_by_last_use`: a program's kept builds go once unused for 8 hours, but never its newest 6, and always those past its newest 64 (all
   three GUESSES). `echo '6 8 64' > ~/.cache/l7r-tools/store/keep` sets them for every tree, with no commit.
 - `rebuilt_on_program_change`: a change of comments or blank lines, of a file cargo did not compile the tools from, or of the test module that
-  ends a file takes the kept build over.
+  ends a file takes the kept build over. So does a commit that changes none of the tools' sources.
+- `kept_build_linked`: what a new kept build has in common with one there, its programs and unmoved scripts, is a hard link to it. Nothing
+  writes such a file in place: a new one is put there and renamed.
 - `none_built_ahead`: no tool is built for `staging`'s tip before a call asks for one. `develop`'s are refreshed as it moves.
 - `builder_build_cheap`: where a builder's tree does compile a tool, it is the `dev` profile, kept in no store. A gate verb compiles its area's
   program alone, and that and the guard are made from the crates the tree's tests compiled. The drawing programs keep the `tool` profile.

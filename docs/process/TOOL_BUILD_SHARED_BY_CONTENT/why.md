@@ -14,6 +14,9 @@ Each tree compiled its own tools, so the machine spent its compiler on programs 
     file or a `build.rs` changes, so those always count. A file new to the program is brought in by a line of one that is on the list.
   - Only a test module that ends its file is left out: the same words further up could stand inside a string of the program.
   - Not caught: a changed line inside a string literal that itself opens with `//` reads as a comment, and waits for the next change.
+  - Of `develop`'s 199 moves to 2026-12-29 15:47Z, 152 changed no tool source, and each cost a checkout, a slot and a run of cargo.
+- **`kept_build_linked`**: a program is 77 MB, and was written by the linker, for the store and for the kept build. The store's copy stays
+  one, since a later link may write to cargo's own file.
 - **`none_built_ahead`**: a tip may move on before any call asks for its tools, and the first call's build then serves every tree. The line is
   drawn at `staging` because every call runs `develop`'s copy, so a refresh of that one is always asked for.
 - **`builder_build_cheap`**: the `tool` profile is slow to build and fast to run, and a builder's own tool is run a few times. It lies where no

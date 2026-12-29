@@ -28,6 +28,8 @@ pub const SCRATCH: &str = "scratch";
 const TRIED: &str = ".l7r-drive-tried";
 // The folder every build cache stands in.
 const CACHES: &str = "l7r-cargo-target";
+// The folder of the shared tools, on the laptop and on the drive, whose targets `tools_target` (`scripts/hooks/lib/tool-refresh.sh`) links.
+const TOOLS: &str = "l7r-tools";
 // A build's line for a folder on the machine's own drive.
 pub const LAPTOP: &str = "laptop";
 
@@ -122,9 +124,18 @@ pub fn real(cache: &Path) -> PathBuf {
 pub fn drive(target: &Path) -> String {
     let in_caches = |p: &&Path| p.parent().is_some_and(|d| d.ends_with(CACHES));
     let to = target.ancestors().find(in_caches).and_then(link);
+    let tools = target.ancestors().find_map(link);
+    let tools = tools.as_deref().and_then(tools_on);
     to.as_deref()
         .and_then(Path::parent)
+        .or(tools)
         .map_or_else(|| LAPTOP.to_owned(), |at| at.display().to_string())
+}
+
+// The drive's folder that `to`, a target of the shared tools, stands in; none for any other folder.
+fn tools_on(to: &Path) -> Option<&Path> {
+    let tools = to.ancestors().find(|a| a.ends_with(TOOLS));
+    tools.and_then(Path::parent)
 }
 
 // The build folder `cache` taken away: a link with the folder it leads to, where that bears the same name, as every one made here does.

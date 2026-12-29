@@ -211,3 +211,19 @@ fn the_share_is_the_records() {
     let at = PathBuf::from("/x");
     assert_eq!(Share::of(&common), Some(Share { at, trees }));
 }
+
+// A tool build's line that called the drive the laptop would hide what the tools' targets write there.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive.
+#[test]
+fn a_tool_build_names_the_drive_its_target_leads_to() {
+    let d = TempDir::new("tools-drive");
+    let (tools, out) = (d.path().join("cache/l7r-tools"), d.path().join("ext"));
+    let made = out.join("l7r-tools/side/target");
+    std::fs::create_dir_all(&made).unwrap();
+    std::fs::create_dir_all(tools.join("side")).unwrap();
+    std::fs::create_dir(tools.join("target")).unwrap();
+    std::os::unix::fs::symlink(&made, tools.join("side/target")).unwrap();
+    let on = |t: &str| drive(&tools.join(t).join("tool/deps/x.rlib"));
+    assert_eq!(on("side/target"), out.display().to_string());
+    assert_eq!(on("target"), LAPTOP);
+}

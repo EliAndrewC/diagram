@@ -16,4 +16,6 @@ line in `.gitignore`, and every tree then compiled from nothing.
   - Why not whole `l7r-tools`: ruled out on 2026-12-25, over comparisons of paths that a link breaks.
   - The limit: the drive is looked for before a builder starts, never during its work. One unplugged then fails that builder's builds, and
     one unplugged and put back between two builders is not noticed, its folder kept.
+- `tool_targets_outside`: of 3.8 GB in the tool builds' files in five minutes, 2.0 were in `target` (2026-12-29). They are made again from the
+  source, so losing them costs one full rebuild and no call. The paths stay as they were, which a link of the whole folder would not leave.
 - `build_names_drive`: a folder removed and made again stands on the laptop whatever the setting says, so the line is read from the folder.

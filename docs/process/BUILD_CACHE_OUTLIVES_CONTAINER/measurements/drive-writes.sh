@@ -2,8 +2,8 @@
 # The rule: `outside_by_setting`.
 # drive-writes.sh [<seconds>]: what each drive was asked to write, from /proc/diskstats: MB, MB a second, the wait of a write and the time busy.
 # With <seconds>, over that long from now; then what of it is in files, by place: the size of each file changed in the stretch and still there
-# at its end, and the five folders with the most of it. A file written twice counts once, one removed not at all, and a log its whole size
-# for a line added, so a place's share is read against the others', not the drive's sum. The trees are left out; reading the git folder's
+# at its end, and the five folders with the most of it. A file of several names (hard links) counts once, by the first
+# found; one written twice counts once, one removed not at all, and a log its whole size for a line added, so a place's share is read against the others', not the drive's sum. The trees are left out; reading the git folder's
 # files takes minutes where nobody has read them lately.
 # With none, since the machine started (for the external drive, since it was plugged in), with the TB a day the first two come to.
 # The laptop's drive holds the image, so its figures hold the image's too.
@@ -35,7 +35,8 @@ done
 # in_files <words> <folder>...: the MB in files changed since the stamp
 in_files() {
   local said=$1; shift
-  { find -H "$@" -xdev -type f -newer "$stamp" -printf '%s %H/%P\n' 2>/dev/null || true; } | awk -v w="$said" -v at="$cache/l7r-cargo-target/" '
+  { find -H "$@" -xdev -type f -newer "$stamp" -printf '%s %H/%P %i\n' 2>/dev/null || true; } | awk -v w="$said" -v at="$cache/l7r-cargo-target/" '
+    seen[$NF]++ { next }
     { s += $1; n++; p = $2
       if (index(p, at) == 1) p = substr(p, length(at) + 1); else sub(/^.*\/(\.git|l7r-tools|l7r-sccache|tmp)\//, "", p)
       sub(/\/.*/, "", p); by[p] += $1 }
@@ -51,6 +52,7 @@ echo "in files, over the stretch:"
 mapfile -t rest < <(find "$cache/l7r-cargo-target" -mindepth 1 -maxdepth 1 -type d ! -name 'b[0-9]*')
 in_files "image: every other build folder" "${rest[@]}"
 in_files "image: tool builds" "$cache/l7r-tools"
+[ ! -d "$out/l7r-tools" ] || in_files "external: the tools' targets" "$out/l7r-tools"
 in_files "image: git and its logs" "$common"
 in_files "laptop: sccache" "$cache/l7r-sccache"
 in_files "laptop: /tmp" /tmp
