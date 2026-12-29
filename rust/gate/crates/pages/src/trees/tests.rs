@@ -80,7 +80,7 @@ impl Site {
 
     // A queue running in `name`: its runner's mark, and its process as `/proc` shows it. Ended by [`Site::ended`].
     fn runs(&self, name: &str, pid: u32) {
-        let mark = l7r_gate_core::page_queue::marker(&self.tree(name));
+        let mark = l7r_maps_shared::page_queue::marker(&self.tree(name));
         std::fs::write(mark, format!("{pid} /run-{pid}.log\n")).unwrap();
         put(
             &self.dir,

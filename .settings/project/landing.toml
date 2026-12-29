@@ -6,6 +6,8 @@
 # the changed files, a path a line; `open-claims`, `claims-carry` and `follow-ups` read JSON (`rust/maps/landing/src/claims.rs`).
 # A filing (F532.T90): `roll-over` rolls each of `rolling-files` (`names.toml`) it is given past the md-size bar and prints the parts written;
 # `roll-over-alone` prints those of the staged paths it is given that a roll-over alone changed. A path a line, from the tree's top.
+# `own-tree`, asked in a linked tree's top, prints nothing, or for a tree that this project files by a command of its own one JSON object: `name`,
+# what a reply calls it, `command`, `by_hand`, why `make file-staged` refuses it, and `held`, why it may not be filed now, null where it may.
 # A promotion (F532.T96): `agent-copies` is given `<develop's commit> <staging's>` and prints, as JSON, `files`, the text of each agent file
 # that is stale at the second, by its path, and `changed`, the paths that moved them; the runner commits them.
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
@@ -23,3 +25,4 @@ open-claims = "scripts/gates/l7r-gate.sh project rust/maps/landing landing open-
 follow-ups = "scripts/gates/l7r-gate.sh project rust/maps/landing landing follow-ups"
 roll-over = "scripts/gates/l7r-gate.sh project rust/maps/landing landing roll-over"
 roll-over-alone = "scripts/gates/l7r-gate.sh project rust/maps/landing landing roll-over-alone"
+own-tree = "scripts/gates/l7r-gate.sh project rust/maps/landing landing own-tree"

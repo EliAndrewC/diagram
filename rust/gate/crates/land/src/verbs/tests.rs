@@ -20,7 +20,7 @@ fn a_verb_is_told_from_a_landing() {
         &["--merge-archive"],
         &["--tiers-init"],
         &["--file-staged"],
-        &["--file-pages"],
+        &["--file-own"],
         &["--tick"],
         &["--file-onto-staging", "x"],
         &["--file-beside", "x"],

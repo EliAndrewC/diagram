@@ -235,7 +235,7 @@ pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option
 // carries uncommitted work that `to` does not change. Returns none where the clone moved, else a note. Where the checkout stops, the
 // clone is left at `head` and the note names the files that stop it (`l7r_paths::behind`), the filing that takes them where they are the
 // session's own records, and the checkout to run once another writer's are committed; without those names the clone can stand behind
-// unnoticed. Nothing is laid on another writer's files: [`super::carried`] is for the pages tree alone, where no session runs.
+// unnoticed. Nothing is laid on another writer's files: [`super::carried`] is for a tree of the project's own alone, where no session runs.
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout
 pub(super) fn moved_plain(tree: &Path, head: &str, to: &str) -> Result<Option<String>, String> {
     if let Some(note) = under(tree, head, to)? {

@@ -806,7 +806,7 @@ pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, ex
 }
 
 // Starts the correctness tier's runner after each verb that can put a commit on `staging`: a hand-in, a filing (`--file-staged`),
-// the page-session queue's filing (`--file-pages`) and a tick (`--tick`). A filing that started none would wait on `staging`, and
+// that of a tree the project files by its own command (`--file-own`) and a tick (`--tick`). A filing that started none would wait on `staging`, and
 // `make builder-next` would offer tasks that no tree cut from `develop` holds. `staged` says whether the verb put one there,
 // and only then is anything started. A hold does not keep it from starting, since this tier writes neither main nor the
 // lane's tree. A verb that was refused starts nothing, and the start's failure never changes the verb's exit.
@@ -821,7 +821,7 @@ pub fn on_hand_in_check_tier(
     let verb = land.first().map(String::as_str);
     if !matches!(
         verb,
-        Some("--hand-in" | "--file-staged" | "--file-pages" | "--tick")
+        Some("--hand-in" | "--file-staged" | "--file-own" | "--tick")
     ) || done.code != 0
         || !staged
     {

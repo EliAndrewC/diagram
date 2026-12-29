@@ -662,7 +662,7 @@ fn the_ledger_s_rows_are_committed_and_nothing_else_is() {
     assert_eq!(git(&["rev-list", "--count", "HEAD"]), "2\n");
 }
 
-// The queue's end files its tree onto `staging` - the gate's `land --file-pages` run in the tree once the last session has ended, before
+// The queue's end files its tree onto `staging` - the gate's `land --file-own` run in the tree once the last session has ended, before
 // `ALL DONE`, its words on one line of the run log - so a queue's commits never sit in the pages tree alone. A filing that fails, or a
 // gate that cannot start, is said and the queue still ends.
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers.
@@ -704,7 +704,7 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
         w.root
     );
     assert!(first.starts_with(&ruled_call), "{calls}");
-    assert_eq!(second, format!("{} land --file-pages\n", here.display()));
+    assert_eq!(second, format!("{} land --file-own\n", here.display()));
     assert!(log_of(&log).ends_with(
         "ended <0> rc=0\nruled rc=0: ruled: stub\nfiled rc=0: file-staged: stub filed\nALL DONE\n"
     ));
@@ -780,7 +780,7 @@ fn the_queue_s_end_names_the_sources_it_holds_no_copy_of() {
     let gate = w.stub.join("no-copy");
     executable(
         &gate,
-        "#!/bin/sh\necho \"$*\" >> \"$STUB/gate-calls\"\ncase \"$*\" in *\" unheld \"*) echo 'archive: https://e.org/x has no copy'; exit 1;; *file-pages*) [ ! -e \"$STUB/refuse\" ] || { echo stopped; exit 2; };; esac\n",
+        "#!/bin/sh\necho \"$*\" >> \"$STUB/gate-calls\"\ncase \"$*\" in *\" unheld \"*) echo 'archive: https://e.org/x has no copy'; exit 1;; *file-own*) [ ! -e \"$STUB/refuse\" ] || { echo stopped; exit 2; };; esac\n",
     );
     let run = Run {
         ctx: &c,
@@ -800,7 +800,7 @@ fn the_queue_s_end_names_the_sources_it_holds_no_copy_of() {
         format!("ruled rc=0\n{said}\nfiled rc=0\nALL DONE - NOT ARCHIVED: {said}\n")
     );
     let calls = std::fs::read_to_string(w.stub.join("gate-calls")).unwrap();
-    assert!(calls.ends_with("record archive unheld --since abc123\nland --file-pages\n"));
+    assert!(calls.ends_with("record archive unheld --since abc123\nland --file-own\n"));
     put(&w.stub.join("refuse"), "");
     std::fs::remove_file(&log).unwrap();
     work(&run, Vec::new(), &at).unwrap();
@@ -991,7 +991,7 @@ fn a_queue_asked_to_stop_resumes_nothing_and_ends_with_its_reason() {
         let log = Path::new(&w.root).join("run.log");
         let at = log.to_string_lossy().into_owned();
         let ask = || {
-            l7r_gate_core::page_queue::ask_stop(Path::new(&w.root), &at, "by x: a tenth").unwrap()
+            l7r_maps_shared::page_queue::ask_stop(Path::new(&w.root), &at, "by x: a tenth").unwrap()
         };
         if sessions == 0 {
             ask();
@@ -1035,6 +1035,6 @@ fn a_queue_asked_to_stop_resumes_nothing_and_ends_with_its_reason() {
         let last = text.lines().last().unwrap();
         assert!(last.starts_with("ALL DONE"), "{text}");
         let filed = std::fs::read_to_string(w.stub.join("gate-calls")).unwrap();
-        assert!(filed.contains("--file-pages"), "{filed}");
+        assert!(filed.contains("--file-own"), "{filed}");
     }
 }

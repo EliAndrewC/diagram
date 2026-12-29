@@ -1,15 +1,13 @@
 // Two trees' rows for one part of the review ledger never stop on the size bar: the filing whose merge takes the part past it rolls its
 // rows over into the next part itself, and the next filing and check on both parts pass.
 
-use std::path::Path;
-
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_records::ledger::folder::{head, CAP, DIR};
 
 use super::super::super::branches::STAGING;
 use super::super::file;
-use super::super::pages::file_pages_at;
-use super::pages::{commit_on, merged_on, pages_tree};
+use super::super::own_tree::file_own_at;
+use super::own_tree::{commit_on, merged_on, shelf_tree};
 use super::{World, UNSET};
 
 fn at(n: u32) -> String {
@@ -145,29 +143,29 @@ fn a_part_a_pull_left_past_the_bar_is_rolled_over_by_the_one_writer() {
     assert_eq!(held(&w, STAGING).len(), 22);
 }
 
-// A pages tree and `staging` that each started the same part, `staging` merged into the tree twice as it grew: the part stands past twice
+// A shelf tree and `staging` that each started the same part, `staging` merged into the tree twice as it grew: the part stands past twice
 // the bar at the tree's HEAD. The filing leaves `staging`'s rows where they stand and moves the tree's to its newest part and a new one
 // after it, none lost and none twice, though a hand-in with rows of its own takes the first swap.
 // Asserts MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge.
 #[test]
-fn a_pages_tree_s_rows_in_a_part_past_twice_the_bar_go_to_staging_s_newest_part() {
-    let (w, _) = world("file-pages-ledger-merged");
-    let pages = pages_tree(&w);
-    let started = git(&pages, &["rev-parse", "HEAD"]);
+fn a_shelf_tree_s_rows_in_a_part_past_twice_the_bar_go_to_staging_s_newest_part() {
+    let (w, _) = world("file-own-ledger-merged");
+    let shelf = shelf_tree(&w);
+    let started = git(&shelf, &["rev-parse", "HEAD"]);
     let own = rows("p", 12);
     let part = |n: u32, rows: &str| format!("{}{rows}", head("2026-12", n));
     // each side fills part 2 for itself, and `staging` part 3 after it
-    let ours = commit_on(&pages, &started, &[(&at(2), &part(2, &own))], "its rows");
+    let ours = commit_on(&shelf, &started, &[(&at(2), &part(2, &own))], "its rows");
     w.hand_in(&[(at(2).as_str(), &part(2, &rows("s", 16)))]);
     let once = part(2, &(own.clone() + &rows("s", 16)));
-    let first = merged_on(&pages, &ours, STAGING, &[(&at(2), &once)], "staging taken");
+    let first = merged_on(&shelf, &ours, STAGING, &[(&at(2), &once)], "staging taken");
     let mine = own + &rows("q", 16);
     let theirs = part(2, &rows("s", 16));
     w.hand_in(&[(at(3).as_str(), &part(3, &rows("n", 10)))]);
     let twice = part(2, &(mine + &rows("s", 16)));
     assert!(twice.len() > 2 * CAP, "{}", twice.len());
     merged_on(
-        &pages,
+        &shelf,
         &first,
         STAGING,
         &[(&at(2), &twice)],
@@ -179,7 +177,7 @@ fn a_pages_tree_s_rows_in_a_part_past_twice_the_bar_go_to_staging_s_newest_part(
             w.hand_in(&[(at(3).as_str(), &part(3, &rows("n", 12)))]);
         }
     };
-    let said = file_pages_at(&pages, Path::new("/proc"), None, Some(&between));
+    let said = file_own_at(&shelf, Some(&between));
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(raced.get());
     assert_eq!(held(&w, STAGING).len(), 14 + 12 + 16 + 16 + 12);
@@ -187,5 +185,5 @@ fn a_pages_tree_s_rows_in_a_part_past_twice_the_bar_go_to_staging_s_newest_part(
     let stays = theirs.lines().all(|l| filed(2).contains(l));
     assert!(stays && filed(3).contains(&rows("n", 12)), "{}", filed(2));
     assert!(filed(4).starts_with(&head("2026-12", 4)));
-    assert_eq!(git(&pages, &["rev-parse", "HEAD"]), w.rev(STAGING));
+    assert_eq!(git(&shelf, &["rev-parse", "HEAD"]), w.rev(STAGING));
 }

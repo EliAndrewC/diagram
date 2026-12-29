@@ -1,6 +1,6 @@
 // The running page queues, whose own rounds on research pages the prompt's owed line and a batch made outside them leave to them (516 T67).
 //
-// A running queue is read as `l7r_gate_core::page_queue` reads it: `page-queue.running` in the pages tree's git directory, one line, the
+// A running queue is read as its runner marks it: `page-queue.running` in the pages tree's git directory, one line, the
 // runner's pid and its run log, true only while that pid's command line holds the log. It is read again here because a guard builds on
 // no gate crate. The run log names the sessions started, and `page-sessions/index.txt` the brief of each, whose path gives the feature.
 

@@ -570,9 +570,9 @@ fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does()
     let filed = ask(&["--file-staged".to_owned()], done(), true);
     let tier = "handed in\nlane: the correctness tier has no staging";
     assert!(filed.stdout.starts_with(tier), "{filed:?}");
-    // So does the page-session queue's filing of the pages tree.
-    let pages = ask(&["--file-pages".to_owned()], done(), true);
-    assert!(pages.stdout.starts_with(tier), "{pages:?}");
+    // So does the filing of a tree that the project files by its own command.
+    let own = ask(&["--file-own".to_owned()], done(), true);
+    assert!(own.stdout.starts_with(tier), "{own:?}");
     // And so does `make tick`'s filing.
     let ticked = ask(&["--tick".to_owned()], done(), true);
     assert!(ticked.stdout.starts_with(tier), "{ticked:?}");

@@ -3,7 +3,7 @@
 
 use std::cell::RefCell;
 
-use l7r_gate_core::page_queue::{mark, stop_asked};
+use l7r_maps_shared::page_queue::{mark, stop_asked};
 
 use super::{put, Site};
 use crate::stop::{cli, Act};

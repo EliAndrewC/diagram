@@ -95,7 +95,7 @@ impl LaneSteps for Remote {
         let verb = args.first().map(String::as_str);
         let filed = matches!(
             verb,
-            Some("--hand-in" | "--file-staged" | "--file-pages" | "--tick")
+            Some("--hand-in" | "--file-staged" | "--file-own" | "--tick")
         );
         if !filed || !staged || done.code != 0 {
             return done;

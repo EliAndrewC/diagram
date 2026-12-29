@@ -12,9 +12,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
 
 use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
-use l7r_gate_core::page_queue::stop_asked;
 use l7r_gate_core::program::is_gate;
 use l7r_lane::pool_hold::category;
+use l7r_maps_shared::page_queue::stop_asked;
 use serde_json::Value;
 
 use super::retry::{failed, far_reset, first_line, resume_command, wait_for, RESET_BOUND, RETRIES};
@@ -32,7 +32,7 @@ pub struct Run<'a> {
     // `/proc`, where a stalled session's processes are found.
     pub proc: PathBuf,
     pub times: Times,
-    // What the queue's end runs for `record record-owed` and `land --file-pages` ([`end_gate`]). A stand-in in a test.
+    // What the queue's end runs for `record record-owed` and `land --file-own` ([`end_gate`]). A stand-in in a test.
     pub gate: PathBuf,
     // Runs one session's process to its end ([`to_its_end`]). A stand-in in a test.
     pub session: &'a Session<'a>,
@@ -449,7 +449,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
     let began_on = head(run);
     // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held
     // THE QUEUE MARKED RUNNING: held to its end, finished or raised, so a hand filing of the tree is refused meanwhile
-    let _held = l7r_gate_core::page_queue::hold(
+    let _held = l7r_maps_shared::page_queue::hold(
         Path::new(ctx.root.trim_end_matches('/')),
         std::process::id(),
         run_log,
@@ -644,14 +644,14 @@ fn rows_committed(run: &Run) {
 
 // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end
 // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line
-// THE QUEUE'S END FILES ITS TREE: once its last session has ended, the gate's `land --file-pages` is run in the tree - its commits filed
+// THE QUEUE'S END FILES ITS TREE: once its last session has ended, the gate's `land --file-own` is run in the tree - its commits filed
 // onto `staging`, the tree synced to `staging`'s tip for the next queue - and its words, both streams, said on one `filed rc=<code>` line
 // before the log's last; a gate that cannot start is said too, and the queue ends either way. Where the filing did not go through, that and
 // why are returned, for the log's last line and a reader of that line alone. WHY: a queue's commits would otherwise sit in
 // the pages tree alone, since `make file-staged` refuses that tree. The end, not a hand filing: no session runs in the tree then, and a
 // filing moves its checkout.
 fn filed(run: &Run, log: &mut File) -> Result<Option<String>, String> {
-    let (line, went) = gate_line(run, &["land", "--file-pages"], "filed", true);
+    let (line, went) = gate_line(run, &["land", "--file-own"], "filed", true);
     say(log, &line)?;
     if went {
         return Ok(None);
@@ -665,7 +665,7 @@ const WHY_CHARS: usize = 200;
 
 // The gate run with `args` in the tree and its words, both streams, on one `<label> rc=<code>` line, and whether it ended 0. It is
 // asked for the tools' build that stands now (`L7R_GATE_TOOLS`), never the one the runner's own start named (`L7R_GATE_FRESH`). `end` carries `L7R_PAGE_QUEUE_END`,
-// the runner's pid, so that `land --file-pages`, which refuses a hand filing while the queue's mark stands, lets the queue's own through.
+// the runner's pid, so that `land --file-own`, which refuses a hand filing while the queue's mark stands, lets the queue's own through.
 fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> (String, bool) {
     let mut cmd = Command::new(&run.gate);
     cmd.args(args)
@@ -678,7 +678,7 @@ fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> (String, bool)
     if end {
         // the queue's own filing, let through its mark
         cmd.env(
-            l7r_gate_core::page_queue::END_VAR,
+            l7r_maps_shared::page_queue::END_VAR,
             std::process::id().to_string(),
         );
     }

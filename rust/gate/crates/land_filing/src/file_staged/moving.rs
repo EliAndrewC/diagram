@@ -69,7 +69,7 @@ fn over_its_own(tree: &Path, to: &str) -> Result<(), String> {
     Err(format!("git {} failed: {}", args.join(" "), out.trim()))
 }
 
-// The pages tree `tree` moved from `head` to `to` by a plain checkout, which carries its uncommitted work, its edits of a file `to`
+// The tree `tree`, one the project files by its own command, moved from `head` to `to` by a plain checkout, which carries its uncommitted work, its edits of a file `to`
 // changed too laid onto that text ([`carried`]). Where they do not lay, the tree is left at `head` and the note returned names the
 // checkout to run once that work is committed. `kept_back` is whether the filing held something back: `staging` then lacks `head`, and
 // the tree's place is `to`, its own merge. (The clone is moved by [`replay::moved_plain`], which lays no edits.)

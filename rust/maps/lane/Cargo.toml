@@ -15,6 +15,7 @@ l7r_gate_lane_dispatch = { path = "../../gate/crates/lane_dispatch" }
 l7r_gate_pages = { path = "../../gate/crates/pages" }
 l7r_gate_program = { path = "../../gate/programs/common" }
 l7r_gate_task_base = { path = "../../gate/crates/task_base" }
+l7r_maps_shared = { path = "../shared" }
 l7r_lane = { path = "../../guard/shared/lane" }
 l7r_lane_facts = { path = "../../guard/shared/lane_facts" }
 l7r_os = { path = "../../guard/shared/os" }

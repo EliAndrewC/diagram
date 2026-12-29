@@ -10,7 +10,8 @@
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_gate_core::{page_queue, Reply};
+use l7r_gate_core::Reply;
+use l7r_maps_shared::page_queue;
 use l7r_text::builder_pool::pages_role;
 use l7r_text::layout::Layout;
 

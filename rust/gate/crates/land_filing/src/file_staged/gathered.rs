@@ -128,7 +128,7 @@ fn requests_split(tree: &Path, changed: &str) -> Result<Vec<String>, String> {
 // on no branch, so at the clone's door the tree is never merged or reset; only [`filing`]'s one plain checkout onto the tip moves it
 // afterward. It takes `develop`'s tip by its own sync (`scripts/sync-with-main.sh`'s `take_develop`).
 //
-// At the pages door no session runs, so step 5 is done here: the tree is moved to the tip by a plain checkout, which carries its
+// At the door of a tree the project files by its own command no session runs, so step 5 is done here: the tree is moved to the tip by a plain checkout, which carries its
 // uncommitted work. Where that checkout would overwrite an edit, the edits are laid onto the tip's text ([`carried`]); where they do
 // not lay, the tree is left at `head` and the second value says so.
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout
@@ -148,7 +148,7 @@ pub(super) fn filed_aside(
     if door == Door::Clone {
         return Ok((done, None));
     }
-    // where staging moved, the pages tree goes to its tip - or, where something was held, to its own commit merged with it
+    // where staging moved, such a tree goes to its tip - or, where something was held, to its own commit merged with it
     let note = match done
         .as_ref()
         .ok()

@@ -3,7 +3,7 @@
 // run by hand under it could move the checkout it works in. So `page-queue.running` stands in the tree's own git directory
 // while the queue runs - one line, its pid and its run log - and is taken down as the queue ends, finished or raised
 // (`rust/gate/crates/pages/src/runner.rs` and `runner/work.rs`). `make file-pages`
-// (`rust/gate/crates/land_filing/src/file_staged/pages.rs`) refuses a hand filing of the tree while the mark names a running
+// (its answer in `rust/maps/landing/src/own_tree.rs`) refuses a hand filing of the tree while the mark names a running
 // queue, and lets through the queue's own filing at its end, which the runner tells by [`END_VAR`].
 //
 // A mark names a running queue only where its pid is a live process whose argv holds its run log (the runner is `page-session

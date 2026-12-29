@@ -38,6 +38,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/own_tree.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/rolled.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
@@ -166,8 +170,8 @@
     ".settings/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
-    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/history/02.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history/04.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/NO_MACHINE_PATH_IN_CODE/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
@@ -194,7 +198,9 @@
     "rust/gate/crates/core/src/cohort.rs",
     "rust/gate/crates/core/src/cohort/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged/own_tree.rs",
     "rust/gate/crates/land_filing/src/file_staged/rolled.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/own_tree.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/plan.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
@@ -646,7 +652,7 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/04.md",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
@@ -746,7 +752,15 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/own_tree.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/rolled.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/own_tree.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {

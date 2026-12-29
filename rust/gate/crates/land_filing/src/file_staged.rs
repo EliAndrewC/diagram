@@ -36,8 +36,8 @@
 //    still stands where the filing read it, so an agent that committed there meanwhile is never moved off its commit, and where the
 //    checkout carries its uncommitted work. Otherwise it is left as it stands, with no merge or reset in it. The reply then names the
 //    checkout to run where uncommitted work stopped it, or says that the next filing files the commit made meanwhile; and the next
-//    filing moves it or says why not ([`replay::nothing_own`]). The pages tree alone, where no session runs, is moved with its edits
-//    laid onto the tip's text ([`pages`], [`carried`]).
+//    filing moves it or says why not ([`replay::nothing_own`]). A tree the project files by its own command, where no session runs,
+//    is moved with its edits laid onto the tip's text ([`own_tree`], [`carried`]).
 //
 // A fix made by hand among the clone's own commits stops the filing until its answers to the hand-edit checklist are kept ([`hand_answers`]).
 //
@@ -191,27 +191,18 @@ fn the_tick_s(path: &str) -> bool {
         })
 }
 
-// Which door a filing came in by: `make file-staged` (the clone, or the coordinator's tree the registry names) or the page-session
-// queue's end (the pages role's trees alone, [`pages`]).
+// Which door a filing came in by: `make file-staged` (the clone, or the coordinator's tree the registry names) or the
+// command of a tree that the project files by its own ([`own_tree`]).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Door {
     Clone,
-    Pages,
+    Own,
 }
 
-// Why the clone at `tree` files nothing yet (step 1), none where it may. By `door`: a pages tree files only by the pages door, and that
-// door takes no other tree.
+// Why the clone at `tree` files nothing yet (step 1), none where it may. A tree that the project
+// files by a command of its own is refused at the clone's door in the project's words.
 fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
     let common = common_dir(tree)?;
-    let is_pages = pages::is_pages_tree(tree, &common)?;
-    // PROCESS: FILING_REPLAYED_NEVER_MERGED.filed_by_own_door
-    if door == Door::Pages && !is_pages {
-        return Ok(Some(format!("{} is not the pages tree - its queue's end files that tree alone; file the clone by make file-staged", tree.display())));
-    }
-    // PROCESS: FILING_REPLAYED_NEVER_MERGED.filed_by_own_door
-    if door == Door::Clone && is_pages {
-        return Ok(Some(format!("{} is the pages tree: its page-session queue's end files its commits onto staging (477 T88), never a hand filing that would move its checkout under a running session; once its queue has ended (ALL DONE in its run log), make file-pages runs that door again", tree.display())));
-    }
     let own = must(tree, &["rev-parse", "--path-format=absolute", "--git-dir"])?;
     // a paperwork dispatch's own tree (`make paperwork-tree`, its mark the task crate's word) files as the coordinator's does
     if door == Door::Clone
@@ -223,6 +214,11 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
         )?))
         .is_none()
     {
+        // PROCESS: FILING_REPLAYED_NEVER_MERGED.filed_by_own_door
+        let top = must(tree, &["rev-parse", "--show-toplevel"])?;
+        if let Some(own) = own_tree::asked(Path::new(&top))? {
+            return Ok(Some(own.by_hand));
+        }
         return Ok(Some(format!("{} is a linked tree, not the clone - a builder's tree hands in by make builder-done; file from the clone, or from a paperwork dispatch's tree (make paperwork-tree FOR=<dispatch>)", tree.display())));
     }
     // an entry left in the index by no one, put right before it is taken for somebody's
@@ -634,7 +630,7 @@ fn clone_moved(
 }
 
 // Steps 3 to 5 and their reply; `made` whether step 2 committed, `door` which tree is moved afterward and how ([`clone_moved`] for the
-// clone, [`filed_aside`] for the pages tree).
+// clone, [`filed_aside`] for a tree of the project's own).
 fn filing(
     tree: &Path,
     made: bool,
@@ -714,12 +710,12 @@ fn filing(
 }
 
 // `l7r-gate land --file-staged` (`make file-staged`), from the clone: `MSG`, `FILES` and `COMMITTED` ([`file_committed`]) and `HOME` are read
-// from the environment, as `make builder-done` reads MSG. `verb` `--file-pages` is the pages tree's filing at its queue's end ([`pages`]).
+// from the environment, as `make builder-done` reads MSG. `verb` `--file-own` files a tree of the project's own ([`own_tree`]).
 #[must_use]
 pub fn cli(verb: &str, tree: &Path) -> Reply {
     let _watch = steps::watch();
-    if verb == "--file-pages" {
-        return pages::file_pages(tree);
+    if verb == "--file-own" {
+        return own_tree::file_own(tree);
     }
     let msg = std::env::var("MSG").unwrap_or_default();
     let files: Vec<String> = std::env::var("FILES")
@@ -763,7 +759,7 @@ mod new_files;
 mod objects;
 mod own_merge;
 mod own_passes;
-mod pages;
+mod own_tree;
 mod plan_rows;
 pub use plan_rows::file_rows;
 pub mod register;

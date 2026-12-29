@@ -57,8 +57,8 @@ fn arm(args: &[String]) -> Option<Arm> {
         Some("--merge-archive") if n == 1 => |_, cwd, _| pull_archive::cli(&root(cwd)),
         // the two branches made, and main taken into `staging`
         Some("--tiers-init") if n == 1 => |_, cwd, _| branches::init_cli(cwd),
-        // the coordinator's filing onto `staging`, or the pages tree's at the end of its queue
-        Some("--file-staged" | "--file-pages") if n == 1 => {
+        // the coordinator's filing onto `staging`, or that of a tree the project files by its own command
+        Some("--file-staged" | "--file-own") if n == 1 => {
             |a, cwd, _| file_staged::cli(&a[0], &root(cwd))
         }
         // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging

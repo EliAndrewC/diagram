@@ -19,11 +19,11 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_gate_core::page_queue::occupied;
 use l7r_gate_lane_base::{ask, git, log};
 use l7r_gate_lane_dispatch::dispatch::account::{HEADERS_VAR, KEY_VAR};
 use l7r_gate_lane_dispatch::moves;
 use l7r_lane::lane_wake::INFO;
+use l7r_maps_shared::page_queue::occupied;
 use l7r_text::layout::Layout;
 use serde_json::{json, Value};
 

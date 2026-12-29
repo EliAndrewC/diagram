@@ -10,7 +10,7 @@ for f in run-*.log; do
   case $line in
     'filed rc=0:'*) how='filed' ;;
     'filed: not run'* | *'no subcommand land'*) how='the build could not run the filing' ;;
-    *'is not the pages tree'*) how='tree refused as no pages tree' ;;
+    *'is not the pages tree'* | *'is no tree that the project files'*) how='tree refused as no pages tree' ;;
     *'STOPPED - refs/heads/staging unmoved'*) how='stopped on a conflict' ;;
     *'refused - nothing filed'*) how='refused by a check of the filing' ;;
     *) how='other' ;;

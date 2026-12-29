@@ -28,8 +28,8 @@ file-staged:     ## [project] the coordinator's filing under the tiers (feature 
 	@MSG="$$MSG" FILES="$$FILES" COMMITTED="$(COMMITTED)" $(LAND_RUN) --file-staged
 
 # PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door
-file-pages:     ## [project] each pages tree with no queue running (pages, pages2, pages3; 501 T97) filed onto staging by hand, its page-session queue's end run again (477 T147): l7r-gate land --file-pages in that tree, wherever this is run - its HEAD filed, nothing committed, the tree synced to staging's tip; a tree whose runner's mark (page-queue.running in the tree's own git directory) names a live queue is named and left, its queue's own end filing it (477 T154), and with no tree idle nothing is done, exit 2 - as after a stopped filing merged by hand there, which make file-staged refuses
-	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; idle=$$("$$gate" page-session --idle) || exit 2; rc=0; for t in $$idle; do echo "file-pages: $$t"; (cd "$$t" && "$$gate" land --file-pages) || rc=$$?; done; exit $$rc
+file-pages:     ## [project] each pages tree with no queue running (pages, pages2, pages3; 501 T97) filed onto staging by hand, its page-session queue's end run again (477 T147): l7r-gate land --file-own in that tree, wherever this is run - its HEAD filed, nothing committed, the tree synced to staging's tip; a tree whose runner's mark (page-queue.running in the tree's own git directory) names a live queue is named and left, its queue's own end filing it (477 T154), and with no tree idle nothing is done, exit 2 - as after a stopped filing merged by hand there, which make file-staged refuses
+	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; idle=$$("$$gate" page-session --idle) || exit 2; rc=0; for t in $$idle; do echo "file-pages: $$t"; (cd "$$t" && "$$gate" land --file-own) || rc=$$?; done; exit $$rc
 
 # PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command
 # A BUILDER'S WORK REACHES THIS TREE BY ONE COMMAND (451 T292): three landings ran over a hand cherry-pick left unfinished on a

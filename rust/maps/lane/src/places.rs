@@ -19,9 +19,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::page_queue::occupied;
 use l7r_gate_pages::trees;
 use l7r_lane::pool_hold;
+use l7r_maps_shared::page_queue::occupied;
 use l7r_queue::builder_queue::{light::RESEARCH, policy, readings};
 use l7r_records::features::lookup::{features, task_file, At, Which};
 use l7r_records::features::task_view;

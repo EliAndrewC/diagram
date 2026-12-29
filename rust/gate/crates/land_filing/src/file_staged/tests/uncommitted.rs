@@ -7,7 +7,7 @@ use super::{at_tip, list, with_line, World, PLAN_MD, TASKS_MD, UNSET};
 
 // Another agent's `COMMITTED=1` filing moves `staging` while the session holds uncommitted lines in a tasks.md and a plan.md the tip has
 // also changed. The filing moves the clone onto the tip only by a plain checkout, which stops on those lines, so they stand exactly as they
-// were, the clone at its own commit beside the tip and nothing laid onto the tip's text (the pages tree, where no session runs, still
+// were, the clone at its own commit beside the tip and nothing laid onto the tip's text (a tree of the project's own, where no session runs, still
 // carries them: `carried`). The next filing finds nothing of its own to file.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 // Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.

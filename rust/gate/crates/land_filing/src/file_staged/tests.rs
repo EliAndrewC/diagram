@@ -709,7 +709,7 @@ mod locked;
 mod new_kept;
 mod one_writer;
 mod own_merge;
-mod pages;
+mod own_tree;
 mod paperwork;
 mod plan;
 mod refs;

@@ -13,6 +13,7 @@ use serde_json::json;
 
 pub mod claims;
 pub mod cohort;
+pub mod own_tree;
 pub mod rolls;
 pub mod work_budget_view;
 
@@ -20,7 +21,7 @@ pub mod work_budget_view;
 pub const NAME: &str = "l7r-maps-landing";
 
 // The verbs, by their names in the list.
-const VERBS: [&str; 14] = [
+const VERBS: [&str; 15] = [
     "agent-copies",
     "cohort",
     "engine-files",
@@ -35,6 +36,7 @@ const VERBS: [&str; 14] = [
     "follow-ups",
     "roll-over",
     "roll-over-alone",
+    "own-tree",
 ];
 
 // The command line `landing <verb> <word>...`, asked about the tree it is started in; its usage for any other, by which the build that is
@@ -68,6 +70,7 @@ fn run(root: &Path, args: &[String], input: &mut dyn Read) -> Reply {
         "follow-ups" => all(input).and_then(|of| claims::follow_ups(root, &of)),
         "roll-over" => all(input).and_then(|paths| rolls::over(root, &paths)),
         "roll-over-alone" => all(input).map(|paths| rolls::alone(root, &paths)),
+        "own-tree" => own_tree::said(root),
         _ => {
             let usage = format!("usage: {NAME} landing {}\n", VERBS.join("|"));
             return reply(String::new(), usage, 2);

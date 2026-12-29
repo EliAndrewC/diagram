@@ -13,7 +13,7 @@ says how it works and why. A changed filing extends the flow test's cases in `la
 
 In `src/file_staged/`:
 
-- The doors: `tick.rs` (`make tick`; `tick/lookups.rs` the lookups it makes standalone), `pages.rs` (`make file-pages`), `from_held.rs` (from a builder's held tree).
+- The doors: `tick.rs` (`make tick`; `tick/lookups.rs` the lookups it makes standalone), `own_tree.rs` (`land --file-own`: a tree that the project files by a command of its own), `from_held.rs` (from a builder's held tree).
 - What is committed: `gathered.rs` (the paths of a filing, gathered and committed), `done_rows.rs` (the arbiter's done rows), `new_files.rs` (a report's
   or a kept `docs/` file's first copy, untracked), `plan_rows.rs` (plan
   reviews' ledger rows).

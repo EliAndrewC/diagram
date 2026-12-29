@@ -48,7 +48,7 @@ fn the_cohort_and_the_budget_answer_and_no_other_word() {
     assert!(view.stdout.starts_with("work budget: no standing record"));
     for words in [&[][..], &["landing"], &["landing", "nope"], &["cohort"]] {
         let said = ask(&root, words, b"");
-        let usage = "usage: l7r-maps-landing landing agent-copies|cohort|engine-files|work-budget-view|claims|claims-carry|claims-in-flight|claims-judged|claims-owed|claims-rekey|open-claims|follow-ups|roll-over|roll-over-alone\n";
+        let usage = "usage: l7r-maps-landing landing agent-copies|cohort|engine-files|work-budget-view|claims|claims-carry|claims-in-flight|claims-judged|claims-owed|claims-rekey|open-claims|follow-ups|roll-over|roll-over-alone|own-tree\n";
         assert_eq!((said.code, said.stderr.as_str()), (2, usage));
     }
     assert_eq!(dispatch(&[]).unwrap().code, 2);

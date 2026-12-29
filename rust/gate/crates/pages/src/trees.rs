@@ -2,7 +2,7 @@
 // queue runs in, one of the numbered set `pages`, `pages2`, `pages3` and so on (`l7r_text::builder_pool::pages_nth`), and `--idle` the
 // trees with no queue, which `make file-pages` files.
 //
-// THE HOLD IS THE QUEUE'S OWN MARK (`l7r_gate_core::page_queue`), no second record: a tree is taken while a live runner's mark names it
+// THE HOLD IS THE QUEUE'S OWN MARK (`l7r_maps_shared::page_queue`), no second record: a tree is taken while a live runner's mark names it
 // and given back as the mark goes, so a runner killed outright frees its tree. Between the choice and the mark
 // `scripts/pages/page-session.sh` holds a lock, so two starts at once never choose one tree.
 //
@@ -18,8 +18,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::page_queue;
 use l7r_gate_core::Reply;
+use l7r_maps_shared::page_queue;
 use l7r_text::builder_pool::{pages_nth, pages_role};
 use l7r_text::layout::Layout;
 

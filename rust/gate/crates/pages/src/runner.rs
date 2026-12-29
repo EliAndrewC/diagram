@@ -45,7 +45,8 @@ use crate::{
     trees,
 };
 use l7r_event_log::waiter::{waiter, SAY_WAITER};
-use l7r_gate_core::{page_queue, Reply};
+use l7r_gate_core::Reply;
+use l7r_maps_shared::page_queue;
 use l7r_os::uuid::uuid4;
 
 const PROMPT: &str = "You are a fresh session started to do the work ONE brief describes. Read {brief} first, and do what it says, end to end and unattended. Commit in this tree as you finish each part; never run the stop-work push. When the brief's work is done, or it tells you to stop, write the one-paragraph summary it asks for and stop.";

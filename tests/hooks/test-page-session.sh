@@ -197,7 +197,7 @@ cat > "$N/scripts/gates/l7r-gate.sh" <<EOS
 #!/bin/sh
 case "\$*" in
   "page-session --idle") cat "$T/role"; exit \$(cat "$T/role.rc") ;;
-  "land --file-pages") pwd -P >> "$T/runner"; case \$(pwd -P) in */pages) exit 3 ;; esac ;;
+  "land --file-own") pwd -P >> "$T/runner"; case \$(pwd -P) in */pages) exit 3 ;; esac ;;
   *) exit 9 ;;
 esac
 EOS

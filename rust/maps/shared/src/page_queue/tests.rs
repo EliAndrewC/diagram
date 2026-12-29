@@ -2,12 +2,14 @@
 
 use std::path::Path;
 
+use l7r_os::tempdir::TempDir;
+
 use super::{ask_stop, hold, mark, marker, occupied, running, stop_asked, Running, MARKER};
 
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held.
 #[test]
 fn a_mark_names_a_running_queue_only_where_its_process_holds_its_run_log() {
-    let d = crate::ci::fixtures::scratch("page-queue");
+    let d = TempDir::new("page-queue");
     let tree = d.join("tree");
     std::fs::create_dir_all(tree.join(".git")).unwrap();
     let proc = d.join("proc");
@@ -56,7 +58,7 @@ fn a_mark_names_a_running_queue_only_where_its_process_holds_its_run_log() {
 // A tree is worked by its queue, or by any session that stands in it; another program there, or a session elsewhere, works nothing.
 #[test]
 fn a_tree_is_occupied_by_its_queue_or_by_a_session_standing_in_it() {
-    let d = crate::ci::fixtures::scratch("page-queue-occupied");
+    let d = TempDir::new("page-queue-occupied");
     let (tree, proc) = (d.join("tree"), d.join("proc"));
     std::fs::create_dir_all(tree.join(".git")).unwrap();
     let process = |pid: &str, comm: &str, cwd: &Path| {
@@ -80,7 +82,7 @@ fn a_tree_is_occupied_by_its_queue_or_by_a_session_standing_in_it() {
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command.
 #[test]
 fn a_stop_is_asked_of_the_queue_of_one_run_log() {
-    let d = crate::ci::fixtures::scratch("page-queue-stop");
+    let d = TempDir::new("page-queue-stop");
     std::fs::create_dir_all(d.join(".git")).unwrap();
     assert_eq!(stop_asked(&d, "/r/run-1.log"), None);
     ask_stop(&d, "/r/run-1.log", "a tenth").unwrap();
