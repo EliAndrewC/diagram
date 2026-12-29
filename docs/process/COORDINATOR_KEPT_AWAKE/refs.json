@@ -913,7 +913,7 @@
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
-    "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+    "docs/process/GM_ESCALATIONS_FILTERED/history/06.md",
     "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
     "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
@@ -2834,7 +2834,7 @@
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/06.md",
       "rule": "COORDINATOR_KEPT_AWAKE.under_way_said_held"
     },
     {

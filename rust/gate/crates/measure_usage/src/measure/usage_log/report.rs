@@ -51,10 +51,12 @@ type Row = Map<String, Value>;
 
 // The list prices of a million tokens in dollars: fresh, 5-minute cache write, 1-hour write, cache read, output. From
 // https://platform.claude.com/docs/en/about-claude/pricing . Haiku 5.5's is that of a prompt up to 100,000 tokens.
-// PROCESS: NONE (a published price, no process decision)
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 // no setting: each row is one model's published price, keyed by its name, and nothing picks a model here
-const PRICES: [(&str, [f64; 5]); 5] = [
+const PRICES: [(&str, [f64; 5]); 7] = [
     (BASE, [4.0, 5.0, 8.0, 0.2, 20.0]),
+    ("claude-opus-5-6", [4.0, 5.0, 8.0, 0.2, 20.0]),
+    ("claude-sonnet-5-6", [2.0, 2.5, 4.0, 0.1, 10.0]),
     ("claude-sonnet-5-5", [2.0, 2.5, 4.0, 0.1, 10.0]),
     ("claude-haiku-5-5", [0.1, 0.125, 0.2, 0.01, 0.5]),
     ("claude-fable-5-2", [8.0, 10.0, 16.0, 0.2, 40.0]),

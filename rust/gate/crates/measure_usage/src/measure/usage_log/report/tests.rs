@@ -265,6 +265,7 @@ fn the_10th_percentile_the_median_and_the_90th_are_the_nearest_rank() {
     );
 }
 
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
 #[expect(clippy::float_cmp, reason = "whole numbers, rounded")]
 fn a_token_weighs_its_list_price_against_a_fresh_one_of_opus() {
@@ -288,6 +289,13 @@ fn a_token_weighs_its_list_price_against_a_fresh_one_of_opus() {
         each("claude-fable-5-2"),
         [0.0, 2000.0, 2500.0, 4000.0, 50.0, 10000.0]
     );
+    // Catches a 5.6 model left without its own row: Sonnet's would weigh as Opus, twice its price.
+    assert_eq!(each("claude-opus-5-6"), each("claude-opus-5-5"));
+    assert_eq!(
+        each("claude-sonnet-5-6"),
+        [0.0, 500.0, 625.0, 1000.0, 25.0, 2500.0]
+    );
+    assert!(prices("claude-opus-5-6").1 && prices("claude-sonnet-5-6").1);
     assert!(prices("claude-sonnet-5-5").1 && !prices("claude-new-9").1);
 }
 
