@@ -71,7 +71,7 @@ An amendment files the rest of stage 3 once T09, T11, T12, T13 and T29 have repo
 | what is left | tasks | what settles it |
 |---|---|---|
 | working names and words in code, about 380 files | 15 to 25 | T09's files to a task, T12's list |
-| made-up examples in tests, 947 files | 3 to 36, planned after T09 reports | T09, and T11's new count of the files |
+| made-up examples in tests, 843 files (T09's results, 2026-12-28) | about 36 (GUESS), since T09 found that no program can change them; fewer if T11 moves more files to the maps' side | T11's new count of the files |
 | hand-written decisions and documents, about 350 files after T29 | 13 to 24 | T29's files to a task |
 | lookups that assume one project | no figure; the estimate leaves them out | T12 |
 

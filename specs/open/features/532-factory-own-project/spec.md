@@ -200,3 +200,4 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
   several projects, SC-010 to SC-014 added; an exception for records proposed.
 - 2026-12-28, round 1 of that amendment: FAITHFUL on 565991cca0, 8 mended (records exception settled in three places; which build runs; history copied whole, twice;
   test examples' number; renaming figure's method).
+- 2026-12-28, round 2 of that amendment: FAITHFUL on 362ad1396e, 5 mended (four task titles after T09's results; test examples' row in plan D13).
