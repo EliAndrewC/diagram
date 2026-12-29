@@ -565,6 +565,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "scripts/gates/last-run"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
       "name": "scripts/hooks/lib/tool-refresh.sh"
     },
     {
@@ -585,11 +589,27 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S2838"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
       "name": "S2841"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
       "name": "S2842"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S2843"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S2844"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S2856"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
