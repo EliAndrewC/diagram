@@ -1,0 +1,35 @@
+# What a landing asks of the map project: the seed cohort, which files are engine code, the work budget's standing. A program of the map
+# project's, started by the lines of `.settings/project/landing.toml` and built on by no crate of the gate (F532.T26).
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+[package]
+name = "l7r_maps_landing"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fancy-regex = { workspace = true }
+l7r_gate_core = { path = "../../gate/crates/core" }
+l7r_gate_plan = { path = "../../gate/crates/plan" }
+l7r_gate_program = { path = "../../gate/programs/common" }
+l7r_gate_tree = { path = "../../gate/crates/tree" }
+l7r_text = { path = "../../guard/shared/text" }
+l7r_project = { path = "../../guard/shared/project" }
+l7r_os = { path = "../../guard/shared/os" }
+l7r_records = { path = "../../guard/shared/records" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325): named for `testkit` alone
+l7r_gate_registry = { path = "../../gate/crates/registry", features = ["testkit"] }
+l7r_gate_research = { path = "../../gate/crates/research", features = ["testkit"] }
+l7r_held_git = { path = "../../guard/shared/held_git" }
+
+[[bin]]
+name = "l7r-maps-landing"
+path = "src/main.rs"
+
+[lints]
+workspace = true

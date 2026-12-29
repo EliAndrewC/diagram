@@ -765,14 +765,6 @@
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/cohort/src/cohort.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/cohort/src/cohort/seeds.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
       "name": "rust/gate/crates/core/src/build.rs"
     },
     {

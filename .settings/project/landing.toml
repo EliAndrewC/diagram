@@ -1,0 +1,7 @@
+# What a landing asks of this project, `<name> = "<program and its words>"` (F532.T26); what each does is `rust/maps/landing/`.
+# `cohort` answers `l7r-gate cohort <word>...`, given its words. `engine-files` is given the changed files, a path a line, and prints those
+# that are engine code: a landing that has any asks the cohort, and shows `work-budget-view` once it is pushed.
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+cohort = "scripts/gates/l7r-gate.sh project rust/maps/landing landing cohort"
+engine-files = "scripts/gates/l7r-gate.sh project rust/maps/landing landing engine-files"
+work-budget-view = "scripts/gates/l7r-gate.sh project rust/maps/landing landing work-budget-view"

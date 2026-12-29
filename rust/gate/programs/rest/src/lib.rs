@@ -9,7 +9,7 @@ pub use l7r_gate_author as author;
 pub use l7r_gate_checks::checks;
 pub use l7r_gate_ci::ci;
 pub use l7r_gate_claims::claims;
-pub use l7r_gate_cohort::{close_check, cohort, make_docs, open_features, push};
+pub use l7r_gate_cohort::{close_check, make_docs, open_features, push};
 pub use l7r_gate_core::{codeid, logs, word_origin, Reply};
 pub use l7r_gate_pages as pages;
 pub use l7r_gate_plan::plan;
@@ -21,7 +21,7 @@ pub use l7r_gate_reviews::reviews;
 pub use l7r_gate_rustc::rustc;
 pub use l7r_gate_spec_files as spec_files;
 pub use l7r_gate_tree::{delta, lock, stamp, state, top};
-use l7r_project::listed::{file, COMMANDS};
+use l7r_project::listed::{file, COMMANDS, LANDING};
 
 pub mod find;
 pub mod layout;
@@ -104,8 +104,8 @@ fn arm_tree(verb: &str) -> Option<Arm> {
         "stamp" => |a| stamp::cli(a, stamp::toplevel().as_deref(), &mut std::io::stdin()),
         "delta" => |a| delta::cli(a, Path::new("."), &mut std::io::stdin()),
         "ci" => |a| ci::gated::entry(a, &top()),
-        "cohort" => |a| cohort::cli(a, &top()),
         "switches" => |a| switches(a, &top()),
+        "cohort" => |a| the_projects((LANDING, "cohort"), a, &top()),
         "github-token" => |_| ci::config::github_token(&top()),
         "push-gate" => |a| push::gate_cli(a, &top()),
         "push-checks" => |a| {
@@ -204,23 +204,7 @@ fn switches(args: &[String], root: &Path) -> Reply {
     if args == ["idle"] {
         return ci::idle::guarded(root, &l7r_gate_core::via_make::Live);
     }
-    let refused = |why: &str| Reply {
-        stdout: String::new(),
-        stderr: format!("l7r-gate switches: {why}\n"),
-        code: 2,
-    };
-    match l7r_os::listed::named(root, (COMMANDS, "switches"), args) {
-        Ok(Some(said)) => Reply {
-            stdout: said.out,
-            stderr: said.err,
-            code: said.code,
-        },
-        Ok(None) => refused(&format!(
-            "the project lists no command `switches` in {}",
-            file(COMMANDS)
-        )),
-        Err(why) => refused(&why),
-    }
+    the_projects((COMMANDS, "switches"), args, root)
 }
 
 // `l7r-gate content-ids <path>...`: `<path> <id>` for each file. A `.rs` file's id is of its code without comments, so an edit of its
@@ -334,6 +318,29 @@ fn pool_cli(args: &[String]) -> Reply {
         stdout,
         stderr,
         code,
+    }
+}
+
+// `l7r-gate <name> <word>...`, answered by the program that the project of the tree at `root` lists as `name` in its list of `kind`. None
+// listed, a list that cannot be read, or a program that gave no answer is a failure: never a cohort that is not owed, nor a step to skip.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+fn the_projects((kind, name): (&str, &str), args: &[String], root: &Path) -> Reply {
+    let refused = |why: &str| Reply {
+        stdout: String::new(),
+        stderr: format!("l7r-gate {name}: {why}\n"),
+        code: 2,
+    };
+    match l7r_os::listed::named(root, (kind, name), args) {
+        Ok(Some(said)) => Reply {
+            stdout: said.out,
+            stderr: said.err,
+            code: said.code,
+        },
+        Ok(None) => refused(&format!(
+            "the project lists no command `{name}` in {}",
+            file(kind)
+        )),
+        Err(why) => refused(&why),
     }
 }
 

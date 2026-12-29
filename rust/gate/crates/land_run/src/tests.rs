@@ -290,7 +290,7 @@ fn an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget() {
     assert_eq!(land(&fx), Ok(0));
     let out = fx.said().0;
     assert!(out.contains("land: the cohort's fresh block started after the push"));
-    assert!(out.contains("work budget: no standing record yet"));
+    assert!(out.contains("work budget: its standing"));
     // the fresh block's `make cohort`, started in the background, logs into the test's directory, so it must have run before that
     // goes
     let ran = (0..10_000).any(|_| {
@@ -303,10 +303,10 @@ fn an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget() {
 // The landing after [`an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget`]'s, a test of its own: the two landings
 // together run past the tenth of a second a test may take.
 #[test]
-fn a_work_budget_run_that_is_no_json_fails_the_landing_after_its_push() {
-    // a work-budget run that is no JSON fails the landing after its push
-    let fx = fx_engine_with_budget("land-engine-budget", "{");
-    assert!(land(&fx).is_err());
+fn a_work_budget_that_cannot_be_read_fails_the_landing_after_its_push() {
+    let fx = fx_engine_with_budget("land-engine-budget", "{}");
+    *fx.answers.budget_fails.borrow_mut() = true;
+    assert_eq!(land(&fx).err().as_deref(), Some("no JSON"));
 }
 
 pub(super) fn fx_engine_with_budget(tag: &str, run: &str) -> Fx {
@@ -598,4 +598,25 @@ fn a_map_moved_out_of_the_pool_is_an_engine_delta() {
         ["docs/a.json", "pool/a.json"]
     );
     assert_eq!(fx.land.engine_delta(), Ok(true));
+}
+
+// Catches a landing that takes the project's failed program for "no engine code changed", and one that, run again once the program is
+// mended, leaves out a commit of the several it was given.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn a_landing_the_project_s_program_stopped_pushes_nothing_and_lands_whole_when_run_again() {
+    let fx = fx("land-engine-asked-again");
+    fx.in_delta("docs/a.md", "a\n");
+    fx.in_delta("docs/b.md", "b\n");
+    let pushed = || fx.log().contains("sync-with-main.sh done");
+    *fx.answers.engine_fails.borrow_mut() = true;
+    assert_eq!(land(&fx).err().as_deref(), Some("no such file"));
+    assert!(!pushed());
+    *fx.answers.engine_fails.borrow_mut() = false;
+    assert_eq!(land(&fx), Ok(0));
+    assert!(pushed());
+    let given = fx.land.delta_names().unwrap();
+    assert!(["docs/a.md", "docs/b.md"]
+        .iter()
+        .all(|f| given.contains(&(*f).to_owned())));
 }

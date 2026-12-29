@@ -64,7 +64,7 @@ const AREAS: [Area; 3] = [
             // guards read (`scripts/container/*.pin`)
             "scripts/*",
             // the data of the gate's that the suites' runs of it read
-            "rust/gate/crates/cohort/room-table.json",
+            "rust/maps/landing/room-table.json",
             "rust/gate/crates/checks/tool-registry.json",
             // the suites and their fixtures
             "tests/hooks/*",

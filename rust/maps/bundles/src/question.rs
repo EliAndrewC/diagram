@@ -7,10 +7,10 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_claims::claims::rows_and_index;
-use l7r_gate_cohort::cohort;
 use l7r_gate_core::record::bundle::{findall, head, hit, py_path, py_str, pyre, shown};
 use l7r_gate_core::record::repo::{tree_of, Fail};
 use l7r_gate_core::Reply;
+use l7r_maps_landing::cohort;
 
 use crate::text;
 

@@ -46,7 +46,7 @@ pub fn names_fit(text: &str) -> bool {
 // The table as Markdown, headed with what to do with it.
 pub fn table(root: &Path) -> String {
     let data: Value = serde_json::from_str(
-        &std::fs::read_to_string(root.join("rust/gate/crates/cohort/room-table.json"))
+        &std::fs::read_to_string(root.join("rust/maps/landing/room-table.json"))
             .unwrap_or_default(),
     )
     .unwrap_or_default();

@@ -2973,14 +2973,6 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
-      "name": "rust/gate/crates/cohort/src/cohort/known.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
-      "name": "rust/gate/crates/cohort/src/cohort/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
       "name": "rust/gate/crates/comments/src/comment_form/deletes.rs"
     },
     {

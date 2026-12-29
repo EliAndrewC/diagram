@@ -3,7 +3,7 @@
 //
 // A task's Approach is answered before it is ticked, and answered again after a trigger. A session hyper-focuses when nothing makes it ask,
 // in time, where a constraint came from and whether it describes the world there. The checklist asks; this makes the asking happen. The
-// cohort's trigger is in `rust/gate/crates/cohort/src/cohort/known.rs`.
+// cohort's trigger is in `rust/maps/landing/src/cohort/known.rs`.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;

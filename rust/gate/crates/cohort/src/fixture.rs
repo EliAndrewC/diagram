@@ -28,8 +28,3 @@ pub fn built(tag: &str, commits: &[&[(&str, &str)]], main_at: usize) -> (TempDir
     );
     (root, ids)
 }
-
-// A commit's id as `git rev-parse --short` gives it in a repository this small: its first seven characters.
-pub fn short(id: &str) -> String {
-    id[..7].to_owned()
-}

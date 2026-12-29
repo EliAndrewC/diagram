@@ -1,5 +1,5 @@
 // `l7r-gate open-features` over scratch trees: every flag, the report's groupings, a session clone left unread, the check's two
-// refusals and the work budget's view.
+// refusals and the work budget's standing.
 
 use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
@@ -8,7 +8,6 @@ use std::time::{Duration, SystemTime};
 use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo, put, scratch};
 use serde_json::json;
 
-use super::work_budget_view::lines;
 use super::{cli, truthy};
 
 const VOCAB: &str = r#"{"tags": {"hamlet": {"stage": "now"}, "village": {"stage": "village"}, "town": {"stage": "town"}, "tooling": {"stage": "now"}}, "aliases": {"every tier": ["hamlet", "village", "town"]}, "placeholders": {"village": "380-village"}}"#;
@@ -344,102 +343,26 @@ fn a_session_clone_holding_a_feature_differently_is_not_read() {
         .ends_with("closed: 0\n"));
 }
 
+// Would catch a project's program that failed read as a budget with nothing to say.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
-fn feature_444s_row_carries_the_work_budgets_view() {
+fn feature_444s_row_carries_what_the_project_says_of_its_work_budget() {
     let dir = repo("todo-444");
     task_files(&dir.join("specs/open/features/444-hamlet"), "- [ ] T1\n");
     let root = dir.to_string_lossy().into_owned();
-    let r = run(&dir, &["--root", &root]);
-    assert!(r.stdout.contains(
-        "    444-hamlet  hamlet  0/1  (no spec.md)\n      work budget: no standing record yet"
-    ));
-    put(
-        &dir,
-        "docs/generated/work-budget.md",
-        "| stage |\n| a | b | c |\r\n",
-    );
-    assert!(run(&dir, &["--root", &root])
-        .stdout
-        .contains("0/1  (no spec.md)\n        c (1): a (b)\n        moved since"));
-    put(&dir, "docs/generated/work-budget.md", "| x |\n");
-    assert_eq!(run(&dir, &["--root", &root]).code, 1);
-}
-
-#[test]
-fn the_view_summarizes_the_record_and_what_moved() {
-    let dir = scratch("todo-view");
-    assert_eq!(lines(&dir).unwrap().len(), 1);
-    put(
-        &dir,
-        "docs/generated/work-budget.md",
-        "# Work budget\n\n| stage | ops @40 | exponent | budget @40 | ops @40 | status |\n|---|---|---|---|---|---|\n| **the whole roll** | 1 | 1.1 | 9 | 2,000 | WITHIN |\n| streets | - | - | - | 5 | WITHIN |\n| walls | - | - | - | - | OVER |\n| wells | 1 | 1 | 1 | 3 | WITHIN |\n",
-    );
-    assert_eq!(
-        lines(&dir).unwrap(),
-        [
-            "work budget (docs/generated/work-budget.md): the whole roll 2,000 counted operations @40, exponent 1.1, budget 9, WITHIN",
-            "  WITHIN (2): streets (5), wells (3)",
-            "  OVER (1): walls",
-            "  moved since the previous run (@40): none",
-        ]
-    );
-    let run40 = |stages: serde_json::Value| json!({"summary": {"stages": stages}}).to_string();
-    put(
-        &dir,
-        ".tooling/logs/work-budget/1.json",
-        &run40(
-            json!({"a": {"per": {"40": {"ops": 1500.5}}}, "b": {"per": {"40": {"ops": 7}}}, "roll": {"per": {"40": {"ops": 1}}}}),
-        ),
-    );
-    // one run moves nothing
-    assert!(lines(&dir).unwrap().last().unwrap().ends_with("none"));
-    put(
-        &dir,
-        ".tooling/logs/work-budget/2.json",
-        &run40(
-            json!({"c": {"per": {"40": {"ops": -2_500_000}}}, "b": {"per": {"40": {"ops": 7.0}}}, "roll": {"per": {"40": {"ops": 2}}}, "d": {"per": {}}, "e": {"per": {"40": {"ops": true}}}}),
-        ),
-    );
-    assert_eq!(
-        lines(&dir).unwrap().last().unwrap(),
-        "  moved since the previous run (@40): c 0 -> -2,500,000; e 0 -> 1; a 1,500 -> 0"
-    );
-    put(
-        &dir,
-        "docs/generated/work-budget.md",
-        "| stage | x |\n| **the whole roll** | 1 |\n",
-    );
-    assert_eq!(lines(&dir).unwrap()[0], "work budget (docs/generated/work-budget.md): the whole roll - counted operations @40, exponent -, budget -, -");
-    for bad in [
-        json!([]).to_string(),
-        json!({"summary": [1]}).to_string(),
-        json!({"summary": {"stages": [1]}}).to_string(),
-        run40(json!({"a": 1})),
-        run40(json!({"a": {"per": [1]}})),
-        run40(json!({"a": {"per": {"40": {"x": 1}}}})),
-        run40(json!({"a": {"per": {"40": {"ops": "many"}}}})),
-        "not json".to_owned(),
-    ] {
-        put(&dir, ".tooling/logs/work-budget/3.json", &bad);
-        assert!(lines(&dir).is_err(), "{bad}");
-    }
-    put(
-        &dir,
-        ".tooling/logs/work-budget/3.json",
-        &json!({"summary": {}}).to_string(),
-    );
-    assert!(lines(&dir)
-        .unwrap()
-        .last()
-        .unwrap()
-        .ends_with("c -2,500,000 -> 0; b 7 -> 0; e 1 -> 0"));
-    std::fs::write(dir.join(".tooling/logs/work-budget/3.json"), b"\xff").unwrap();
-    assert!(lines(&dir).is_err());
-    std::fs::remove_file(dir.join(".tooling/logs/work-budget/3.json")).unwrap();
-    std::fs::create_dir_all(dir.join(".tooling/logs/work-budget/3.json")).unwrap();
-    assert!(lines(&dir).is_err());
-    std::fs::write(dir.join("docs/generated/work-budget.md"), b"\xff").unwrap();
-    assert!(lines(&dir).is_err());
+    let row = "    444-hamlet  hamlet  0/1  (no spec.md)\n";
+    let none = run(&dir, &["--root", &root]).stdout;
+    assert!(none.contains(row) && !none.contains("budget"), "{none}");
+    let list = |script: &str| {
+        put(&dir, "asked.sh", script);
+        let line = format!("work-budget-view = \"sh {root}/asked.sh\"\n");
+        put(&dir, ".settings/project/landing.toml", &line);
+        run(&dir, &["--root", &root])
+    };
+    let said = list("printf 'a budget\\n  its stages'\n").stdout;
+    let under = format!("{row}      a budget\n        its stages\n");
+    assert!(said.contains(&under), "{said}");
+    assert_eq!(list("exit 1\n").code, 1);
 }
 
 #[test]

@@ -7,7 +7,6 @@ publish = false
 
 [dependencies]
 l7r_gate_process_checks = { path = "../process_checks" }
-l7r_gate_claims = { path = "../claims" }
 l7r_gate_process_claims = { path = "../process_claims" }
 l7r_gate_cohort = { path = "../cohort" }
 l7r_gate_comments = { path = "../comments" }
@@ -18,6 +17,7 @@ l7r_gate_review_ledger = { path = "../review_ledger" }
 l7r_gate_task_base = { path = "../task_base" }
 l7r_text = { path = "../../../guard/shared/text" }
 l7r_os = { path = "../../../guard/shared/os" }
+l7r_project = { path = "../../../guard/shared/project" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_queue = { path = "../../../guard/shared/queue" }

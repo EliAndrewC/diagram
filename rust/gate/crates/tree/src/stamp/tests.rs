@@ -298,7 +298,7 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
         "rust/gate/crates/land_run/src/lib.rs",
         "rust/gate/Cargo.toml",
         "scripts/statusline-segment",
-        "rust/gate/crates/cohort/room-table.json",
+        "rust/maps/landing/room-table.json",
         "rust/gate/crates/checks/tool-registry.json",
         "scripts/container/chromium.pin",
         "rust/gate/crates/archive/src/mimetypes.tsv",

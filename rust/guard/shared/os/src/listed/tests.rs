@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_project::listed::Listed;
 
-use super::{by_name, each, named, start_in_hook};
+use super::{by_name, each, named, start_in_hook, told};
 use crate::tempdir::TempDir;
 
 fn project(name: &str, checks: &str) -> TempDir {
@@ -36,6 +36,19 @@ fn each_is_given_the_input_and_its_answer_read() {
     );
     let no = &said[1].1;
     assert_eq!((no.code, no.err.as_str()), (2, "refused"));
+}
+
+// Catches a failed program's words taken as its answer, by a caller that knows no exit but 0.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn what_one_prints_is_told_and_any_other_exit_is_an_error() {
+    let dir = project("listed-told", "echo = \"cat\"\nno = \"sh no.sh\"\n");
+    script(dir.path(), "no.sh", "echo half\necho broke >&2\nexit 2\n");
+    let asked = |name| told(dir.path(), ("checks", name), "a.rs\n");
+    assert_eq!(asked("echo"), Ok(Some("a.rs".to_owned())));
+    assert_eq!(asked("none"), Ok(None));
+    let why = asked("no").unwrap_err();
+    assert!(why.ends_with("failed: broke"), "{why}");
 }
 
 // Catches a program that never ran taken as one that passed, and those after it left unasked.

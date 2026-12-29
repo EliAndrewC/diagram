@@ -48,6 +48,14 @@
     {
       "file": "rust/gate/crates/core/src/record/args.rs",
       "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/maps/checks/src/citation_inventory.rs",
+      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/maps/checks/src/question_size.rs",
+      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
     }
   ],
   "named_by": [
@@ -78,7 +86,6 @@
     "rust/gate/crates/checks/src/checks/tool_signals.rs",
     "rust/gate/crates/checks/src/checks/tool_signals/tests.rs",
     "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
-    "rust/gate/crates/cohort/src/cohort/tests.rs",
     "rust/gate/crates/core/src/record/args.rs",
     "rust/gate/crates/core/src/record/args/tests.rs",
     "rust/gate/crates/measure_session/src/measure/reads/tests.rs",
@@ -89,6 +96,7 @@
     "rust/maps/checks/src/question_size.rs",
     "rust/maps/checks/src/question_size/tests.rs",
     "rust/maps/checks/src/tree_scans/tests.rs",
+    "rust/maps/landing/src/cohort/tests.rs",
     "rust/maps/measures/src/measure/maps_moved/tests.rs",
     "tests/hooks/hookrun.sh",
     "tests/hooks/test-parts.2.sh"
@@ -345,10 +353,6 @@
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
-      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
-    },
-    {
       "file": "rust/gate/crates/core/src/record/args.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
@@ -386,6 +390,10 @@
     },
     {
       "file": "rust/maps/checks/src/tree_scans/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/maps/landing/src/cohort/tests.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {

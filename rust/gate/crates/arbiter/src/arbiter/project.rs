@@ -16,7 +16,6 @@
 
 use std::path::Path;
 
-use l7r_project::listed::read;
 use serde_json::Value;
 
 // The kind of list, `.settings/project/<kind>.toml`.
@@ -27,16 +26,7 @@ const BUNDLES: &str = "bundles";
 // # Errors
 // The list cannot be read, or the program could not be started or failed.
 pub fn asked(root: &Path, name: &str, on: &Value) -> Result<Option<String>, String> {
-    let all = read(root, BUNDLES)?;
-    let Some(listed) = all.iter().find(|l| l.name == name) else {
-        return Ok(None);
-    };
-    let said = l7r_os::listed::start(root, listed, &on.to_string())?;
-    if said.ok() {
-        Ok(Some(said.out))
-    } else {
-        Err(listed.failed(said.err.trim()))
-    }
+    l7r_os::listed::told(root, (BUNDLES, name), &on.to_string())
 }
 
 // The lines [`asked`] gives; none where the project lists no such program.

@@ -509,7 +509,7 @@ fn a_repository_with_no_cohort_prints_nothing_owed() {
 #[test]
 fn the_room_table_renders_and_a_fit_failure_is_named() {
     let root = bare("room");
-    put(&root, "rust/gate/crates/cohort/room-table.json", &json!({"rows": [{"knob": "gap", "where": "w", "value": 5, "label": "GUESS", "measures": "m", "ceiling": "c", "band": "grows"}]}).to_string());
+    put(&root, "rust/maps/landing/room-table.json", &json!({"rows": [{"knob": "gap", "where": "w", "value": 5, "label": "GUESS", "measures": "m", "ceiling": "c", "band": "grows"}]}).to_string());
     let out = say(&root, &["room-table"]).stdout;
     assert!(
         out.contains("| `gap` (w) | 5 | GUESS | m | c | grows |") && out.contains("DOES NOT GROW")
@@ -636,7 +636,7 @@ fn a_cohort_with_a_newly_failing_seed_owes_part_b_and_a_fit_failure_the_room_tab
     );
     put(&root, "specs/open/features/999-x/plan.md", "## T01 x\n");
     task_files(&root.join("specs/open/features/999-x"), "- [ ] T01 x\n");
-    put(&root, "rust/gate/crates/cohort/room-table.json", &json!({"rows": [{"knob": "grow_gap", "where": "w", "value": 5, "label": "GUESS", "measures": "m", "ceiling": "c", "band": "grows"}]}).to_string());
+    put(&root, "rust/maps/landing/room-table.json", &json!({"rows": [{"knob": "grow_gap", "where": "w", "value": 5, "label": "GUESS", "measures": "m", "ceiling": "c", "band": "grows"}]}).to_string());
     commit(
         &root,
         ".tooling/feature.json",

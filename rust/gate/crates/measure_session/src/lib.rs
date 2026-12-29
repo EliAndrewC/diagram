@@ -4,9 +4,9 @@
 
 pub mod measure;
 
-use l7r_gate_cohort::cohort;
 #[cfg(test)]
 use l7r_gate_core::ci::layout_world;
+use l7r_gate_core::cohort;
 use l7r_gate_core::Reply;
 use l7r_gate_tree::checks;
 

@@ -70,6 +70,10 @@ pub fn key(line: &str) -> String {
 // The in-process answers a test hands the landing, and what it asked.
 #[derive(Default)]
 pub struct Answers {
+    // Whether the project's program for the work budget's standing fails.
+    pub budget_fails: RefCell<bool>,
+    // Whether the one that names the engine's files fails.
+    pub engine_fails: RefCell<bool>,
     // `claims <verb>` -> its reply's (code, stdout).
     pub claims: RefCell<HashMap<String, (i32, String)>>,
     // `ledger-owed`: the reply of a listing (no `--write...`).
@@ -160,6 +164,28 @@ impl Inproc for Fake {
             return reply(i32::from(said == "fails"), said);
         }
         reply(0, &self.0.holding.borrow())
+    }
+
+    // the files the fixtures' project counts as engine code, and what it says of its budget
+    fn told(&self, _root: &Path, name: &str, input: &str) -> Result<String, String> {
+        if name == "work-budget-view" {
+            let fails = *self.0.budget_fails.borrow();
+            let said = Ok("work budget: its standing".to_owned());
+            return if fails {
+                Err("no JSON".to_owned())
+            } else {
+                said
+            };
+        }
+        if *self.0.engine_fails.borrow() {
+            return Err("no such file".to_owned());
+        }
+        let engine = |f: &&str| {
+            f.ends_with(".rs")
+                || f.ends_with(".py")
+                || (f.starts_with("pool/") && f.ends_with(".json"))
+        };
+        Ok(input.lines().filter(engine).collect::<Vec<_>>().join("\n"))
     }
 
     fn in_flight(&self, _root: &Path) -> Result<Vec<String>, String> {

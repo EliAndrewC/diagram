@@ -1,0 +1,10 @@
+# `rust/maps/landing/` - what a landing asks of the map project
+
+The program `l7r-maps-landing`, started by the lines of `.settings/project/landing.toml`; `rust/gate/crates/land_run` and the gate's own
+`l7r-gate cohort` ask them. Paths are under `src/`.
+
+| file | look here when |
+|---|---|
+| `lib.rs` | the verbs |
+| `cohort.rs`, `cohort/` | `l7r-gate cohort`: the check of the 48-seed landing cohort, which nothing rolls or owes while the `port` switch is at `rust-only` (`make cohort` is `rust/phases/`'s); the failures already known, the seed report, the room table |
+| `work_budget_view.rs` | the work budget's standing, under `make open-features` and after an engine landing |

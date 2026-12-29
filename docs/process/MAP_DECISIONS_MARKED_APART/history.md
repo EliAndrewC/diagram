@@ -61,6 +61,13 @@
 - **Rejected**: `research_pointers` in the same change: the filing asks it of a copy that is no repository, so it needs a way of its own. F532.T75 takes it.
 - **Reopens**: a scan or check of the project's that was asked for and gave no answer, 1 at a look.
 
+## The landing asks the project for its cohort, its engine's files and its work budget (2026-12-29, F532.T26)
+
+- **Weighed**: a further attempt after F532.T09 to F532.T25, F532.T60, F532.T64, F532.T66, F532.T67, F532.T68, F532.T71 and F532.T75, not enough because each moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `rust/maps/landing`, three lines of `.settings/project/landing.toml`. A listed program that fails stops the landing.
+- **Rejected**: the calls into `claims` in the same change: too large for one builder. F532.T79 takes them.
+- **Reopens**: a landing stopped by one of the three programs, 1 at a look.
+
 ## The round arbiter asks the project for what the maps add (2026-12-28, F532.T25)
 
 - **Weighed**: a further attempt after F532.T09, F532.T10, F532.T11, F532.T14, F532.T18, F532.T19, F532.T22, F532.T24 and F532.T68, not enough because other: they moved map code, names and general helpers, and the arbiter called code that is

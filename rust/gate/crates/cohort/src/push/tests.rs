@@ -681,31 +681,14 @@ fn the_make_page_row_runs_in_process() {
         .ends_with("l7r-gate.sh"));
 }
 
-// The record's and the glossary's rows ask the research crate's checks in process: a tree with no record refuses each. Their timing
-// form is the gate's command.
+// Would catch a row of the record's asked by a call into its crate, which the push is not built on.
+// Asserts MAP_DECISIONS_MARKED_APART.new_tie_refused.
 #[test]
-fn the_record_and_glossary_rows_run_in_process() {
-    let row = |name: &str| CHECKS.iter().find(|r| r.0 == name).unwrap();
-    assert!(
-        matches!(row("record").1, Tool::InProcess(_))
-            && row("record").2 == ["record", "check", "record"]
-    );
-    assert!(
-        matches!(row("glossary").1, Tool::InProcess(_))
-            && row("glossary").2 == ["record", "check", "glossary"]
-    );
-    let root = tree();
-    std::fs::create_dir_all(root.join("research/sources")).unwrap();
-    let record = super::record_check(&root);
-    assert_eq!(
-        (record.code, record.stderr.starts_with("record: ")),
-        (1, true)
-    );
-    let glossary = super::glossary_check(&root);
-    assert_eq!(
-        (glossary.code, glossary.stderr.starts_with("OSError: ")),
-        (1, true)
-    );
+fn the_record_and_glossary_rows_are_the_gate_s_commands() {
+    for name in ["record", "glossary"] {
+        let row = CHECKS.iter().find(|r| r.0 == name).unwrap();
+        assert!(matches!(row.1, Tool::Gate) && row.2 == ["record", "check", name]);
+    }
 }
 
 // The words each in-process row asked a place for, and the one place this test hands out, held or not when the check runs.

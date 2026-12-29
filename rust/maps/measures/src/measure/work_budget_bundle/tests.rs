@@ -393,7 +393,7 @@ fn a_derivation_in_plain_words_passes_and_one_naming_the_code_is_refused() {
 fn a_building_maps_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() {
     let d = scratch("wbb-building-maps");
     tree(&d);
-    let t198 = include_str!("derivation/sheets/T198-placer.txt");
+    let t198 = include_str!("derivation/sheets/fixtures/T198-placer.txt");
     let rel = "specs/x/derivations/T198-placer.md";
     put(&d, rel, t198.as_bytes());
     let got = run(&d, &["budget", "placer", "--derivation", rel]);
@@ -409,7 +409,7 @@ fn a_building_maps_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() 
 fn a_form_of_a_hamlet_stage_cannot_take_a_building_maps_form_and_with_no_table_any_stage_can() {
     let d = scratch("wbb-building-maps-form");
     tree(&d);
-    let t198 = include_str!("derivation/sheets/T198-placer.txt");
+    let t198 = include_str!("derivation/sheets/fixtures/T198-placer.txt");
     // a form of a roll's stage is the roll's
     put(
         &d,

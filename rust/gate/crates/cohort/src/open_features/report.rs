@@ -3,6 +3,7 @@
 
 use std::path::Path;
 
+use l7r_project::listed::LANDING;
 use l7r_records::features::moved::{parse, MAP};
 use l7r_records::features::{features, vocabulary, Feature, STAGES, STATES};
 
@@ -167,7 +168,7 @@ pub fn report(
     Ok(out.join("\n") + "\n")
 }
 
-// Puts the work budget's standing record in place under the row of the feature that builds the engine's stages.
+// Puts the work budget's standing, which the project's listed program says, in place under the row of the feature that builds the engine's stages.
 fn budget_under_444(out: &mut Vec<String>, root: &Path) -> Result<(), String> {
     let Some(at) = out.iter().position(|l| {
         l.trim_start_matches(l7r_text::py_text::is_space)
@@ -175,10 +176,8 @@ fn budget_under_444(out: &mut Vec<String>, root: &Path) -> Result<(), String> {
     }) else {
         return Ok(());
     };
-    let view: Vec<String> = super::work_budget_view::lines(root)?
-        .into_iter()
-        .map(|l| format!("      {l}"))
-        .collect();
+    let view = l7r_os::listed::told(root, (LANDING, "work-budget-view"), "")?.unwrap_or_default();
+    let view: Vec<String> = view.lines().map(|l| format!("      {l}")).collect();
     out.splice(at + 1..=at, view);
     Ok(())
 }

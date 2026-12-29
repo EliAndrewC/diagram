@@ -348,10 +348,9 @@ impl Land {
     }
 
     fn engine_delta(&self) -> Result<bool, String> {
-        Ok(self
-            .delta_names()?
-            .iter()
-            .any(|n| l7r_gate_cohort::cohort::is_landing_engine(n)))
+        let changed = self.delta_names()?.join("\n");
+        let engine = self.inproc.told(&self.root, "engine-files", &changed)?;
+        Ok(!engine.is_empty())
     }
 
     // The port switch's state (`l7r-gate cohort port`): `rust-only` where no landing cohort is owed.
@@ -499,8 +498,8 @@ impl Land {
         }
         if engine_landed {
             // how far each stage stands from its work budget, shown at every engine landing
-            let view = l7r_gate_cohort::open_features::work_budget_view::lines(&self.root)?;
-            self.say(&view.join("\n"));
+            let view = self.inproc.told(&self.root, "work-budget-view", "")?;
+            self.say(&view);
         }
         Ok(())
     }

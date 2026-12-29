@@ -16,6 +16,9 @@ section-words = ".tooling/logs/claims-section-words.jsonl"
 triage-skips = ".tooling/logs/claims-triage-skips.jsonl"
 # What each source was tried for and what came of it, a row added at each page read.
 attempts-log = "research/source-attempts.jsonl"
+# What the maps' claims were last checked at, and the blocks of the pages they cite: records under keys, merged by key.
+claims-index = "docs/generated/claims-index.json"
+claims-pages = "docs/generated/claims-pages.json"
 # The claims put off, each with why.
 deferred = "rust/gate/crates/claims/claims-deferred.json"
 # The time each stage of the engine may take, and the runs measured against it.

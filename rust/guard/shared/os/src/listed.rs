@@ -166,6 +166,24 @@ pub fn by_name(
     }
 }
 
+// What the program `name` of the list of `kind` prints, given `input` in the tree's top, without its trailing newlines; None where the
+// project lists none of that name. For a caller to whom any exit but 0 is a failure.
+//
+// # Errors
+// As [`start`]'s and [`listed::read`]'s, or the program failed: what it said of why.
+pub fn told(root: &Path, listed: (&str, &str), input: &str) -> Result<Option<String>, String> {
+    let (kind, name) = listed;
+    let all = listed::read(root, kind)?;
+    let Some(one) = all.iter().find(|l| l.name == name) else {
+        return Ok(None);
+    };
+    let said = start(root, one, input)?;
+    match said.ok() {
+        true => Ok(Some(said.out)),
+        false => Err(one.failed(said.err.trim())),
+    }
+}
+
 // One program of a list, and what it answered or why it gave no answer.
 pub type Answered = (Listed, Result<Said, String>);
 

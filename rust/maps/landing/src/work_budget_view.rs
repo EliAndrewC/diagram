@@ -8,7 +8,7 @@ use l7r_records::features::splitlines;
 use l7r_text::py_text::strip;
 use serde_json::Value;
 
-use super::truthy;
+use l7r_gate_core::cohort::truthy;
 
 const RECORD: &str = "docs/generated/work-budget.md";
 const ROLL: &str = "| **the whole roll** |";
@@ -228,3 +228,6 @@ pub fn lines(root: &Path) -> Result<Vec<String>, String> {
     ));
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests;

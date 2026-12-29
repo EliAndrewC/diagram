@@ -5,6 +5,8 @@
 
 use std::path::Path;
 
+use l7r_project::listed::LANDING;
+
 use crate::Reply;
 
 // The landing's in-process questions.
@@ -16,6 +18,8 @@ pub(super) trait Inproc {
     // PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
     // `l7r-gate open-features --holding <dir>`, the landing's tasks in `L7R_LAND_TICKS`, run from `root`.
     fn holding(&self, dir: &str, ticks: &str, root: &Path) -> Reply;
+    // What the program `name` that the project lists for a landing prints, given `input`; "" where it lists none.
+    fn told(&self, root: &Path, name: &str, input: &str) -> Result<String, String>;
     // The claims bundles in flight.
     fn in_flight(&self, root: &Path) -> Result<Vec<String>, String>;
     // The open findings a Rust stage's landing answers for, and the rest.
@@ -46,6 +50,12 @@ impl Inproc for Real {
 
     fn holding(&self, dir: &str, ticks: &str, root: &Path) -> Reply {
         l7r_gate_cohort::open_features::holding_reply(dir, ticks, root)
+    }
+
+    // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+    fn told(&self, root: &Path, name: &str, input: &str) -> Result<String, String> {
+        let said = l7r_os::listed::told(root, (LANDING, name), input)?;
+        Ok(said.unwrap_or_default())
     }
 
     fn in_flight(&self, root: &Path) -> Result<Vec<String>, String> {
@@ -102,6 +112,25 @@ pub mod tests {
         assert_eq!((held.code, held.stdout.as_str()), (0, ""));
         assert_eq!(Real::default().in_flight(&dir), Ok(Vec::new()));
         let _ = Real::default().scope_split(&dir, "", &[], &[]);
+    }
+
+    // What the project's listed program says of a landing, "" where it lists none; one that fails stops the landing, and is never read
+    // as no engine code changed.
+    // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+    #[test]
+    fn a_listed_program_is_given_its_input_and_one_that_fails_is_an_error() {
+        let dir = repo("inproc-told");
+        let told = || Real::default().told(&dir, "engine-files", "a.rs\nb.md\n");
+        assert_eq!(told(), Ok(String::new()));
+        let line = format!("engine-files = \"sh {}/asked.sh\"\n", dir.display());
+        put(&dir, ".settings/project/landing.toml", &line);
+        put(&dir, "asked.sh", "grep rs\n");
+        assert_eq!(told(), Ok("a.rs".to_owned()));
+        put(&dir, "asked.sh", "echo no such file >&2; exit 1\n");
+        let why = told().unwrap_err();
+        let held = why.starts_with("the project's `engine-files`")
+            && why.ends_with("failed: no such file");
+        assert!(held, "{why}");
     }
 
     // A pass's logged cost is counted again from its agent's transcript under the landing's own home, never the process's.

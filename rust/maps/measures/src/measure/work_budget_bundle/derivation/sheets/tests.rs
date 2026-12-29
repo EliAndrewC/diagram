@@ -5,7 +5,7 @@ use super::super::form_problems;
 use super::{pool_sheets, reference_problems, sheet_budget, sizing, SheetBudget};
 
 // A real derivation, the caption placer's, which the work-budget agent judged SOUND, with its form lines (`Sizes:`, `Scale:`, `Keeps:`).
-const T198: &str = include_str!("T198-placer.txt");
+const T198: &str = include_str!("fixtures/T198-placer.txt");
 
 // A pool-sheet derivation every check passes.
 const POOL: &str = "# Derivation - a building-map stage

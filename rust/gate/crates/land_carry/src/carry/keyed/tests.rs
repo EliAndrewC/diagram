@@ -1,6 +1,6 @@
 // The files merged by key: each kind's records from three sides, where each stops, git's driver, and the real files read back whole.
 
-use super::{driver, kind, merged, Kind, BLOCKS, INDEX, MAP, RESEARCH, STORE};
+use super::{driver, kind, merged, Kind, BLOCKS, INDEX, MAP};
 
 mod git;
 mod tree;
@@ -38,11 +38,13 @@ fn a_file_is_of_its_kind_and_no_other_is_merged_by_key() {
 #[test]
 fn the_claims_files_go_by_the_claims_own_rules() {
     let row = |day: &str| format!("{{\n \"k\": {{\n  \"date\": \"{day}\"\n }}\n}}\n");
-    for index in [INDEX, RESEARCH] {
+    // and the two files the project names of its own
+    let own = |key| l7r_project::here().file(key).unwrap();
+    for index in [INDEX, own("claims-index")] {
         let sides = [&*row("2026-12-01"), &row("2026-12-03"), &row("2026-12-02")];
         assert_eq!(done(index, sides), Ok(row("2026-12-03")));
     }
-    for store in [BLOCKS, STORE] {
+    for store in [BLOCKS, own("claims-pages")] {
         let sides = ["{}", "{\"a1\": \"A\"}", "{\"a2\": \"B\"}"];
         let both = "{\n\"a1\": \"A\",\n\"a2\": \"B\"\n}\n";
         assert_eq!(done(store, sides), Ok(both.to_owned()));

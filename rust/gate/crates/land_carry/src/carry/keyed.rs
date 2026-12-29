@@ -12,7 +12,6 @@
 use std::collections::{BTreeMap, HashSet};
 use std::process::Command;
 
-use l7r_gate_claims::claims::{RESEARCH, STORE};
 use l7r_gate_core::Reply;
 use l7r_gate_process_claims::process::{merge, BLOCKS, INDEX};
 use l7r_gate_process_claims::rows::map_of;
@@ -58,9 +57,12 @@ const GIT_STARTS: &str = "rust/gate/crates/rustc/src/rustc/git_starts_standing.t
 const KNOBS: &str = "rust/guard/shared/lane_facts/src/knobs/built_in.json";
 
 fn kind(path: &str) -> Option<Kind> {
+    let project = l7r_project::here();
     match path {
-        INDEX | RESEARCH => Some(Kind::Claims),
-        BLOCKS | STORE => Some(Kind::Store),
+        INDEX => Some(Kind::Claims),
+        BLOCKS => Some(Kind::Store),
+        _ if project.file("claims-index") == Some(path) => Some(Kind::Claims),
+        _ if project.file("claims-pages") == Some(path) => Some(Kind::Store),
         KNOBS => Some(Kind::Object),
         _ if path == l7r_text::data_dir::path("interactive/assets/glossary.json") => {
             Some(Kind::Object)

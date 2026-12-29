@@ -10,6 +10,10 @@
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": ".settings/project/landing.toml",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": ".settings/project/reviews.toml",
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -102,6 +106,10 @@
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": "rust/maps/landing/Cargo.toml",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "rust/maps/tasks/Cargo.toml",
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -113,6 +121,7 @@
   "named_by": [
     ".settings/project/checks.toml",
     ".settings/project/commands.toml",
+    ".settings/project/landing.toml",
     ".settings/project/reviews.toml",
     ".settings/project/tasks.toml",
     ".settings/split/CLAUDE.md",
@@ -156,6 +165,7 @@
     "docs/process/work-habits.md",
     "rust/gate/crates/arbiter/src/arbiter/project.rs",
     "rust/gate/crates/checkpoint/Cargo.toml",
+    "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/core/src/record.rs",
     "rust/gate/crates/pace/src/pace/new_ties.rs",
     "rust/gate/crates/pace/src/pace/tests/ties_tests.rs",
@@ -180,6 +190,8 @@
     "rust/guard/shared/project/src/lib.rs",
     "rust/maps/bundles/Cargo.toml",
     "rust/maps/bundles/src/tests.rs",
+    "rust/maps/landing/Cargo.toml",
+    "rust/maps/landing/src/tests.rs",
     "rust/maps/tasks/Cargo.toml",
     "scripts/make/builder-checks.mk",
     "tests/hooks/test-makefile-layout.sh"
@@ -212,6 +224,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/project/commands.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/project/landing.toml"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -248,6 +264,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "rust/maps/checks"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "rust/maps/landing"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -311,6 +331,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T26"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T27"
     },
     {
@@ -352,6 +376,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T75"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T79"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -655,6 +683,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/core"
     },
     {
@@ -668,6 +700,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/core/src/record/units.rs"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/land_carry"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -844,6 +880,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T25"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T26"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -1252,6 +1292,10 @@
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": ".settings/project/landing.toml",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": ".settings/project/reviews.toml",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -1306,6 +1350,10 @@
     {
       "file": "rust/gate/crates/checkpoint/Cargo.toml",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
     {
       "file": "rust/gate/crates/core/src/record.rs",
@@ -1417,6 +1465,14 @@
     },
     {
       "file": "rust/maps/bundles/src/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/maps/landing/Cargo.toml",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/maps/landing/src/tests.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

@@ -25,7 +25,6 @@
 // a non-zero exit.
 
 mod report;
-pub mod work_budget_view;
 
 use std::fmt::Write as _;
 use std::path::Path;

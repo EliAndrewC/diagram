@@ -19,6 +19,8 @@ pub const COMMANDS: &str = "commands";
 pub const CHECKS: &str = "checks";
 // The kind of the list that holds the reviews of the project's own work.
 pub const REVIEWS: &str = "reviews";
+// The kind of the list that holds what a landing asks of the project.
+pub const LANDING: &str = "landing";
 // The kind of the list that holds what the project asks of its tasks as they start and stop.
 pub const TASKS: &str = "tasks";
 

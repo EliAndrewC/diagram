@@ -260,9 +260,9 @@ const CHECKS: &[Row] = &[
     // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned
     Row("conflict selftest", Tool::Gate, &["check", "conflict", "--selftest"], "conflict-marker selftest failed - the guard itself is broken; fix rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs before pushing", true, ""),
     Row("conflict", Tool::Gate, &["check", "conflict", "--tracked", "{root}"], "a tracked file still carries an unresolved merge conflict (above) - the history here is never rewritten, so resolve it before it lands, feature 241", false, ""),
-    Row("record", Tool::InProcess(record_check), &["record", "check", "record"], "the record does not build cleanly (above; `make record CHECK=1` at the repository root names each refusal) - features 258 and 301", false, "research/sources"),
+    Row("record", Tool::Gate, &["record", "check", "record"], "the record does not build cleanly (above; `make record CHECK=1` at the repository root names each refusal) - features 258 and 301", false, "research/sources"),
     Row("money-candidates", Tool::Gate, &["record", "money-candidates", "--check"], "an amount of money in the record is neither marked for the tooltip nor passed over (above) - mark it, or add `- <stem> | <amount> | <reason>` to F413/backfill.md; feature 413", false, "research/sources"),
-    Row("glossary", Tool::InProcess(glossary_check), &["record", "check", "glossary"], "the committed glossary differs from its per-term files (run `make glossary` at the repository root, then commit) - feature 259, spec FR-006", false, "research/sources"),
+    Row("glossary", Tool::Gate, &["record", "check", "glossary"], "the committed glossary differs from its per-term files (run `make glossary` at the repository root, then commit) - feature 259, spec FR-006", false, "research/sources"),
     // PROCESS: PUSH_NEEDS_GREEN_GATE.hash_tested_first
     Row("gate-stamp selftest", Tool::Gate, &["stamp", "--selftest"], "gate-stamp selftest failed - the guard itself is broken; fix rust/gate/crates/tree/src/stamp.rs before pushing", true, ""),
     // PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused
@@ -271,26 +271,6 @@ const CHECKS: &[Row] = &[
     // PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
     Row("closing", Tool::Gate, &["close-check", "--push"], "REFUSED: a feature this push closes owes what closing owes (feature 375) - the reasons above; a case that is genuinely exempt: CLOSE_OK=\"<reason>\" (recorded)", false, ""),
 ];
-
-// The record's build check and the glossary's, asked of the research crate in process, each run recorded in the usage log under
-// `memo_check`'s name.
-fn record_check(root: &Path) -> Reply {
-    l7r_gate_research::tools::reply(l7r_gate_research::tools::memo::cli(
-        &["record".to_owned()],
-        root,
-        &l7r_gate_research::tools::program_id(),
-        &l7r_gate_research::record::archive::today_utc(),
-    ))
-}
-
-fn glossary_check(root: &Path) -> Reply {
-    l7r_gate_research::tools::reply(l7r_gate_research::tools::memo::cli(
-        &["glossary".to_owned()],
-        root,
-        &l7r_gate_research::tools::program_id(),
-        &l7r_gate_research::record::archive::today_utc(),
-    ))
-}
 
 const STAMPS: &str = "l7r-cache/selftests.json";
 

@@ -135,7 +135,7 @@
     },
     "cohort_gate": {
       "kind": "check",
-      "what": "rust/gate/crates/cohort/src/cohort.rs (`l7r-gate cohort check`) - a refusing check; each run recorded passed or refused"
+      "what": "rust/maps/landing/src/cohort.rs (`l7r-gate cohort check`) - a refusing check; each run recorded passed or refused"
     },
     "gate-stamp": {
       "kind": "check",

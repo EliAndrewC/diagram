@@ -4,7 +4,8 @@
 pub mod measure;
 pub mod preflight;
 
-use l7r_gate_cohort::{cohort, push};
+use l7r_gate_cohort::push;
+use l7r_gate_core::cohort;
 #[cfg(test)]
 use l7r_gate_core::write_executable;
 use l7r_gate_core::{codeid, plan, Reply};

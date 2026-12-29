@@ -11,7 +11,10 @@ use serde_json::{json, Value};
 
 use super::{int, percent, seeds_of, text, truthy};
 
+// The seeds of the pinned rows, and the first of the fresh ones: how a run was numbered, by which its records are read back.
+// PROCESS: NONE (the names of seeds in a record, no rule's behavior)
 const PINNED: std::ops::Range<i64> = 901..907;
+// PROCESS: NONE (as above)
 const FRESH_BASE: i64 = 10_000;
 
 // JSON indented by one space, with a closing newline: the form these records are kept in.

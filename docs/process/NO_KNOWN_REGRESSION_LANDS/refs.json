@@ -22,19 +22,19 @@
       "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_asked -->"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "file": "rust/maps/landing/src/cohort.rs",
       "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "file": "rust/maps/landing/src/cohort.rs",
       "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "file": "rust/maps/landing/src/cohort.rs",
       "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.fresh_rate_printed"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "file": "rust/maps/landing/src/cohort.rs",
       "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
     },
     {
@@ -71,8 +71,8 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/work-habits.md",
-    "rust/gate/crates/cohort/src/cohort.rs",
-    "rust/gate/crates/cohort/src/cohort/tests.rs",
+    "rust/maps/landing/src/cohort.rs",
+    "rust/maps/landing/src/cohort/tests.rs",
     "scripts/gates/cohort-gate.sh",
     "scripts/make/maps.mk",
     "scripts/sync-with-main.sh"
@@ -124,15 +124,15 @@
     },
     {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
-      "name": "rust/gate/crates/cohort/src/cohort.rs"
+      "name": "rust/maps/landing/src/cohort.rs"
     },
     {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
-      "name": "rust/gate/crates/cohort/src/cohort/tests.rs"
+      "name": "rust/maps/landing/src/cohort/tests.rs"
     },
     {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
-      "name": "rust/gate/crates/cohort/src/cohort/tests/e2e.rs"
+      "name": "rust/maps/landing/src/cohort/tests/e2e.rs"
     },
     {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
@@ -165,31 +165,31 @@
       "rule": "NO_KNOWN_REGRESSION_LANDS.regression_asked"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "file": "rust/maps/landing/src/cohort.rs",
       "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "file": "rust/maps/landing/src/cohort.rs",
       "rule": "NO_KNOWN_REGRESSION_LANDS.fresh_rate_printed"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "file": "rust/maps/landing/src/cohort.rs",
       "rule": "NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
+      "file": "rust/maps/landing/src/cohort/tests.rs",
       "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
+      "file": "rust/maps/landing/src/cohort/tests.rs",
       "rule": "NO_KNOWN_REGRESSION_LANDS.fresh_rate_printed"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
+      "file": "rust/maps/landing/src/cohort/tests.rs",
       "rule": "NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
     },
     {
-      "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
+      "file": "rust/maps/landing/src/cohort/tests.rs",
       "rule": "NO_KNOWN_REGRESSION_LANDS.older_failure_apart"
     },
     {

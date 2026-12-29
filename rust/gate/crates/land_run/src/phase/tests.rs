@@ -292,6 +292,7 @@ fn a_failed_push_writes_its_code_and_lands_nothing() {
 #[test]
 fn the_end_is_written_at_the_push_and_the_tail_is_its_own_step() {
     let fx = super::super::tests::fx_engine_with_budget("phase-tail", "{");
+    *fx.answers.budget_fails.borrow_mut() = true;
     assert!(landing(&fx, &["T1"]).is_err());
     let steps = steps(&fx.root);
     assert_eq!(

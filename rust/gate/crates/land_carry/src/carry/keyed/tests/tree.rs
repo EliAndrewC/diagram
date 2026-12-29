@@ -110,7 +110,7 @@ const BY_HAND: &[&str] = &[
     "rust/gate/crates/archive/src/mimetypes.tsv",
     "rust/gate/crates/checks/tool-registry.json",
     "rust/gate/crates/claims/claims-deferred.json",
-    "rust/gate/crates/cohort/room-table.json",
+    "rust/maps/landing/room-table.json",
     "rust/gate/crates/core/make-forms.json",
     "rust/gate/crates/lane/src/segment/format/built_in.jinja",
     "rust/gate/crates/measure/src/measure/bug_origins/reader.txt",
@@ -174,8 +174,14 @@ fn unruled(paths: &str) -> Vec<&str> {
 fn every_file_has_a_rule_or_a_reason() {
     let paths = git(&root(), &["-c", "core.quotePath=false", "ls-files"]);
     let mut left = unruled(&paths);
-    // a file the tree has deleted and git's index still holds, as a hand-in's work stands on `staging`, needs no rule
-    left.retain(|p| root().join(p).symlink_metadata().is_ok());
+    // a file the tree has deleted and git's index still holds, as a hand-in's work stands on `staging`, needs no rule; nor does a
+    // link, which holds a path alone and whose files have their rules where they stand
+    left.retain(|p| {
+        root()
+            .join(p)
+            .symlink_metadata()
+            .is_ok_and(|m| !m.is_symlink())
+    });
     assert_eq!(
         left,
         Vec::<&str>::new(),
