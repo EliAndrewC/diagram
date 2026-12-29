@@ -4,7 +4,7 @@ use std::path::Path;
 
 use l7r_os::tempdir::TempDir;
 
-use super::{file, read, Listed, COMMANDS};
+use super::{file, read, Listed, COMMANDS, REVIEWS};
 
 fn put(top: &Path, rel: &str, text: &str) {
     let at = top.join(rel);
@@ -32,7 +32,7 @@ fn each_program_is_read_in_the_list_s_order() {
     };
     let both = [listed("weigh", "tools/weigh all"), listed("add", "add")];
     assert_eq!(read(top, "checks").unwrap(), both);
-    assert_eq!(both[1].program(top), ("add".to_owned(), Vec::new()));
+    assert_eq!(both[1].program(), ("add".to_owned(), Vec::new()));
 }
 
 // Catches a list that cannot be read taken for an empty one, each of whose checks would then pass unasked.
@@ -78,9 +78,10 @@ fn an_older_tree_is_asked_as_its_checkout_has_it() {
     put(&shop, &file("checks"), "weigh = \"tools/weigh all\"\n");
     let weigh = &read(&old, "checks").unwrap()[0];
     let at = |top: &Path| top.join("tools/weigh").to_string_lossy().into_owned();
-    assert_eq!(weigh.program(&old), (at(&shop), vec!["all"]));
+    assert_eq!(weigh.program(), (at(&shop), vec!["all"]));
+    // its own copy, older than the line, may not know the words the line gives it
     put(&old, "tools/weigh", "");
-    assert_eq!(weigh.program(&old).0, at(&old));
+    assert_eq!(weigh.program().0, at(&shop));
 }
 
 // Catches this repository's own list gone or broken, or a program in it moved with its line left behind.
@@ -88,7 +89,10 @@ fn an_older_tree_is_asked_as_its_checkout_has_it() {
 #[test]
 fn this_project_s_own_commands_are_there() {
     let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let all = read(&top, COMMANDS).unwrap();
+    let mut all = read(&top, COMMANDS).unwrap();
     assert!(all.iter().any(|l| l.name == "reviews-owed"));
-    assert!(all.iter().all(|l| Path::new(&l.program(&top).0).is_file()));
+    let reviews = read(&top, REVIEWS).unwrap();
+    assert!(reviews.iter().any(|l| l.name == "owed"));
+    all.extend(reviews);
+    assert!(all.iter().all(|l| Path::new(&l.program().0).is_file()));
 }

@@ -7,7 +7,7 @@
 # of the gate's and the guard's builds. `building_maps` is the engine of the building and compound maps (feature 449 T168, the engine port's step 1), its own binary
 # `l7r-building-maps` for the same reason: the geometry and rendering crates it will pull stay out of the gate's and the guard's builds.
 [workspace]
-members = ["phases", "guard", "guard/run_state", "guard/command_rules", "guard/upkeep", "guard/session", "guard/builders", "guard/questions", "guard/tree_rules", "guard/shared/*", "gate", "gate/crates/*", "gate/programs/*", "browser", "embed", "building_maps"]
+members = ["phases", "guard", "guard/run_state", "guard/command_rules", "guard/upkeep", "guard/session", "guard/builders", "guard/questions", "guard/tree_rules", "guard/shared/*", "gate", "gate/crates/*", "gate/programs/*", "maps/*", "browser", "embed", "building_maps"]
 resolver = "2"
 
 # PROCESS: RUST_BUILD_SETTINGS.one_feature_set

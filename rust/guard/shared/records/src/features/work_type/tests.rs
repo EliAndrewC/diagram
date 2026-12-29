@@ -74,7 +74,7 @@ fn what_a_line_only_names_is_no_sign_of_its_type() {
         ("two files renamed, one deleted", "Move"),
         ("a backup is not deleted", ""),
         // every crate of the reviews
-        ("rust/gate/crates/review_owed counts one twice", "Review"),
+        ("rust/gate/crates/review_worlds counts one twice", "Review"),
     ] {
         assert_eq!(of(&format!("- [ ] S1 {line}")), types, "{line}");
     }

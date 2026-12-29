@@ -186,7 +186,7 @@ pub fn real_repo(name: &str) -> l7r_os::tempdir::Held<PathBuf> {
 }
 
 // The clone's world by its files alone, no `git` started: a scratch directory whose `.git` holds the registry, the develop branch
-// layout's as [`repo`]'s is; the readings that take a command are handed in (`readings::tests::stub` of `l7r_gate_review_owed`).
+// layout's as [`repo`]'s is; the readings that take a command are handed in (`readings::tests::stub` of `l7r_maps_reviews`).
 pub fn bare(name: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let d = dir(name);
     std::fs::create_dir_all(d.join(".git")).unwrap();

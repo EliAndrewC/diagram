@@ -117,6 +117,16 @@ fn a_replacements_binary_is_refused_and_its_wrapper_is_not() {
         "ok"
     );
     assert_eq!(v("ls rust/building_maps/src/l7r-building-maps.md"), "ok");
+    // a project's own programs, which `l7r-gate.sh project` builds and runs: by hand one could record a review's verdict
+    assert_eq!(
+        v("~/.cache/x/tool/l7r-shop-stock reviews prereq verdict --unit u"),
+        "bare-binary"
+    );
+    assert_eq!(v("l7r-shop-stock count"), "bare-binary");
+    assert_eq!(v("cat rust/shop/stock/src/lib.rs"), "ok");
+    // a folder of that form is no program
+    assert_eq!(v("~/.cache/l7r-shop-stock/run.sh a"), "ok");
+    assert_eq!(v("ls /tmp/l7r-shop-stock"), "ok");
     assert_eq!(v("hamlet x"), "bare-binary");
     // a path through a command substitution runs the binary all the same
     assert_eq!(v("$(pwd)/tool/l7r-guard --version"), "bare-binary");

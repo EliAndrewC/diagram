@@ -7,23 +7,49 @@ use std::path::Path;
 
 use l7r_project::listed::{self, Listed};
 
-use crate::tool::{ask_started, Said, UNBUILT};
+use crate::tool::{ask_whole, Said};
 
-// `listed` started for the tree at `root`, `input` on its input.
+// `listed` started for the tree at `root`, `input` on its input; its answer without its trailing newlines.
 //
 // # Errors
 // It could not be started, by us or by the shell or launcher its line names, or ended with no exit code of its own.
 pub fn start(root: &Path, listed: &Listed, input: &str) -> Result<Said, String> {
-    let (program, words) = listed.program(root);
-    let unstarted = |why: &str| listed.failed(&format!("it could not be started: {why}"));
-    let said = ask_started(root, &program, &words, input);
-    let said = said.map_err(|e| unstarted(&format!("{program}: {e}")))?;
+    match asked(root, listed, &[], input)? {
+        said if said.unbuilt() => Err(unstarted(listed, &said)),
+        said => Ok(Said {
+            code: said.code,
+            out: said.out.trim_end_matches('\n').to_owned(),
+            err: said.err.trim_end_matches('\n').to_owned(),
+        }),
+    }
+}
+
+// `listed` started in the folder `at` with the words `more` after its own, for a caller that hands its answer on: it is byte for byte what the program printed. The launcher's code
+// for a program not built is such an answer, which a hook that asks knows ([`Said::unbuilt`]).
+//
+// # Errors
+// As [`start`]'s.
+pub fn asked(at: &Path, listed: &Listed, more: &[&str], input: &str) -> Result<Said, String> {
+    let (program, mut words) = listed.program();
+    words.extend(more);
+    let said = ask_whole(at, &program, &words, input);
+    let said =
+        said.map_err(|e| listed.failed(&format!("it could not be started: {program}: {e}")))?;
     match said.code {
-        // a shell's codes for a program that cannot be run and for one not found, and the gate launcher's for one not built
-        126 | 127 | UNBUILT => Err(unstarted(&format!("exit {}: {}", said.code, said.err))),
+        // a shell's codes for a program that cannot be run and for one not found
+        126 | 127 => Err(unstarted(listed, &said)),
         -1 => Err(listed.failed("a signal ended it before it answered")),
         _ => Ok(said),
     }
+}
+
+// What is said of a program that its shell or the gate's launcher could not start.
+fn unstarted(listed: &Listed, said: &Said) -> String {
+    listed.failed(&format!(
+        "it could not be started: exit {}: {}",
+        said.code,
+        said.err.trim_end()
+    ))
 }
 
 // One program of a list, and what it answered or why it gave no answer.

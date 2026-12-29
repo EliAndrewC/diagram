@@ -13,6 +13,8 @@ use serde_json::{Map, Value};
 
 // The kind of the list that holds the project's commands.
 pub const COMMANDS: &str = "commands";
+// The kind of the list that holds the reviews of the project's own work.
+pub const REVIEWS: &str = "reviews";
 
 // The list of `kind`, from the tree's top.
 #[must_use]
@@ -33,15 +35,13 @@ pub struct Listed {
 }
 
 impl Listed {
-    // The program to start for the tree at `root`, and its words. One named by a path is that tree's own, or where the tree is too old to
-    // have it, that of the tree its list was read from.
+    // The program to start, and its words. One named by a path is that of the tree the list was read from, and never an older tree's own: a
+    // line fits the programs that stand beside it (F532.T24: an older launcher knows no `project`).
     #[must_use]
-    pub fn program(&self, root: &Path) -> (String, Vec<&str>) {
+    pub fn program(&self) -> (String, Vec<&str>) {
         let mut words = self.command.split_whitespace();
         let program = words.next().unwrap_or_default();
-        let own = root.join(program);
         let path = match program.contains('/') {
-            true if own.exists() => own,
             true => self.top.join(program),
             false => PathBuf::from(program),
         };

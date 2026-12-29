@@ -520,6 +520,9 @@ tools_which() {
   case $ask in hook|state|tools) kept=1 ;; esac
   tools_common_of "$tree"  # `tools_check` may have read another tree's
   if [ -n "$kept" ]; then TOOLS_WHICH=kept
+  # one that develop does not hold yet has no kept build to wait for (F532.T24)
+  elif [ -n "$side" ] && tools_builder_tree "$tree" && ! git -C "$tree" cat-file -e "develop:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null; then
+    TOOLS_WHICH=builder; return 0
   elif tools_builder_tree "$tree" && { [ -z "$side" ] || [ "$ask" = own ] || tools_own_work "$tree" "${SIDE_PATHS[@]}" ':(exclude)*tests*' ':(exclude)*.md'; }; then
     TOOLS_WHICH=builder; return 0
   elif [ "$ask" = own ]; then TOOLS_ASKED=1; return 0
@@ -623,6 +626,7 @@ tools_own() {
       [ "$1" = l7r-rust ] || TOOLS_OWN_IN+=(rust/gate/src rust/gate/programs)
       [ "${2:-}" != check ] || TOOLS_OWN_IN+=(rust/gate/crates/process_checks) ;;
   esac
+  [[ $1 != l7r-*-* ]] || ! tools_side_paths "$1" || TOOLS_OWN_IN=("${SIDE_PATHS[@]}")
   TOOLS_OWN_IN+=(':(exclude)*tests*' ':(exclude)*.md')
 }
 
@@ -638,7 +642,7 @@ tools_code_edited() {
     l7r-gate|l7r-gate-*) in=(rust/gate ':(exclude)rust/gate/crates/core') ;;
     l7r-embed|l7r-browser) in=("rust/${2#l7r-}") ;;
     typed-gate) in=(rust/gate rust/embed rust/browser ':(exclude)rust/gate/crates/core') ;;
-    *) return 0 ;;
+    *) tools_side_paths "$2" && in=("${SIDE_PATHS[@]}") || return 0 ;;
   esac
   tools_own_work "$1" "${in[@]}" ':(exclude)*tests*' ':(exclude)*.md'
 }

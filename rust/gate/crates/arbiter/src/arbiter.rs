@@ -12,6 +12,7 @@ use l7r_base::sha256;
 use l7r_check_rounds::checks::arbiter as core;
 use l7r_hooks::guards::house_style_hooks::americanize_json;
 use l7r_os::log::civil;
+use l7r_project::listed;
 use l7r_records::features::rulings;
 use l7r_text::env::Rooted;
 use l7r_text::pyjson;
@@ -295,8 +296,24 @@ pub fn unit_ruled(d: &Path, unit: &str, content: &str) -> String {
     String::new()
 }
 
-fn unit_content_key(root: &Path, unit: &str) -> String {
-    l7r_gate_review_owed::reviews::prereq::unit_content_key(root, bare_unit(unit))
+// The content key of the sheet that the review `unit` is of, as the project's own `prereq` review tells it (`.settings/project/reviews.toml`);
+// empty for a unit with no sheet, and in a project with no such review.
+//
+// # Errors
+// The list cannot be read, or its program gave no answer: a ruling is then not recorded under an empty key.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+fn unit_content_key(root: &Path, unit: &str) -> Result<String, String> {
+    let all = listed::read(root, listed::REVIEWS)?;
+    let Some(one) = all.iter().find(|l| l.name == "prereq") else {
+        return Ok(String::new());
+    };
+    let clone = root.to_string_lossy();
+    let more = ["content-key", "--clone", &clone, "--map", bare_unit(unit)];
+    let said = l7r_os::listed::asked(root, one, &more, "")?;
+    match said.ok() {
+        true => Ok(said.out.trim().to_owned()),
+        false => Err(one.failed(&format!("exit {}: {}", said.code, said.err.trim_end()))),
+    }
 }
 
 fn row_unit(trig: &Value, trigger: &str) -> String {
@@ -398,6 +415,9 @@ fn insert_opt(row: &mut Map<String, Value>, key: &str, value: Option<Value>) {
 }
 
 // The ruling's row, its keys in the order every ruling's row has them.
+//
+// # Errors
+// As [`unit_content_key`]'s.
 #[expect(
     clippy::too_many_arguments,
     reason = "the row's parts, the locals of the ruling it records"
@@ -412,7 +432,7 @@ fn build_row(
     fix_on: &str,
     measure: Option<Value>,
     when: &str,
-) -> Map<String, Value> {
+) -> Result<Map<String, Value>, String> {
     let kind = trig
         .get("kind")
         .cloned()
@@ -459,12 +479,12 @@ fn build_row(
         row.insert("spec_sha".to_owned(), json!(spec_body_sha(d)));
     }
     if trigger.starts_with("round:") && !trigger.starts_with("round:spec-fidelity|") {
-        let ck = unit_content_key(root, &row_unit(trig, trigger));
+        let ck = unit_content_key(root, &row_unit(trig, trigger))?;
         if !ck.is_empty() {
             row.insert("content_key".to_owned(), json!(ck));
         }
     }
-    row
+    Ok(row)
 }
 
 // `row` written with the task or the subject it is about, in feature directory `d` ([`rulings::append`]).
@@ -506,7 +526,9 @@ fn ruling_at(
     let d = home::resolve(root, trigger).map_err(Stop::Refused)?;
     if let Some(prior) = home::ruled_in(&d).get(trigger) {
         if !rekeys(prior, trigger, ruling)
-            || unit_content_key(root, &core::unit_of(trigger)).is_empty()
+            || unit_content_key(root, &core::unit_of(trigger))
+                .map_err(Stop::Refused)?
+                .is_empty()
         {
             // the ruling stands, so an owed row that a tree lacking the ruling wrote again is taken out
             home::pop_ruled(root, &d, trigger).map_err(Stop::Refused)?;
@@ -533,7 +555,8 @@ fn ruling_at(
     let reviewer = reviewer_of(trigger, ruling).map_err(Stop::Refused)?;
     let mut row = build_row(
         root, &d, trigger, &trig, ruling, &fix, &fix_on, measure, &when,
-    );
+    )
+    .map_err(Stop::Refused)?;
     insert_opt(&mut row, "reviewer", reviewer);
     let for_gm = py_str(ruling.get("for_gm")).trim().to_owned();
     if !for_gm.is_empty() {

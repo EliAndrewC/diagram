@@ -1,6 +1,6 @@
 # `review_worlds` - the scratch worlds the reviews' tests stand in
 
-A dev-dependency of `reviews`, `review_owed` and `review_ledger`, whose tests name it `tests` (`super::tests::dir`). It names none of them.
+A dev-dependency of `reviews`, `checkpoint`, `review_ledger` and the project's own reviews, whose tests name it `tests` (`super::tests::dir`). It names none of them.
 
 | open (under `src/`) | when |
 |---|---|

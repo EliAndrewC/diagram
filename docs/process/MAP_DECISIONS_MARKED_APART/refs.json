@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".settings/project/reviews.toml",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": ".settings/split/CLAUDE.md",
       "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind -->"
     },
@@ -75,6 +79,7 @@
     }
   ],
   "named_by": [
+    ".settings/project/reviews.toml",
     ".settings/split/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/instructions/CLAUDE.md",
@@ -156,6 +161,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/project/reviews.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/split/branches.json"
     },
     {
@@ -193,6 +202,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "rust/guard/shared/text"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "rust/maps/reviews"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -253,6 +266,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T22"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T24"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -332,6 +349,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": ".settings/project/reviews.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": ".settings/split"
     },
     {
@@ -392,6 +413,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates"
     },
     {
@@ -444,10 +469,6 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
-      "name": "rust/gate/crates/review_owed/src"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/rustc"
     },
     {
@@ -481,6 +502,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/guard/shared/text"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/maps/reviews/src"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -556,6 +581,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T24"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T30"
     },
     {
@@ -593,10 +622,6 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/rename.pl",
       "name": "rust/phases/src"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/results.md",
-      "name": "rust/gate/crates/review_owed"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/2026-12-28/f532-one-crate-trial/results.md",
@@ -724,10 +749,6 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
-      "name": "rust/gate/crates/review_owed/src"
-    },
-    {
-      "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",
       "name": "rust/guard"
     },
     {
@@ -824,6 +845,10 @@
     }
   ],
   "rules": [
+    {
+      "file": ".settings/project/reviews.toml",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
     {
       "file": ".settings/split/CLAUDE.md",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"

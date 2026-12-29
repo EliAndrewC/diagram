@@ -6,14 +6,19 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+# the project's own list, which a test reads
+[package.metadata.l7r]
+reads = [".settings/project/"]
+
 [dependencies]
 l7r_gate_reviews = { path = "../../crates/reviews" }
 l7r_gate_review_ledger = { path = "../../crates/review_ledger" }
 l7r_gate_checkpoint = { path = "../../crates/checkpoint" }
-l7r_gate_review_owed = { path = "../../crates/review_owed" }
 l7r_gate_wait_reply = { path = "../../crates/wait_reply" }
 l7r_gate_core = { path = "../../crates/core" }
 l7r_gate_program = { path = "../common" }
+l7r_os = { path = "../../../guard/shared/os" }
+l7r_project = { path = "../../../guard/shared/project" }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../../crates/core", features = ["testkit"] }

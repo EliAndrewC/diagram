@@ -1,0 +1,47 @@
+// What a delta owes in reviews, and what a review's dispatch asks first and is given: the map project's program `l7r-maps-reviews`, which
+// answers the verbs that `.settings/project/reviews.toml` lists. It is asked as `l7r-gate` is, `reviews <verb>`, so that what the gate's
+// programs ask of a command line (`l7r_gate_core::via_make`) is asked of it too.
+
+pub mod reviews;
+
+#[cfg(test)]
+use l7r_gate_review_worlds as layout_world;
+
+use l7r_gate_core::{checks, cohort, record, Reply};
+
+use crate::reviews::{owed, prereq, snapshot};
+
+// The program's name, its `[[bin]]`.
+pub const NAME: &str = "l7r-maps-reviews";
+
+// The command line `reviews <verb> <word>...`; its usage for any other, by which the build that is kept is known to start.
+#[must_use]
+pub fn dispatch(args: &[String]) -> Option<Reply> {
+    let run: fn(&[String]) -> Reply = match args {
+        [area, verb, ..] if area == "reviews" => match verb.as_str() {
+            "owed" => owed::cli,
+            "deferred" => owed::deferred::cli,
+            "discharge" => owed::discharged::cli,
+            "prereq" => prereq::cli,
+            "snapshot" => snapshot::cli,
+            _ => usage,
+        },
+        _ => usage,
+    };
+    Some(run(args.get(2..).unwrap_or_default()))
+}
+
+fn usage(_: &[String]) -> Reply {
+    Reply {
+        stdout: String::new(),
+        stderr: format!("usage: {NAME} reviews owed|deferred|discharge|prereq|snapshot ...\n"),
+        code: 2,
+    }
+}
+
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;
+
+#[cfg(test)]
+mod tests;

@@ -26,6 +26,8 @@ mkdir -p "$C/scripts/gates" "$C/scripts/container" "$C/research"
 cp -r "$ROOT/scripts/hooks" "$C/scripts/"; cp "$ROOT/scripts/gates/l7r-gate.sh" "$C/scripts/gates/"
 printf '#!/bin/bash\necho "develop-setup $*"\n' > "$C/scripts/container/setup-dev-env.sh"
 echo 'all:' > "$C/Makefile"; mkdir -p "$C/scripts/make"; echo 'piece:' > "$C/scripts/make/x.mk"; echo '{}' > "$C/research/blocked-domains.json"
+# a program the project lists, kept as the search program is (F532.T24)
+mkdir -p "$C/.settings/project"; echo 'stock = "scripts/gates/l7r-gate.sh project rust/shop/stock"' > "$C/.settings/project/checks.toml"
 commit() { git -C "$C" add -A && git -C "$C" commit -qm "$1" && git -C "$C" rev-parse HEAD; }
 S1=$(commit scripts)
 stub() { mkdir -p "${1%/*}"; printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$(cat)"; exit ${STUB_RC:-0}\n' "$2" > "$1"; chmod +x "$1"; }
@@ -227,12 +229,15 @@ is "a move cut short leaves the build that ran" "good.$S1" "$(at)"; rmdir "$TOOL
 running newest > /dev/null; is "...and the same command again makes it whole: moved forward" "good.$S2" "$(at)"
 running back > /dev/null; is "and back" "good.$S1" "$(at)"
 is "each move is a line of the log" 3 "$(wc -l < "$TOOLS/running.log")"
-mkdir -p "$TOOLS/side"; for s in "$S1" "$S2"; do mkdir -p "$TOOLS/side/l7r-embed.$s"; cp "$TOOLS/good/l7r-rust" "$TOOLS/side/l7r-embed.$s/l7r-embed"; echo "$C" > "$TOOLS/side/l7r-embed.$s/clone"; done
-ln -sfn "l7r-embed.$S2" "$TOOLS/side/l7r-embed"
+for b in l7r-embed l7r-shop-stock; do
+  for s in "$S1" "$S2"; do mkdir -p "$TOOLS/side/$b.$s"; cp "$TOOLS/good/l7r-rust" "$TOOLS/side/$b.$s/$b"; echo "$C" > "$TOOLS/side/$b.$s/clone"; done
+  ln -sfn "$b.$S2" "$TOOLS/side/$b"
+done
 running newest > /dev/null; running back > /dev/null
 is "the search program is the one that build holds" "$TOOLS/side/running.l7r-embed/l7r-embed l7r-embed.$S1" \
   "$( . "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_use "$C" l7r-embed; echo "$TOOLS_BIN $(readlink "$TOOLS/side/running.l7r-embed")")"
 is "...and the one before it is named, which the pruning spares" "l7r-embed.$S2" "$(readlink "$TOOLS/side/before.l7r-embed")"
+is "...so is a program that the project lists" "l7r-shop-stock.$S1" "$(readlink "$TOOLS/side/running.l7r-shop-stock")"
 
 echo "6c. another project, with no scripts of its own: its hook settings and its small Makefile start the running build"
 P="$TMP/other"; git init -q "$P"; git -C "$P" commit -q --allow-empty -m base; git -C "$P" worktree add -q --detach "$P/w"
@@ -245,6 +250,8 @@ other "$C"; is "the tools' own project is served as before" "${S1:0:10} PreToolU
 is "its make: the running gate, answering for the project" "gate check x tree=$P build=id" "$(make -s -C "$P" check)"
 own() { L7R_PROJECT_TREE="$P" "$TOOLS/running/scripts/gates/l7r-gate.sh" "$@" 2>&1; }
 is "its record search: the kept program, with no launcher in the project" "rust x" "$(own embed x)"
+is "...and a listed program, the same" "rust x" "$(own project rust/shop/stock x)"
+has "...one that is not kept, refused in words" "no l7r-shop-till is kept" "$(own project rust/shop/till x)"
 has "a program that is not kept is refused in words" "no l7r-browser is kept" "$(own browser x)"
 has "an engine is its own Makefile's" "is an engine of the project's own" "$(own "$engine" x)"
 rm -f "$TOOLS/running" "$TOOLS/running.before"

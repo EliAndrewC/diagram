@@ -651,12 +651,6 @@ fn files_key(sheet: &str, svg: &[u8], notes: &[u8]) -> String {
 }
 
 // A unit's content key, its sheet looked up (`content-key`): what the review gate and the round arbiter ask.
-#[must_use]
-pub fn unit_content_key(clone: &Path, unit: &str) -> String {
-    unit_key(clone, unit, &Readings::of(clone))
-}
-
-// [`unit_content_key`] with what it reads by command handed in.
 fn unit_key(clone: &Path, unit: &str, by: &Readings) -> String {
     content_key_on(clone, unit, || unit_sheet(unit, by))
 }

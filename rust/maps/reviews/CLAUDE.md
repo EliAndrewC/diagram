@@ -1,10 +1,10 @@
-# `review_owed` - which reviews of maps and sheets are owed, and what they said
+# `rust/maps/reviews` - which reviews of maps and sheets are owed, and what they said
 
-The map project's, by `.settings/split/`: the factory's hourly checkpoint is [`checkpoint`](../checkpoint/CLAUDE.md), which asks
-`l7r-gate reviews owed --answered` by the command in `.settings/project/commands.toml`.
+The map project's program `l7r-maps-reviews`. `l7r-gate reviews <verb>` starts it for the verbs that `.settings/project/reviews.toml` lists,
+and is not built on it: [`../../gate/programs/reviews/src/reviews.rs`](../../gate/programs/reviews/src/reviews.rs). Develop's refresh builds it and keeps it.
+The factory's hourly checkpoint is [`checkpoint`](../../gate/crates/checkpoint/CLAUDE.md).
 
-Built on [`reviews`](../reviews/CLAUDE.md), whose readers `reviews.rs` takes in by a glob, so `super::reply` may be that crate's. A name
-only this crate reads stays here, where an edit rebuilds the fewest crates.
+Built on [`reviews`](../../gate/crates/reviews/CLAUDE.md), whose readers `reviews.rs` takes in by a glob, so `super::reply` may be that crate's.
 
 | open (under `src/reviews/`) | when |
 |---|---|

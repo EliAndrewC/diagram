@@ -1863,10 +1863,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
-      "name": "rust/gate/crates/review_owed"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
       "name": "rust/gate/crates/review_worlds"
     },
     {
@@ -2216,10 +2212,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
       "name": "rust/gate/crates/review_ledger"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
-      "name": "rust/gate/crates/review_owed"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",

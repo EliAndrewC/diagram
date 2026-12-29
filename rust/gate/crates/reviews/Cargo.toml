@@ -1,5 +1,5 @@
 # The review checks' shared tooling (feature 449 T92's split): the tier review, why a feature may not close, the GM-review queue, the
-# commit lock. What a delta owes is `l7r_gate_review_owed`, and the ledger `l7r_gate_review_ledger`, both on this one (527 T60).
+# commit lock. What a delta owes is `l7r_maps_reviews`, and the ledger `l7r_gate_review_ledger`, both on this one (527 T60).
 [package]
 name = "l7r_gate_reviews"
 version = "0.1.0"

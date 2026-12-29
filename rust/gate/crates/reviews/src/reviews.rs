@@ -4,7 +4,7 @@
 //   feature may not close (`closing`);
 // - the tier review's findings (`tier_review`), the lock on commits made in one tree (`clone_lock`) and the refs that keep a tool's
 //   commit (`clone_kept`);
-// - and the readers below, which the two crates on this one share: what a delta owes (`rust/gate/crates/review_owed`) and the review
+// - and the readers below, which the two crates on this one share: what a delta owes (the program that `.settings/project/reviews.toml` lists) and the review
 //   ledger (`rust/gate/crates/review_ledger`).
 //
 // The command line `l7r-gate reviews <verb>` is in `rust/gate/programs/reviews/src/reviews.rs`.

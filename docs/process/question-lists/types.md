@@ -96,7 +96,7 @@ The agents that judge work, what they are given to read, when a review is owed, 
 A verdict that is lost or misread, a check owed to the wrong hands and a self-assessment of a process decision are Review, not Task
 handling or Measurement (S1711: the type most often missed).
 
-- **Signs**: `.claude/agents/`, `.claude/workflows/`, `rust/gate/crates/reviews`, `rust/gate/crates/review_owed`,
+- **Signs**: `.claude/agents/`, `.claude/workflows/`, `rust/gate/crates/reviews`, `rust/maps/reviews`,
   `rust/gate/crates/review_ledger`, `rust/gate/crates/arbiter`, `rust/gate/crates/plan`, `spec-cycle`, `spec-amend`, `spec-fidelity`, `escalation-check`, `tier-cycle`, and the words "plan
   review" and "tier review".
 - **Examples**:

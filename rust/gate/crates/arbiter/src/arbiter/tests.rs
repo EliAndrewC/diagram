@@ -549,12 +549,18 @@ fn the_rulings_tools_are_asked_by_path() {
     )
     .unwrap();
     let trigger = format!("round:{unit}@3");
+    // the project's `prereq` review tells the key; one that gives none lets no ruling be recorded
+    let list = root.join(".settings/project/reviews.toml");
+    std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+    let rule = || record_ruling(&own(&root), &trigger, &accept, "round-arbiter", None, false);
+    std::fs::write(&list, "prereq = \"false\"\n").unwrap();
+    refused(rule(), "the project's `prereq` (`false`, in ");
+    let told = "#!/bin/sh\n[ \"$1 $2 $4 $5\" = 'content-key --clone --map settlement-review--m' ] && echo 0123456789abcdef\n";
+    l7r_gate_core::write_executable(&root.join("key.sh"), told);
+    std::fs::write(&list, "prereq = \"./key.sh\"\n").unwrap();
     let rekeyed =
         record_ruling(&own(&root), &trigger, &accept, "round-arbiter", None, false).unwrap();
-    let key =
-        l7r_gate_review_owed::reviews::prereq::unit_content_key(&root, "settlement-review--m");
-    assert_eq!(key.len(), 16);
-    assert_eq!(rekeyed["content_key"], json!(key));
+    assert_eq!(rekeyed["content_key"], json!("0123456789abcdef"));
     assert!(before >= 1);
     refused(
         record_ruling(&own(&root), &trigger, &accept, "round-arbiter", None, false),

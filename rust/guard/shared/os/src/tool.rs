@@ -1,6 +1,6 @@
 // Asking a tool the guards consult: a program run in a directory, its stdin given, its exit code and its stdout and stderr kept, the
 // trailing newlines stripped as the shell's `$(...)` strips them. A program that cannot start answers -1 with nothing; `ask_started`
-// says why it could not.
+// says why it could not, and `ask_whole` strips nothing.
 
 use std::fs::File;
 use std::io::{Read, Write};
@@ -108,7 +108,7 @@ pub fn ask_git_private(dir: &Path, repo: &str, args: &[&str]) -> Said {
     if copied(Path::new(&index), &copy) {
         git.env("GIT_INDEX_FILE", &copy);
     }
-    asked(git, dir, &all, "").unwrap_or(Said {
+    asked(git, dir, &all, "", stripped).unwrap_or(Said {
         code: -1,
         ..Said::default()
     })
@@ -132,7 +132,27 @@ fn copied(from: &Path, to: &Path) -> bool {
 //
 // The program could not be started: what the spawn said (a missing file, one not executable, one open for writing).
 pub fn ask_started(dir: &Path, program: &str, args: &[&str], stdin: &str) -> std::io::Result<Said> {
-    asked(command(program), dir, args, stdin)
+    asked(command(program), dir, args, stdin, stripped)
+}
+
+// [`ask_started`] with the output and the errors byte for byte, for a caller that hands them on: a shell's `while read` loses a last line
+// that has no newline (F532.T24).
+//
+// # Errors
+//
+// As [`ask_started`]'s.
+pub fn ask_whole(dir: &Path, program: &str, args: &[&str], stdin: &str) -> std::io::Result<Said> {
+    asked(command(program), dir, args, stdin, whole)
+}
+
+// What a program printed, its trailing newlines stripped.
+fn stripped(printed: &[u8]) -> String {
+    whole(printed).trim_end_matches('\n').to_owned()
+}
+
+// What a program printed, all of it.
+fn whole(printed: &[u8]) -> String {
+    String::from_utf8_lossy(printed).into_owned()
 }
 
 thread_local! {
@@ -152,7 +172,7 @@ thread_local! {
 #[must_use]
 pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
     gate_asked(script, args, |bash, all| {
-        asked(bash, dir, all, stdin).unwrap_or(Said {
+        asked(bash, dir, all, stdin, stripped).unwrap_or(Said {
             code: -1,
             ..Said::default()
         })
@@ -170,7 +190,7 @@ pub fn ask_gate_built(dir: &Path, script: &Path, args: &[&str]) -> Said {
     let all: Vec<&str> = std::iter::once(s.as_ref())
         .chain(args.iter().copied())
         .collect();
-    asked(bash, dir, &all, "").unwrap_or(Said {
+    asked(bash, dir, &all, "", stripped).unwrap_or(Said {
         code: -1,
         ..Said::default()
     })
@@ -260,14 +280,19 @@ pub fn in_memory(program: &Command, dir: &Path, args: &[&str]) -> Option<Said> {
     known.or_else(|| crate::testkit::programmed(name, dir, args))
 }
 
-// [`ask_started`] for a command already made, its environment set; its start is made again where it failed for a passing reason
+// [`ask_started`] for a command already made, its environment set, `text` reading what it printed; its start is made again where it failed for a passing reason
 // ([`crate::spawn`]).
-fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::io::Result<Said> {
+fn asked(
+    mut program: Command,
+    dir: &Path,
+    args: &[&str],
+    stdin: &str,
+    text: fn(&[u8]) -> String,
+) -> std::io::Result<Said> {
     #[cfg(any(test, feature = "testkit"))]
     if let Some(said) = in_memory(&program, dir, args) {
         return Ok(said);
     }
-    let text = |b: &[u8]| String::from_utf8_lossy(b).trim_end_matches('\n').to_owned();
     let read = |done: std::process::Output| Said {
         code: done.status.code().unwrap_or(-1),
         out: text(&done.stdout),

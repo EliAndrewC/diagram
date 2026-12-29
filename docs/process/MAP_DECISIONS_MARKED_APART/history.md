@@ -107,3 +107,11 @@
 - **Taken**: `research claimed` under `not` in `.settings/split/words.json`: it is a rule of the factory's own. The files that keep a tested value are the project's to list, `kept-as-tested` in `.settings/project/names.toml`.
 - **Rejected**: all four in one crate: the lane would build on the review ledger for a list of tasks.
 - **Reopens**: a part of `record` or `pages` that a factory crate uses for something not about research; F532.T27 has what the lane still asks of `pages`.
+
+## 2026-12-28: The reviews of maps are a program of the map project's (F532.T24)
+
+- **Weighed**: a further attempt after F532.T09, F532.T10, F532.T11, F532.T14, F532.T18, F532.T19 and F532.T22, not enough because the gate was still built on `review_owed`, with no way to call it. The cause: the tools were written for one project, so its code was called as a library.
+- **Taken**: the package is `rust/maps/reviews`, started for the verbs that `.settings/project/reviews.toml` lists; `l7r-gate reviews <verb>` hands on its answer whole. The round arbiter asks it for a unit's content key.
+- **Taken**: develop's refresh builds and keeps each program that a list starts by `l7r-gate.sh project <folder>`, as it does the search program, since a hook may not compile.
+- **Rejected**: `l7r-gate` built on the package while its parts are not: the factory would still be built on it.
+- **Reopens**: a review that a hook asked for got no answer because the program was not built, 1 at a look.

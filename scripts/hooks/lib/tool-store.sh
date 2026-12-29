@@ -43,6 +43,7 @@ tool_store_list() {
     l7r-gate-*) crate=rust/gate/programs/${2#l7r-gate-} ;;
     l7r-building-maps) crate=rust/building_maps ;; hamlet) crate=rust/phases ;;
     l7r-browser) crate=rust/browser ;; l7r-embed) crate=rust/embed ;;
+    l7r-*-*) crate=${2#l7r-}; crate=${crate/-//}; crate=rust/${crate//-/_} ;;  # a project's own (`tools_side_paths`)
     *) return 1 ;;
   esac
   [ -d "$tree/$crate" ] || return 1

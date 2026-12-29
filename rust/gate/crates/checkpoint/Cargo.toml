@@ -1,4 +1,4 @@
-# The feature's hourly checkpoint and the clock of its hour (F532.T09, out of `l7r_gate_review_owed`, which stays with the project worked on): the tick,
+# The feature's hourly checkpoint and the clock of its hour (F532.T09, out of `l7r_maps_reviews`, which stays with the project worked on): the tick,
 # the arbiter and the step-back's bundle ask it. It builds on no code of the project it works on, and asks that project which reviews it
 # owes by the command that `.settings/project/commands.toml` names.
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind

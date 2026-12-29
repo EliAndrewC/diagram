@@ -3401,18 +3401,6 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
-      "name": "rust/gate/crates/review_owed/src/reviews/glyph.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
-      "name": "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
-      "name": "rust/gate/crates/review_owed/src/reviews/owed/cli.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
       "name": "rust/gate/crates/rustc/src/rustc/comments.rs"
     },
     {

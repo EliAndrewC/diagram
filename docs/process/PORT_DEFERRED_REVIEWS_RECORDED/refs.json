@@ -10,38 +10,6 @@
       "citation": "<!-- PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded -->"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
-      "citation": "// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
-      "citation": "// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
-      "citation": "// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.gone_owes_nothing"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
-      "citation": "// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
-      "citation": "// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
-      "citation": "// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
-      "citation": "// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
-      "citation": "// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
-    },
-    {
       "file": "scripts/gates/review-gate.sh",
       "citation": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded"
     },
@@ -92,9 +60,9 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
-    "rust/gate/crates/review_owed/src/reviews/owed.rs",
-    "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
-    "rust/gate/crates/review_owed/src/reviews/owed/deferred/tests.rs",
+    "rust/maps/reviews/src/reviews/owed.rs",
+    "rust/maps/reviews/src/reviews/owed/deferred.rs",
+    "rust/maps/reviews/src/reviews/owed/deferred/tests.rs",
     "scripts/gates/review-gate.sh",
     "tests/hooks/test-review-gate.sh"
   ],
@@ -149,15 +117,15 @@
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs"
+      "name": "rust/maps/reviews/src/reviews/owed/deferred.rs"
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/owed/tests"
+      "name": "rust/maps/reviews/src/reviews/owed/tests"
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs"
+      "name": "rust/maps/reviews/src/reviews/owed/tests.rs"
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",
@@ -214,55 +182,55 @@
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
+      "file": "rust/maps/reviews/src/reviews/owed.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.gone_owes_nothing"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred/tests.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred/tests.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred/tests.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred/tests.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.gone_owes_nothing"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred/tests.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred/tests.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred/tests.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred/tests.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred/tests.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred/tests.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/deferred/tests.rs",
+      "file": "rust/maps/reviews/src/reviews/owed/deferred/tests.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
     },
     {

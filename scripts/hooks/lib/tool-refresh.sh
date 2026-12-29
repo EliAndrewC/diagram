@@ -449,9 +449,25 @@ tools_replaced() {
 # hamlet) are not here: each tree builds its own.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 
-# tools_side_paths <name>: SIDE_PATHS, the sources of one of the two; false for any other program
+# A PROJECT'S OWN PROGRAMS ARE KEPT HERE TOO (F532.T24): those its lists, `.settings/project/`, start by `l7r-gate.sh project <folder>`. A hook
+# asks for one through the gate, and with none kept says so and skips its query, as with any tool not built (exit 75).
+
+# tools_side_names <clone> <sha>: SIDE_NAMES, the programs kept here: the two, and what the project's lists at <sha> name, `rust/<a>/<b>` as
+# `l7r-<a>-<b>`
+tools_side_names() {
+  local f
+  SIDE_NAMES=(l7r-embed l7r-browser)
+  while read -r _ f; do f=${f#rust/}; SIDE_NAMES+=("l7r-${f//[\/_]/-}"); done     < <(git -C "$1" grep -hoE 'project rust/[a-z]+/[a-z_]+' "$2" -- .settings/project 2>/dev/null | sort -u)
+}
+
+# tools_side_paths <name>: SIDE_PATHS, the sources of a program kept here, and SIDE_READS, where all that it is built from stands: a
+# project's own is built on the gate's crates, and an edit of those is no work of a builder's on the program; false for any other program
 tools_side_paths() {
+  local rest=${1#l7r-}
+  SIDE_READS=()
   case $1 in
+    l7r-gate*|l7r-building-maps) return 1 ;;
+    l7r-*-*) SIDE_PATHS=("rust/${rest%%-*}/$(rest=${rest#*-}; echo "${rest//-/_}")"); SIDE_READS=(rust/gate rust/guard "rust/${rest%%-*}") ;;
     l7r-embed) SIDE_PATHS=(rust/embed scripts/container/onnxruntime.pin) ;;
     l7r-browser) SIDE_PATHS=(rust/browser scripts/container/chromium.pin) ;;
     *) return 1 ;;
@@ -463,7 +479,7 @@ tools_side_paths() {
 tools_side_owed() {
   local clone=$1 name=$2 sha=$3 at=$TOOLS/side/$2 was
   tools_side_paths "$name" && git -C "$clone" cat-file -e "$sha:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null || return 1
-  local paths=("${SIDE_PATHS[@]}" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml ':(exclude)*.md')
+  local paths=("${SIDE_PATHS[@]}" "${SIDE_READS[@]}" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml ':(exclude)*.md')
   tools_first "$at/clone"; was=$TOOLS_LINE; tools_first "$at/commit"
   [ "$was" = "$clone" ] && [ -x "$at/$name" ] \
     && { [ "$TOOLS_LINE" = "$sha" ] || git -C "$clone" "${TOOLS_QUIET[@]}" "$TOOLS_LINE" "$sha" -- "${paths[@]}" 2>/dev/null; } && return 1
@@ -473,8 +489,14 @@ tools_side_owed() {
     || ! git -C "$clone" "${TOOLS_QUIET[@]}" "$TOOLS_LINE" "$sha" -- "${paths[@]}" 2>/dev/null
 }
 
-# tools_side_any <clone>: true where one of the two is owed at develop's tip, TOOLS_WANT (`tools_develop` first)
-tools_side_any() { [ -n "$TOOLS_WANT" ] && { tools_side_owed "$1" l7r-embed "$TOOLS_WANT" || tools_side_owed "$1" l7r-browser "$TOOLS_WANT"; }; }
+# tools_side_any <clone>: true where one of them is owed at develop's tip, TOOLS_WANT (`tools_develop` first)
+tools_side_any() {
+  local b
+  [ -n "$TOOLS_WANT" ] || return 1
+  tools_side_names "$1" "$TOOLS_WANT"
+  for b in "${SIDE_NAMES[@]}"; do ! tools_side_owed "$1" "$b" "$TOOLS_WANT" || return 0; done
+  return 1
+}
 
 # tools_side_lib <clone>: TOOLS_LIB (`tools_lib`), but this copy where that one, an older develop's, knows no `side`
 tools_side_lib() {
@@ -547,7 +569,8 @@ tools_side_build() {
     || ! GIT_INDEX_FILE="$dir/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$tree"; then
     echo "l7r-tools: develop's ${sha:0:10} could not be checked out into $src"; return 1
   fi
-  for b in l7r-embed l7r-browser; do
+  tools_side_names "$clone" "$sha"
+  for b in "${SIDE_NAMES[@]}"; do
     tools_side_owed "$clone" "$b" "$sha" || continue
     echo "l7r-tools: $b of develop's ${sha:0:10} ($(date -u +%FT%TZ))"
     TOOLS_WHY= STORE_PLAIN=1  # PROCESS: NONE - `tools_cargo_build` clears the compiler flags itself

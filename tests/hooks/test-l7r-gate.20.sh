@@ -23,7 +23,7 @@ cat > "$TMP/cargo" <<'EOS'
 #!/usr/bin/env bash
 tree="$*"; tree=${tree#*--manifest-path }; tree=${tree%%/rust/Cargo.toml*}; bins= out=tool
 case " $* " in *" dev "*) out=debug ;; esac
-for w in l7r_guard:l7r-guard:guard l7r_gate:l7r-gate:gate l7r_gate_rustc:l7r-rust:gate/crates/rustc l7r_embed:l7r-embed:embed l7r_browser:l7r-browser:browser; do
+for w in l7r_guard:l7r-guard:guard l7r_gate:l7r-gate:gate l7r_gate_rustc:l7r-rust:gate/crates/rustc l7r_embed:l7r-embed:embed l7r_browser:l7r-browser:browser l7r_shop_two_words:l7r-shop-two-words:shop/two_words; do
   case "$* " in *"-p ${w%%:*} "*) bins+=" ${w#*:}" ;; esac
 done
 echo "$out$(for b in $bins; do printf ' %s' "${b%%:*}"; done)" >> "$CALLS"
@@ -107,6 +107,26 @@ settle; rm -f "$BREAKS" "$TOOLS"/failed "$TOOLS"/side/failed.*
 move rust/embed/src/main.rs; SAYS=1 L7R_TOOL_PHASE_GATE="$TMP/phase-gate" side; settle
 is "its Phase line names what cargo compiled" "compiled l7r-embed:embed" "$(grep embed "$TMP/said")"
 is "...and the file is gone after" "" "$(ls "$TOOLS/side/target" | grep cargo.json)"
+# 7b. a program that the project's list starts by `project <folder>` (F532.T24) is kept beside the two, built anew where the crates it is
+# built on moved; a builder's tree builds one that develop does not hold yet, or that its own work is on, and none for an edit of those crates.
+# Catches a listed program that no refresh builds, which every hook that asks for it would then skip for good
+settle; built > /dev/null; git -C "$B" checkout -q --detach develop
+mkdir -p "$B/rust/shop/two_words/src" "$B/.settings/project"; echo 'fn a() {}' > "$B/rust/shop/two_words/src/main.rs"
+printf '[package]\nname = "l7r_shop_two_words"\n[dependencies]\nl7r_gate = { path = "../../gate" }\n' > "$B/rust/shop/two_words/Cargo.toml"; pkg l7r_shop_two_words 0.1.0 >> "$B/rust/Cargo.lock"
+echo 'owed = "scripts/gates/l7r-gate.sh project rust/shop/two_words reviews owed"' > "$B/.settings/project/reviews.toml"
+is "not on develop yet: the builder's tree builds its own" "l7r-shop-two-words debug1 reviews x,debug l7r-shop-two-words" "$(gate "$B" project rust/shop/two_words reviews x),$(built)"
+git -C "$B" add -A; git -C "$B" commit -qm shop; git -C "$M" merge -q --ff-only "$(git -C "$B" rev-parse HEAD)"; side
+is "on develop: built with the others and kept" "tool l7r-shop-two-words,$(tip)" "$(built | tr , '\n' | grep shop),$(at l7r-shop-two-words)"
+for t in "$M" "$L" "$K" "$B"; do is "${t##*/} runs the kept one" "l7r-shop-two-words tool1 reviews x" "$(gate "$t" project rust/shop/two_words reviews x)"; done
+is "a hook's ask too" "l7r-shop-two-words tool1 x" "$(L7R_GATE_HOOK=1 gate "$L" project rust/shop/two_words x)"
+settle; built > /dev/null; echo 'fn z() {}' >> "$B/rust/gate/src/main.rs"
+is "a builder's edit of a crate it is built on: none built" "l7r-shop-two-words tool1 x," "$(gate "$B" project rust/shop/two_words x),$(built)"
+git -C "$B" checkout -q -- rust/gate; move rust/gate/src/main.rs; side
+is "...that edit on develop: built anew, the two others not" "tool l7r-shop-two-words" "$(built | tr , '\n' | grep -E 'embed|browser|shop')"
+for f in "" shop rust/shop ../x/y rust/shop/two_words/src; do gate "$L" project $f > /dev/null; is "no package's folder [$f]: refused" "2 1" "$? $(grep -c 'usage: project rust/<folder>/<package>' "$TMP/err")"; done
+settle; rm -rf "$TOOLS/side/l7r-shop-two-words"*; echo shop > "$BREAKS"; L7R_GATE_HOOK=1 gate "$L" project rust/shop/two_words x > /dev/null
+is "none kept: a hook's ask is skipped, as with any tool not built" 75 "$?"
+settle; rm -f "$BREAKS" "$TOOLS"/side/failed.*; built > /dev/null
 # 8. it ends by having what later builds replaced removed from its own target, as the refresh does (S1826)
 # Asserts DISK_SWEPT_BY_AGE.tools_replaced
 is "its own target is swept last" 1 "$(tail -n 1 "$TMP/side" | grep -c -- "^l7r-guard .* --scratch-sweep replaced $TOOLS/side/target$")"

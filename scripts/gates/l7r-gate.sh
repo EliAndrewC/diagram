@@ -65,6 +65,18 @@ if [ "${1:-}" = embed ]; then
   # HOME a caller has, so every tree's search meets the same ones
   export L7R_EMBED_PLACES_DIR=${L7R_EMBED_PLACES_DIR:-$real/.cache/l7r-embed-places}
 fi
+# A PROJECT'S OWN PROGRAM (F532.T24): `project rust/<folder>/<package> <word>...` runs `l7r-<folder>-<package>`, built from that package and
+# what it builds on. The lines of `.settings/project/` name it, so no program of a project's is named here. It is kept as the two above are
+# GUARD_EDIT_OK: F532.T24 - a launcher arm for the programs a project lists; no refusal changed
+FOLDER=
+if [ "${1:-}" = project ]; then
+  FOLDER=${2:-}
+  if [[ ! $FOLDER =~ ^rust/[a-z]+/[a-z_]+$ ]]; then echo "l7r-gate: usage: project rust/<folder>/<package> <word>..., as .settings/project/ lists it" >&2; exit 2; fi
+  shift 2; name=l7r-${FOLDER#rust/}; name=${name//[\/_]/-}; BIN="$TARGET/tool/$name"; PKG=(-p "${name//-/_}" --bin "$name")
+  . "$HERE/../hooks/lib/tool-source.sh"
+  tools_closure "$TREE" "$FOLDER"; tools_outside "$TREE"; SOURCES=("${TOOLS_PATHS[@]}" "${TOOLS_OUTSIDE[@]}")
+  GUARD_SRC=()  # the guard crates it builds on are among them
+fi
 # GUARD_EDIT_OK: feature 511 T04 - adding an operation, the record's heavy commands' places
 # GUARD_EDIT_OK: 519 T07 - the push checks named among them, no refusal changed
 # THE RECORD'S HEAVY COMMANDS TAKE TURNS (511 T04, `rust/gate/crates/record/src/record/places.rs`), the places in the account's own home
@@ -79,13 +91,13 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/l7r-gate" ]; then
   at=; [ -r "$TREE/clone" ] && read -r at < "$TREE/clone"
   [ -n "$at" ] && [ -e "$at/.git" ] || read -r at < "$TREE/main-checkout"
   [ ! -e "${L7R_PROJECT_TREE:-/}/.git" ] || at=$L7R_PROJECT_TREE
-  # another project has no launcher of ours to hand the search and browser programs on to: the kept program itself, the running build's
+  # another project has no launcher of ours to hand the search and browser programs and a project's own on to: the kept program itself, the running build's
   # first. Its engines are its own, built by its own Makefile
   side= engine=exec
   if [ "$at" = "${L7R_PROJECT_TREE:-}" ]; then
     not_here() { echo "l7r-gate: refused - '$2' is an engine of the project's own, and this build holds none: its own Makefile builds and runs it" >&2; exit 1; }
     engine=not_here
-    case ${BIN##*/} in l7r-browser|l7r-embed)
+    case ${BIN##*/} in l7r-browser|l7r-embed|"${FOLDER:+${BIN##*/}}")
       for d in "${TREE%/*}/side/running.${BIN##*/}" "${TREE%/*}/side/${BIN##*/}"; do side=$d/${BIN##*/}; [ ! -x "$side" ] || break; done
       [ -x "$side" ] || { echo "l7r-gate: refused - no ${BIN##*/} is kept in ${side%/*}; any call of it in the tools' own project builds it" >&2; exit 1; } ;;
     esac
@@ -93,6 +105,7 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/l7r-gate" ]; then
   case ${side:+kept}${BIN##*/}:${1:-} in
     l7r-browser:*) exec "$at/scripts/gates/l7r-gate.sh" browser "$@" ;;
     l7r-embed:*) exec "$at/scripts/gates/l7r-gate.sh" embed "$@" ;;
+    *) [ -z "$FOLDER" ] || [ -n "$side" ] || exec "$at/scripts/gates/l7r-gate.sh" project "$FOLDER" "$@" ;;&
     l7r-gate:building-maps|l7r-gate:hamlet) $engine "$at/scripts/gates/l7r-gate.sh" "$@" ;;
   esac
   BIN=${side:-$TREE/${BIN##*/}}
@@ -246,7 +259,7 @@ own_detached() {
     if flock -n 8; then
       # the build inherits fd 8 and so the lock, held to its end; its own launcher call, print-fresh, builds this tree's binary
       env -u L7R_GATE_STALE_OK -u L7R_GATE_NO_BUILD -u L7R_GATE_TOOLS -u L7R_GATE_FRESH L7R_GATE_PRINT_FRESH=1 \
-        setsid bash "$HERE/${BASH_SOURCE[0]##*/}" ${GATE_AREA:+"$GATE_VERB"} < /dev/null > /dev/null 2>> "$log" &
+        setsid bash "$HERE/${BASH_SOURCE[0]##*/}" ${FOLDER:+project "$FOLDER"} ${GATE_AREA:+"$GATE_VERB"} < /dev/null > /dev/null 2>> "$log" &
       SAID="a build of it started detached (pid $!, log $log)"
     fi
     exec 8>&-
@@ -258,18 +271,18 @@ own_detached() {
 # query, spawn and exec) in any tree run it, print-fresh among them. None of them compiles: with none kept a call waits for develop's
 # refresh and with none after it is refused, and a hook's query is skipped (exit 75). L7R_GATE_OWN_BUILD=1 is the one way to
 # the tree's own there, said and logged. L7R_GATE_STALE_OK and L7R_GATE_TOOLS are needed by no caller there and change nothing but the
-# wait. The search and browser programs (embed, browser) are kept the same way, in a place of their own (`tools_side_build`). The drawing
+# wait. The search and browser programs (embed, browser) and a project's own are kept the same way, in a place of their own (`tools_side_build`). The drawing
 # programs (building-maps, hamlet) are engines: until S1416 each tree that runs them builds its own, an exception to the one place, and a
 # light tree is refused them (497 T09, 501 T23). A call with the target or cargo seam and no `L7R_TOOLS_DIR` is a test's fixture.
 # PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 # PROCESS: DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through
 SEAM= TOOLS_OWED=; [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ] || SEAM=1
-TOOLS_WHICH=own SIDE=; case $SHARED in l7r-embed|l7r-browser) SIDE=1 ;; esac
+TOOLS_WHICH=own SIDE=; case $SHARED in l7r-embed|l7r-browser|"${FOLDER:+$SHARED}") SIDE=1 ;; esac
 if [ -z "$SEAM" ]; then
   declare -F tools_which > /dev/null || { [ -r "$HERE/../hooks/lib/tool-source.sh" ] && . "$HERE/../hooks/lib/tool-source.sh"; }
   case $SHARED in
-    l7r-gate|l7r-rust|l7r-embed|l7r-browser)
+    l7r-gate|l7r-rust|"${SIDE:+$SHARED}")
       ask=${L7R_GATE_OWN_BUILD:+own}; [ -z "${L7R_GATE_TOOLS:-}" ] || ask=tools; [ -z "$HOOK" ] || ask=hook
       wait=; [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || [ "$ask" != tools ] || wait=wait
       [ -z "$SIDE" ] || wait=  # nothing waits for the refresh to run one it does not build
@@ -681,7 +694,7 @@ elif stale; then
     case ${BIN##*/} in
       l7r-gate) own=$TREE/rust/gate/src ;; l7r-gate-*) own=$TREE/rust/gate/programs/${BIN##*/l7r-gate-}/src ;;
       l7r-rust) own=$TREE/rust/gate/crates/rustc/src ;;
-      l7r-browser) own=$TREE/rust/browser/src ;; l7r-embed) own=$TREE/rust/embed/src ;; *) own= ;;
+      l7r-browser) own=$TREE/rust/browser/src ;; l7r-embed) own=$TREE/rust/embed/src ;; *) own=${FOLDER:+$TREE/$FOLDER/src} ;;
     esac
     # a binary the store served says nothing of how old cargo's own state here is, so its next build is told wide (497 T90)
     if [ -e "$BIN.served" ]; then BUILD_SLOT_TOLD= BUILD_SLOT_WHY="the last build was another tree's"

@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset -->"
     },
     {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
@@ -20,6 +24,10 @@
     {
       "file": "rust/gate/crates/core/src/cohort.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/gate/programs/reviews/src/reviews.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/listed_hooks.rs",
@@ -64,6 +72,7 @@
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/checkpoint/src/checkpoint.rs",
     "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
     "rust/gate/crates/checkpoint/src/readings.rs",
@@ -72,6 +81,8 @@
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/core/src/cohort.rs",
     "rust/gate/crates/core/src/cohort/tests.rs",
+    "rust/gate/programs/reviews/src/reviews.rs",
+    "rust/gate/programs/reviews/src/reviews/tests.rs",
     "rust/guard/shared/hooks/src/guards/listed_hooks.rs",
     "rust/guard/shared/hooks/src/guards/listed_hooks/tests.rs",
     "rust/guard/shared/lane_facts/src/knobs.rs",
@@ -162,6 +173,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": "532 T21"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "532 T24"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
@@ -322,6 +337,10 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/crates/checkpoint/src/checkpoint.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
@@ -356,6 +375,18 @@
     {
       "file": "rust/gate/crates/core/src/cohort/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/gate/programs/reviews/src/reviews.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/programs/reviews/src/reviews/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/gate/programs/reviews/src/reviews/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/listed_hooks.rs",

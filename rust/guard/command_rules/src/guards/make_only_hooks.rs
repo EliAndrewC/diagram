@@ -141,9 +141,10 @@ lazy!(
     RUSTFMT_INFO,
     r"(?:\S*/)?rustfmt\s+(?:--version|-V|--help|-h)(?=\s*(?:$|[;&|\n)]))"
 );
-// Every program the workspace builds, the gate's one an area (`l7r-gate-land`, as `l7r_text::names::is_gate` reads them) by their form;
+// Every program the workspace builds, the gate's one an area (`l7r-gate-land`, as `l7r_text::names::is_gate` reads them) by their form, and so a
+// project's own (`l7r-<folder>-<package>`, F532.T24), a folder of such a name let through;
 // `tests/programs.rs` holds this to the workspace's manifests, so a program added outside that form is red there until it is named here.
-const BINARIES: &str = r"(?:l7r-guard|l7r-gate(?:-[a-z]+)?|l7r-pool|l7r-rust|l7r-browser|l7r-embed|l7r-building-maps|hamlet)(?:[^\w.-]|$)";
+const BINARIES: &str = r"(?:(?:l7r-guard|l7r-gate(?:-[a-z]+)?|l7r-pool|l7r-rust|l7r-browser|l7r-embed|l7r-building-maps|hamlet)(?:[^\w.-]|$)|l7r-[a-z]+-[a-z-]+(?:[^\w./-]|$))";
 lazy!(BINARY, format!(r"{POS}{DIRS}{BINARIES}"));
 // a name bound to a binary's path; `bound_run` asks whether it is run at a command position
 lazy!(

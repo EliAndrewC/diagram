@@ -92,3 +92,10 @@
 - **Weighed**: a first attempt for this file, new here. F532.T10 did the same for the project's names.
 - **Taken**: `never_read_as_unset`, unchanged: `.settings/project/projects.toml` missing or broken is an error, in any repository, since read as empty no place would be in a project.
 - **Reopens**: a place found in no project because the list was not read.
+
+## 2026-12-28: a listed program is that of the tree its list was read from (F532.T24)
+
+- **Weighed**: a further attempt after F532.T20, not enough because of a plain bug: it started an older tree's own launcher with the words of a newer line, which that launcher does not know. Seen in the code, before any tree met it.
+- **Taken**: `Listed::program` takes the tree of the list; `an_older_tree_is_asked_as_its_checkout_has_it` holds it.
+- **Taken**: `l7r_os::listed::asked` gives a caller the launcher's "not built" (75) as an answer to hand on, byte for byte, and `start` still makes it an error.
+- **Reopens**: a caller that reads 75 as a review not owed.

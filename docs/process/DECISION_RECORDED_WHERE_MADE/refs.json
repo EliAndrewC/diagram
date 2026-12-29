@@ -482,10 +482,6 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-28T04-25-19Z/lines.tsv",
-      "name": "rust/gate/crates/review_owed/src/reviews/prereq.rs"
-    },
-    {
-      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-28T04-25-19Z/lines.tsv",
       "name": "rust/gate/crates/reviews/src/reviews.rs"
     },
     {

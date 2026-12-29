@@ -314,7 +314,7 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "rust/gate/crates/review_owed"
+      "name": "rust/maps/reviews"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
@@ -363,10 +363,6 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
       "name": "docs/process/question-lists"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
-      "name": "rust/gate/crates/review_owed"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",

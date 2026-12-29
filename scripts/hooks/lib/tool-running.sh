@@ -7,7 +7,7 @@
 # tip and never touches `running`; the launchers ask `tools_run` (tool-source.sh) which of the two they run. Until the first move there is no
 # `running`, and every call runs `good`, as before this file. A GOOD BUILD is one develop holds, so it passed its promotion; that is kept
 # whole, with its scripts; and that still starts. `running.before` is the build it was moved from, which `back` returns to; `tools_prune`
-# keeps both. `running.log` has a line a move. The search and browser programs follow by `side/running.<name>`, the newest kept one whose
+# keeps both. `running.log` has a line a move. The search and browser programs and a project's own follow by `side/running.<name>`, the newest kept one whose
 # commit the running build holds; `side/before.<name>`, the one before it, is kept for `back` too.
 set -uo pipefail
 . "${BASH_SOURCE[0]%/*}/tool-source.sh"; declare -F tools_kept > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-refresh.sh"
@@ -50,7 +50,8 @@ running_link() { ln -sfn "$1" "$2.new" && mv -T "$2.new" "$2"; }
 # running_side <clone> <commit>: `side/running.<name>` set beside the build of <commit>
 running_side() {
   local b d old
-  for b in l7r-embed l7r-browser; do
+  tools_side_names "$1" "$2"
+  for b in "${SIDE_NAMES[@]}"; do
     while IFS= read -r d; do
       d=${d%/}; [ -x "$d/$b" ] && git -C "$1" merge-base --is-ancestor "${d##*.}" "$2" 2>/dev/null || continue
       old=$(readlink "$TOOLS/side/running.$b" 2>/dev/null)

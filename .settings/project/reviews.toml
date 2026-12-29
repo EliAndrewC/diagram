@@ -1,0 +1,9 @@
+# The reviews of this project's own work, `<name> = "<program and its words>"` (F532.T24): `l7r-gate reviews <name> <word>...` starts the line's
+# program with those words after its own, and its exit and what it prints are the answer. What each does is `rust/maps/reviews/`.
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+# A line of the form `scripts/gates/l7r-gate.sh project rust/<folder>/<package>` names a program that develop's refresh builds and keeps.
+owed = "scripts/gates/l7r-gate.sh project rust/maps/reviews reviews owed"
+deferred = "scripts/gates/l7r-gate.sh project rust/maps/reviews reviews deferred"
+discharge = "scripts/gates/l7r-gate.sh project rust/maps/reviews reviews discharge"
+prereq = "scripts/gates/l7r-gate.sh project rust/maps/reviews reviews prereq"
+snapshot = "scripts/gates/l7r-gate.sh project rust/maps/reviews reviews snapshot"

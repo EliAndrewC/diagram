@@ -38,14 +38,6 @@
       "citation": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.sent_together -->"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
-      "citation": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.units_counted"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/snapshot.rs",
-      "citation": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
-    },
-    {
       "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
       "citation": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each"
     },
@@ -105,15 +97,15 @@
     "docs/process/feature-work/part-4.md",
     "docs/process/for-other-projects.md",
     "docs/process/reviews/part-1.md",
-    "rust/gate/crates/review_owed/src/reviews/prereq.rs",
-    "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
-    "rust/gate/crates/review_owed/src/reviews/snapshot.rs",
-    "rust/gate/crates/review_owed/src/reviews/snapshot/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks.rs",
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/run_state/src/guards/pair_hooks/state.rs",
     "rust/guard/run_state/src/guards/pair_hooks/state/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+    "rust/maps/reviews/src/reviews/prereq.rs",
+    "rust/maps/reviews/src/reviews/prereq/tests.rs",
+    "rust/maps/reviews/src/reviews/snapshot.rs",
+    "rust/maps/reviews/src/reviews/snapshot/tests.rs",
     "scripts/gates/review-tree.sh",
     "tests/hooks/test-pair-hooks.sh",
     "tests/hooks/test-review-tree.sh"
@@ -165,22 +157,6 @@
     },
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/prereq.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/snapshot.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/snapshot/tests.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
       "name": "rust/guard/run_state/src/guards/pair_hooks/review.rs"
     },
     {
@@ -194,6 +170,22 @@
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
       "name": "rust/guard/run_state/src/guards/pair_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
+      "name": "rust/maps/reviews/src/reviews/prereq.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
+      "name": "rust/maps/reviews/src/reviews/prereq/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
+      "name": "rust/maps/reviews/src/reviews/snapshot.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
+      "name": "rust/maps/reviews/src/reviews/snapshot/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
@@ -270,22 +262,6 @@
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.sent_together"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.units_counted"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.units_counted"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/snapshot.rs",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/snapshot/tests.rs",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
-    },
-    {
       "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each"
     },
@@ -312,6 +288,22 @@
     {
       "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/prereq.rs",
+      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.units_counted"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/prereq/tests.rs",
+      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.units_counted"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/snapshot.rs",
+      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/snapshot/tests.rs",
+      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
     },
     {
       "file": "scripts/gates/review-tree.sh",

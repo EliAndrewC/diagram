@@ -26,74 +26,6 @@
       "citation": "<!-- PROCESS: GLYPH_CHECK_HOURLY.waiting_named -->"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.other_checks_unheld"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.due_on_hour"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.other_checks_unheld"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/cli.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.waiting_named"
-    },
-    {
       "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
       "citation": "// PROCESS: GLYPH_CHECK_HOURLY.early_refused"
     },
@@ -153,14 +85,14 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
-    "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-    "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs",
-    "rust/gate/crates/review_owed/src/reviews/owed.rs",
-    "rust/gate/crates/review_owed/src/reviews/owed/cli.rs",
-    "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks.rs",
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+    "rust/maps/reviews/src/reviews/glyph.rs",
+    "rust/maps/reviews/src/reviews/glyph/tests.rs",
+    "rust/maps/reviews/src/reviews/owed.rs",
+    "rust/maps/reviews/src/reviews/owed/cli.rs",
+    "rust/maps/reviews/src/reviews/owed/tests.rs",
     "scripts/gates/review-gate.sh",
     "scripts/gates/review-tree.sh",
     "scripts/sync-with-main.sh",
@@ -223,23 +155,23 @@
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/glyph.rs"
-    },
-    {
-      "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/owed/tests"
-    },
-    {
-      "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs"
-    },
-    {
-      "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
       "name": "rust/guard/run_state/src/guards/pair_hooks/review.rs"
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
       "name": "rust/guard/run_state/src/guards/pair_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
+      "name": "rust/maps/reviews/src/reviews/glyph.rs"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
+      "name": "rust/maps/reviews/src/reviews/owed/tests"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
+      "name": "rust/maps/reviews/src/reviews/owed/tests.rs"
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
@@ -312,90 +244,6 @@
       "rule": "GLYPH_CHECK_HOURLY.waiting_named"
     },
     {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "rule": "GLYPH_CHECK_HOURLY.batch_together"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "rule": "GLYPH_CHECK_HOURLY.due_on_hour"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "rule": "GLYPH_CHECK_HOURLY.early_refused"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "rule": "GLYPH_CHECK_HOURLY.hour_from_reopening"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "rule": "GLYPH_CHECK_HOURLY.landing_due"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
-      "rule": "GLYPH_CHECK_HOURLY.other_checks_unheld"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.batch_together"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.due_on_hour"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.early_refused"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.hour_from_reopening"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.landing_due"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.other_checks_unheld"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
-      "rule": "GLYPH_CHECK_HOURLY.due_on_hour"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
-      "rule": "GLYPH_CHECK_HOURLY.landing_due"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
-      "rule": "GLYPH_CHECK_HOURLY.other_checks_unheld"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/cli.rs",
-      "rule": "GLYPH_CHECK_HOURLY.waiting_named"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.due_on_hour"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.early_refused"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.landing_due"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.other_checks_unheld"
-    },
-    {
-      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.waiting_named"
-    },
-    {
       "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
       "rule": "GLYPH_CHECK_HOURLY.early_refused"
     },
@@ -410,6 +258,90 @@
     {
       "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
       "rule": "GLYPH_CHECK_HOURLY.early_refused"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "rule": "GLYPH_CHECK_HOURLY.batch_together"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "rule": "GLYPH_CHECK_HOURLY.due_on_hour"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "rule": "GLYPH_CHECK_HOURLY.early_refused"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "rule": "GLYPH_CHECK_HOURLY.hour_from_reopening"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "rule": "GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph.rs",
+      "rule": "GLYPH_CHECK_HOURLY.other_checks_unheld"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.batch_together"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.due_on_hour"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.early_refused"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.hour_from_reopening"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/glyph/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.other_checks_unheld"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed.rs",
+      "rule": "GLYPH_CHECK_HOURLY.due_on_hour"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed.rs",
+      "rule": "GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed.rs",
+      "rule": "GLYPH_CHECK_HOURLY.other_checks_unheld"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed/cli.rs",
+      "rule": "GLYPH_CHECK_HOURLY.waiting_named"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.due_on_hour"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.early_refused"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.other_checks_unheld"
+    },
+    {
+      "file": "rust/maps/reviews/src/reviews/owed/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.waiting_named"
     },
     {
       "file": "scripts/gates/review-gate.sh",
