@@ -2,7 +2,7 @@
 name: intro-check
 description: Judges whether a research question tells its casual reader why it is in the record - NO-INTRO-NEEDED, NEEDS-INTRO, INTRO-OK or INTRO-FIX - run on the questions `make record-owed` names (new, heading or intro changed), from a check bundle.
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 tools: Read, Grep
 ---
