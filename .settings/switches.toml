@@ -74,3 +74,9 @@ state = "low"
 why = "the GM, 2026-12-28 2:25 PM ET: 'it seems like just moving over to low effort for the builders might just be the way to go'"
 who = "Eli Courtwright"
 utc = "2026-12-28T19:23:02Z"
+
+[run-dispatch]
+state = "runner"
+why = "the container is up again"
+who = "Eli Courtwright"
+utc = "2026-12-29T04:27:04Z"
