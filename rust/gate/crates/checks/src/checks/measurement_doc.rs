@@ -63,7 +63,7 @@ pub(super) enum Entry {
 // Rule 2's entries: the reports that rule 1's pattern misses.
 pub(super) const NAMED: &[Entry] = &[
     Entry::Subcommand("record agent-census"),
-    Entry::Subcommand("budget-change sheets"),
+    Entry::Name("budget-sheets"),
     Entry::Subcommand("reviews census"),
     Entry::Subcommand("reviews review-cost"),
     Entry::Subcommand("reviews calibration"),

@@ -20,6 +20,7 @@ use super::{
 };
 
 // What a sensible design needs for each house, a few thousand basic operations: the top of a range that is a guess, 2,000 to 4,000.
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const REFERENCE_PER_HOUSE: f64 = 4000.0;
 
 static SPREAD: LazyLock<Regex> = LazyLock::new(|| py_re(r"^[\d,]+-[\d,]+ at \d+$"));

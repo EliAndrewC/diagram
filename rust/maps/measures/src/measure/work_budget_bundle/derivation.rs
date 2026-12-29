@@ -69,10 +69,12 @@ const STANDARD: [&str; 5] = [
 ];
 pub(super) const TEMPLATE: &str = ".tooling/templates/derivation.md";
 
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const TOTAL_SIZES: [i64; 3] = [20, 40, 80];
 // The sizes a derivation's totals may be given at. A stage whose form exists only over a bounded range of households (a polder has 10 to
 // 20) says so in its Contract, `a bounded n: households 10-20`, and gives its totals at whichever of these four fall in that range. Where
 // fewer than two do, or no range is stated, the totals are given at the standard three.
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const ANY_SIZES: [i64; 4] = [10, 20, 40, 80];
 
 static BOUNDED: LazyLock<Regex> =
@@ -86,6 +88,7 @@ static NUM: LazyLock<Regex> =
 static FIGURE: LazyLock<Regex> = LazyLock::new(|| py_re(r"[\d,]+(?:\.\d+)?"));
 
 // The rubric's reference, a few thousand basic operations for each thing placed (a GUESS, worked out for a homestead).
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const REFERENCE_PER_THING: f64 = 4000.0;
 static REASON: LazyLock<Regex> =
     LazyLock::new(|| py_re(r"(?mi)^-\s*reason above the reference:\s*\S"));

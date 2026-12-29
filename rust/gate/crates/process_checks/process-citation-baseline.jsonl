@@ -104,7 +104,6 @@
 {"file":"rust/gate/crates/measure/src/measure/fix_yield.rs","name":"DAY","kind":"rust","init":"86_400.0"}
 {"file":"rust/gate/crates/measure/src/measure/fixup_builders.rs","name":"DAY_S","kind":"rust","init":"86_400.0"}
 {"file":"rust/gate/crates/measure/src/measure/fixup_builders/transcript.rs","name":"LAUNCH_S","kind":"rust","init":"300.0"}
-{"file":"rust/gate/crates/measure/src/measure/fresh_tally.rs","name":"FRESH_BASE","kind":"rust","init":"10_000"}
 {"file":"rust/gate/crates/measure/src/measure/holders.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
 {"file":"rust/gate/crates/measure/src/measure/holders.rs","name":"DEFAULT_SECS","kind":"rust","init":"2.0 * 86_400.0"}
 {"file":"rust/gate/crates/measure/src/measure/holders.rs","name":"SLACK","kind":"rust","init":"0.05"}
@@ -129,10 +128,6 @@
 {"file":"rust/gate/crates/measure/src/measure/sampler/others.rs","name":"OWN_WITHIN","kind":"rust","init":"0.02"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/report.rs","name":"GAP_S","kind":"rust","init":"120.0"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/report.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
-{"file":"rust/gate/crates/measure/src/measure/spec/inventory.rs","name":"STATED_ITEMS","kind":"rust","init":"[ (\"religion-vegetation-and-urban-features.md\", 171), (\"the-city-pages.md\", 203), (\"water-fields-and-the-river-cities.md\", 153), (\"homesteads-buildings-and-the-hamlet-pages.md\", 168), ]"}
-{"file":"rust/gate/crates/measure/src/measure/spec/inventory.rs","name":"STATED_MARKED","kind":"rust","init":"34 + 59 + 51 + 67"}
-{"file":"rust/gate/crates/measure/src/measure/spec/inventory.rs","name":"CLOSED_BARE","kind":"rust","init":"[ (\"roster-hidden on urban-features\", 9), (\"roster-hidden on buildings\", 5), (\"sections disclosing with no footnote at all\", 6), (\"settlements.html, restating footnoted canon\", 1), (\"the caravan inn (one bare item, homesteads report 148)\", 1), ]"}
-{"file":"rust/gate/crates/measure/src/measure/spec/inventory.rs","name":"URBAN","kind":"rust","init":"103"}
 {"file":"rust/gate/crates/measure/src/measure/stepback_bundle/words.rs","name":"WORDS_CAP","kind":"rust","init":"40_000"}
 {"file":"rust/gate/crates/measure/src/measure/task_time/book/lane.rs","name":"SLACK","kind":"rust","init":"6.0"}
 {"file":"rust/gate/crates/measure/src/measure/task_time/lints.rs","name":"CAP_S","kind":"rust","init":"3600.0"}
@@ -149,9 +144,6 @@
 {"file":"rust/gate/crates/measure/src/measure/where_time/columns/marked.rs","name":"USAGE","kind":"rust","init":"1"}
 {"file":"rust/gate/crates/measure/src/measure/where_time/columns/marked.rs","name":"ENQUEUE","kind":"rust","init":"2"}
 {"file":"rust/gate/crates/measure/src/measure/where_time/columns/marked.rs","name":"TOOL","kind":"rust","init":"4"}
-{"file":"rust/gate/crates/measure/src/measure/work_budget_review.rs","name":"HELD","kind":"rust","init":"[40, 80]"}
-{"file":"rust/gate/crates/measure/src/measure/work_budget_review.rs","name":"LEEWAY","kind":"rust","init":"2.0"}
-{"file":"rust/gate/crates/measure/src/measure/work_budget_review.rs","name":"SEEDS","kind":"rust","init":"4"}
 {"file":"rust/gate/crates/owed/src/record/delta.rs","name":"Delta.LISTED","kind":"rust","init":"[QUESTIONS, SOURCE_DIRS[0], SOURCE_DIRS[1], MODALS]"}
 {"file":"rust/gate/crates/owed/src/record/modals/split_links.rs","name":"LINK_WORDS","kind":"rust","init":"2"}
 {"file":"rust/gate/crates/owed/src/record/modals/split_links.rs","name":"LINK_PHRASES","kind":"rust","init":"3"}
@@ -245,13 +237,6 @@
 {"file":"rust/gate/crates/task/src/task_add/trivial.rs","name":"HEAD","kind":"rust","init":"140"}
 {"file":"rust/gate/crates/tree/src/measure/ratchet.rs","name":"CALIBRATION_N","kind":"rust","init":"300_000_000"}
 {"file":"rust/gate/crates/tree/src/measure/ratchet.rs","name":"CALIBRATION_N","kind":"rust","init":"1000"}
-{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"ITEM_SIZES","kind":"rust","init":"[20, 40, 80]"}
-{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"LEEWAY","kind":"rust","init":"2.0"}
-{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"RAISE_CAP","kind":"rust","init":"10.0"}
-{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"GROWTH_CAP","kind":"rust","init":"1.15"}
-{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"GROWTH_SLACK","kind":"rust","init":"0.05"}
-{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"HELD","kind":"rust","init":"[40, 80]"}
-{"file":"rust/gate/crates/trials/src/measure/budget_change/rules.rs","name":"REFERENCE_PER_HOUSE","kind":"rust","init":"4000.0"}
 {"file":"rust/gate/crates/trials/src/measure/model_trial/runs.rs","name":"POLL","kind":"rust","init":"std::time::Duration::from_secs(5)"}
 {"file":"rust/gate/crates/trials/src/measure/model_trial/runs.rs","name":"POLL","kind":"rust","init":"std::time::Duration::from_millis(5)"}
 {"file":"rust/gate/crates/trials/src/measure/subagent_cache.rs","name":"RATE_WRITE","kind":"rust","init":"1.25"}
@@ -260,11 +245,6 @@
 {"file":"rust/gate/crates/trials/src/measure/subagent_cache.rs","name":"RATE_OUTPUT","kind":"rust","init":"5.0"}
 {"file":"rust/gate/crates/trials/src/measure/subagent_cache.rs","name":"WINDOW_S","kind":"rust","init":"300.0"}
 {"file":"rust/gate/crates/trials/src/measure/subagent_cache.rs","name":"LINE_MIN","kind":"rust","init":"40"}
-{"file":"rust/gate/crates/trials/src/measure/work_budget.rs","name":"SIZES","kind":"rust","init":"[10, 20, 40, 80]"}
-{"file":"rust/gate/crates/trials/src/measure/work_budget.rs","name":"FORM_SIZES","kind":"rust","init":"[10, 20]"}
-{"file":"rust/gate/crates/trials/src/measure/work_budget_bundle/derivation.rs","name":"TOTAL_SIZES","kind":"rust","init":"[20, 40, 80]"}
-{"file":"rust/gate/crates/trials/src/measure/work_budget_bundle/derivation.rs","name":"ANY_SIZES","kind":"rust","init":"[10, 20, 40, 80]"}
-{"file":"rust/gate/crates/trials/src/measure/work_budget_bundle/derivation.rs","name":"REFERENCE_PER_THING","kind":"rust","init":"4000.0"}
 {"file":"rust/gate/crates/uncited/src/bundles.rs","name":"BUNDLE_CHARS","kind":"rust","init":"150_000"}
 {"file":"rust/gate/crates/uncited/src/bundles.rs","name":"BUNDLE_TOKENS","kind":"rust","init":"60_000"}
 {"file":"rust/gate/crates/uncited/src/bundles.rs","name":"PART_TOKENS","kind":"rust","init":"20_000"}

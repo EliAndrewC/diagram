@@ -99,3 +99,11 @@
 - **Taken**: `Listed::program` takes the tree of the list; `an_older_tree_is_asked_as_its_checkout_has_it` holds it.
 - **Taken**: `l7r_os::listed::asked` gives a caller the launcher's "not built" (75) as an answer to hand on, byte for byte, and `start` still makes it an error.
 - **Reopens**: a caller that reads 75 as a review not owed.
+
+## 2026-12-28: the gate's `measure` starts the project's reports by the list (F532.T23)
+
+- **Weighed**: a first use of F532.T20's list by a command with words of its own, so `l7r_os::listed::named` hands the caller's words over whole, each as it was given.
+- **Taken**: a report the tools do not know is asked of `.settings/project/measures.toml`; one that gave no answer fails with its sentence, exit 1, and a name in no list gets the usage.
+- **Taken**: the lines start the program by the launcher's `project <folder>` (F532.T24), which develop's refresh builds and keeps.
+- **Rejected**: a launcher arm of this task's own, each tree building the program as it does the drawing engines: a landing tree compiles nothing, and its push asks `work-budget-review`.
+- **Reopens**: a report refused or skipped because no kept build of its program stands.

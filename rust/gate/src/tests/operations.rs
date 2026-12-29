@@ -51,7 +51,6 @@ const BARE: [(&str, &[&str]); 5] = [
             "registry",
             "tunables",
             "word-origin",
-            "work-budget-bundle",
             "brief-load",
             "patch",
         ],

@@ -696,23 +696,11 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
-      "name": "rust/gate/crates/trials/src/measure/budget_change/rules.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
-      "name": "rust/gate/crates/trials/src/measure/work_budget_bundle/derivation.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
       "name": "rust/guard/src/suite_tools/messages.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
       "name": "rust/guard/src/suite_tools/messages/worst.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/notice-after.txt",
-      "name": "rust/gate/crates/measure/src/measure/work_budget_review.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/notice-after.txt",
@@ -897,10 +885,6 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/notice-after.txt",
       "name": "451 T158"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/notice-day.txt",
-      "name": "rust/gate/crates/measure/src/measure/work_budget_review.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/notice-day.txt",

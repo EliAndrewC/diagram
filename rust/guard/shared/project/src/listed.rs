@@ -11,6 +11,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
+// The kind of the list that holds the project's reports, which `l7r-gate measure` starts.
+pub const MEASURES: &str = "measures";
 // The kind of the list that holds the project's commands.
 pub const COMMANDS: &str = "commands";
 // The kind of the list that holds the reviews of the project's own work.

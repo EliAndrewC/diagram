@@ -37,12 +37,14 @@ use l7r_gate_tree::delta::worktree_key;
 // The sizes an accepted stage is held at, where its entry names none.
 //
 // Research: plumbing - NONE: the sizes the feature's rule names
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const HELD: [i64; 2] = [40, 80];
 
 // How many times its budget a stage may cost. A budget is an estimate, so a stage somewhat over it is still acceptable, up to this
 // many times and no further.
 //
 // Research: plumbing - NONE: the GM's band for an estimate's leeway
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const LEEWAY: f64 = 2.0;
 
 // Accepted stages that the driver's `--budget` run on the default field form, the comb, never runs, each with why. The list excuses only a
@@ -460,6 +462,7 @@ fn whole(x: f64) -> String {
 type Means = BTreeMap<String, BTreeMap<i64, (i64, i64)>>;
 
 // How many seeds the driver's budget run rolls at each size (`hamlet --budget`: 4, 25, 39, 47).
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const SEEDS: i64 = 4;
 
 // Each stage's mean counted operations by size, from the driver's lines.

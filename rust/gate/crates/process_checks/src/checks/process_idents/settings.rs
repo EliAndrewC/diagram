@@ -2,7 +2,7 @@
 // decision lies behind it.
 //
 // What a setting is:
-// - in `rust/gate/` and `rust/guard/`, outside test files, a `const` or `static` item whose initializer holds a numeric literal,
+// - in `rust/gate/`, `rust/guard/` and the folders of the project's own tools (the list `tools` of `names.toml`), outside test files, a `const` or `static` item whose initializer holds a numeric literal,
 //   whatever its type (`Duration::from_secs(160)`, an array, `256 * 1024`). One inside a function's body is a setting too, named after
 //   its functions (`run.STEP`). The items are read with the claims crate's Rust reader. Its own walk of the tree passes over the
 //   tooling crates and its reading does not enter a function's body, so this module does both. Neither enters an inline `mod`
@@ -48,6 +48,8 @@ use l7r_gate_process_claims::process::each::each;
 pub const BASELINE: &str = super::checklist::BASELINE;
 // The tooling crates whose `const` and `static` items are settings.
 const RUST: [&str; 2] = ["rust/gate", "rust/guard"];
+// The key of the project's list of the folders its own tools' crates stand in, read as those are.
+const TOOLS: &str = "tools";
 const MAKEFILE: &str = "Makefile";
 const SCRIPTS: &str = "scripts";
 const FORMS: &str = "PROCESS: <IDENT>, PROCESS: GUESS (no ident stands yet) or PROCESS: NONE (no process decision lies behind it)";
@@ -471,13 +473,22 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
     }
 }
 
+// The folders whose Rust is read: the tooling crates and the project's own tools.
+fn rust_dirs() -> impl Iterator<Item = &'static str> {
+    RUST.into_iter().chain(l7r_project::here().list(TOOLS))
+}
+
+// The paths that hold every setting, as git is asked for them.
+fn specs() -> Vec<&'static str> {
+    rust_dirs().chain([MAKEFILE, SCRIPTS]).collect()
+}
+
 // Every setting at `root`, in file order: the tooling crates' Rust, the root Makefile and every file under `scripts/`, tracked or
 // untracked and not ignored.
 pub(super) fn read(root: &Path) -> Vec<Setting> {
     #[cfg(test)]
     super::asked("settings");
-    let specs = [RUST[0], RUST[1], MAKEFILE, SCRIPTS];
-    let paths = l7r_base::untracked::with_tracked(root, &specs).unwrap_or_default();
+    let paths = l7r_base::untracked::with_tracked(root, &specs()).unwrap_or_default();
     in_files(root, &paths)
 }
 
@@ -551,7 +562,7 @@ pub(super) fn named_by(root: &Path, ident: &str) -> Vec<Setting> {
 // Whether `path` is a file whose settings and exits are read: no test file.
 pub(super) fn read_here(path: &str) -> bool {
     if Path::new(path).extension().is_some_and(|e| e == "rs") {
-        RUST.iter().any(|d| path.starts_with(&format!("{d}/")))
+        rust_dirs().any(|d| path.starts_with(&format!("{d}/")))
             && !TEST_FILE.is_match(path).unwrap_or(true)
     } else {
         path == MAKEFILE || path.starts_with(&format!("{SCRIPTS}/"))
@@ -803,7 +814,7 @@ fn settings_file(file: &str) -> bool {
     file == MAKEFILE
         || file.starts_with("scripts/")
         || (Path::new(file).extension().is_some_and(|e| e == "rs")
-            && RUST.iter().any(|r| file.starts_with(&format!("{r}/"))))
+            && rust_dirs().any(|r| file.starts_with(&format!("{r}/"))))
 }
 
 // PROCESS: SETTING_CITES_ITS_DECISION.stated_value_matches_code

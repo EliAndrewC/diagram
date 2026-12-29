@@ -162,6 +162,8 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
     "rust/guard/shared/base/src/make/own_recipe.rs",
     "rust/guard/shared/base/src/make/own_recipe/tests.rs",
+    "rust/maps/measures/src/lib.rs",
+    "rust/maps/measures/src/tests.rs",
     "scripts/make/gate.mk",
     "tests/hooks/test-claims-gate.sh",
     "tests/hooks/test-entry-gate.sh",
@@ -372,6 +374,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
       "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "rust/maps/measures/src/tests.rs"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
@@ -702,6 +708,14 @@
     {
       "file": "rust/guard/shared/base/src/make/own_recipe/tests.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
+    },
+    {
+      "file": "rust/maps/measures/src/lib.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/maps/measures/src/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {
       "file": "scripts/make/gate.mk",

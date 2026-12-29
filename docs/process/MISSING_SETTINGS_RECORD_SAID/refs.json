@@ -26,6 +26,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
+      "file": "rust/gate/crates/measure/src/measure.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/programs/reviews/src/reviews.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
@@ -81,6 +85,7 @@
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/core/src/cohort.rs",
     "rust/gate/crates/core/src/cohort/tests.rs",
+    "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/programs/reviews/src/reviews.rs",
     "rust/gate/programs/reviews/src/reviews/tests.rs",
     "rust/guard/shared/hooks/src/guards/listed_hooks.rs",
@@ -109,6 +114,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": ".settings/project"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": ".settings/project/measures.toml"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
@@ -176,6 +185,10 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "532 T23"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": "532 T24"
     },
     {
@@ -196,6 +209,10 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": ".settings/project/measures.toml"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs"
     },
     {
@@ -205,6 +222,22 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/core/src/cohort/tests.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/measure/src/measure.rs"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/measure_session"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "rust/gate/crates/trials"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -253,6 +286,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "532 T21"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
+      "name": "532 T23"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -391,6 +428,10 @@
     {
       "file": "rust/gate/crates/core/src/cohort/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
       "file": "rust/gate/programs/reviews/src/reviews.rs",

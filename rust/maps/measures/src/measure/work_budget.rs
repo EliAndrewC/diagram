@@ -19,9 +19,11 @@ use serde_json::{json, Map, Value};
 use super::{commas, reply, text_err};
 use crate::plan::pretty;
 
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const SIZES: [i64; 4] = [10, 20, 40, 80];
 
 // The sizes a form's stage is counted at where its entry names none: the polder's (`hamlet --budget polder`).
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const FORM_SIZES: [i64; 2] = [10, 20];
 
 // The driver's two counting runs: the reference hamlet, and the polder form.

@@ -35,6 +35,10 @@
   ],
   "untested_by_design": [
     {
+      "tests": "rust/maps/measures/src/tests.rs",
+      "why": "which report a name reaches, what the project's list names and a stage's modules; the test of the refusal outside make names its rule"
+    },
+    {
       "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
       "why": "the shell's write of a guard file, which GUARD_EDIT_STATES_REASON holds, and the seams of the guard's reading; each test of a rule of this card names it"
     },

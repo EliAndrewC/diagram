@@ -3233,14 +3233,6 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
-      "name": "rust/gate/crates/measure/src/measure/maps_moved.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
-      "name": "rust/gate/crates/measure/src/measure/maps_moved/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
       "name": "rust/gate/crates/measure/src/measure/process_changes.rs"
     },
     {

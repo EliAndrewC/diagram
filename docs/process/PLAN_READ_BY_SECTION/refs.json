@@ -881,10 +881,6 @@
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
-      "name": "rust/gate/crates/trials/src/measure/budget_change.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
       "name": "rust/gate/crates/trials/src/record/agent_census.rs"
     },
     {

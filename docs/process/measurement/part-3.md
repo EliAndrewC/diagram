@@ -156,13 +156,13 @@ other crates are not listed here):
 | `rust/gate/crates/measure_session/src/measure/fix_yield.rs` | `the_readings_in_their_order` |
 | `rust/gate/crates/measure_lane/src/measure/fixup_builders.rs` | `the_report_reads_each_builder` |
 | `rust/gate/crates/measure_lane/src/measure/fixup_reruns.rs` | `the_report_reads_each_batch` |
-| `rust/gate/crates/measure_session/src/measure/fresh_tally.rs` | `fresh_seeds_are_pooled_by_form_and_cause_and_fixed_and_pinned_seeds_are_left_out` |
+| `rust/maps/measures/src/measure/fresh_tally.rs` | `fresh_seeds_are_pooled_by_form_and_cause_and_fixed_and_pinned_seeds_are_left_out` |
 | `rust/gate/crates/measure/src/measure/gatecost.rs` | `the_median_ignores_short_circuits_failures_and_other_scopes` |
 | `rust/gate/crates/measure_session/src/measure/guard_log.rs` | `filters_by_guard_since_and_event` |
 | `rust/gate/crates/measure_session/src/measure/handover.rs` | `the_handover_holds_every_section_the_briefs_and_the_gm_s_words_and_is_logged` |
 | `rust/gate/crates/measure_lane/src/measure/holders.rs` | `the_readings_tables_name_each_kind_by_what_it_added_alone_beside_others_and_any` |
 | `rust/gate/crates/measure_session/src/measure/hook_output.rs` | `the_window_counts_notes_holds_and_their_forms` |
-| `rust/gate/crates/measure/src/measure/maps_moved.rs` | `a_hamlet_whose_drawing_changed_is_reported_moved` |
+| `rust/maps/measures/src/measure/maps_moved.rs` | `a_hamlet_whose_drawing_changed_is_reported_moved` |
 | `rust/gate/crates/measure_lane/src/measure/pool_count.rs` | `the_takes_are_counted_against_the_count_each_read` |
 | `rust/gate/crates/measure_session/src/measure/pre_review.rs` | `the_five_figures_over_a_window_and_the_last_changes` |
 | `rust/gate/crates/measure/src/measure/push_check_times.rs` | `each_row_reports_its_last_run_and_its_exit` |
@@ -178,4 +178,4 @@ other crates are not listed here):
 | `rust/gate/crates/measure/src/measure/tier_findings.rs` | `the_figures_are_a_row_a_class_and_a_directory_in_no_repository_is_said` |
 | `rust/gate/crates/measure_lane/src/measure/tree_idle.rs` | `each_tree_is_busy_from_its_builders_start_to_their_stop_and_its_idle_is_classed` |
 | `rust/gate/crates/measure_session/src/measure/wave_report.rs` | `a_workflow_wave_against_the_last_hand_launched_one` |
-| `rust/gate/crates/measure/src/measure/work_budget_review.rs` | `an_accepted_stage_over_its_figure_is_refused_with_the_fix` |
+| `rust/maps/measures/src/measure/work_budget_review.rs` | `an_accepted_stage_over_its_figure_is_refused_with_the_fix` |

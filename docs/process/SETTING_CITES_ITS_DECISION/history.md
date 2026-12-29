@@ -40,3 +40,10 @@
   - `measurements/results/2026-12-25T07-52-02Z/` - 957 settings, 541 marked and 416 listed, from 569 listed at the start; 180 values
     name a setting's place, each name still in its file.
 - **Reopens**: a rule on a setting's marker that this card does not hold.
+
+## 2026-12-28: the project's own tools are read too (F532.T23)
+
+- **Weighed**: a first attempt: the settings of the maps' measurements were read while they stood in `rust/gate/`, and F532 moves such tools to `rust/maps/`, where `new_setting_cites` read nothing.
+- **Taken**: their folders are the list `tools` of `.settings/project/names.toml`, read for settings and for refusals alike, so the check names no project's folder.
+- **Rejected**: `rust/maps` written in the check: `check split-ties` lets no tool of the factory name it.
+- **Reopens**: a project's tool in a folder that the list does not hold.

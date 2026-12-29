@@ -3,17 +3,17 @@
 
 use std::path::Path;
 
+use l7r_project::listed::MEASURES;
+
 pub mod audit;
 pub mod bug_origins;
 pub mod docs_audit;
 pub mod gatecost;
-pub mod maps_moved;
 pub mod process_changes;
 pub mod push_check_times;
 pub mod runstats;
 pub mod spec;
 pub mod tier_findings;
-pub mod work_budget_review;
 
 // The reports of the lane and the pool, and those of the sessions and their reviews, are crates of their own, named here so that
 // every report is `measure::<name>`.
@@ -22,8 +22,8 @@ pub use l7r_gate_measure_lane::measure::{
     pool_count, slot_tell, tier_counts, tool_builds, tree_idle,
 };
 pub use l7r_gate_measure_session::measure::{
-    builder_turns, event_log, fix_yield, fresh_tally, guard_log, handover, hook_output, pre_review,
-    reads, review_yield, standard_change, stepback_bundle, tool_yield, turn_time, wave_report,
+    builder_turns, event_log, fix_yield, guard_log, handover, hook_output, pre_review, reads,
+    review_yield, standard_change, stepback_bundle, tool_yield, turn_time, wave_report,
 };
 // The reports of task and gate time are four crates, cut by who else reads them: the sessions' reports read `measure_where` alone, and the
 // hand-in that and `measure_usage`.
@@ -32,10 +32,9 @@ pub use l7r_gate_measure_sampler::measure::sampler;
 pub use l7r_gate_measure_time::measure::{figures, prompt_head, spent, task_time};
 pub use l7r_gate_measure_usage::measure::usage_log;
 pub use l7r_gate_measure_where::measure::{
-    events, feature_report, filing_labels, lean, regressions, task_phases, where_time,
+    events, feature_report, filing_labels, lean, regressions, spec_figures, task_phases, where_time,
 };
 pub use l7r_gate_tree::measure::*;
-pub use l7r_gate_trials::measure::popup_rounds;
 pub use l7r_gate_trials::measure::*;
 
 // `l7r-gate measure ...`.
@@ -54,7 +53,9 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         // a live census of the compiler processes, ended at its window
         Some("how-sure") => how_sure::cli(rest, tool_yield::now()),
         Some("tasks-landed") => tasks_landed::cli(rest, tool_yield::now()),
-        Some("trials") => setting_trials::cli(rest, &setting_trials::Place::of(root), tool_yield::now()),
+        Some("trials") => {
+            setting_trials::cli(rest, &setting_trials::Place::of(root), tool_yield::now())
+        }
         Some("census") => census::cli(rest),
         Some("guard-log") => guard_log::cli(rest, &home()),
         Some("review-yield") => review_yield::cli(rest, root),
@@ -62,14 +63,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("tier-findings") => tier_findings::cli(rest, root),
         Some("wave-report") => wave_report::cli(rest, &home()),
         Some("subagent-cache") => subagent_cache::cli(rest, &home(), &a_week_ago()),
-        Some("fresh-tally") => fresh_tally::cli(rest, root),
-        Some("maps-moved") => maps_moved::cli(rest, root),
-        Some("popup-rounds") => popup_rounds::cli(rest),
-        Some("work-budget") => work_budget::cli(rest, root),
-        // the push's ratchet on the work budget
-        Some("work-budget-review") => work_budget_review::cli(rest, root),
         Some("push-check-times") => push_check_times::cli(rest, root, root),
-        Some("depiction-replay") => depiction_replay::cli(rest, root),
         Some("model-trial") => model_trial::cli(rest, &model_trial::live(&home(), root)),
         // the review passes are costed from the process's own directory and `$HOME`
         Some("feature-report") => feature_report::cli(
@@ -77,14 +71,25 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
             &l7r_gate_review_ledger::reviews::ledger_passes::Env::of_process(),
         ),
         Some("filing-labels") => filing_labels::cli(rest),
-        Some("task-time") => task_time::cli(rest, &home().join(".claude/projects"), tool_yield::now()),
+        Some("task-time") => {
+            task_time::cli(rest, &home().join(".claude/projects"), tool_yield::now())
+        }
         // two windows of `task-time` side by side
-        Some("compare") => task_time::compare::cli(rest, &home().join(".claude/projects"), tool_yield::now()),
+        Some("compare") => {
+            task_time::compare::cli(rest, &home().join(".claude/projects"), tool_yield::now())
+        }
         // the counts of the lane's tiers before and since hand-ins went onto `staging` (feature 461)
-        Some("tier-counts") => tier_counts::cli(rest, root, &home().join(".claude/projects"), tool_yield::now()),
+        Some("tier-counts") => tier_counts::cli(
+            rest,
+            root,
+            &home().join(".claude/projects"),
+            tool_yield::now(),
+        ),
         // the coordinating session's state, written down so that it outlives a compaction's summary
         Some("handover") => handover::cli(rest, now_secs()),
-        Some("task-progress") => task_time::progress::cli(rest, &home().join(".claude/projects"), tool_yield::now()),
+        Some("task-progress") => {
+            task_time::progress::cli(rest, &home().join(".claude/projects"), tool_yield::now())
+        }
         Some("where-time") => where_time::cli(rest, &home().join(".claude/projects")),
         Some("event-log") => event_log::cli(rest, &mut std::io::stdin()),
         Some("step-back") => stepback_bundle::cli(
@@ -111,7 +116,12 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         // the tokens spent an hour, whichever account or key paid, from that log
         Some("token-spend") => usage_log::report::token_spend::cli(rest, now_secs(), &home()),
         // the builder pre-review trial's five figures
-        Some("pre-review") => pre_review::cli(rest, root, &home().join(".claude/projects"), tool_yield::now()),
+        Some("pre-review") => pre_review::cli(
+            rest,
+            root,
+            &home().join(".claude/projects"),
+            tool_yield::now(),
+        ),
         // every `docs/` path kept or deleted by its live citations
         Some("docs-audit") => docs_audit::cli(rest, root),
         // which commit brought each bug that was mended, caught up from its last run
@@ -148,7 +158,8 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         // a fix-up builder's minutes by make target, its steps, rest, kills and repeats
         Some("fixup-builders") => fixup_builders::cli(rest, root, &home(), tool_yield::now()),
         // the past features' measurements that still run: some read the tree's top, some the working directory
-        Some("spec") => spec::cli(rest, root, &std::env::current_dir().unwrap_or_default()),
+        Some("spec") => spec::cli(rest, root, &std::env::current_dir().unwrap_or_default())
+            .unwrap_or_else(|| projects("spec", rest, root, spec::USAGE)),
         // the changes to our process: their repeats, what their questions took, what their reviewer's blocks were worth
         Some("process-changes") => process_changes::cli(rest, root),
         // three of `make audit`'s sections, from the recipe's own working directory
@@ -157,12 +168,21 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
             &std::env::current_dir().unwrap_or_default(),
             &audit::guard_dir(std::env::var("GUARD_LOG_DIR").ok().as_deref(), &home()),
         ),
-        _ => reply(
-            String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | work-budget-review | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n"
-                .to_owned(),
-            2,
-        ),
+        Some(name) => projects(name, rest, root, USAGE),
+        None => reply(String::new(), USAGE.to_owned(), 2),
+    }
+}
+
+const USAGE: &str = "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n";
+
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+// The report `name` of the project's own list, started with the words `rest`; `usage` where the project lists none of that name either, and
+// a failure where it gave no answer.
+fn projects(name: &str, rest: &[String], root: &Path, usage: &str) -> crate::Reply {
+    match l7r_os::listed::named(root, (MEASURES, name), rest) {
+        Ok(Some(said)) => reply(said.out, said.err, said.code),
+        Ok(None) => reply(String::new(), usage.to_owned(), 2),
+        Err(why) => reply(String::new(), format!("measure {name}: {why}\n"), 1),
     }
 }
 
@@ -228,7 +248,6 @@ mod tests {
         assert_eq!(ask(&["review-yield"]), 0);
         assert_eq!(ask(&["wave-report", "--root", &there]), 1);
         assert_eq!(ask(&["subagent-cache", "--root", &there]), 0);
-        assert_eq!(ask(&["fresh-tally", "--log", &there]), 0);
         assert_eq!(ask(&["feature-report"]), 2);
         assert_eq!(ask(&["where-time"]), 2);
         assert_eq!(ask(&["task-progress", "--nope"]), 2);
@@ -258,6 +277,31 @@ mod tests {
         std::fs::write(dir.join("lane.jsonl"), "").unwrap();
         assert_eq!(ask(&["fixup-reruns", "--lane", &there]), 0);
         assert_eq!(ask(&["fixup-builders", "--common", &there]), 2);
+    }
+
+    // Catches a project's report answered with the usage, its exit or its words lost, and one that never ran taken as done.
+    // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+    #[test]
+    fn a_report_the_project_lists_is_started_and_its_answer_given() {
+        let dir = crate::checks::scratch("measure-listed");
+        let list = dir.join(".settings/project/measures.toml");
+        std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+        std::fs::write(
+            &list,
+            "mine = \"sh mine.sh\"\nspec = \"echo\"\ngone = \"tools/gone\"\n",
+        )
+        .unwrap();
+        std::fs::write(dir.join("mine.sh"), "echo \"$1\"; exit 3\n").unwrap();
+        let ask = |words: &[&str]| {
+            let words: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
+            let said = cli(&words, &dir);
+            (said.code, said.stdout, said.stderr)
+        };
+        assert_eq!(ask(&["mine", "a b"]), (3, "a b\n".into(), String::new()));
+        assert_eq!(ask(&["spec", "1", "x"]), (0, "1 x\n".into(), String::new()));
+        let gone = ask(&["gone"]);
+        assert_eq!((gone.0, gone.1.as_str()), (1, ""));
+        assert!(gone.2.contains("it could not be started"), "{}", gone.2);
     }
 
     #[test]

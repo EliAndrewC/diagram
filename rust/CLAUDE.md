@@ -6,7 +6,7 @@
 | `guard/` | the guards on Claude Code's tool calls (its own `CLAUDE.md`); `guard/shared/` holds the crates the guard and the gate both read |
 | `building_maps/` | the engine for building and compound maps (its own `CLAUDE.md`): [`gate/guide/01-building-maps.md`](gate/guide/01-building-maps.md) |
 | `phases/` | the settlement map stages, `src/driver/` rolling a hamlet through them (its own `CLAUDE.md`) |
-| `maps/` | the programs this project hands to the gate, a package each, listed in `.settings/project/`: `reviews/` (its own `CLAUDE.md`) |
+| `maps/` | the map project's own programs, a package each, which the tools start by its lists in `.settings/project/` and are not built on: `reviews/` and `measures/`, its reports (each its own `CLAUDE.md`) |
 | `browser/`, `embed/` | headless Chromium, and the research search's vectors: [`gate/guide/02-browser-embedder.md`](gate/guide/02-browser-embedder.md) |
 | `parked/` | later settlement stages that nothing compiles; not to be resumed without the GM (its own `CLAUDE.md`) |
 

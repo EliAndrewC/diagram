@@ -242,7 +242,10 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     }
     let by: Map<String, Value> = t.into_iter().collect();
     data[key]["value"] = json!({"since": since, "rows": rs.len(), "by check": by});
-    let _ = std::fs::write(record, crate::cohort::seeds::dumped(&data));
+    let _ = std::fs::write(
+        record,
+        l7r_text::pyjson::dumps(&data, Some(1), false) + "\n",
+    );
     reply(stdout, String::new(), 0)
 }
 

@@ -534,7 +534,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> crate::Reply {
     }
 }
 
-// `l7r-gate work-budget-bundle budget|audit PHASE [--derivation F] [--root R] [--out O] [--budget B]`, and `--sources PHASE`.
+// `l7r-maps-measures work-budget-bundle budget|audit PHASE [--derivation F] [--root R] [--out O] [--budget B]`, and `--sources PHASE`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let usage = |why: &str| {

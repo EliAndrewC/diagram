@@ -17,7 +17,7 @@ use l7r_text::pyjson::py_float;
 use serde_json::{json, Value};
 
 use super::super::events::{re, read_text, Raised};
-use super::super::turn_time::py_round;
+use super::py_round;
 use super::{command, record, Ran};
 
 // the two features' directories and the files in them, found wherever they stand
@@ -28,17 +28,20 @@ const RECORD: &str = "measurements.json";
 
 // What the four readers themselves counted. The census checks its parse against the item counts and stops where one differs, since
 // a parser that cannot reproduce them is not to be believed. The marker counts are not checked so: both readings are printed.
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const STATED_ITEMS: [(&str, usize); 4] = [
     ("religion-vegetation-and-urban-features.md", 171),
     ("the-city-pages.md", 203),
     ("water-fields-and-the-river-cities.md", 153),
     ("homesteads-buildings-and-the-hamlet-pages.md", 168),
 ];
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const STATED_MARKED: usize = 34 + 59 + 51 + 67;
 
 // Items the `238` work closed in a class other than the marker conversion, so they are absent from the work list though they carry
 // no marker. The twelve defects it closed are deliberately not here: they were found in a second reading, of material that already
 // carried a footnote, so none of them is among the items counted.
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const CLOSED_BARE: [(&str, usize); 5] = [
     ("roster-hidden on urban-features", 9),
     ("roster-hidden on buildings", 5),
@@ -52,6 +55,7 @@ const CLOSED_BARE: [(&str, usize); 5] = [
 const TIERS: [&str; 5] = ["HIGH", "MEDIUM-HIGH", "MEDIUM", "LOW-MEDIUM", "LOW"];
 
 // urban-features is the single heaviest page; its item count is stated in the reader's own report.
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const URBAN: usize = 103;
 
 static SPLIT: LazyLock<Regex> = LazyLock::new(|| re(r"\n(?=\*\*[A-Z]{1,3}\d+[.*])"));

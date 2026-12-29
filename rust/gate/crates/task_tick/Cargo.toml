@@ -16,7 +16,8 @@ l7r_gate_plan = { path = "../plan" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_checkpoint = { path = "../checkpoint" }
 l7r_gate_task_base = { path = "../task_base" }
-l7r_gate_trials = { path = "../trials" }
+# the project's list of reports, one of which names a stage's modules (F532.T23)
+l7r_project = { path = "../../../guard/shared/project" }
 l7r_text = { path = "../../../guard/shared/text" }
 l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }

@@ -1,0 +1,11 @@
+# The reports this project hands over (F532.T23), `<name> = "<program and its words>"`: `l7r-gate measure <name>` starts one, the words after
+# its name given to it, where the tools have no report of that name. All are `rust/maps/measures/`'s. `spec` is the measurements of this
+# project's past features: a `measure spec` that is none of the tools' own.
+work-budget = "scripts/gates/l7r-gate.sh project rust/maps/measures work-budget"
+work-budget-review = "scripts/gates/l7r-gate.sh project rust/maps/measures work-budget-review"
+maps-moved = "scripts/gates/l7r-gate.sh project rust/maps/measures maps-moved"
+fresh-tally = "scripts/gates/l7r-gate.sh project rust/maps/measures fresh-tally"
+popup-rounds = "scripts/gates/l7r-gate.sh project rust/maps/measures popup-rounds"
+depiction-replay = "scripts/gates/l7r-gate.sh project rust/maps/measures depiction-replay"
+spec = "scripts/gates/l7r-gate.sh project rust/maps/measures spec"
+stage-sources = "scripts/gates/l7r-gate.sh project rust/maps/measures stage-sources"

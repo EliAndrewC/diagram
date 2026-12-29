@@ -7,7 +7,7 @@ Held by `l7r-gate check process-idents`, in `make quick` and at the push.
   yet, or `PROCESS: NONE` where no decision lies behind it. One with no marker is refused. The marker opens a comment line of its own just
   above the setting, or a comment on its line. One marker carries every setting on its line, and a default read at several places in a
   file is one setting, marked at any one of them.
-  - A setting is a `const` or `static` holding a number in `rust/gate/` or `rust/guard/`, tests apart, and in the `Makefile` or under
+  - A setting is a `const` or `static` holding a number in `rust/gate/`, `rust/guard/` or the project's own tools (the list `tools` of `.settings/project/names.toml`), tests apart, and in the `Makefile` or under
     `scripts/` a whole line `NAME=<number>` or a default `${NAME:-<number>}`.
 - `old_settings_baseline_shrinks`: a setting that stood unmarked when the rule came passes while
   `rust/gate/crates/process_checks/process-citation-baseline.jsonl` lists it. The list only shrinks: a line added is refused, unless the check has newly

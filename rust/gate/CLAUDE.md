@@ -95,7 +95,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | [`measure_lane`](crates/measure_lane/CLAUDE.md) | the lane's, the builder trees' and the build slots' reports |
 | [`measure_session`](crates/measure_session/CLAUDE.md) | the sessions', the hooks' and the reviews' reports |
 | [`split`](crates/split/CLAUDE.md) | `make split-count`: which files are the factory's, the map project's and the project settings, and what ties the two (F532) |
-| [`trials`](crates/trials/CLAUDE.md) | model trials, what subagents cost, the work budget |
+| [`trials`](crates/trials/CLAUDE.md) | model trials, trials of settings, what subagents cost |
 | [`diffrun`](crates/diffrun/CLAUDE.md) | `make diff-run`, two programs compared case by case |
 
 **The research record and the map pop-ups**

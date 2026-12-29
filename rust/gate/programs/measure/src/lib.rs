@@ -16,12 +16,7 @@ pub type Arm = fn(&[String]) -> Reply;
 
 // The verbs this program answers: `scripts/gates/l7r-gate.sh`'s `measure` arm, word for word (`rust/gate/src/lib.rs`'s test holds
 // the two equal).
-pub const VERBS: &[&str] = &[
-    "measure",
-    "preflight",
-    "work-budget-bundle",
-    "budget-change",
-];
+pub const VERBS: &[&str] = &["measure", "preflight"];
 
 // The command line `args` where its verb is this program's.
 #[must_use]
@@ -46,8 +41,6 @@ pub fn arm(verb: &str) -> Option<Arm> {
             _ => measure::cli(a, &top()),
         },
         "preflight" => |a| preflight::cli(a),
-        "work-budget-bundle" => |a| measure::work_budget_bundle::cli(a, &top()),
-        "budget-change" => |a| measure::budget_change::cli(a, &top()),
         _ => return None,
     })
 }

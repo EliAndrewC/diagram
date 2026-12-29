@@ -7,6 +7,7 @@ pub mod filing_look;
 pub mod lean;
 pub mod regressions;
 pub mod shared;
+pub mod spec_figures;
 pub mod task_phases;
 pub mod where_time;
 

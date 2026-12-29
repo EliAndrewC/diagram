@@ -40,6 +40,24 @@ fn each_kind_refused_and_passed(path: &str, uncited: &str, cited: &str, name: &s
     passes(&root);
 }
 
+// Catches the project's own tools read by nobody once they stand in a folder of their own: a limit there with no marker, and an exit.
+// Asserts SETTING_CITES_ITS_DECISION.new_setting_cites.
+#[test]
+fn the_projects_own_tools_are_read_as_the_tooling_is() {
+    let tools = l7r_project::here().list(super::TOOLS);
+    assert!(!tools.is_empty());
+    for dir in tools {
+        each_kind_refused_and_passed(
+            &format!("{dir}/x/src/a.rs"),
+            "const CAP: usize = 4;\n",
+            &format!("{}\nconst CAP: usize = 4;\n", mark("//", "GUESS")),
+            "CAP",
+        );
+        assert!(super::read_here(&format!("{dir}/x/src/a.rs")));
+        assert!(!super::read_here(&format!("{dir}/x/src/tests.rs")));
+    }
+}
+
 // Asserts SETTING_CITES_ITS_DECISION.new_setting_cites.
 #[test]
 fn a_new_uncited_setting_of_each_kind_is_refused_and_a_cited_one_passes() {

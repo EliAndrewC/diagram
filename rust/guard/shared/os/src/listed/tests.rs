@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::each;
+use super::{each, named};
 use crate::tempdir::TempDir;
 
 fn project(name: &str, checks: &str) -> TempDir {
@@ -65,4 +65,27 @@ fn one_that_cannot_be_started_is_said_and_the_rest_are_asked() {
 fn a_list_that_cannot_be_read_starts_nothing() {
     let dir = project("listed-broken", "<<<<<<< ours\n");
     assert!(each(dir.path(), "checks", "").is_err());
+}
+
+// Catches a caller's word of several parted at its spaces, and another program of the list started.
+#[test]
+fn one_asked_by_name_is_given_the_callers_words_whole() {
+    let dir = project("listed-named", "no = \"false\"\necho = \"sh said.sh a\"\n");
+    script(dir.path(), "said.sh", "printf '%s|' \"$@\"\n");
+    let words = ["b c".to_owned(), String::new()];
+    let said = named(dir.path(), ("checks", "echo"), &words)
+        .unwrap()
+        .unwrap();
+    assert_eq!(said.out, "a|b c||");
+    assert_eq!(named(dir.path(), ("checks", "other"), &[]), Ok(None));
+}
+
+// Catches a report whose program is not built taken for its answer.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn one_asked_by_name_and_not_built_is_an_error() {
+    let dir = project("listed-named-unbuilt", "gone = \"sh gone.sh\"\n");
+    script(dir.path(), "gone.sh", "echo none kept >&2; exit 75\n");
+    let why = named(dir.path(), ("checks", "gone"), &[]).unwrap_err();
+    assert!(why.contains("exit 75: none kept"), "{why}");
 }

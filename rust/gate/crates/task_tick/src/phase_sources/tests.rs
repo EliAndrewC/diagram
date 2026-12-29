@@ -108,9 +108,20 @@ fn the_state_is_written_for_a_phase_task_and_cleared_for_another() {
     );
     assert_eq!(record(&root, "9001-x", "T02", "").unwrap(), "");
     assert!(!state.exists());
-    // the work budget's sources unreadable raise
-    put(&root, ".tooling/logs/work-budget/x.json", "{bad");
-    assert!(record(&root, "9001-x", "T01", "  phase: water_frame\n").is_err());
+    // the stage's modules are asked of the project's list, and a program that fails raises with its words
+    put(
+        &root,
+        ".settings/project/measures.toml",
+        "stage-sources = \"sh stages.sh\"\n",
+    );
+    put(&root, "stages.sh", "echo \"scripts/$1.py\"\n");
+    let line = record(&root, "9001-x", "T01", "  phase: a\n").unwrap();
+    assert!(line.contains("1 file(s)"));
+    assert!(std::fs::read_to_string(&state)
+        .unwrap()
+        .contains("\"scripts/a.py\""));
+    put(&root, "stages.sh", "echo unreadable >&2\nexit 1\n");
+    assert!(record(&root, "9001-x", "T01", "  phase: a\n").is_err());
 }
 
 #[test]

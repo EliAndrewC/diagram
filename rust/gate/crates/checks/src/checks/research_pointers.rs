@@ -81,7 +81,7 @@ const FIXTURES: &[&str] = &[
     // the arbiter bundle's tests name records of a scratch repository; its round marks sit in the bundles' crate
     "rust/gate/crates/arbiter/src/arbiter/bundle/",
     "rust/gate/crates/bundle/src/arbiter/bundle/",
-    "rust/gate/crates/trials/src/measure/depiction_replay/", // the replay's tests name records of a scratch repository
+    "rust/maps/measures/src/measure/depiction_replay/", // the replay's tests name records of a scratch repository
     "rust/guard/tree_rules/src/guards/check_bundle_hooks/", // a dispatch's fixture prompts name records of a scratch repository
     "rust/guard/tree_rules/src/guards/record_edit_hooks/",
     "rust/guard/shared/check_rounds/src/checks/", // the check state's tests name fixture records
@@ -94,7 +94,7 @@ const FIXTURES: &[&str] = &[
     "rust/gate/crates/registry/src/choices/tests.rs",
     "rust/gate/crates/registry/src/cli/tests.rs",
     "rust/gate/crates/registry/src/conditions/tests.rs",
-    "rust/gate/crates/trials/src/measure/work_budget_bundle/tests.rs",
+    "rust/maps/measures/src/measure/work_budget_bundle/tests.rs",
     "rust/building_maps/src/types/tests.rs",
     // the source registry's tools: their tests name entries of a scratch registry
     "rust/gate/crates/uncited/src/",

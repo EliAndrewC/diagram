@@ -3,7 +3,7 @@
 use super::super::words::COMMANDS;
 
 // The commands that ask nothing, each with why: the work budget's programs start `hamlet` themselves
-// (`measure/src/measure/work_budget_review.rs`), and `uncovered` answers from the last coverage run.
+// (`make work-budget-review`), and `uncovered` answers from the last coverage run.
 const BARE: [&str; 2] = ["hamlet", "uncovered"];
 
 // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.

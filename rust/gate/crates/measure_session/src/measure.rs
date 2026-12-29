@@ -4,7 +4,6 @@
 pub mod builder_turns;
 pub mod event_log;
 pub mod fix_yield;
-pub mod fresh_tally;
 pub mod guard_log;
 pub mod handover;
 pub mod hook_output;

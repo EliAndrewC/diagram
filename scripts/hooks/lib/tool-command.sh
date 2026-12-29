@@ -44,7 +44,7 @@ tools_crate_of() {
     check) c=checks ;; plan) c=plan ;; record) c=record ;; registry) c=registry ;; pool) c=pool ;; lane|lane-step) c=lane ;;
     cohort|close-check|make-docs|push-gate|push-checks|open-features) c=cohort ;;
     ci|switches|github-token) c=ci ;;
-    measure|preflight|work-budget-bundle|budget-change) c=measure ;;
+    measure|preflight) c=measure ;;
     arbiter|checks-close) c=arbiter ;;
     reviews|gm-review) c=reviews ;;
     claims|impl-check|tunables|research-backlog) c=claims ;;

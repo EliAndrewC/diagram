@@ -41,20 +41,26 @@ const TABLE: &str = "rust/gate/crates/trials/work-budget.json";
 const LOG: &str = ".tooling/logs/work-budget-changes.jsonl";
 const SOUND: &str = "SOUND";
 // The households a hamlet stage's items are counted at: its budget at a size is per thing times the derivation's own items there.
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const ITEM_SIZES: [i64; 3] = [20, 40, 80];
 // How far over its budget a stage may be and still be accepted, on the MODE AUDIT's LEEWAY; also how far over its first budget a raise
 // may go on one SOUND verdict.
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const LEEWAY: f64 = 2.0;
 // How far over its first budget a stage may be raised without the GM's words: an order of magnitude.
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const RAISE_CAP: f64 = 10.0;
 // The section in which a raising re-derivation lists the work its first one missed.
 const MISSED: &str = "## Work the first derivation missed";
 // The growth from 20 to 80 households that a budget may have with no reason given (the work-budget agent's rubric, S6): barely above
 // linear, since n log n itself reads 1.27 over that range.
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const GROWTH_CAP: f64 = 1.15;
 // An accepted stage's measured exponent may sit this far above its budget's: seed noise between two sizes.
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const GROWTH_SLACK: f64 = 0.05;
 // The households a hamlet stage is accepted at, and held at by `make work-budget-review`; a form has its own sizes.
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const HELD: [i64; 2] = [40, 80];
 // The item counts `set` and `change` take, each stage only those of its own sizes; 10 is for a form whose n is bounded.
 const ITEM_FLAGS: [&str; 4] = [
@@ -433,7 +439,7 @@ fn run(a: &Args) -> Result<R<(String, String)>, crate::Reply> {
     })
 }
 
-// `l7r-gate budget-change [--root R] set|change|program|accept|sheets ...`.
+// `l7r-maps-measures budget-change [--root R] set|change|program|accept|sheets ...`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let a = match read_args(args, root) {

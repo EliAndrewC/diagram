@@ -10,6 +10,7 @@ use serde_json::Value;
 use super::reply;
 use crate::cohort::{int, percent, text, truthy};
 
+// PROCESS: NONE (a figure of the maps' own measurements; no process decision lies behind it)
 const FRESH_BASE: i64 = 10_000;
 
 fn is_fresh_seed(rec: &Value, seed: &Value) -> bool {

@@ -1629,14 +1629,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/measure_session/src/measure/fresh_tally.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/measure_session/src/measure/fresh_tally/tests.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
       "name": "rust/gate/crates/measure_session/src/measure/guard_log.rs"
     },
     {

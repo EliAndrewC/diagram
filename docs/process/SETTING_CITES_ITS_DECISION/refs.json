@@ -53,6 +53,10 @@
   "names": [
     {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
       "name": "rust/gate"
     },
     {
@@ -66,6 +70,18 @@
     {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
       "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+      "name": "rust/maps"
     },
     {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
@@ -86,6 +102,10 @@
     {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
       "name": "528 T76"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+      "name": "532 T23"
     },
     {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/ident.json",

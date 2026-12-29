@@ -69,5 +69,25 @@ pub fn each(root: &Path, kind: &str, input: &str) -> Result<Vec<Answered>, Strin
     Ok(all.collect())
 }
 
+// The program `name` of the list of `kind`, started with the words `more`; None where the project lists none of that name.
+//
+// # Errors
+// The list cannot be read ([`listed::read`]), or the program gave no answer, one that is not built among them.
+pub fn named(
+    root: &Path,
+    (kind, name): (&str, &str),
+    more: &[String],
+) -> Result<Option<Said>, String> {
+    let all = listed::read(root, kind)?;
+    let Some(one) = all.iter().find(|l| l.name == name) else {
+        return Ok(None);
+    };
+    let more: Vec<&str> = more.iter().map(String::as_str).collect();
+    match asked(root, one, &more, "")? {
+        said if said.unbuilt() => Err(unstarted(one, &said)),
+        said => Ok(Some(said)),
+    }
+}
+
 #[cfg(test)]
 mod tests;

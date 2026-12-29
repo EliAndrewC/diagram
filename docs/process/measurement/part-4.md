@@ -74,11 +74,11 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 
 | report | the question it answers | code |
 |---|---|---|
-| `make work-budget` | the counted work of the reference hamlet per stage against its budget at 10, 20, 40 and 80 households | `rust/gate/crates/trials/src/measure/work_budget.rs` |
-| `make work-budget-review` | the push's ratchet: every accepted stage held to its accepted figure and to twice its budget | `rust/gate/crates/measure/src/measure/work_budget_review.rs` |
-| `make budget-sheets` | a building-plan stage's counted operations against its per-sheet budget, and those past twice it | `rust/gate/crates/trials/src/measure/budget_change.rs`, its `sheets` |
-| `make fresh-tally` | seeds nobody has used: the failed share, by settlement form and by cause | `rust/gate/crates/measure_session/src/measure/fresh_tally.rs` |
-| `make maps-moved` | which live maps' drawings moved against HEAD's, else NOT COMPARED with why | `rust/gate/crates/measure/src/measure/maps_moved.rs` |
+| `make work-budget` | the counted work of the reference hamlet per stage against its budget at 10, 20, 40 and 80 households | `rust/maps/measures/src/measure/work_budget.rs` |
+| `make work-budget-review` | the push's ratchet: every accepted stage held to its accepted figure and to twice its budget | `rust/maps/measures/src/measure/work_budget_review.rs` |
+| `make budget-sheets` | a building-plan stage's counted operations against its per-sheet budget, and those past twice it | `rust/maps/measures/src/measure/budget_change.rs`, its `sheets` |
+| `make fresh-tally` | seeds nobody has used: the failed share, by settlement form and by cause | `rust/maps/measures/src/measure/fresh_tally.rs` |
+| `make maps-moved` | which live maps' drawings moved against HEAD's, else NOT COMPARED with why | `rust/maps/measures/src/measure/maps_moved.rs` |
 
 **The docs tree**
 
@@ -124,16 +124,16 @@ features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec
 (`rust/gate/crates/measure_session/src/measure/stepback_bundle.rs`).
 
 `make work-budget-bundle` writes what the `work-budget` agent judges a stage's budget from
-(`rust/gate/crates/trials/src/measure/work_budget_bundle.rs`).
+(`rust/maps/measures/src/measure/work_budget_bundle.rs`).
 
 **Measurements no target runs**, each asked as `l7r-gate measure <name>`, all of what a review check costs:
 
 - `model-trial`: a review check run again on another model against a recorded run, its reply and its cost beside the old one's
   (`rust/gate/crates/trials/src/measure/model_trial.rs`).
 - `popup-rounds`: how many rounds a clone's pop-up checks took, from its dispatch records
-  (`rust/gate/crates/trials/src/measure/popup_rounds.rs`).
+  (`rust/maps/measures/src/measure/popup_rounds.rs`).
 - `depiction-replay`: how many past pop-up edits owed the `modal-depiction` check under its present rule and the one before
-  (`rust/gate/crates/trials/src/measure/depiction_replay.rs`).
+  (`rust/maps/measures/src/measure/depiction_replay.rs`).
 
 **Helpers the reports share** (no command of their own): `rust/gate/crates/measure_where/src/measure/events.rs` (the event log for
 a feature, the one log in the git common directory that every tree writes to, and any transcript, deduplicated and in time

@@ -151,7 +151,7 @@ gate_program() {
   GATE_AREA= GATE_VERB=$1
   case $1 in
     check) GATE_AREA=checks ;;
-    measure|preflight|work-budget-bundle|budget-change) GATE_AREA=measure ;;
+    measure|preflight) GATE_AREA=measure ;;
     reviews) GATE_AREA=reviews ;;
     lane|lane-step) GATE_AREA=lane ;;
     land|tick|backup-push|meets-staging) GATE_AREA=land ;;

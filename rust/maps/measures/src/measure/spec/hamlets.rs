@@ -13,7 +13,7 @@ use l7r_text::pyjson::py_float;
 use serde_json::Value;
 
 use super::super::events::{py_str, read_text, truthy, Raised};
-use super::super::turn_time::py_round;
+use super::py_round;
 use super::Ran;
 
 const OLD_POOL: &str = ".claude/skills/diagram/pool/hamlets";

@@ -23,6 +23,8 @@ use l7r_text::pyjson::dumps;
 use serde_json::{json, Value};
 
 use crate::re;
+use l7r_project::listed::MEASURES;
+
 use crate::tick::Raise;
 use crate::{common_text, now_secs, raised, read_strict, reply, utc_text, Reply};
 
@@ -102,13 +104,20 @@ pub(crate) fn phase_of(block: &str) -> (String, Vec<String>) {
     (phase, extra)
 }
 
+// The project's listed program that names a stage's modules, a path a line; a project with none has no such stage.
+const STAGES: &str = "stage-sources";
+
 // The stage's old modules, relative to `root`, sorted.
 fn sources(root: &Path, phase: &str, extra: &[String]) -> Raise<Vec<String>> {
     // `stage_sources` leaves out the Rust source of the stage's own function, because that is the very code the task writes and it must
     // stay readable; a Rust module defining a function the stage's counters name is still listed. Its paths are relative to the root, as
     // the globs' are made below, so a file named by both is listed once.
-    let mut files: Vec<String> =
-        l7r_gate_trials::measure::work_budget_bundle::stage_sources(root, phase)?;
+    let asked = l7r_os::listed::named(root, (MEASURES, STAGES), &[phase.to_owned()])?;
+    let mut files: Vec<String> = match asked {
+        Some(said) if said.ok() => said.out.lines().map(str::to_owned).collect(),
+        Some(said) => return Err(said.err.trim_end().into()),
+        None => Vec::new(),
+    };
     for g in extra {
         for p in glob::glob(root, g)? {
             if p.is_file() {

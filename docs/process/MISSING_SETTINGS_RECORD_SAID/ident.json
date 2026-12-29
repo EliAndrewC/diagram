@@ -48,6 +48,27 @@
           "no_command": "a make target for the one count would be longer than the change"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T23",
+      "rule": "program_unstarted_said",
+      "past_cases": "none on record: a report was built into the gate till now, so none could fail to start",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: git ls-files rust/gate/crates/measure rust/gate/crates/measure_session rust/gate/crates/trials, the Rust files read for one that measures the maps or the engine's stages; 0 on 2026-12-28, above 0 is a miss, minor",
+          "no_command": "whether a report is the maps' own is settled by reading it"
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: lines that open with measure, a report of .settings/project/measures.toml and a colon and say it could not be started or gave no answer, in the logs under /diagram/.git/l7r-events/ and /diagram/.git/l7r-lane/, those of this rule's own tests left out; 0 on 2026-12-28, above 0 is a miss",
+          "no_command": "the message is printed and counted nowhere",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the look's reader: lines of the form name = \"program\" in .settings/project/measures.toml, counted; 8 on 2026-12-28, fewer is a miss, minor",
+          "no_command": "a make target for the one count would be longer than the change"
+        }
+      }
     }
   ],
   "enforcement": [
@@ -61,11 +82,11 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/os/src/listed.rs answers an error for a program of the project's lists that gave no answer, rust/guard/shared/project/src/listed.rs for a list that cannot be read"
+      "what": "rust/guard/shared/hooks/src/guards/listed_hooks.rs asks the guards a project lists, says and logs one that gave no answer, and refuses where the tree's own list is broken"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/hooks/src/guards/listed_hooks.rs asks the guards a project lists, says and logs one that gave no answer, and refuses where the tree's own list is broken"
+      "what": "rust/gate/crates/measure/src/measure.rs fails a report of the project's that did not start; rust/guard/shared/os/src/listed.rs answers an error for a program of the project's lists that gave no answer, rust/guard/shared/project/src/listed.rs for a list that cannot be read"
     }
   ],
   "self_assessment": [
@@ -106,6 +127,10 @@
     {
       "tests": "tests/hooks/test-listed-hooks.sh",
       "why": "the refusal and the pass of a listed guard that answered"
+    },
+    {
+      "tests": "rust/gate/crates/measure/src/measure.rs",
+      "why": "the command line and the tools' own reports; the project's are a_report_the_project_lists_is_started_and_its_answer_given"
     }
   ]
 }

@@ -1,7 +1,7 @@
 // A change to what tooling refuses is written into its process decision, in the same work: otherwise the decision and the code
 // drift apart unseen. Read from the delta alone, so nothing standing is refused.
 //
-// An exit is a line that refuses: in `rust/gate/` and `rust/guard/`, outside test files, a function's code line opening a refusal
+// An exit is a line that refuses: in the Rust that `settings.rs` reads, outside test files, a function's code line opening a refusal
 // ([`REFUSES`]); in the root `Makefile` and under `scripts/`, a line of shell with `exit 1` or `exit 2`. It is changed where the
 // delta adds or removes that line, or one of the condition it stands under, to the nearest `if`, `else`, `while` or `match` arm
 // around it (in shell `if`, `elif`, `else`, `while`, `until`, a `case` arm or a line ending in `|| {` or `&& {`, and the lines a `\`,
