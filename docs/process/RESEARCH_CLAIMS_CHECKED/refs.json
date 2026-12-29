@@ -530,6 +530,10 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",
       "name": "docs/generated/claims-index.json"
     },
     {
