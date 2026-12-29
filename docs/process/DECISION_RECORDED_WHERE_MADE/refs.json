@@ -207,6 +207,14 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/looks.jsonl",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/looks.jsonl",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/looks.jsonl",
       "name": "S1194"
     },
     {
