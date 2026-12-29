@@ -372,7 +372,8 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
                 text
             }
         });
-    let raw = replace_suites(&interp::without_edits(cmd, interp::without_unrun(cmd, raw)));
+    let raw = interp::without_spelled_prose(cmd, interp::without_unrun(cmd, raw));
+    let raw = replace_suites(&interp::without_edits(cmd, raw));
     let in_loops =
         || depth < interp::DEPTH && interp::loop_expansions(cmd).iter().any(|e| inner(e));
     PY_WRITES.iter().any(|p| p.is_match(&raw)) || write_via_name(&raw) || in_bodies() || in_loops()

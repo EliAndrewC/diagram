@@ -662,7 +662,12 @@ fn the_binding_reads_argv_as_python_and_bash_make_it() {
 fn a_tool_that_cannot_write_may_be_given_any_file() {
     let run =
         |argv: &str| format!("import subprocess\nsubprocess.run([{argv}],capture_output=True)");
-    for argv in ["'tail','-c','400',f", "'cat',*files", "'wc','-l',str(p)"] {
+    for argv in [
+        "'tail','-c','400',f",
+        "'cat',*files",
+        "'wc','-l',str(p)",
+        "'diff',a,b",
+    ] {
         assert!(reads(&run(argv), '\'', Some(M)), "{argv}");
     }
     for argv in [

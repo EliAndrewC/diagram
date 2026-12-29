@@ -118,6 +118,10 @@
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/interp.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
@@ -375,6 +379,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S2766"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S2791"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -790,6 +798,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S2791"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "491 T56"
     },
     {
@@ -819,6 +831,30 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2766-refusals/results.md",
       "name": "S2766"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2791-refusals/results.md",
+      "name": "S1976"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2791-refusals/results.md",
+      "name": "S2091"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2791-refusals/results.md",
+      "name": "S2541"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2791-refusals/results.md",
+      "name": "S2674"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2791-refusals/results.md",
+      "name": "S2766"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2791-refusals/results.md",
+      "name": "S2791"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",

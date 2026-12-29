@@ -1,6 +1,6 @@
 // Which programs are read as writing only the paths they spell, so that their other literals are data.
 
-use crate::tree::program::program_names;
+use crate::tree::program::{all_program_names, program_names};
 
 // The first path under `/w/g` the program names as one it could write.
 fn named(body: &str) -> Option<String> {
@@ -17,6 +17,8 @@ fn a_literal_is_data_where_every_write_is_spelled_elsewhere() {
         "from pathlib import Path\np = Path('d/i.json')\np.write_text(p.read_text().replace('a', 'b'))",
         "from pathlib import Path\n(Path('d') / 'i.json').write_bytes(b)",
         "R = 'd/'\nopen(R + 'i.json', 'w').writelines(d)",
+        "import subprocess\nshow = lambda r: subprocess.run(['git', 'show', r])\nopen('d/i.json', 'w').write(show(d))",
+        "import os\nos.makedirs('d', exist_ok=True); Path('d').mkdir()\nopen('d/i.json', 'w').write(d)",
         "p = 'd' + '/i.json'\nwith open((p), mode='w') as f: json.dump(d, f)",
         "for i, w in [('A', 1), ('B', 2)]:\n    p = f'd/{i}/i.json'\n    open(p, 'w').write(w)",
         "import subprocess\nsubprocess.run(['git', 'log'])\nopen('d/i.json', 'w').write(d)",
@@ -160,5 +162,103 @@ fn a_file_no_write_lands_at_is_not_written() {
         ),
     ] {
         assert_eq!(named(body), want, "{body}");
+    }
+}
+
+// Would catch: a concatenation under `/tmp/` left unplaced, so a list's literals are counted beside it (S2674), or one that can
+// reach elsewhere freed: a root outside `/tmp`, a `..`, a root bound twice or a conditional.
+#[test]
+fn a_concatenation_under_tmp_lands_there() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let program = |d: &str, path: &str| {
+        format!("F=['g/a.log']\nfor f in F:\n    d={d}\n    for n,r in X:\n        open({path},'w').write(f)")
+    };
+    for (d, path) in [
+        ("f\"/tmp/r-{task}\"", "d+\"/\"+n"),
+        ("'/tmp/r'", "d + '/' + n"),
+        ("'k'", "'/tmp/r/' + n"),
+    ] {
+        assert_eq!(named(&program(d, path)), None, "{d} {path}");
+    }
+    for (d, path) in [
+        ("f\"{home}/r\"", "d+\"/\"+n"),
+        ("'/tmp/r'", "d+\"/../\"+n"),
+        ("'/tmp/r' if x else '.'", "d+\"/\"+n"),
+        ("'/tmp/r'", "d+\"/\"+n if x else n"),
+        ("'/tmp/r'\n    d=here", "d+\"/\"+n"),
+    ] {
+        let got = named(&program(d, path));
+        assert_eq!(got.as_deref(), Some("/w/g/a.log"), "{d} {path}");
+    }
+}
+
+// Would catch: a lambda that writes what it is handed, or hands it to a function that does, read as writing only spelled paths.
+#[test]
+fn a_lambda_that_writes_keeps_every_literal_counted() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    for lambda in [
+        "put = lambda p: open(p, 'w')",
+        "def ed(p): open(p, 'w')\nput = lambda q: ed(q)",
+    ] {
+        let body = format!("{lambda}\nF = 'g/a.log'\nput(F)\nopen('k', 'w').write(x)");
+        assert_eq!(named(&body).as_deref(), Some("/w/g/a.log"), "{body}");
+    }
+}
+
+// Would catch: `git show`'s computed revision read as a writer (S2674), or one that can be an output option read as none.
+#[test]
+fn a_name_git_show_takes_is_a_revision() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let program = |argv: &str| {
+        format!(
+            "import subprocess\nF = 'g/a.log'\nsubprocess.run([{argv}])\nopen('k', 'w').write(F)"
+        )
+    };
+    assert_eq!(named(&program("'git', 'show', rev")), None);
+    for argv in [
+        "'git', 'log', rev",
+        "'git', 'show', '--output', rev",
+        "'git', 'show', f(rev)",
+    ] {
+        let got = named(&program(argv));
+        assert_eq!(got.as_deref(), Some("/w/g/a.log"), "{argv}");
+    }
+}
+
+// Would catch: a name only handed to the project's own script counted as written (S1976), or one handed to a program that writes
+// what it is handed (`sed -i`, `cp`, `tee`), or also written or joined, freed.
+#[test]
+fn a_name_handed_only_to_a_run_program_is_a_read() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let names =
+        |body: &str| all_program_names(body, Some("/w"), true, false, &|p| p.ends_with("x.toml"));
+    for body in [
+        "G='scripts/g.sh'; P='x.toml'\nr=subprocess.run([G,'land','--k',*f,P],capture_output=True)\nopen(q,'w').write(s)",
+        "G, P = sys.argv[1], 'x.toml'\nsubprocess.run([G, 'land', P])\nopen(q,'w').write(s)",
+        "P='x.toml'\nsubprocess.run(['scripts/g.sh','land',P])\nopen(q,'w').write(s)",
+    ] {
+        assert!(names(body).is_empty(), "{body}");
+    }
+    for argv in [
+        "'sed','-i','s/a/b/',P",
+        "'cp','/tmp/a',P",
+        "'tee',P",
+        "'bash','x',P",
+        "G,'land',P",
+        "'/tmp/g.sh','land',P",
+        "sys.argv[1],P",
+        "'scripts/g.sh','-i',P",
+        "'scripts/g.sh','land',P+q",
+    ] {
+        let body = format!("P='x.toml'\nsubprocess.run([{argv}])\nopen(q,'w').write(s)");
+        assert_eq!(names(&body), ["/w/x.toml"], "{body}");
+    }
+    for body in [
+        "P='x.toml'\nsubprocess.run(['scripts/g.sh','land',P])\nopen(P,'w').write(s)",
+        "P='x.toml'\nedit([P])\nopen(q,'w').write(s)",
+        "s=';P=';P='x.toml'\nedit(P)\nopen(q,'w').write(s)",
+        "P, G = 'x.toml', 1\nopen(P,'w').write(s)",
+    ] {
+        assert_eq!(names(body), ["/w/x.toml"], "{body}");
     }
 }

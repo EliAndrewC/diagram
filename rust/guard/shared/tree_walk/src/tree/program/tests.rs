@@ -32,7 +32,7 @@ const BUILDS: &[(&str, usize)] = &[
     ("p='nofile.rs'; s=open(p).read()\nopen(p,'w').write(s)", 0),
     (
         "p='Cargo.toml'; s=open(p).read()\nopen(p,'w').write(s.replace('a', 'b'))",
-        0,
+        2,
     ),
     ("open('Cargo.toml', 'w').write(s)", 2),
     ("Path('Cargo.toml').write_text(s)", 2),

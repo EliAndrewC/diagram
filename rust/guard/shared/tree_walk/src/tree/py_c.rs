@@ -73,7 +73,7 @@ const GIT_READS: [&str; 6] = [
     "ls-tree",
 ];
 // The other commands an argv may name: none writes a file. `rg` is left out: its `--pre` and `--hostname-bin` run a program.
-const TOOLS: [&str; 6] = ["grep", "ls", "cat", "head", "tail", "wc"];
+const TOOLS: [&str; 7] = ["grep", "ls", "cat", "head", "tail", "wc", "diff"];
 // The keywords that change no command or environment; `shell`, `executable`, `env`, `preexec_fn` and any other are a write.
 const SUBPROCESS_KWARGS: [&str; 12] = [
     "capture_output",
@@ -272,7 +272,7 @@ fn argv_literal(arg: &str) -> Option<String> {
 // this container's `grep` (ugrep) `--filter`, `--pager`, `--view`, `--save-config`, `--query` and `-Q` in any short cluster, and
 // `--config`/`---FILE`, which load options from a file. They are the options, in each git subcommand's full list
 // (`--git-completion-helper`; `log` and `show` take `diff`'s) and each tool's `--help`, that name an output file, a command, a program,
-// a pager, a filter or a config; `ls`, `cat`, `head`, `tail` and `wc` have none.
+// a pager, a filter or a config; `ls`, `cat`, `head`, `tail`, `wc` and `diff` have none.
 fn writes_flag(cmd: &str, arg: &str) -> bool {
     let deny: &[&str] = match cmd {
         "git" => &["--output", "--ext-diff", "--textconv", "--filters"],

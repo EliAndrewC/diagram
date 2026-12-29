@@ -1029,3 +1029,22 @@ fn a_builders_own_recipe_passes_beside_a_worktree_add() {
     let cmd = "echo 'git worktree add'; sed -i s/a/b/ scripts/make/hooks-test.mk; git worktree add -q /tmp/q/t";
     assert_eq!(classify_at(cmd, "/w/.worktrees/b4"), "ok");
 }
+
+// S2091's: a heredoc spelled inside a `printf` string, storing prose under `/tmp`; the same string run by Python, stored as a
+// script or printing something else is read.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn a_heredoc_spelled_in_a_string_writes_no_guard_file() {
+    let spelled = |file: &str, mark: &str, line: &str| {
+        v(&format!(
+            "printf 'cat > {file} <<{mark}\\nprose: `Path(\"Makefile\").write_text(y)`\\n{line}E\\n' | bash one.sh"
+        ))
+    };
+    let quoted = "'\"'E'\"'";
+    assert_eq!(spelled("/tmp/q/x.md", quoted, ""), "ok");
+    assert_eq!(spelled("/tmp/q/x.py", quoted, ""), "guard-write");
+    assert_eq!(spelled("docs/x.md", quoted, ""), "guard-write");
+    assert_eq!(spelled("/tmp/q/x.md", "E", ""), "guard-write");
+    assert_eq!(spelled("/tmp/q/x.md", quoted, "E\\n"), "guard-write");
+    assert_eq!(spelled("/tmp/q/x.md", quoted, "\\x45\\n"), "guard-write");
+}

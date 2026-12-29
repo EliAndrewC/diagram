@@ -128,33 +128,50 @@ fn wrapper_run(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
 // (`open(f"{FX}/x.json")`). Without this a directory the program only reads would count as written beside a computed write. A
 // name bound twice, written, joined or handed on is not read here, so its literal still counts.
 fn name_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
-    let line_at = body[..from].rfind('\n').map_or(0, |i| i + 1);
+    // the statement's start: its line's, or after a `;` on it
+    let line_at = body[..from].rfind(['\n', ';']).map_or(0, |i| i + 1);
     let Some((lhs, rhs)) = body[line_at..from].split_once('=') else {
         return false;
     };
-    let n = lhs.trim();
-    if !name(n) || !rhs.trim().is_empty() || rhs.starts_with('=') {
+    let names: Vec<&str> = lhs.split(',').map(str::trim).collect();
+    if !names.iter().all(|n| name(n)) || rhs.starts_with('=') {
         return false;
     }
     let mask = masked.get_or_init(|| mask(body));
+    // a `;` in a string starts no statement
+    if line_at > 0 && !matches!(mask.as_bytes()[line_at - 1], b'\n' | b';') {
+        return false;
+    }
+    // `a, P = x, 'lit'`: the literal is bound to the name at its place among the top-level parts
+    let before = split(mask, (line_at + lhs.len() + 1, from), b",");
+    let place = before.len() - 1;
+    let lead = before
+        .last()
+        .is_some_and(|&(s, e)| body[s..e].trim().is_empty());
+    let Some(&n) = names.get(place).filter(|_| lead) else {
+        return false;
+    };
     // nothing stands after the literal's close on its line; a literal whose close the mask does not show still counts
     let alone = mask[from + 1..].find(['\'', '"']).is_some_and(|i| {
-        mask[from + 2 + i..]
-            .lines()
-            .next()
-            .unwrap_or("")
-            .trim()
-            .is_empty()
+        let rest = mask[from + 2 + i..].lines().next().unwrap_or("").trim();
+        rest.is_empty() || rest.starts_with(';') || (names.len() > 1 && rest.starts_with(','))
     });
     if !alone {
         return false;
     }
-    let bind = line_at + lhs.len() - lhs.trim_start().len();
+    // where the name itself stands in the left side
+    let bind = lhs
+        .split(',')
+        .take(place)
+        .map(|s| s.len() + 1)
+        .sum::<usize>();
+    let own = lhs.split(',').nth(place).unwrap_or(lhs);
+    let bind = line_at + bind + own.len() - own.trim_start().len();
     // at least one use is a read: a literal bound to a name never used again (`q = 'b.rs'`) still counts
     let used = std::cell::Cell::new(false);
     let read = |span| {
         used.set(true);
-        read_whole(body, span)
+        read_whole(body, span) || argv_element(body, mask, span)
     };
     let all = uses(mask, n).all(|at| at == bind || read((at, at + n.len())))
         && body.match_indices(n).all(|(i, _)| {
@@ -175,6 +192,64 @@ fn name_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
             read((open - prefix, (close + 1).min(body.len())))
         });
     all && used.get()
+}
+
+// Whether the span `(s, e)` of `body` is a whole element of the argv list of a run that only reads the names it is handed: a
+// project script (`scripts/..sh`), or the program named on the command line (`sys.argv[N]`), given a subcommand word first
+// (`[G, 'land', .., P]`). Any other program may write what it is handed (`sed -i`, `cp`, `tee`), so its names still count.
+fn argv_element(body: &str, mask: &str, (s, e): (usize, usize)) -> bool {
+    let before = body[..s].trim_end();
+    let whole = (before.ends_with('[') || before.ends_with(','))
+        && body[e..].trim_start().starts_with([',', ']']);
+    if !whole || !ARGV_BEFORE.is_match(&body[..s]) {
+        return false;
+    }
+    let Some(open) = mask[..s].rfind('[') else {
+        return false;
+    };
+    let Some(close) = mask[s..].find(']').map(|i| s + i) else {
+        return false;
+    };
+    let items = split(mask, (open + 1, close), b",");
+    let item = |i: usize| items.get(i).map(|&(s, e)| body[s..e].trim());
+    let word = |w: &str| {
+        let inner = w
+            .strip_prefix(['\'', '"'])
+            .and_then(|w| w.strip_suffix(['\'', '"']));
+        inner.is_some_and(|w| {
+            !w.is_empty()
+                && w.chars().all(|c| c.is_ascii_lowercase() || c == '-')
+                && !w.starts_with('-')
+        })
+    };
+    let runs_it = |head: &str| {
+        let value = if name(head) {
+            bound_once(body, mask, head)
+        } else {
+            Some(head)
+        };
+        value.is_some_and(|v| {
+            v.starts_with("sys.argv[")
+                || v.strip_prefix(['\'', '"'])
+                    .and_then(|v| v.strip_suffix(['\'', '"']))
+                    .is_some_and(|path| path.starts_with("scripts/") && path.ends_with(".sh"))
+        })
+    };
+    item(0).is_some_and(runs_it) && item(1).is_some_and(word)
+}
+
+// What the one statement that assigns `n` gives it, alone or among others (`a, n = x, y`); None where none does, or several.
+fn bound_once<'a>(body: &'a str, mask: &str, n: &str) -> Option<&'a str> {
+    let mut found = split(mask, (0, mask.len()), b"\n;")
+        .into_iter()
+        .filter_map(|(s, e)| {
+            let eq = s + mask[s..e].find('=')?;
+            let place = body[s..eq].split(',').position(|l| l.trim() == n)?;
+            let &(from, to) = split(mask, (eq + 1, e), b",").get(place)?;
+            Some(body[from..to].trim())
+        });
+    let one = found.next();
+    one.filter(|_| found.next().is_none())
 }
 
 // Whether the span `(s, e)` of `body` - a name, or the string holding it - is read whole: opened to read or read through `Path`.

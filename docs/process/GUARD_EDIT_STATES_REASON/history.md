@@ -9,6 +9,17 @@
   (measured 2026-12-27). So a `Makefile` below the root, which no tree has, is not looked for.
 - **Reopens**: a guard file that `files_held` names and a script changed untold in a tree the look went to.
 
+## 2026-12-29: the four refusals S2766 left (S2791)
+
+- **Weighed**: a further attempt after S2340, S2541 and S2766, not enough because of a plain bug: S2766 named these four and mended four
+  others. Following each form, or judging only by where writes land.
+- **Taken**: each form, `shell_route`: a name only handed to the argv of a project script's subcommand is read; a quoted word spelling a stored prose heredoc is
+  not read by the Python patterns; a path under `/tmp/` with a computed rest lands there; a lambda that writes nothing, a directory made,
+  `git show`'s revision and `diff` no longer stop a program's writes from being placed.
+- **Rejected**: letting a computed argument of any git command through: most git subcommands write by an argument's value.
+- **Reopens**: a guard file written from a shell that one of these readings let through.
+- **Measurements**: `docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2791-refusals/results.md`.
+
 ## 2026-12-29: four readings that refused a write of no held file (S2766)
 
 - **Weighed**: a further attempt after S2099, S2113, S2340, S2055, S2220 and S2541, not enough because of a plain bug: each mended the forms in its

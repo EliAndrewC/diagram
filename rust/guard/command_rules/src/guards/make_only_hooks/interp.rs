@@ -18,9 +18,12 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use l7r_text::regex::Lazy;
 
+use super::writes::without_stored_text;
 use super::{edits, foreign};
 use crate::guards::guard_file_hooks::{held, named};
-use l7r_text::shape::{DELIMITER, DELIMITER_END, HEREDOC_LINE, HEREDOC_OPENS};
+use l7r_text::shape::{
+    blank_heredocs, shell_quoted_spans, DELIMITER, DELIMITER_END, HEREDOC_LINE, HEREDOC_OPENS,
+};
 pub(super) use l7r_tree_walk::tree::changes_files;
 pub(crate) use l7r_tree_walk::tree::program::{code, joined, program_names};
 
@@ -134,6 +137,53 @@ pub(super) fn without_unrun(cmd: &str, text: String) -> String {
                 text
             }
         })
+}
+
+// PROCESS: GUARD_EDIT_STATES_REASON.shell_route
+// `text`, made from the command, without each quoted word whose whole value - its adjacent strings joined, its `\n` a newline - is a
+// `cat` storing a heredoc in prose under `/tmp`: `printf 'cat > /tmp/x.md <<'"'E'"'\n..\nE\n' | bash one.sh`. Run or not, a call
+// spelled there is none the command makes. Its delimiter is quoted, its file `.md` or `.txt`, and no other escape or `%` may change
+// what is printed.
+pub(super) fn without_spelled_prose(cmd: &str, text: String) -> String {
+    if cmd.contains("PATH=") || cmd.contains("LD_") || !cmd.contains("<<") {
+        return text;
+    }
+    let mut words: Vec<(usize, usize, String)> = Vec::new();
+    for (at, end) in shell_quoted_spans(&blank_heredocs(cmd)) {
+        match words.last_mut() {
+            Some(word) if word.1 + 1 == at => {
+                word.1 = end;
+                word.2.push_str(&cmd[at + 1..end]);
+            }
+            _ => words.push((at, end, cmd[at + 1..end].to_owned())),
+        }
+    }
+    words.into_iter().fold(text, |text, (at, end, value)| {
+        let value = value.replace("\\n", "\n");
+        let raw = &cmd[at..=end];
+        if !value.contains(['\\', '%']) && spells_prose(&value) && text.matches(raw).count() == 1 {
+            text.replacen(raw, " ", 1)
+        } else {
+            text
+        }
+    })
+}
+
+// Whether `value` is wholly one storing of a heredoc in a prose file under `/tmp`, its delimiter quoted.
+fn spells_prose(value: &str) -> bool {
+    let line = value.split('\n').next().unwrap_or("");
+    let Some((opens, delimiter)) = line.split_once("<<") else {
+        return false;
+    };
+    let file = STORES.captures(opens.trim()).ok().flatten();
+    delimiter
+        .trim_start_matches('-')
+        .trim_start()
+        .starts_with(['\'', '"'])
+        && file
+            .and_then(|f| f.get(1))
+            .is_some_and(|f| f.as_str().ends_with(".md") || f.as_str().ends_with(".txt"))
+        && without_stored_text(value) != value
 }
 
 // `path`, asked of what a program run in `dir` names, but for a word that is no path. Every file under a crate's `src/` is a guard

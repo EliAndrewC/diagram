@@ -11,7 +11,7 @@
 
 use std::path::Path;
 
-use super::parse::{closing, split, top_level, word, Def, Program};
+use super::parse::{closing, name, split, top_level, trimmed, word, Def, Program};
 use super::{literals, resolve};
 use crate::tree::py_c;
 
@@ -28,8 +28,8 @@ enum Landing {
 // Whether each write of `body` (the program's code alone), run in `dir`, lands at a path it spells that `wanted` does not take.
 pub(super) fn elsewhere(body: &str, dir: Option<&str>, wanted: &dyn Fn(&str) -> bool) -> bool {
     let p = Program::new(body);
-    // a program that moves its own directory writes a relative path where this cannot follow, and a lambda's parameter hides a name
-    if ["chdir", "lambda"].iter().any(|w| p.mask.contains(w)) {
+    // a program that moves its own directory writes a relative path where this cannot follow
+    if p.mask.contains("chdir") {
         return false;
     }
     // a function whose parameters cannot be read (defined twice, `async`) or that a decorator wraps hides what a name in it is
@@ -39,6 +39,18 @@ pub(super) fn elsewhere(body: &str, dir: Option<&str>, wanted: &dyn Fn(&str) -> 
             .lines()
             .any(|line| line.trim_start().starts_with('@'))
     {
+        return false;
+    }
+    // a lambda's parameter hides a name, which matters only where its statement writes or calls a function of the program's
+    let hides = |&(s, e): &(usize, usize)| {
+        let said = &p.mask[s..e];
+        said.find("lambda").is_some_and(|at| {
+            let rest = &said[at..];
+            let called = |d: &Def| rest.split(|c| !word(c)).any(|w| w == d.name);
+            rest.contains("open(") || rest.contains(".write") || defs.iter().any(called)
+        })
+    };
+    if p.statements((0, body.len())).iter().any(hides) {
         return false;
     }
     let writes = p.writes((0, body.len()));
@@ -139,6 +151,9 @@ fn landing(p: &Program, defs: &[Def], span: (usize, usize), follow: bool) -> Opt
     if let Some(path) = p.spelled((s, e), &shadow) {
         return Some(vec![Landing::Path(path)]);
     }
+    if let Some(path) = under_tmp(p, defs, (s, e)) {
+        return Some(vec![Landing::Path(path)]);
+    }
     if named && follow {
         let bound = p.statements(all).into_iter();
         let bound = bound.filter_map(|st| p.assigned(st).filter(|(n, _)| *n == t));
@@ -150,6 +165,46 @@ fn landing(p: &Program, defs: &[Def], span: (usize, usize), follow: bool) -> Opt
         return whole.then(|| read.into_iter().flatten().collect());
     }
     holes(t).map(|one| vec![one])
+}
+
+// A `+` concatenation whose first operand is a path under `/tmp/`, spelled or a name bound once to one, and each other a name or
+// a literal: what the program computes lands under it (`d + "/" + n`). A literal holding `..` could climb out, so none may stand.
+fn under_tmp(p: &Program, defs: &[Def], span: (usize, usize)) -> Option<String> {
+    let parts = split(&p.mask, span, b"+");
+    let (&head, rest) = parts.split_first()?;
+    // a function's parameter is placed by what each call hands it, above, so none may stand among the parts
+    let param = |n: &str| defs.iter().any(|d| d.params.iter().any(|(q, _)| *q == n));
+    let plain = |&part: &(usize, usize)| {
+        let (s, e) = trimmed(&p.mask, part);
+        p.literal((s, e)).is_some() || name(&p.text[s..e]) && !param(&p.text[s..e])
+    };
+    if rest.is_empty() || !rest.iter().all(plain) || literals(p.text).any(|(_, l)| l.contains(".."))
+    {
+        return None;
+    }
+    let (s, e) = trimmed(&p.mask, head);
+    let (mut s, mut e) = (s, e);
+    let n = &p.text[s..e];
+    if name(n) {
+        let all = (0, p.text.len());
+        if param(n) || p.binds(all, n) != 1 {
+            return None;
+        }
+        let bound = |st| p.assigned(st).filter(|(m, _)| *m == n);
+        let (_, rhs) = p.statements(all).into_iter().find_map(bound)?;
+        (s, e) = trimmed(&p.mask, rhs);
+    }
+    // one string alone, plain or an f-string, whose text before any placeholder is under `/tmp/`
+    let t = p.text[s..e].trim_start_matches(['f', 'F']);
+    let quote = t.chars().next().filter(|q| matches!(q, '\'' | '"'))?;
+    let text = t[1..]
+        .strip_suffix(quote)
+        .filter(|text| !text.contains(quote))?;
+    let head = text
+        .split('{')
+        .next()
+        .filter(|head| head.starts_with("/tmp/"))?;
+    Some(format!("{head}_"))
 }
 
 // The pieces of an f-string that starts with a directory and ends with a file's whole name, its placeholders between them.
@@ -193,6 +248,9 @@ fn without_writes(p: &Program, writes: &[(usize, usize)]) -> Option<String> {
         (".write(", ".wrote"),
         (".writelines(", ".wrote"),
         ("json.dump(", "json.dumq"),
+        // a directory made holds no text
+        (".makedirs(", ".makedirq"),
+        (".mkdir(", ".mkdiq"),
     ] {
         for (i, _) in p.mask.match_indices(method) {
             if method.starts_with(".write_") {
@@ -220,7 +278,33 @@ fn without_writes(p: &Program, writes: &[(usize, usize)]) -> Option<String> {
             put(at, "~".repeat(lit.len()).as_bytes());
         }
     }
+    for (s, e) in shown(p).into_iter().rev() {
+        out.splice(s..e, *b"'HEAD'");
+    }
     String::from_utf8(out).ok()
+}
+
+// Each bare name an argv hands `git show` after the subcommand (`['git', 'show', rev]`), in order: a revision, since `show` writes a
+// file only through `--output`, and a program with no string opening with `-` builds no option.
+fn shown(p: &Program) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    if p.text.contains("'-") || p.text.contains("\"-") {
+        return out;
+    }
+    for (open, _) in p.mask.match_indices('[') {
+        let Some(close) = closing(&p.mask, open) else {
+            continue;
+        };
+        let items: Vec<_> = split(&p.mask, (open + 1, close), b",")
+            .into_iter()
+            .map(|item| trimmed(&p.mask, item))
+            .collect();
+        let said = |i: usize| items.get(i).and_then(|&item| p.literal(item));
+        if said(0) == Some("git") && said(1) == Some("show") {
+            out.extend(items.iter().skip(2).filter(|&&(s, e)| name(&p.text[s..e])));
+        }
+    }
+    out
 }
 
 #[cfg(test)]
