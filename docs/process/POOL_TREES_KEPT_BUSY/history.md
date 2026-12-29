@@ -132,3 +132,14 @@
 - **Taken**: `held` in `lane_dispatch`'s `dispatch/run/early.rs` dates a hold when it writes it.
 - **Rejected**: the brief that made the hold told apart by the reader. The queue and `make pace` both read holds, and one task can have two briefs a minute apart.
 - **Reopens**: a `run-early` move dated before the `builder-ended` line of the builder whose report made it.
+
+## A wait that named a task by its number alone (2026-12-29, 532 T76, `too_early_held_off`)
+
+- **Weighed**: a further attempt after S1610, whose `Reopens` came true, not enough because of a plain bug: a `T<n>` was read only after a
+  feature's number. Four stops of 2026-12-29 on the lane's log wrote `until T<n> lands`: 532 T25, T23 and T44 got no hold and were
+  briefed again before the work was on `develop`; 532 T47, stopped before building, was held four hours with its landings lost. The bare
+  number read as the stopped task's own feature's, or builders told to write the feature's number.
+- **Rejected**: telling them: every builder would read one more line, for a form that can mean only one thing.
+- **Taken**: `listed` in `lane_dispatch`'s `dispatch/run/early.rs` begins from the stopped task's feature. A standalone task has no `T<n>`, so
+  one in its report is still not read.
+- **Reopens**: a hold on a task of the stopped task's feature where its report meant another feature's.

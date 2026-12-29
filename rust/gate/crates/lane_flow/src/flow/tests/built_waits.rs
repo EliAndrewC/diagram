@@ -1,6 +1,7 @@
 // A run-list builder that built its task and waits on others is not followed by another at once: the task is held off in its tree, its end
 // wakes no one, and once the last of the others is on `develop`, not when it is handed in to `staging`, a fresh builder goes on there. Otherwise each builder sent
-// meanwhile waits in a builder's place (S1518, 2026-12-25), or the work stands in its tree for good.
+// meanwhile waits in a builder's place (S1518, 2026-12-25), or the work stands in its tree for good. The wait names its task by the number
+// alone, of the same feature, as 532 T44's did (2026-12-29).
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_lane::tiers::{set, By, RUN_DISPATCH};
@@ -36,7 +37,7 @@ fn a_built_task_that_waits_is_held_in_its_tree_and_briefed_again_once_the_others
     put(&w.root, &pool, &format!("{brief}\n"));
     let report = w.common.join("l7r-reports/900-T01.md");
     std::fs::create_dir_all(report.parent().unwrap()).unwrap();
-    std::fs::write(&report, "STATE: 900 T01; NOT met: the old files still stand, until 900 T02 lands; nothing staged or committed\nFOR THE SESSION: nothing owed\n").unwrap();
+    std::fs::write(&report, "STATE: 900 T01; NOT met: the old files still stand, until T02 lands; nothing staged or committed\nFOR THE SESSION: nothing owed\n").unwrap();
     let listed = [("900 T01".to_owned(), None)];
     l7r_lane::pool_hold::run::set(&w.common, &listed, ("the flow", since), (false, 2, 10)).unwrap();
     let mv = json!({"move": DISPATCHED, "task": "900 T01", "run": since, "pid": 4242, "agent_log": "/a/1.log", FIELD: w.tree, "marker": "run-900-T01", "report": report, "cmd": "make builder-brief T=T01 F=900 KIND=fix"});

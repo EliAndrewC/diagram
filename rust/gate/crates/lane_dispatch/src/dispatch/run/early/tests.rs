@@ -101,6 +101,27 @@ fn a_built_task_that_waits_on_others_names_them_all() {
     );
 }
 
+// A `T<n>` with no feature before it is the stopped task's own feature's, or that of the task named before it; of a standalone task it
+// names none. Would catch 532 T44's stop of 2026-12-29, briefed again 11 minutes on with 532 T70 not on `develop`.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_bare_task_number_is_of_the_stopped_task_s_own_feature() {
+    let after = |name: &str, wait: &str| {
+        let text = state(&format!("{name}; NOT met: its trial, until {wait}"));
+        of(name, Some(&text)).map(|mv| mv["after"].clone())
+    };
+    for (wait, read) in [
+        ("T70 lands", "532 T70"),
+        ("T22, T25 and T27 land", "532 T22, 532 T25, 532 T27"),
+        ("S128 and T70 land", "standalone S128, 532 T70"),
+        ("T70, 499 T3 and T4 land", "532 T70, 499 T3, 499 T4"),
+        ("F499.T3 and T4 land", "499 T3, 499 T4"),
+    ] {
+        assert_eq!(after("532 T44", wait), Some(json!(read)), "{wait}");
+    }
+    assert_eq!(after("standalone S9", "T70 lands"), None);
+}
+
 // The words a builder briefed again is told to report a wait in are words the runner reads.
 // Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
@@ -122,7 +143,6 @@ fn an_open_end_with_no_wait_read_is_not_held() {
     for s in [
         "1 T1; NOT met: its context cap",
         "1 T1; NOT met: because S128 and S164 are still at work",
-        "1 T1; NOT met: red, until T2 lands",
         "1 T1, a hold kept until 1 T2 lands; NOT met: red",
         "1 T1; NOT met: red, until 1 T2 is held by a builder or lands",
         "1 T1; NOT met: red, until Fx.y lands",

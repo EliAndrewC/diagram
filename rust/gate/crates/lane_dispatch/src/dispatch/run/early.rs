@@ -11,7 +11,7 @@
 //
 // The move names the task and the reason, and what the STATE says will lift the hold, where it says so: `not before <utc>`
 // (`until`), or `until <feature> T<n> lands` or `until r<n> lands`, a lane repair, several of them listed (`after`), each landed once
-// `develop` holds it. It keeps how the
+// `develop` holds it; a bare `T<n>` is of the task's own feature. It keeps how the
 // task itself reads then too (`reads`), so that a task changed since, its reason perhaps mended, is offered again at once.
 
 use std::path::Path;
@@ -63,7 +63,7 @@ pub fn of(name: &str, text: Option<&str>) -> Option<Value> {
     let built = stopped.is_none();
     let from = stopped.or_else(|| waiting(name, &lower))?;
     let until = until(&lower[from..]);
-    let after = after(&state[from..]);
+    let after = after(name, &state[from..]);
     if built && until.is_none() && after.is_empty() {
         return None;
     }
@@ -125,9 +125,14 @@ fn until(lower: &str) -> Option<String> {
     Some(l7r_os::iso::utc(t as u64))
 }
 
-// What the STATE `state` waits for by name: the tasks and lane repairs between an `until` and its `land` or `lands`, as in
-// `until 499 T56 lands` or `until S128, S164 and r673 land`; empty where no `until` reads whole so.
-fn after(state: &str) -> Vec<String> {
+// What the STATE `state` of a builder of task `name` waits for by name: the tasks and lane repairs between an `until` and its `land` or
+// `lands`, as in `until 499 T56 lands` or `until S128, S164 and r673 land`; empty where no `until` reads whole so.
+fn after(name: &str, state: &str) -> Vec<String> {
+    // a standalone task's number is an `S`, so a bare `T<n>` of one names nothing
+    let own = name
+        .split_whitespace()
+        .next()
+        .filter(|f| l7r_text::names::is_key(f) && *f != l7r_text::names::STANDALONE);
     let words: Vec<&str> = state
         .split_whitespace()
         .map(|w| w.trim_end_matches([',', ';', ')', '.']))
@@ -137,18 +142,18 @@ fn after(state: &str) -> Vec<String> {
         .iter()
         .enumerate()
         .filter_map(from)
-        .find_map(|i| listed(&words[i..]))
+        .find_map(|i| listed(own, &words[i..]))
         .unwrap_or_default()
 }
 
 // The tasks and repairs `words` opens with, up to `land` or `lands`: `499 T56` (a further `T57` is the same feature's), `S128` or
-// `standalone S128`, `F499.T56` and `r673`. None where another word stands among them, or none of them.
-fn listed(words: &[&str]) -> Option<Vec<String>> {
+// `standalone S128`, `F499.T56` and `r673`. A `T57` with no feature before it is of `feature`, the stopped task's own
+// (532 T44's `until T70 lands`, 2026-12-29). None where another word stands among them, or none of them.
+fn listed<'a>(mut feature: Option<&'a str>, words: &[&'a str]) -> Option<Vec<String>> {
     let numbered = |w: &str, p: char| {
         w.strip_prefix(p)
             .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
     };
-    let mut feature = None;
     let mut out = Vec::new();
     for w in words {
         if matches!(*w, "land" | "lands") {
@@ -169,6 +174,7 @@ fn listed(words: &[&str]) -> Option<Vec<String>> {
             if !(l7r_text::names::is_key(f) && numbered(t, 'T')) {
                 return None;
             }
+            feature = Some(f);
             out.push(format!("{f} {t}"));
         }
     }
