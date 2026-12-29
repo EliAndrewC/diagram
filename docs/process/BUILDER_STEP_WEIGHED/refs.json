@@ -1252,10 +1252,6 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
-      "name": "rust/gate/crates/record/src/record/html5_entities.tsv"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
       "name": "rust/gate/crates/registry"
     },
     {

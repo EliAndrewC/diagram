@@ -134,3 +134,11 @@
 - **Rejected**: a builder's tree held to the running build: it tries a change of the tools, which that build lacks.
 - **Reopens**: a build that ran in place of the one named, or a fault mended on `develop` that stood for a day because nobody moved the
   running build.
+
+## The running build holds what another project's commands read (2026-12-29, F532.T39)
+
+- **Weighed**: a further attempt after F532.T33, not enough because its tests stood in for a project without `scripts/`, and none existed. On a
+  copy of the map project, `builder-done` found no `last-run.sh` in the kept build, and nothing there held the tools' crates, agents or guides.
+- **Taken**: `running_build_named`, unchanged: a kept build holds all of `scripts/gates/`, and the one that is named also its commit's source.
+- **Rejected**: the source beside every kept build: it is about 100 MB, and only the named one is read by another project.
+- **Reopens**: a command of another project that finds a file missing in the running build.

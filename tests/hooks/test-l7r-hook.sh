@@ -24,10 +24,12 @@ git init -q "$M"; git -C "$M" commit -q --allow-empty -m base
 git -C "$M" worktree add -q --detach "$C"
 mkdir -p "$C/scripts/gates" "$C/scripts/container" "$C/research"
 cp -r "$ROOT/scripts/hooks" "$C/scripts/"; cp "$ROOT/scripts/gates/l7r-gate.sh" "$C/scripts/gates/"
+echo "echo another" > "$C/scripts/gates/another.sh"
 printf '#!/bin/bash\necho "develop-setup $*"\n' > "$C/scripts/container/setup-dev-env.sh"
 echo 'all:' > "$C/Makefile"; mkdir -p "$C/scripts/make"; echo 'piece:' > "$C/scripts/make/x.mk"; echo '{}' > "$C/research/blocked-domains.json"
 # a program the project lists, kept as the search program is (F532.T24)
 mkdir -p "$C/.settings/project"; echo 'stock = "scripts/gates/l7r-gate.sh project rust/shop/stock"' > "$C/.settings/project/checks.toml"
+mkdir -p "$C/.claude/agents" "$C/docs/instructions" "$C/rust"; echo agent > "$C/.claude/agents/a.md"; echo guide > "$C/docs/instructions/g.md"; echo rust > "$C/rust/r.rs"
 commit() { git -C "$C" add -A && git -C "$C" commit -qm "$1" && git -C "$C" rev-parse HEAD; }
 S1=$(commit scripts)
 stub() { mkdir -p "${1%/*}"; printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$(cat)"; exit ${STUB_RC:-0}\n' "$2" > "$1"; chmod +x "$1"; }
@@ -57,7 +59,7 @@ hook() { # <event>: the launcher called as the harness calls it, OUT, RC and ERR
 echo "1. the scripts are kept with the build, and a hook runs them"
 keep "$S1"; G="$TOOLS/good.$S1"
 is "tools_shell keeps them" "0|$M" "$KEPT|$(cat "$G/main-checkout" 2>/dev/null)"
-is "what a guard reads is there" "yes" "$([ -x "$G/scripts/hooks/lib/writer-alive.sh" ] && [ -x "$G/scripts/gates/l7r-gate.sh" ] && [ -e "$G/Makefile" ] && [ -e "$G/scripts/make/x.mk" ] && [ -e "$G/research/blocked-domains.json" ] && echo yes)"
+is "what a guard reads is there" "yes" "$([ -x "$G/scripts/hooks/lib/writer-alive.sh" ] && [ -x "$G/scripts/gates/l7r-gate.sh" ] && [ -e "$G/scripts/gates/another.sh" ] && [ -e "$G/Makefile" ] && [ -e "$G/scripts/make/x.mk" ] && [ -e "$G/research/blocked-domains.json" ] && echo yes)"
 hook PreToolUse
 is "a hook's call: develop's guard, given the whole input and the main checkout as its tree" "develop PreToolUse|$IN|$M 0" "$OUT $RC"
 GUARD_RC=2 hook PreToolUse
@@ -207,6 +209,9 @@ ln -sfn "good.$S2" "$TOOLS/good"
 has "none named: said, develop's newest" "${S2:0:10}, develop's newest good build; none is named" "$(running)"
 hook PreToolUse; is "...and run" "${S2:0:10} PreToolUse|$M 0" "$OUT $RC"
 has "one is named" "running-build: ${S1:0:10} of " "$(running "$S1")"
+is "...its commit's Rust code, agents and guides kept beside it, for another project to name" "agent guide rust" \
+  "$(cat "$TOOLS/running/source/.claude/agents/a.md" "$TOOLS/running/source/docs/instructions/g.md" "$TOOLS/running/source/rust/r.rs" 2>/dev/null | paste -sd' ')"
+is "...and beside no build that is not named" no "$([ -e "$TOOLS/good.$S2/source" ] && echo yes || echo no)"
 has "...with the newest beside it" "newest good build: ${S2:0:10}, 1 commits on" "$(running)"
 hook PreToolUse; is "a hook runs it, not the newest" "${S1:0:10} PreToolUse|$M 0" "$OUT $RC"
 ( . "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_good l7r-guard; echo "$TOOLS_BIN"; tools_use "$C" l7r-gate; echo "$TOOLS_BIN"
@@ -226,6 +231,9 @@ has "refused: one that does not start" "failed l7r-guard --self-check" "$(GUARD_
 is "...and nothing moved" "good.$S1" "$(at)"
 mv "$TOOLS/running.log" "$TMP/log"; mkdir "$TOOLS/running.log"; running newest > /dev/null
 is "a move cut short leaves the build that ran" "good.$S1" "$(at)"; rmdir "$TOOLS/running.log"; mv "$TMP/log" "$TOOLS/running.log"
+rm -rf "$TOOLS/good.$S2/source"; mkdir "$TOOLS/good.$S2/source.new"; chmod a-w "$TOOLS/good.$S2/source.new" "$TOOLS/good.$S2"
+has "refused: its source could not be kept" "could not be kept beside it" "$(running newest)"; is "...and nothing moved either" "good.$S1" "$(at)"
+chmod u+w "$TOOLS/good.$S2/source.new" "$TOOLS/good.$S2"
 running newest > /dev/null; is "...and the same command again makes it whole: moved forward" "good.$S2" "$(at)"
 running back > /dev/null; is "and back" "good.$S1" "$(at)"
 is "each move is a line of the log" 3 "$(wc -l < "$TOOLS/running.log")"

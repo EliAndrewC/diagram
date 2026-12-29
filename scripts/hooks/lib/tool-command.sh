@@ -111,7 +111,6 @@ tools_outside() {
   for d in "${TOOLS_PATHS[@]}"; do
     case ${d#"$1"/} in
       rust/gate/crates/rustc) TOOLS_OUTSIDE+=("$1/scripts/container/sccache.pin") ;;
-      rust/guard/shared/os) TOOLS_OUTSIDE+=("$1/rust/gate/crates/record/src/record/html5_entities.tsv") ;;
       rust/browser) TOOLS_OUTSIDE+=("$1/scripts/container/chromium.pin") ;;
       rust/embed) TOOLS_OUTSIDE+=("$1/scripts/container/onnxruntime.pin") ;;
     esac

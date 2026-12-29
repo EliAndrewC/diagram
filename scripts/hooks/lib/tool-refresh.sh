@@ -135,7 +135,7 @@ tools_passes() {
 
 # PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 # tools_shell <clone> <sha> <directory>: develop's <sha>'s own scripts kept in <directory>, a kept build, for the hooks to run
-# (`scripts/hooks/l7r-hook`, and the guards by rust/guard/shared/base/src/kept_tree.rs): `scripts/`'s hooks, gate launcher and container
+# (`scripts/hooks/l7r-hook`, and the guards by rust/guard/shared/base/src/kept_tree.rs): `scripts/`'s hooks, `gates` whole and container
 # setup, and the two files a guard reads. `main-checkout`, the path of the checkout they serve, is written last and only
 # where they pass (`tools_shell_passes`). Where they do not, the last good build's scripts are kept in their place, and with none of
 # those either every hook runs the main checkout's copy. TOOLS_SHELL_WHY says what failed; the build itself is kept either way. A commit that holds no dispatcher (a suite's fixture) keeps none, and says nothing.
@@ -146,7 +146,7 @@ tools_shell() {
   git -C "$clone" cat-file -e "$sha:scripts/hooks/l7r-kept.sh" 2>/dev/null || return 0
   main=$(git -C "$clone" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); main=${main%/.git}
   while IFS= read -r p; do paths+=("$p"); done < <(git -C "$clone" ls-tree --name-only "$sha" -- \
-    scripts/hooks scripts/container scripts/gates/l7r-gate.sh Makefile scripts/make research/blocked-domains.json 2>/dev/null)
+    scripts/hooks scripts/container scripts/gates Makefile scripts/make research/blocked-domains.json 2>/dev/null)
   if ! git -C "$clone" archive "$sha" -- "${paths[@]}" 9>&- | tar -x -C "$to" 9>&-; then TOOLS_SHELL_WHY="could not be copied"
   elif tools_shell_passes "$to"; then printf '%s\n' "$main" > "$to/main-checkout"; return 0
   fi

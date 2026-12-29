@@ -52,7 +52,7 @@ pub const RECORD_BESIDE: &[&str] = &[
 ];
 
 // A CLAIMS answer (a triage clear; its bundle is the claims crate's own): the `claims` crate and its path dependencies,
-// `rust/gate/src` and the programs `rest`, `common` and `rust/maps/landing` (its `claims`), which hand the verb on, and the one file of the `record` crate that `rust/guard/shared` includes.
+// `rust/gate/src` and the programs `rest`, `common` and `rust/maps/landing` (its `claims`), which hand the verb on.
 pub const CLAIMS: &[&str] = &[
     "rust/gate/crates/claims",
     "rust/gate/crates/comments",
@@ -60,7 +60,6 @@ pub const CLAIMS: &[&str] = &[
     "rust/gate/crates/owed",
     "rust/gate/crates/plan",
     "rust/gate/crates/process_claims",
-    "rust/gate/crates/record/src/record/html5_entities.tsv",
     "rust/gate/crates/registry",
     "rust/gate/crates/research",
     "rust/gate/crates/reviews",
@@ -84,10 +83,8 @@ pub const CLAIMS: &[&str] = &[
 ];
 // The crate [`CLAIMS`] is the path-dependency closure of.
 pub const CLAIMS_ROOTS: &[&str] = &["rust/gate/crates/claims"];
-// [`CLAIMS`]'s entries no `Cargo.toml` of its root names: those that hand the verb on, and the file included from outside
-// the closure.
+// [`CLAIMS`]'s entries no `Cargo.toml` of its root names: those that hand the verb on.
 pub const CLAIMS_BESIDE: &[&str] = &[
-    "rust/gate/crates/record/src/record/html5_entities.tsv",
     "rust/gate/programs/common",
     "rust/gate/programs/rest",
     "rust/gate/src",

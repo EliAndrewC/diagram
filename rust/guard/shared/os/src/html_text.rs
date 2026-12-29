@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 
 // `CPython`'s own entity tables, generated from `html.entities.html5`, `html._invalid_charrefs` and `html._invalid_codepoints`.
-const HTML5: &str = include_str!("../../../../gate/crates/record/src/record/html5_entities.tsv");
+const HTML5: &str = include_str!("html5_entities.tsv");
 
 static ENTITY: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(r"&(#[0-9]+;?|#[xX][0-9a-fA-F]+;?|[^\t\n\f <&#;]{1,32};?)")

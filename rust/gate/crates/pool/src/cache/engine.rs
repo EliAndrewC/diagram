@@ -212,7 +212,6 @@ pub const DRAWN_FROM: &[&str] = &[
     "rust/phases/",
     "rust/gate/crates/core/",
     "rust/gate/crates/pool/",
-    "rust/gate/crates/record/src/record/html5_entities.tsv",
     "rust/gate/crates/registry/",
     "rust/gate/crates/research/",
     "rust/guard/shared/",

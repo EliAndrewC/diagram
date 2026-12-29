@@ -79,7 +79,7 @@ if [ "${1:-}" = rust ]; then
   # rustc_base beside rustc, which it was cut out of (501 T98), and memory, cut out of the shared base (519 T34):
   # unnamed here, a tree that edited one alone ran a kept build without the edit
   SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/comments "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc "$TREE"/rust/gate/crates/rustc_base "$TREE"/rust/gate/crates/memory
-    "$TREE"/scripts/container/sccache.pin "$TREE"/rust/gate/crates/record/src/record/html5_entities.tsv)
+    "$TREE"/scripts/container/sccache.pin)
 fi
 # THE BROWSER IS ITS OWN PROGRAM (feature 449 T146, `ask:449-phase4-slices` Q4): `browser <cmd>` runs `l7r-browser`, the one crate that
 # drives Chromium (`rust/browser/`), built alone from its own sources and the Chromium pin; neither `l7r-gate` nor `l7r-guard` depends

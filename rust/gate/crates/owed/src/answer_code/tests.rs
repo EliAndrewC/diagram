@@ -32,11 +32,7 @@ fn a_dirty_file_mixes_only_the_answers_its_code_can_run_in() {
             true,
             false,
         ),
-        (
-            "rust/gate/crates/record/src/record/html5_entities.tsv",
-            true,
-            true,
-        ),
+        ("rust/guard/shared/os/src/html5_entities.tsv", true, true),
         ("rust/gate/crates/round_marks/src/lib.rs", true, false),
         ("rust/gate/crates/tree/src/delta.rs", false, true),
         ("rust/gate/crates/corex/src/lib.rs", false, false),
