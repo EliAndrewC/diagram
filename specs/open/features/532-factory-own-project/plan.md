@@ -65,17 +65,17 @@ Python project proves it afterwards (D18).
 | T27 the lane | FR-017, FR-020, SC-004, SC-014 | `make split-count TIES=dependencies` prints none of its packages, tests included | T18 to T20 |
 | T28 the files that programs write | FR-019 | they name nothing of the map project's | T40 |
 | T30 stage 3 closed by the count | SC-004, SC-010, SC-014 | no tie left but what the spec excepts; what is excepted shown apart by the program; no place in code that runs that assumes one project | T12, T18 to T27, T42, T49 to T53, T60 |
-| T31 one scheduler, two queues | FR-022, FR-026, SC-011 | tasks of both projects at work at once; the other one changed by a setting | T40, T42, T48 to T53 |
+| T31 one scheduler, two queues | FR-022, FR-026, SC-011 | tasks of both projects at work at once; the other one changed by a setting | T40, T42, T48 to T53, S2908 |
 | T32 a promotion for each project | FR-023, SC-011 | a red in one, and the other lands | T31 |
 | T33 the running build | FR-024, SC-012 | a tree of another repository runs it by its own Makefile and hook settings; it changes by one command alone, and says which build it is | T42 |
 | T34 a fault filed from another project | FR-025, SC-012 | a task in `karo`'s queue, with the project and the build | T33, T40 |
 | T35 the settings' file for a build | FR-027 | `build.toml` and its reader, the one form of answer; code of a kind no setting knows refused, not passed | T10, T13, T40, T48 to T53 |
-| T36 the sample project | FR-028, FR-033, SC-005, SC-015 | one command makes it in its folder and links its path, and its tests pass; no remake | T35, T42, T43, T54 to T58 |
+| T36 the sample project | FR-028, FR-033, SC-005, SC-015 | one command makes it in its folder and links its path, and its tests pass; no remake | T35, T42, T43, T54 to T58, S2909 |
 | T37 the proof | SC-005, SC-011, SC-012, SC-015 | the sample's task landed beside one of `karo`'s, before any remake since the sample was added; the planted faults kept apart | T31, T32, T34, T36 |
 | T38 the renaming made ready | FR-030, FR-031 | a renamed scratch copy builds and its tests pass; the program is run again on the copy T39 makes | - |
 | T39 the move tried on a copy | FR-029, FR-031, FR-036, SC-013, SC-017 | two repositories on the machine that both build, the map project's on the running build, every item in one of them, neither with the other side's settings; a hand-in with no green is refused in the map project's copy; the steps, their times, the way back; the price so far and the trouble met | T26, T27, T33, T38, T74, T95 to T98 |
 | T40 the move | FR-015, FR-029, FR-030, SC-009, SC-013 | both repositories pushed, builders started again; the session runs it | T39, T44, S2833 to S2838, S2841, S2844 |
-| T41 a map task on the running build | SC-006, SC-013 | it lands while a newer good build stands unused | T40, S2839 |
+| T41 a map task on the running build | SC-006, SC-013 | it lands while a newer good build stands unused | T40, S2839, S2867, S2896 |
 | T42 the list of projects, and a path resolved | FR-026, FR-032 to FR-034, SC-015 | a project added by one command while the container runs; asked by its path or its folder, before a remake and after, the reader names the same project | T10 |
 | T43 the guards' way through | FR-035, SC-016 | a commit and an edit pass in a work tree of the project worked; one in `karo`'s main checkout is refused by its path and by its folder, a new branch too; one in `/host-l7r-repo/setting/`, in another folder, or through a link to either is refused as today | T15, T40, T42 |
 | T44 the new container tried | FR-022, FR-033, SC-015 | `/karo` and `/diagram` mounted, files as they were left; a task of `karo`'s built and landed there, builders not yet paused | T42, and Host's remake (D15) |
