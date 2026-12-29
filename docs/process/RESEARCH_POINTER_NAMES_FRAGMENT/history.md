@@ -153,3 +153,14 @@
 - **Measurements**: none kept; the check run over the tree on 2026-12-26 named 566 lines before the lists and the rewriting, 454 of them in
   one page the old engine's build left.
 - **Reopens**: an entry moved in the registry turns batches red by the pointers it leaves in closed features.
+
+## The sources a filing's copy knows, and the tests that moved (2026-12-29, F532.T75, with S2143's five)
+
+- **Weighed**: a filing's copy held the questions' names and none of `research/sources/`, so a pointer to a source that stands was a finding
+  (shown 2026-12-29 by the check on such a copy). And 42 pointers refused on `develop`: 32 in tests that moved to `rust/maps/`, 5 of S2143
+  in other tests, 5 in the lines a count of ties printed.
+- **Taken**: the copy takes the names of both folders (`asked_before_main`, `pointer_resolves`).
+- **Taken**: the two packages under `rust/maps/` whose tests moved go on the list, and S2143's three files each by itself (`test_record_apart`).
+- **Taken**: that count's folder is not asked, as words kept as they were run (`records_not_asked`).
+- **Rejected**: every `measurements/` folder passed over: a report there may be a document that a reader follows.
+- **Reopens**: tests that move to a new package again and turn the check red.

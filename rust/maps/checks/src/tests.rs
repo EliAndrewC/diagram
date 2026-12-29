@@ -49,6 +49,10 @@ fn each_name_reaches_its_check_and_no_other_is_answered() {
     let size = run(&["check", "question-size", "--base"]);
     assert!(size.code == 2 && size.stderr.starts_with("usage: "));
     assert_eq!(run(&["check", "entry-headings", "--selftest"]).code, 0);
+    assert_eq!(run(&["check", "research-pointers", "--selftest"]).code, 0);
+    assert!(run(&["check", "spec-rows"])
+        .stderr
+        .contains("spec-rows <copy>"));
     let red = run(&["check", "tree-scans", &tree]);
     assert!(red.code == 1 && red.stderr.starts_with("tree-scans: "));
     let words = ["--root".to_owned()];

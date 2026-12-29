@@ -4,8 +4,13 @@
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 # A line of the form `scripts/gates/l7r-gate.sh project rust/<folder>/<package>` names a program that develop's refresh builds and keeps.
 # `tree-scans` is asked by the tools' own check of that name, whose answer holds both; `claims-rekey` carries rows and refuses nothing.
+# `spec-rows <copy> <feature directory> <names>` is asked by a filing of specs of the directories it brings: each finding a line of the output
+# and exit 1, none and exit 0; any other exit is no answer, and holds the directory. What a copy takes is in `names.toml`, `spec-rows-files`
+# and `spec-rows-names`.
 claims-rekey = "scripts/gates/l7r-gate.sh project rust/maps/checks check claims-rekey"
 entry-headings = "scripts/gates/l7r-gate.sh project rust/maps/checks check entry-headings"
 partial-citations = "scripts/gates/l7r-gate.sh project rust/maps/checks check partial-citations"
 question-size = "scripts/gates/l7r-gate.sh project rust/maps/checks check question-size"
+research-pointers = "scripts/gates/l7r-gate.sh project rust/maps/checks check research-pointers"
+spec-rows = "scripts/gates/l7r-gate.sh project rust/maps/checks check spec-rows"
 tree-scans = "scripts/gates/l7r-gate.sh project rust/maps/checks check tree-scans"

@@ -43,6 +43,10 @@ settings-moved = [
 # The crates left out of the Rust checks while the work on them is held, each behind the tiers' knob that holds it at `off`
 # (`make tiers`): no crate of the gate or the guard is built on one.
 held-crates = ["map-work rust/building_maps", "map-work rust/phases"]
+# What the copy that `spec-rows` of `checks.toml` is asked of holds beside a feature directory: files whole, and folders of which it takes the
+# names of the files alone, one list for them all.
+spec-rows-files = ["research/contents.json", "research/moved-303.json"]
+spec-rows-names = ["research/questions/", "research/sources/"]
 # The records of the project's tools that are a tree's own, in that tree's git directory: the searches the claims tools kept, and the last
 # run of `make maps`, which would set the coordinator's scope from a builder's tree were it shared.
 tree-records = ["claims-searched.json", "maps-state.json"]

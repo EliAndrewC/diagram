@@ -8,6 +8,7 @@ mod modal_split_pointer;
 mod partial_citations;
 mod question_size;
 mod research_boxes;
+mod research_pointers;
 mod settlement_review_contract;
 mod switches;
 mod tree_scans;
@@ -38,8 +39,11 @@ pub fn dispatch(args: &[String]) -> Option<Reply> {
         "entry-headings" => l7r_gate_registry::headings::cli(rest, &here()).0,
         "partial-citations" => partial_citations::cli(rest),
         "question-size" => whole(question_size::cli(rest, &here())),
+        "research-pointers" => whole(research_pointers::cli(rest)),
+        // what the gate's filing of specs asks of a copy
+        "spec-rows" => whole(research_pointers::spec_rows(rest)),
         "tree-scans" => whole(tree_scans::cli(rest)),
-        _ => reply(2, format!("usage: {NAME} check claims-rekey | entry-headings | partial-citations | question-size | tree-scans [args], or {NAME} switches <word>...\n")),
+        _ => reply(2, format!("usage: {NAME} check claims-rekey | entry-headings | partial-citations | question-size | research-pointers | spec-rows | tree-scans [args], or {NAME} switches <word>...\n")),
     })
 }
 

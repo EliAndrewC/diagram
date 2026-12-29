@@ -140,6 +140,7 @@
     "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tree.rs",
+    "rust/gate/crates/checks/src/checks/spec_rows/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/core/src/checks/one_shot.rs",
     "rust/gate/crates/core/src/checks/one_shot/tests.rs",
@@ -504,6 +505,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/tree.rs",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_rows/tests.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta"
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",

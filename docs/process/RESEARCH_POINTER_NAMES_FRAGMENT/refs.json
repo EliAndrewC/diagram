@@ -2,62 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.root_read"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/spec_rows.rs",
       "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
     },
@@ -76,6 +20,66 @@
     {
       "file": "rust/gate/crates/record/src/record/fragment_move.rs",
       "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.root_read"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
     }
   ],
   "named_by": [
@@ -101,15 +105,15 @@
     "map-data/interactive/modals/page-moved.md",
     "research/CLAUDE.md",
     "research/editing-the-record.md",
-    "rust/gate/crates/checks/src/checks/research_pointers.rs",
-    "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_rows.rs",
     "rust/gate/crates/checks/src/checks/spec_rows/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/record/src/record/fragment_move.rs",
-    "rust/gate/crates/record/src/record/fragment_move/tests.rs"
+    "rust/gate/crates/record/src/record/fragment_move/tests.rs",
+    "rust/maps/checks/src/research_pointers.rs",
+    "rust/maps/checks/src/research_pointers/tests.rs"
   ],
   "names": [
     {
@@ -150,7 +154,15 @@
     },
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "rust/maps"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
       "name": "S1401"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "S2143"
     },
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
@@ -213,12 +225,12 @@
       "name": "526 T22"
     },
     {
-      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/research_pointers.rs"
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "532 T75"
     },
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs"
+      "name": "rust/gate/crates/checks/src/checks/spec_rows.rs"
     },
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
@@ -247,6 +259,14 @@
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
       "name": "rust/gate/crates/record/src/record/fragment_move/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "rust/maps/checks/src/research_pointers.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "rust/maps/checks/src/research_pointers/tests.rs"
     },
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
@@ -355,58 +375,6 @@
       "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
     },
     {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.root_read"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.root_read"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/spec_rows.rs",
       "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
     },
@@ -433,6 +401,62 @@
     {
       "file": "rust/gate/crates/record/src/record/fragment_move/tests.rs",
       "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.root_read"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.root_read"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "rust/maps/checks/src/research_pointers/tests.rs",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
     }
   ]
 }

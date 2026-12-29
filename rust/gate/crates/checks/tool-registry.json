@@ -63,7 +63,11 @@
     },
     "check-research-pointers": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/research_pointers.rs - a refusing check; each run recorded passed or refused"
+      "what": "the project's own check (.settings/project/checks.toml) of pointers to the research - a refusing check; each run recorded passed or refused"
+    },
+    "check-spec-rows": {
+      "kind": "check",
+      "what": "the project's own check (.settings/project/checks.toml) of a feature directory in a copy, asked by a filing of specs; a run by hand alone is recorded, passed or refused"
     },
     "check-run-plausible": {
       "kind": "check",

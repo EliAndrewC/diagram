@@ -944,10 +944,6 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/results/2026-12-22T05-53-56Z/markers.txt",
-      "name": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/results/2026-12-22T05-53-56Z/markers.txt",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck.rs"
     },
     {

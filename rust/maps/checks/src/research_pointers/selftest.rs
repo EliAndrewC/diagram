@@ -1,6 +1,8 @@
 // The check's self-test, over a record of its own: its rows name question files, and retired forms, that are not the record's.
 
-use super::super::{scratch, Outcome};
+use l7r_gate_tree::checks::scratch;
+
+use super::super::Outcome;
 use super::{exempt, line_problems, Forms, Mapping, MAPPING};
 
 // A self-test row: (the line, fixture, refusal data, landed spec, what the first finding must contain, or "" for none).

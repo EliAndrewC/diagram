@@ -81,3 +81,13 @@
 - **Taken**: `switches idle`, the idle timer's mark, stays the gate's, as `ci/idle.rs`: every project's gate asks it.
 - **Rejected**: the module moved whole, the idle mark too: with no answer a `make done` run by hand is recorded as the timer's, and grants no push.
 - **Reopens**: the switches asked for and no answer given, 1 at a look.
+
+## 2026-12-29: The pointers to the research leave the gate, and a filing asks the project of a copy (F532.T75)
+
+- **Weighed**: a further attempt after F532.T64 and F532.T66, not enough because they moved checks asked of a whole tree, and this one is asked of a copy that is no repository; and after F532.T09 to F532.T24, not enough because each moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `research-pointers` is a line of `.settings/project/checks.toml`, and `spec-rows` beside it answers a filing of one feature directory of a copy.
+- **Taken**: what a copy holds is the project's to say, `spec-rows-files` and `spec-rows-names` of `names.toml`. The names go in one file: a file each took 2.6 s to make and remove for the 7,486 pages of the record.
+- **Taken**: no answer holds the directory, said apart from the findings, so that one that stood before never cancels it.
+- **Taken**: the copy knows the sources' names too. Before, a pointer to a source that stands was a finding.
+- **Rejected**: the copy made a repository, so that the whole tree's check could be asked of it: a filing would pay for the tree.
+- **Reopens**: a filing held because `spec-rows` gave no answer, 1 at a look.

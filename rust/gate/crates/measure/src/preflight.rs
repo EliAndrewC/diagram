@@ -395,7 +395,7 @@ fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (boo
         (&mut record, "the record does not build"),
         (
             &mut proof,
-            "the research pointer check's self-test failed (rust/gate/crates/checks/src/checks/research_pointers.rs)",
+            "the research pointer check's self-test failed (rust/maps/checks/src/research_pointers.rs)",
         ),
         (&mut pointers, "a research pointer does not resolve"),
     ] {

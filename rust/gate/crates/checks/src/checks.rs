@@ -34,7 +34,6 @@ mod named_root;
 mod own_program;
 mod pipe_race;
 mod procedures;
-mod research_pointers;
 mod run_plausible;
 mod rust_tooling;
 mod spec_figures;
@@ -47,7 +46,7 @@ mod tree_scans;
 
 use named_root::named_root;
 pub use spec_lint::introduced;
-pub use spec_rows::{brought as spec_rows_brought, RECORD_READ as SPEC_ROWS_RECORD};
+pub use spec_rows::{brought as spec_rows_brought, NAMES as SPEC_ROWS_NAMES};
 
 // `text` with each match of `pattern` overwritten by as many spaces as it has characters.
 fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
@@ -101,7 +100,6 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("audit-register") => (audit_register::USAGE_LOG_TOOL, audit_register::cli(rest, root)),
         Some("guard-deps") => (guard_deps::USAGE_LOG_TOOL, guard_deps::cli(rest, root)),
         Some("coverage-marks") => (coverage_marks::USAGE_LOG_TOOL, coverage_marks::cli(rest, root)),
-        Some("research-pointers") => (research_pointers::USAGE_LOG_TOOL, research_pointers::cli(rest)),
         Some("house-style-delta") => (house_style_delta::USAGE_LOG_TOOL, house_style_delta::cli(rest)),
         Some("comment-form") => (comment_form::USAGE_LOG_TOOL, comment_form::cli(rest)),
         Some("ledger-readers") => (ledger_readers::USAGE_LOG_TOOL, ledger_readers::cli(rest, root)),

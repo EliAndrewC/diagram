@@ -72,14 +72,13 @@ fn each_check_answers_by_name_and_its_run_is_recorded() {
     }
 }
 
-// The self-tests that read a record or a delta of their own, by name. They stand apart from the test above because the two
+// The self-test that reads a delta of its own, by name. It stands apart from the test above because the two
 // together ran past the tenth of a second a test may take.
 #[test]
-fn the_record_and_delta_checks_answer_their_self_tests_by_name() {
+fn the_delta_check_answers_its_self_test_by_name() {
     let dir = repo("cli-selftests");
-    for name in ["research-pointers", "house-style-delta"] {
-        assert_eq!(cli(&owned(&[name, "--selftest"]), &dir).code, 0, "{name}");
-    }
+    let said = cli(&owned(&["house-style-delta", "--selftest"]), &dir);
+    assert_eq!(said.code, 0);
 }
 
 // The remaining checks by name, and each run recorded, apart from the tests above for the same limit. `file-scale` is asked here again

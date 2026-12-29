@@ -409,6 +409,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
     "rust/guard/shared/lane_facts/src/call_time.rs",
     "rust/guard/shared/lane_facts/src/call_time/tests.rs",
+    "rust/maps/checks/src/research_pointers.rs",
     "scripts/make/CLAUDE.md",
     "scripts/make/builder-checks.mk",
     "scripts/make/builders.mk",

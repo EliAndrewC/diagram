@@ -424,3 +424,48 @@ fn a_source_file_is_looked_up_in_the_registry() {
     let lost = format!("docs/b.md:2: `{}` - no such source file\n", gone.trim());
     assert!(refused.contains(&lost), "{refused}");
 }
+
+// The filing's question of a copy: the pages are known by name alone, and what the copy says of another directory is not asked.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves.
+#[test]
+fn a_copy_s_directory_is_asked_against_the_names_it_is_given() {
+    let dir = l7r_gate_core::checks::scratch("spec-rows");
+    let feature = "specs/open/features/1-x";
+    let source = "research/sources/010-works-cited/00000/0010-a.html";
+    let good = format!("see research/questions/0412-a.html\nand {source}\n");
+    let gone = "see research/sources/010-works-cited/00000/0020-gone.html\n";
+    put(&dir, &format!("{feature}/plan.md"), &good);
+    put(&dir, &format!("{feature}/request.md"), gone);
+    put(&dir, "specs/open/features/2-y/plan.md", gone);
+    let names = dir.join("names");
+    let ask = || {
+        let words = [
+            &dir.display().to_string(),
+            feature,
+            &names.to_string_lossy(),
+        ];
+        super::spec_rows(&words.map(str::to_owned))
+    };
+    // no names to judge by: no answer, and none a caller could take for a finding
+    assert_eq!(ask().code, 2);
+    std::fs::write(&names, "").unwrap();
+    assert_eq!(ask(), super::Outcome::out(String::new()));
+    std::fs::write(
+        &names,
+        format!("research/questions/0412-a.html\0{source}\0"),
+    )
+    .unwrap();
+    assert_eq!(ask(), super::Outcome::out(String::new()));
+    put(&dir, &format!("{feature}/tasks/T1.md"), gone);
+    put(
+        &dir,
+        &format!("{feature}/a.md"),
+        "\nresearch/questions/0499-gone.html\n",
+    );
+    let said = ask();
+    assert_eq!((said.code, said.stderr.as_str()), (1, ""));
+    let want = format!("{feature}/a.md:2: `research/questions/0499-gone.html` - no such question file\n{feature}/tasks/T1.md:1: `{}` - no such source file\n", &gone[4..gone.len() - 1]);
+    assert_eq!(said.stdout, want);
+    assert_eq!(super::spec_rows(&[]).code, 2);
+}

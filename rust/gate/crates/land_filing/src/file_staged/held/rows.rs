@@ -1,5 +1,5 @@
 // The push's rows a move brings: a feature directory whose change from one commit to the next the landing's first pass would refuse, by
-// a row that reads what a push changes: the plan gate, spec-lint, the research pointers and the conflict markers. Each is asked of the check's own reading, and a finding that stands at `from` already holds nothing: the first
+// a row that reads what a push changes: the plan gate, spec-lint, the conflict markers and the project's own (here the research pointers). Each is asked of the check's own reading, and a finding that stands at `from` already holds nothing: the first
 // pass refuses it there whatever this move does. Unasked, a tick filed before its feature had a plan review would end every batch.
 //
 // Where a filing is asked the other rows of that pass: the spec's verdict, the Affects line and a closing in [`super::standing`]; the
@@ -10,17 +10,15 @@
 
 use std::path::Path;
 
-use l7r_gate_checks::checks::{spec_rows_brought, SPEC_ROWS_RECORD};
+use l7r_gate_checks::checks::{spec_rows_brought, SPEC_ROWS_NAMES};
 use l7r_os::tempdir::TempDir;
+use l7r_project::Names;
 
 use super::super::must_raw;
 use super::{write_at, written, written_before, Held};
 
-// The question files of the record, whose names alone the pointers' row reads.
-const QUESTIONS: &str = "research/questions/";
-
 // Each of `dirs` the move `from` -> `to` brings a refusal of, with every row's why; `now` the copy of them as `to` has them, which
-// takes the names of the record beside them.
+// takes what the project's own row reads beside them.
 pub fn held(
     tree: &Path,
     [from, to]: [&str; 2],
@@ -32,10 +30,13 @@ pub fn held(
     }
     let scratch = TempDir::new("file-staged-held-from");
     let then = scratch.path();
-    written_before(tree, from, dirs, &SPEC_ROWS_RECORD, then)?;
-    record_names(tree, from, then)?;
-    written(tree, to, &[], &SPEC_ROWS_RECORD, now)?;
-    record_names(tree, to, now)?;
+    let project = Names::at(tree);
+    let files = project.list("spec-rows-files");
+    let folders = project.list("spec-rows-names");
+    written_before(tree, from, dirs, &files, then)?;
+    names_of(tree, from, &folders, then)?;
+    written(tree, to, &[], &files, now)?;
+    names_of(tree, to, &folders, now)?;
     let gated = l7r_gate_plan::plan::newly_held(tree, from, to);
     let mut out = Vec::new();
     for dir in dirs {
@@ -44,7 +45,7 @@ pub fn held(
             .filter(|(f, _)| f == dir)
             .map(|(_, reason)| format!("the plan gate refuses it: {reason}"))
             .collect();
-        why.extend(spec_rows_brought(now, then, dir));
+        why.extend(spec_rows_brought(tree, now, then, dir));
         if !why.is_empty() {
             out.push(Held {
                 dir: dir.clone(),
@@ -55,13 +56,25 @@ pub fn held(
     Ok(out)
 }
 
-// An empty file under `into` for each question file `at` holds.
-fn record_names(tree: &Path, at: &str, into: &Path) -> Result<(), String> {
-    let listed = must_raw(tree, &["ls-tree", "-z", "--name-only", at, "--", QUESTIONS])?;
-    for rel in listed.split('\0').filter(|p| !p.is_empty()) {
-        write_at(&into.join(rel), "")?;
+// The names of the files `at` holds under `folders`, in one file at the top of the copy `into`: a file each took 2.6 s to make and remove for the 7,486
+// of the research record (2026-12-29).
+fn names_of(tree: &Path, at: &str, folders: &[&str], into: &Path) -> Result<(), String> {
+    let mut listed = String::new();
+    // asked for no folder, git would list the whole top
+    if !folders.is_empty() {
+        let mut args = vec![
+            "ls-tree",
+            "-r",
+            "-z",
+            "--name-only",
+            "--full-tree",
+            at,
+            "--",
+        ];
+        args.extend(folders);
+        listed = must_raw(tree, &args)?;
     }
-    Ok(())
+    write_at(&into.join(SPEC_ROWS_NAMES), &listed)
 }
 
 #[cfg(test)]

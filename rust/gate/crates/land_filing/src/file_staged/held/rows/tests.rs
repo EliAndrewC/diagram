@@ -12,8 +12,15 @@ use crate::held::bare as repo;
 use super::super::{held, newly};
 
 const DIR: &str = "specs/open/features/451-x";
-// The record's pages, apart from the names below: the pointer check reads this source too, and none of them is a page of this tree.
-const PAGES: &str = "research/questions";
+const PAGES: &str = "pages";
+// The project's `spec-rows` of these tests, in place of its program: each line of a plan that names a page the copy's names hold not. The
+// copy must hold the file the project asks for whole.
+const ROWS: &str = "#!/bin/sh
+cd \"$1\" && [ -f index.json ] || { echo 'no index' >&2; exit 2; }
+tr '\\0' '\\n' < \"$3\" > listed
+grep -Hno 'pages/[a-z/]*.html' \"$2/plan.md\" | grep -vFf listed && exit 1
+exit 0
+";
 const SPEC: &str = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
 
 // `files` committed on the tree's HEAD; the commit.
@@ -37,8 +44,18 @@ fn world(tag: &str) -> (TempDir, String) {
                 ".settings/switches.toml",
                 "[review-tier]\nstate = \"builder\"\n",
             ),
-            ("research/contents.json", "{\"sections\": []}\n"),
-            (&format!("{PAGES}/0001-here.html"), "x\n"),
+            (
+                ".settings/project/checks.toml",
+                "spec-rows = \"sh rows.sh\"\n",
+            ),
+            (
+                ".settings/project/names.toml",
+                "[lists]\nspec-rows-files = [\"index.json\"]\nspec-rows-names = [\"pages/\"]\n",
+            ),
+            ("rows.sh", ROWS),
+            ("index.json", "{}\n"),
+            (&format!("{PAGES}/here.html"), "x\n"),
+            (&format!("{PAGES}/deep/er/there.html"), "x\n"),
             (&format!("{DIR}/spec.md"), SPEC),
             (&format!("{DIR}/plan.md"), "# Plan\n"),
         ],
@@ -85,7 +102,8 @@ fn a_tick_with_no_plan_review_is_held_and_a_withdrawal_is_not() {
 #[test]
 fn a_spec_lint_finding_and_a_pointer_are_held_each_named() {
     let (root, tip) = world("held-rows-each");
-    let plan = format!("# Plan\n\n{PAGES}/0001-here.html\n{PAGES}/0002-gone.html\n");
+    let plan =
+        format!("# Plan\n\n{PAGES}/here.html\n{PAGES}/deep/er/there.html\n{PAGES}/gone.html\n");
     let to = on(
         &root,
         &[
@@ -96,16 +114,29 @@ fn a_spec_lint_finding_and_a_pointer_are_held_each_named() {
     let said = why(&root, &tip, &to);
     for part in [
         "specs/open/features/451-x/tasks/F451.T9.md:1: task id T9 is taken",
-        &format!(
-            "specs/open/features/451-x/plan.md:4: `{PAGES}/0002-gone.html` - no such question file"
-        ),
+        &format!("specs/open/features/451-x/plan.md:5:{PAGES}/gone.html"),
     ] {
         assert!(said.contains(part), "{part}\n{said}");
     }
-    assert!(!said.contains("0001-here"), "{said}");
+    // a page is known by its name, however deep it stands
+    assert!(!said.contains("here.html"), "{said}");
     // both stood before the next filing, which is held for none
     let next = on(&root, &[(&format!("{DIR}/note.md"), "a note\n")]);
     assert_eq!(held(&root, &to, &next).unwrap(), []);
+}
+
+// Catches a filing let through, or stopped whole, where the project's program judged nothing.
+// Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn a_directory_the_project_s_program_gives_no_answer_on_is_held() {
+    let (root, tip) = world("held-rows-no-answer");
+    let list = ".settings/project/checks.toml";
+    put(&root, list, "spec-rows = \"no-such-program\"\n");
+    let to = on(&root, &[(&format!("{DIR}/note.md"), "a note\n")]);
+    let said = why(&root, &tip, &to);
+    let none = "the project's `spec-rows` gave no answer: ";
+    assert!(said.starts_with(none), "{said}");
 }
 
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.

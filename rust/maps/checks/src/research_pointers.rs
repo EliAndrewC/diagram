@@ -1,8 +1,9 @@
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named
 //
 // Pointers to the research resolve, and none is of a retired form. A pointer names a question's file or a section of
-// `research/contents.json`, or a source's own file under `research/sources/`, never a built page. Only a line that can hold a pointer is asked. A run is recorded by `usage_log` under
-// `USAGE_LOG_TOOL`.
+// `research/contents.json`, or a source's own file under `research/sources/`, never a built page. Only a line that can hold a pointer is asked.
+//
+// `check spec-rows` asks the same of one feature directory of a copy, for the gate's filing of specs (`spec_rows.rs` of its `checks` crate).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -16,9 +17,10 @@ use l7r_records::features::rulings;
 use l7r_text::layout::WORKTREES;
 use serde_json::Value;
 
-use super::{git_text, py_lines, Outcome};
+use l7r_gate_tree::checks::{has_ext, py_lines};
 
-pub(super) const USAGE_LOG_TOOL: &str = "check-research-pointers";
+use super::{git_text, Outcome};
+
 const RECORD: &str = "research";
 const MAPPING: &str = "moved-303.json";
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused
@@ -40,6 +42,8 @@ const VERBATIM: &[&str] = &[
     "research/source-attempts.jsonl",
     // each claim's last verdict, its reviewer's note quoting the pointer it was about
     "docs/process/claims-index.json",
+    // the lines of code that a count of ties printed, those of tests among them
+    "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/",
 ];
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart
 const REFUSAL_DATA: &[&str] = &[
@@ -49,12 +53,13 @@ const REFUSAL_DATA: &[&str] = &[
     "tests/hooks/test-check-bundle-hooks.sh",
     "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
     "tests/interactive/test_record.py",
-    "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
-    "rust/gate/crates/checks/src/checks/research_pointers/selftest.rs",
-    "rust/gate/crates/checks/src/checks/research_pointers.rs",
+    "rust/maps/checks/src/research_pointers/tests.rs",
+    "rust/maps/checks/src/research_pointers/selftest.rs",
+    "rust/maps/checks/src/research_pointers.rs",
     // these tests' made-up `research/a.html` stands for any page of the record's directory
     "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs",
     "rust/guard/shared/text/src/data_dir/tests.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/verdict.rs",
 ];
 // Where the tests that name a record of their own stand. A directory here allows the tests under it alone (`test_lines`), a file all of
 // itself.
@@ -73,6 +78,12 @@ const FIXTURES: &[&str] = &[
     "rust/gate/crates/record/src/record/",
     // the checks' own tests and self-tests name fixture records, in the checks' crate and the two that hold their shared readers
     "rust/gate/crates/checks/src/checks/",
+    "rust/maps/checks/src/",
+    // the map project's bundles: their tests name records of a scratch repository
+    "rust/maps/bundles/src/",
+    // a comment the form check takes out and a compiler's line, each made up by its test
+    "rust/gate/crates/comments/src/comment_form/deletes/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/compiler.rs",
     "rust/gate/crates/core/src/checks/",
     "rust/gate/crates/tree/src/checks/",
     // the door's tests name fixture records
@@ -259,7 +270,7 @@ fn walk_sources(dir: &Path, under: &str, into: &mut BTreeSet<String>) {
         let name = format!("{under}{}", entry.file_name().to_string_lossy());
         if entry.path().is_dir() {
             walk_sources(&entry.path(), &format!("{name}/"), into);
-        } else if super::has_ext(&name, "html") {
+        } else if has_ext(&name, "html") {
             into.insert(name);
         }
     }
@@ -343,7 +354,34 @@ fn old_numbers<'t>(line: &'t str, mapping: &Mapping) -> Vec<(&'t str, &'t str, &
 }
 
 impl Mapping {
+    // The record at `record`, its question files and its sources read from the folders there.
     fn new(record: &Path) -> Self {
+        let questions = std::fs::read_dir(record.join("questions"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| has_ext(n, "html"))
+            .collect();
+        let mut sources = BTreeSet::new();
+        walk_sources(&record.join("sources"), "", &mut sources);
+        Self::of(record, questions, sources)
+    }
+
+    // The record of a copy at `record` that holds none of its pages: `names` are their paths from the root.
+    fn named(record: &Path, names: &[&str]) -> Self {
+        let under = |folder: &str| {
+            let folder = format!("{RECORD}/{folder}/");
+            names
+                .iter()
+                .filter(|n| has_ext(n, "html"))
+                .filter_map(|n| Some(n.strip_prefix(&folder)?.to_owned()))
+                .collect()
+        };
+        Self::of(record, under("questions"), under("sources"))
+    }
+
+    fn of(record: &Path, questions: BTreeSet<String>, sources: BTreeSet<String>) -> Self {
         let data: Value = serde_json::from_str(
             &std::fs::read_to_string(record.join(MAPPING)).unwrap_or_default(),
         )
@@ -353,15 +391,6 @@ impl Mapping {
             table(&data, "pages"),
             table(&data, "numbers"),
         );
-        let questions = std::fs::read_dir(record.join("questions"))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.file_name().to_string_lossy().into_owned())
-            .filter(|n| super::has_ext(n, "html"))
-            .collect();
-        let mut sources = BTreeSet::new();
-        walk_sources(&record.join("sources"), "", &mut sources);
         let contents: Value = serde_json::from_str(
             &std::fs::read_to_string(record.join("contents.json")).unwrap_or_default(),
         )
@@ -674,17 +703,46 @@ fn file_problems(root: &Path, path: &str, forms: &Forms, mapping: &Mapping) -> V
     bad
 }
 
-// The wrong pointers of `paths` alone, files under `root` read against the record there; none where `root` holds none.
-pub(super) fn check_files(root: &Path, paths: &[String]) -> Vec<String> {
+// The wrong pointers of the files under `dir` of the copy at `root`, read against the record there, whose pages `names` holds; none where
+// the copy holds no record.
+fn check_copy(root: &Path, dir: &str, names: &[&str]) -> Vec<String> {
     let record = root.join(RECORD);
-    if !record.is_dir() {
+    if !record.is_dir() && names.is_empty() {
         return Vec::new();
     }
-    let (forms, mapping) = (&*FORMS, Mapping::new(&record));
-    let asked = paths.iter().filter(|p| !exempt(p));
-    asked
-        .flat_map(|p| file_problems(root, p, forms, &mapping))
+    let mapping = Mapping::named(&record, names);
+    let mut paths: Vec<String> = l7r_gate_tree::scans::dirs_under(&root.join(dir))
+        .iter()
+        .flat_map(|d| std::fs::read_dir(d).into_iter().flatten().flatten())
+        .filter(|e| e.path().is_file())
+        .filter_map(|e| Some(e.path().strip_prefix(root).ok()?.to_str()?.to_owned()))
+        .filter(|p| !exempt(p))
+        .collect();
+    paths.sort();
+    paths
+        .iter()
+        .flat_map(|p| file_problems(root, p, &FORMS, &mapping))
         .collect()
+}
+
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main
+// `check spec-rows <copy> <feature directory> <names>`: each finding a line of the output, red where there is one. `<names>` is a file of the
+// record's pages, their paths as git prints them with `-z`; one that cannot be read is no answer, since every pointer would look wrong.
+pub(super) fn spec_rows(args: &[String]) -> Outcome {
+    let [root, dir, names] = args else {
+        return Outcome::usage("usage: check spec-rows <copy> <feature directory> <names file>\n");
+    };
+    let listed = match std::fs::read_to_string(names) {
+        Ok(text) => text,
+        Err(e) => return Outcome::usage(&format!("spec-rows: {names}: {e}\n")),
+    };
+    let names: Vec<&str> = listed.split('\0').filter(|n| !n.is_empty()).collect();
+    let bad = check_copy(Path::new(root), dir, &names);
+    Outcome {
+        stdout: bad.iter().map(|l| format!("{l}\n")).collect(),
+        stderr: String::new(),
+        code: i32::from(!bad.is_empty()),
+    }
 }
 
 // Every wrong pointer, in the order `git ls-files` names the files. On several threads, because this reads every tracked file on every
@@ -740,7 +798,7 @@ fn line_problems(
     found
 }
 
-// `l7r-gate check research-pointers [ROOT]`.
+// `check research-pointers [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     if args.first().is_some_and(|a| a == "--selftest") {
         return selftest::selftest();
