@@ -461,8 +461,10 @@ fn a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved() {
     );
 }
 
-// The kept output is printed with its run's exit, and said to the guard once a call; the escape and a hand-in are never answered so.
+// The kept output is printed with its run's exit, and said to the guard once a call; the escape and a hand-in are never answered so. A
+// red, a hand-in's too, leaves a line of its own, that of an output asked for again named apart.
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.red_output_given_whole.
 #[test]
 fn a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line() {
     check(
@@ -476,14 +478,17 @@ fn a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line() {
         cat said-toolu_1
         again=1; (kept); echo "again: $?"
         hand=1; said 2 K.log; mapfile -t lines < said-toolu_1; echo ${#lines[@]}
+        goals=builder-done; red red 0 K.log; red red 1 K.log; id=''; red red 1 K.log; tail -n +3 said-toolu_1
         "#,
         &[
             "none: 0",
             "two FAILED",
             "2",
             "rust-test\t2\t2026-01-02T03:04:05Z\t./K.log",
+            "read\trust-test\t2\t2026-01-02T03:04:05Z\t./K.log",
             "again: 0",
-            "1",
+            "2",
+            "red\tbuilder-done\t1\t2026-01-02T03:04:05Z\tK.log",
         ],
     );
 }
