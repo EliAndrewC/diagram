@@ -2,7 +2,7 @@
 name: size-exception
 description: Judges adversarially whether a research question over the 20,000-byte prose cap is one indivisible topic - INDIVISIBLE (no split along its topics, and no cut, keeps its content) or SPLITTABLE with the split named - run only when a session proposes a page's own limit in research/size-limits.json.
 model: opus
-effort: high
+effort: low
 omitClaudeMd: true
 tools: Read, Grep
 ---
