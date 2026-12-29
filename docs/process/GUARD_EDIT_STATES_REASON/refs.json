@@ -805,11 +805,19 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
+      "name": "scripts/gates/builder-green.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
       "name": "scripts/hooks/l7r-kept.sh"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
       "name": "scripts/hooks/lib/build-slot.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
+      "name": "scripts/hooks/lib/tool-source.sh"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
