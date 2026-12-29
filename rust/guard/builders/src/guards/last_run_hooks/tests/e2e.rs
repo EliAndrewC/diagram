@@ -196,9 +196,13 @@ fn held() -> String {
     assert!(recipe
         .lines()
         .any(|l| l.starts_with("\t@$(HELD_HAND_IN); ")));
-    let mut lines = makefile.lines();
-    let held = lines.find(|l| l.starts_with("HELD_HAND_IN = "));
-    held.unwrap().to_owned()
+    // with where its scripts stand, which the tools' own repository gives a name
+    let named = ["HELD_HAND_IN = ", "TOOLS_AT ?= "];
+    let lines = makefile.lines();
+    let held: Vec<&str> = lines
+        .filter(|l| named.iter().any(|n| l.starts_with(n)))
+        .collect();
+    held.join("\n")
 }
 
 // Kept: the words and the environment of the make above are read from `/proc`. A hand-in the guard never saw is held from its recipe,

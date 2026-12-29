@@ -85,6 +85,36 @@ ok "no hand-in call (the old fallback took the main checkout for the coordinator
 ok "names the resolver's question and its fix" \
    'case $OUT in *"layout coordinator"*"scripts/gates/l7r-gate.sh layout coordinator"*) true ;; *) false ;; esac'
 
+echo "case: a project with no tools of its own makes every target by the tools at TOOLS_AT (S2834)"
+# Would catch a recipe that starts a script of the tree's own, where another project's tree holds none, in each form they had: from the tree's top, after
+# a cd there, through $top, by the reasons' own shell, and the hand-in's, by the coordinator's tree.
+# Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
+P="$T/project"; mkdir -p "$P/scripts/make"; g init -q "$P"
+printf 'TOOLS_AT := %s\nexport L7R_PROJECT_TREE := $(CURDIR)\ninclude $(TOOLS_AT)/Makefile\n' "$M" > "$P/Makefile"
+printf 'include $(PROJECT_PARTS)own.mk\n' > "$P/scripts/make/project.mk"; printf 'own-target:\n\t@echo "its own"\n' > "$P/scripts/make/own.mk"
+g -C "$P" add -A && g -C "$P" commit -qm base
+by_tools() { # <what the tools' launcher is handed first> <make words>...
+  local want=$1; shift; answer 0; run "$P" "$@"
+  ok "make $1, by the tools' launcher" '[ "$RC" = 0 ] && grep -q "^$M/scripts/gates/l7r-gate.sh .*STALE_OK=1\? $want" "$T/calls"'
+}
+by_tools "switches show" switches
+by_tools "gm-review" gm-review
+by_tools "check builder-steps $P --daily" builder-steps
+sed -i "s|coordinator) echo \"$C\"|coordinator) echo \"$P\"|" "$M/scripts/gates/l7r-gate.sh"
+by_tools "land --hand-in T9 999" builder-done T=T9 F=999 MSG=subject
+sed -i "s|coordinator) echo \"$P\"|coordinator) echo \"$C\"|" "$M/scripts/gates/l7r-gate.sh"
+run "$P" own-target
+ok "a target of its own, from the file its project.mk names" '[ "$RC" = 0 ] && [ "$OUT" = "its own" ]'
+run "$P" pool-index
+ok "...and none of this project's own" '[ "$RC" = 2 ] && case $OUT in *"No rule to make target"*) true ;; *) false ;; esac'
+mkdir -p "$M/scripts/hooks/lib"; echo 'guard_log() { echo "logged $*"; }' > "$M/scripts/hooks/lib/guardlog.sh"
+printf 'include $(CURDIR)/Makefile\nescape-try:\n\t$(LOGESCAPE) TRIED "a good reason"\n' > "$P/try.mk"
+run "$P" -f try.mk escape-try
+ok "a stated reason is logged by the tools' own shell" '[ "$RC" = 0 ] && case $OUT in *"logged make escaped a good reason tried"*) true ;; *) false ;; esac'
+own='scripts/(hooks/l7r-guard|gates/(l7r-gate|last-run|builder-green|meets-staging))\.sh'
+RC=0; OUT=$(cat "$SRC/Makefile" "$SRC"/scripts/make/*.mk | grep -v '^#' | grep -nE "\"([$][$](top|root)|[$][$]\(git rev-parse --show-toplevel\))/$own|&& ([$]\(UNBUILT\) )?$own" | cut -c1-120)
+ok "no recipe starts the tree's own copy of the tools' script" '[ -z "$OUT" ]'
+
 echo "case 6: make tiers reads the knobs unbuilt (495 T35: a tree on staging ahead of develop built l7r-gate for it, 4.9 min)"
 answer 0; run "$C" tiers
 ok "a read: the tools' kept build, else the tree's own as it stands" \

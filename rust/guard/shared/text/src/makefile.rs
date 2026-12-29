@@ -8,13 +8,21 @@ use std::path::Path;
 pub const ROOT: &str = "Makefile";
 // The folder of the pieces, from the tree's top.
 pub const PIECES: &str = "scripts/make/";
-// How a line of the root file includes a piece, up to the piece's name.
-const INCLUDE: &str = "include $(MAKE_PARTS)";
+// How a line includes a piece, up to the piece's name: one of the tools' own, or one of the project's, which `project.mk` names (S2834).
+const INCLUDES: [&str; 2] = ["include $(MAKE_PARTS)", "include $(PROJECT_PARTS)"];
+// How the Makefile of a project with no tools of its own includes the tools' Makefile, wherever that stands. Of the pieces that one includes, the
+// project's tree holds `project.mk` and those it names.
+const TOOLS: &str = "include $(TOOLS_AT)/Makefile";
+const PROJECT: &str = "project.mk";
 
 // The piece a line includes, as a path from the tree's top.
 fn included(line: &str) -> Option<String> {
-    line.strip_prefix(INCLUDE)
-        .map(|name| format!("{PIECES}{}", name.trim_end()))
+    let name = if line.trim_end() == TOOLS {
+        PROJECT
+    } else {
+        INCLUDES.iter().find_map(|i| line.strip_prefix(i))?
+    };
+    Some(format!("{PIECES}{}", name.trim_end()))
 }
 
 // Whether `path`, from the tree's top, is the root file or a piece.
@@ -51,12 +59,21 @@ pub fn top_of(path: &str) -> Option<&str> {
 //
 // What `read` answers for the root file or a piece it names.
 pub fn text_by<E>(mut read: impl FnMut(&str) -> Result<String, E>) -> Result<String, E> {
-    let root = read(ROOT)?;
-    let mut out = String::with_capacity(root.len());
-    for line in root.split_inclusive('\n') {
+    let mut out = String::new();
+    put(&mut read, ROOT, &mut out)?;
+    Ok(out)
+}
+
+// The file at `path` put onto `out`, each include line replaced by its piece.
+fn put<E>(
+    read: &mut impl FnMut(&str) -> Result<String, E>,
+    path: &str,
+    out: &mut String,
+) -> Result<(), E> {
+    for line in read(path)?.split_inclusive('\n') {
         match included(line) {
-            Some(path) => {
-                out.push_str(&read(&path)?);
+            Some(piece) => {
+                put(read, &piece, out)?;
                 if !out.ends_with('\n') {
                     out.push('\n');
                 }
@@ -64,7 +81,7 @@ pub fn text_by<E>(mut read: impl FnMut(&str) -> Result<String, E>) -> Result<Str
             None => out.push_str(line),
         }
     }
-    Ok(out)
+    Ok(())
 }
 
 // The Makefile of the tree at `root`, whole.
@@ -84,10 +101,14 @@ pub fn text(root: &Path) -> io::Result<String> {
 // read.
 #[must_use]
 pub fn files(root: &Path) -> Vec<String> {
-    let text = std::fs::read_to_string(root.join(ROOT)).unwrap_or_default();
-    std::iter::once(ROOT.to_owned())
-        .chain(text.lines().filter_map(included))
-        .collect()
+    let mut out = vec![ROOT.to_owned()];
+    let mut at = 0;
+    while at < out.len() {
+        let text = std::fs::read_to_string(root.join(&out[at])).unwrap_or_default();
+        out.extend(text.lines().filter_map(included));
+        at += 1;
+    }
+    out
 }
 
 // Copies the Makefile of the tree at `from`, its pieces with it, into the tree at `to`: a test that runs a real recipe in a scratch tree.
