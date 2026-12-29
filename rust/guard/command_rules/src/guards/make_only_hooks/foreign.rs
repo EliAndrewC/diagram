@@ -28,9 +28,9 @@ const WRITERS: [&str; 13] = [
 const OPENS: [&str; 3] = ["File.open(", "openSync(", "open("];
 const MODES: [&str; 7] = ["w", "a", "wb", "ab", "w+", "a+", "r+"];
 // The words before a name being bound, which Python has none of.
-const DECLARES: [&str; 6] = ["my", "our", "local", "const", "let", "var"];
+pub(super) const DECLARES: [&str; 6] = ["my", "our", "local", "const", "let", "var"];
 
-fn word(c: char) -> bool {
+pub(super) fn word(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
 
@@ -144,7 +144,7 @@ fn string(lang: &str, quote: char, text: &str) -> String {
 
 // The variable a Perl string holds after its `$`, and the text left: `name`, `{name}`, or an element (`h{x}`, `h->[0]`), which is no
 // name this reads.
-fn variable(after: &str) -> (&str, &str) {
+pub(super) fn variable(after: &str) -> (&str, &str) {
     if let Some(braced) = after.strip_prefix('{').and_then(|a| a.split_once('}')) {
         return braced;
     }

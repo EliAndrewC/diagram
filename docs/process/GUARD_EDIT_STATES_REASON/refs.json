@@ -130,6 +130,10 @@
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/runs.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
@@ -227,6 +231,8 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/foreign.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/foreign/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/interp.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/runs.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/runs/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
@@ -1316,6 +1322,14 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/interp.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/runs.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/runs/tests.rs",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {

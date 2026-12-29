@@ -30,6 +30,7 @@ use l7r_tree_walk::tree::{uncommented, walk_scripts, Target, Walk, NOT_TEXT};
 mod edits;
 mod foreign;
 mod own_build;
+mod runs;
 mod wrapped;
 mod writes;
 use interp::Body;

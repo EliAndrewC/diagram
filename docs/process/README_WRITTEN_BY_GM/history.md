@@ -168,3 +168,15 @@
 - **Taken**: the second: `tree::program::commands`, as the make-only guard reads it (S2801).
 - **Rejected**: a list of calls: it would teach the walk again, form by form.
 - **Reopens**: a README of the tree written by a command a Python program runs that the guard passed.
+
+## A README that a Perl, Ruby or Node program, or a command it runs, writes (S2812)
+
+- **Weighed**: a further attempt after 451 T67, 451 T79, 523 T87, 524 T43, 524 T88, S1466, S2063, S2074, S2075, S2090 and S2807, not enough because of a plain bug: S2807 read the commands of Python
+  programs alone. For `destination_judged`, a reader of commands for each language, or each program rewritten in Python's spelling
+  for the one reader; and the program placed by a walk of its own, or by the walk that places a Python program.
+- **Taken**: the second of each (`make_only_hooks/runs.rs`): a Python stand-in takes the program's place in the command, so a `cd` before it counts
+  and a program that is only a commit message's text is none. The make-only guard shares the reading, so a guard file written so is refused too.
+  A file the program writes, moves or removes itself is read as the shell's line that does the same (`tee f`, `: > f`), which is what S2814 asks.
+- **Rejected**: a reader for each language: three more to teach each form. A function's parameter and a path object's method are not
+  read; what they change is told after the command (`script_judged_after`).
+- **Reopens**: a README of the tree written by such a program that the guard passed, or a program refused for a command or a write it does not make.

@@ -977,3 +977,52 @@ fn a_command_a_python_program_runs_is_judged_as_the_shell_s_own() {
     let hit: Vec<_> = allowed.iter().filter_map(|c| bash(c)).collect();
     assert_eq!(hit, Vec::<String>::new());
 }
+
+// A command a Perl, Ruby or Node program runs is judged as the shell's own, where the program stands: it would catch `system`, a
+// backquote or an argv writing a README that the same line in a shell is refused (S2812).
+// Asserts README_WRITTEN_BY_GM.destination_judged.
+// Asserts README_WRITTEN_BY_GM.unresolved_refused.
+#[test]
+fn a_command_a_perl_ruby_or_node_program_runs_is_judged_as_the_shell_s_own() {
+    let refused = [
+        r#"node -e "require('child_process').execSync('sed -i s/a/b/ README.md')""#,
+        r#"perl -e 'system("sed -i s/a/b/ README.md")'"#,
+        r#"ruby -e 'system("sed -i s/a/b/ README.md")'"#,
+        r#"perl -MFile::Copy -we 'system "rm", "README.md" or die'"#,
+        r#"ruby -e 'system("sed -i '\''s/a/b/'\'' README.md")'"#,
+        r#"ruby -e '`git rm README.md`'"#,
+        r#"node -e "require('child_process').spawnSync('cp', ['a', 'README.md'], {cwd: 'docs'})""#,
+        r#"cd docs && perl -e 'system("touch README.md")'"#,
+        r#"cd "$D" && perl -e 'system("touch README.md")'"#,
+        r#"bash -c "perl -e 'system(\"touch README.md\")'""#,
+        r#"python3 -c "import subprocess; subprocess.run(['perl', '-e', 'system(\"touch README.md\")'])""#,
+        "node <<'EOF'\nconst c = 'sed -i s/a/b/ README.md';\nrequire('child_process').execSync(c);\nEOF",
+        "cat <<'EOF' | ruby\nsystem 'touch README.md'\nEOF",
+        // written by the program itself
+        r#"node -e "require('fs').writeFileSync('README.md', 'x')""#,
+        r#"perl -e 'open(F, ">", "README.md"); print F 1'"#,
+        r#"perl -e 'unlink "README.md"'"#,
+        r#"ruby -e 'File.write("README.md", "x")'"#,
+        r#"ruby -e 'open("README.md", "w") { |f| f.puts 1 }'"#,
+        r#"ruby -e 'File.new("README.md", "w:utf-8").puts 1'"#,
+        r#"perl -e 'open(F, ">README.md")'"#,
+        r#"perl -e 'open(F, "| tee README.md")'"#,
+        r#"perl -e 'open(F, "rm README.md |")'"#,
+    ];
+    let passed: Vec<_> = refused.iter().filter(|c| bash(c).is_none()).collect();
+    assert_eq!(passed, Vec::<&&str>::new());
+    let allowed = [
+        r#"perl -e 'system("cat README.md")'"#,
+        r#"perl -e 'print "system(q(touch README.md))"'"#,
+        r#"perl -e 'open(F, "<", "README.md"); print <F>'"#,
+        r#"node -e "console.log(require('fs').readFileSync('README.md'))""#,
+        r#"ruby -e 'File.write("/tmp/a", File.read("README.md"))'"#,
+        r#"ruby -e 'system("touch /tmp/s2812/README.md")'"#,
+        r#"cd /tmp/s2812 && node -e "require('child_process').execSync('touch README.md')""#,
+        r#"node -e "require('child_process').execSync('touch README.md', {cwd: '/tmp/s2812'})""#,
+        r#"git commit -m "perl -e 'system(q(touch README.md))' passed""#,
+        "perl -ne 'print' README.md <<'EOF'\nsystem 'touch README.md'\nEOF",
+    ];
+    let hit: Vec<_> = allowed.iter().filter_map(|c| bash(c)).collect();
+    assert_eq!(hit, Vec::<String>::new());
+}

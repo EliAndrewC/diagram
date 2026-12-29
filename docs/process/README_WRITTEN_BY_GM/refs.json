@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/runs.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.destination_judged"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
       "citation": "// PROCESS: README_WRITTEN_BY_GM.destination_judged"
     },
@@ -120,6 +124,7 @@
     "docs/process/audits/citation-trials/523-T87.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
+    "rust/guard/command_rules/src/guards/make_only_hooks/runs.rs",
     "rust/guard/command_rules/src/guards/readme_hooks.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/after.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/after/tests.rs",
@@ -175,6 +180,14 @@
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
       "name": "S2807"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "S2812"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "S2814"
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
@@ -245,6 +258,10 @@
       "name": "S2807"
     },
     {
+      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
+      "name": "S2812"
+    },
+    {
       "file": "docs/process/README_WRITTEN_BY_GM/measurements/looks.jsonl",
       "name": "S1466"
     },
@@ -309,6 +326,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/runs.rs",
+      "rule": "README_WRITTEN_BY_GM.destination_judged"
     },
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",

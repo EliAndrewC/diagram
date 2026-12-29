@@ -20,7 +20,7 @@ use fancy_regex::{Captures, Regex};
 use l7r_text::regex::Lazy;
 
 use super::writes::without_stored_text;
-use super::{edits, foreign};
+use super::{edits, foreign, runs};
 use crate::guards::guard_file_hooks::{held, named};
 use l7r_text::shape::{
     blank_heredocs, shell_quoted_spans, DELIMITER, DELIMITER_END, HEREDOC_LINE, HEREDOC_OPENS,
@@ -53,7 +53,7 @@ static OTHER_E: Lazy = Lazy::new(
     },
 );
 // What a backslash keeps as written inside a shell's double quotes.
-static ESCAPED: LazyLock<Regex> = LazyLock::new(|| re(r#"\\([$`"\\])"#));
+pub(super) static ESCAPED: LazyLock<Regex> = LazyLock::new(|| re(r#"\\([$`"\\])"#));
 // A heredoc, its groups 1 the `-` of a `<<-`, 2 the delimiter, 3 the opener's words after it, 4 the body (`l7r_tree_walk::tree::python`'s
 // shape).
 static HEREDOC: Lazy = Lazy::new(
@@ -317,6 +317,36 @@ pub(super) enum Body {
     Program { lang: String, text: String },
 }
 
+// A heredoc that feeds a Perl, Ruby or Node program: its language and body, and its text whole from the start of the opener's line, which is
+// `before` it and `after` it.
+pub(super) struct Heredoc {
+    pub(super) lang: String,
+    pub(super) body: String,
+    pub(super) whole: String,
+    pub(super) before: String,
+    pub(super) after: String,
+}
+
+// The heredocs of a command that feed such a program.
+pub(super) fn heredocs(cmd: &str) -> Vec<Heredoc> {
+    let read = |c: Captures| {
+        let (all, after, body) = (c.get(0)?, c.get(3)?.as_str(), c.get(4)?.as_str());
+        let lang = fed(cmd, all.start(), after).filter(|l| OTHERS.contains(&l.as_str()))?;
+        let from = cmd[..all.start()]
+            .rfind(['\n', '|', ';', '&', '('])
+            .map_or(0, |i| i + 1);
+        Some(Heredoc {
+            lang,
+            body: body.to_owned(),
+            whole: cmd[from..all.end()].to_owned(),
+            before: cmd[from..all.start()].to_owned(),
+            after: after.to_owned(),
+        })
+    };
+    let found = HEREDOC.captures_iter(cmd).map_while(Result::ok);
+    found.filter_map(read).collect()
+}
+
 // The bodies a command hands an interpreter that is not Python.
 pub(super) fn bodies(cmd: &str) -> Vec<Body> {
     let text = |c: &Captures, n: usize| c.get(n).map_or("", |m| m.as_str()).to_owned();
@@ -357,9 +387,9 @@ fn received(body: &str) -> Cow<'_, str> {
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
-// Whether `judge` takes the command, started in `here`, or one that a Python program in it runs (`os.system('sed -i s/a/b/ Makefile')`),
-// started where the program stands, at `lost` where that is unknown; `depth` counts the programs entered. A shell's body is entered for
-// the programs it holds.
+// Whether `judge` takes the command, started in `here`, or one that a Python program in it runs (`os.system('sed -i s/a/b/ Makefile')`)
+// or a Perl, Ruby or Node one (`runs`), started where the program stands, at `lost` where that is unknown; `depth` counts the programs
+// entered. A shell's body is entered for the programs it holds.
 pub(crate) fn any_run(
     cmd: &str,
     here: &str,
@@ -370,7 +400,8 @@ pub(crate) fn any_run(
     if judge(cmd, here) {
         return true;
     }
-    if depth >= DEPTH || !cmd.contains("python") {
+    let holds = |lang: &&str| cmd.contains(*lang);
+    if depth >= DEPTH || !(holds(&"python") || OTHERS.iter().any(holds)) {
         return false;
     }
     let home = std::env::var("HOME").unwrap_or_default();
@@ -381,9 +412,12 @@ pub(crate) fn any_run(
             let at = t.path.as_deref().unwrap_or(lost);
             commands(&received(b)).iter().any(|run| inner(run, at))
         })
-    }) || bodies(cmd)
+    }) || runs::run_by(cmd, here, &home)
         .iter()
-        .any(|body| matches!(body, Body::Shell(text) if inner(text, here)))
+        .any(|(at, run)| inner(run, at.as_deref().unwrap_or(lost)))
+        || bodies(cmd)
+            .iter()
+            .any(|body| matches!(body, Body::Shell(text) if inner(text, here)))
 }
 
 // A block's `do` or `done` at a command position, so that `echo done` closes none.

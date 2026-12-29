@@ -915,6 +915,12 @@ fn a_held_file_a_program_s_command_writes_is_written() {
             "cd docs && python3 -c \"import os; os.system('rm a.md')\"",
             "ok",
         ),
+        // a Perl, Ruby or Node program's commands too (S2812)
+        (
+            "perl -e 'system(\"sed -i s/a/b/ Makefile\")'",
+            "guard-write",
+        ),
+        ("perl -e 'system(\"cat Makefile\")'", "ok"),
     ] {
         assert_eq!(classify_at(cmd, here), want, "{cmd}");
     }

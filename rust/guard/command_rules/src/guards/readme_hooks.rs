@@ -7,7 +7,7 @@
 // a `git rm`, `mv`, `checkout`, `restore`, `clean` or `merge-file` names (`by_git`), those either
 // reaches through a directory (`by_dir`), and those a merge, a patch or a stash brings (`by_merge`). A README written in
 // the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it, in a command a
-// Python program runs too (`hit`). A name the command
+// Python, Perl, Ruby or Node program runs too (`hit`). A name the command
 // merely holds (a copy's source, a sed script, a heredoc's text, a Python string's text) is not, nor is a README outside the tree (a
 // scratch file, or a scratch repository of its own), by either route. A README whose name or place a script builds is told after the
 // command (`after.rs`).
@@ -370,7 +370,7 @@ pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     let tree =
         |p: &str| in_tree(p, main) || made.as_ref().is_none_or(|m| m.iter().any(|d| under(p, d)));
     // PROCESS: README_WRITTEN_BY_GM.destination_judged
-    // Each command a Python program runs is judged as the shell's own, where the program stands (S2807). A program whose directory is
+    // Each command a Python, Perl, Ruby or Node program runs, and each write of the last three, is judged as the shell's own, where the program stands (S2807, S2812). A program whose directory is
     // unknown stands at `LOST`, so a README it spells by a relative path counts, as one it opens does.
     let found = RefCell::new(None);
     let judge = |line: &str, at: &str| {
