@@ -28,7 +28,7 @@ use crate::Reply;
 use l7r_gate_pool::Kind;
 
 // The record: append-only, merged by union (`.gitattributes`), so two clones' rows both stand.
-pub const RECORD: &str = l7r_text::logs_dir::DEFERRED_REVIEWS;
+pub const RECORD: &str = ".tooling/logs/deferred-reviews.jsonl";
 
 // Why a moved hamlet's settlement-review is owed.
 pub const MOVED: &str = "a pool hamlet the port moved (444 FR-019): drawn by the Rust stages alone since the Python hamlet engine was deleted (444 FR-024), its settlement-review owed at the throw back";

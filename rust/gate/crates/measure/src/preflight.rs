@@ -36,8 +36,6 @@ const GATE_WRITES: [&str; 1] = ["rust/phases/known-seeds.txt"];
 const RECORDS: &[&str] = &[
     "docs/generated/claims-index.json",
     "docs/generated/claims-pages.json",
-    // a procedure section's kept words, beside its snapshot
-    l7r_text::logs_dir::SECTION_WORDS,
 ];
 const FEATURE_RECORDS: &[&str] = &[
     "found.jsonl",
@@ -144,11 +142,16 @@ fn is_rulings(path: &str) -> bool {
     path.ends_with(".jsonl") && l7r_records::features::rulings::is_place(path)
 }
 
+// Whether `path` is one of [`RECORDS`] or a procedure section's kept words, beside its snapshot, which the project's settings name.
+fn is_record(path: &str) -> bool {
+    RECORDS.contains(&path) || l7r_project::here().file("section-words") == Some(path)
+}
+
 // Is a change one the gate does not see, on its path and bytes alone?
 fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
     let (path, old, new) = change;
     old == new
-        || RECORDS.contains(&&*l7r_text::logs_dir::today(path))
+        || is_record(&l7r_text::logs_dir::today(path))
         // the review ledger's month files
         || l7r_records::ledger::folder::is_ledger(path)
         || active.contains(path)

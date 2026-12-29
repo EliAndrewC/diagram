@@ -459,7 +459,7 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64, by: &Readings) -> String
     let mark = gitdir(root).map(|g| g.join(ADMITTED));
     // the switch first: off, the answer is "not due" whatever the clock says, and finding the state would read the feature's start (its
     // event log, its commits) at every Agent call for nothing
-    let moved = l7r_base::settings::missing(root, STEP_BACK);
+    let moved = l7r_project::settings::missing(root, STEP_BACK);
     let st = if suspended(root).is_empty() && !(moved.is_some() && own_build_suspends(root)) {
         state_by(root, Some(at), by)
     } else {

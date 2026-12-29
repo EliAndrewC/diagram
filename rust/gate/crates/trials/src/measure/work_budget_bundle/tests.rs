@@ -819,10 +819,10 @@ fn an_audit_fails_on_a_source_that_is_no_utf8_or_a_budget_or_rubric_it_cannot_re
     assert_eq!(run(&d, &["audit", "hem", "--budget", "nope.json"]).code, 1);
     std::fs::remove_file(d.join("docs/process/work-budget-rubric.md")).unwrap();
     assert_eq!(run(&d, &["audit", "hem"]).code, 1);
-    let table = d.join(l7r_text::settings_dir::WORK_BUDGET);
+    let table = d.join(super::TABLE);
     let held = std::fs::read(&table).unwrap();
     std::fs::remove_dir_all(d.join("rust")).unwrap();
-    put(&d, l7r_text::settings_dir::WORK_BUDGET, &held);
+    put(&d, super::TABLE, &held);
     std::fs::remove_dir_all(d.join("map-data/settlement")).unwrap();
     put(&d, "docs/process/work-budget-rubric.md", b"r");
     rekey(&d);

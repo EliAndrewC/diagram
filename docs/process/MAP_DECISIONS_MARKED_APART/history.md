@@ -161,3 +161,14 @@
 - **Rejected**: the shared helpers copied into both crates: two readers of a Rust file's items could come to disagree.
 - **Rejected**: `saving_outweighs_cut` as the ground: this cut is made for the move of the tooling, whatever it saves in compiling.
 - **Reopens**: a factory crate found built on `claims` for something that is not about the research record.
+
+## The project's names read from its settings (2026-12-28, F532.T10)
+
+- **Weighed**: a further attempt after F532.T09, not enough because other: it moved map code to the maps' side, which leaves the names in code that is truly the factory's. F532.T06 told a builder to read a
+  name from the project's settings, and no reader stood there. The cause: the tools were written for one project and had no place to ask for its names.
+- **Taken**: `.settings/project/names.toml` and one reader, `rust/guard/shared/project`, asked by key when a command runs, in the repository it works in and no other. `rust/guard/shared/text` is the
+  first caller: 67 ties before, 0 after (`make split-count`).
+- **Taken**: a file broken or missing is said, as `MISSING_SETTINGS_RECORD_SAID` tells, and the names of the tree's checkout or its coordinator are read.
+- **Rejected**: the names compiled in from the file: one build of the tools must serve several projects.
+- **Rejected**: a default in the code where a key is missing: it would be the map project's name again.
+- **Reopens**: a guard or a command that lost a path the file names, or a key that only the maps could mean.

@@ -127,7 +127,7 @@ pub struct Last {
 
 // Where the record lives: in the tree's own git directory, not in the common one that every worktree shares
 // (`l7r_text::layout::common_dir`), where a builder's run would set the coordinator's scope. The layout resolver lists the record among
-// those that are a tree's own (`l7r_text::layout::TREE_RECORDS`).
+// those that are a tree's own (`l7r_text::layout::tree_records`).
 #[must_use]
 pub fn state_file(root: &Path) -> PathBuf {
     l7r_text::layout::own_git_dir(root).join(NAME)

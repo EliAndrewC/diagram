@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/shared/base/src/settings.rs says which record is missing, where and from which build"
+      "what": "rust/guard/shared/project/src/settings.rs says which record is missing, where and from which build"
     },
     {
       "kind": "tool",

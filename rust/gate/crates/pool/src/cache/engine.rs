@@ -220,7 +220,7 @@ pub const DRAWN_FROM: &[&str] = &[
     "rust/Cargo.lock",
     ".cargo/config.toml",
     "pool/",
-    l7r_text::map_data_path!("buildings/types.json"),
+    "map-data/buildings/types.json",
 ];
 
 // Whether a change to the repository-relative `path` can change a live map's drawing ([`DRAWN_FROM`]). A frozen map is never drawn.

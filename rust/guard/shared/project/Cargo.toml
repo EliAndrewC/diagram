@@ -1,0 +1,39 @@
+# What a project tells the tools about itself, read from `.settings/project/` in its own tree (F532.T10): its names today, and a file for each
+# kind of thing it hands over (F532's plan, D7). It stands below every other shared crate, since the lowest of them, `l7r_text`, asks it.
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named
+[package]
+name = "l7r_project"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# What the tests read of the tree at run time
+[package.metadata.l7r]
+reads = [".settings/project/"]
+readers = ["tests::this_project_s_own_names_are_read_from_its_tree"]
+
+[lib]
+name = "l7r_project"
+
+[dependencies]
+# a settings file's TOML, read as `serde_json` values as `l7r_text`'s `settings_file.rs` reads the others
+basic-toml = "0.1"
+# the one feature set of the workspace (`rust/Cargo.toml`)
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+# the tests' temporary directories; cargo allows the ring of a dev-dependency (`l7r_text` has the same)
+[dev-dependencies]
+l7r_os = { path = "../os", features = ["testkit"] }
+# `default` on, as the crates built beside this one have it, so one build serves both (S1652)
+memchr = "2"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+too_many_lines = "deny"
+allow_attributes_without_reason = "deny"
+# one comment form, plain // (477 T576, T580; the workspace's lints in rust/Cargo.toml allow the same)
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+similar_names = "allow"
+case_sensitive_file_extension_comparisons = "allow"

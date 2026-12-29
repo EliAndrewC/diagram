@@ -6,6 +6,7 @@ use std::fmt::Write as _;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::LazyLock;
 
 use l7r_base::sha256;
 use serde_json::json;
@@ -30,13 +31,18 @@ use crate::codeid::{self, stated, Cache};
 // - A frozen map's `.json` counts as a live map's does, so that freezing a map does not change the route an edit of it takes.
 //
 // `tests/` is left out on purpose: it holds what exercises the engine, and none of the engine.
-pub(crate) const ENGINE_DIRS: &[(&str, &[&str])] = &[
-    (l7r_text::map_data_path!(""), &["/buildings/types.json"]),
-    ("rust/", &[".rs", "Cargo.toml", "Cargo.lock"]),
-    // before `pool/`: the first prefix that fits decides
-    ("pool/legacy/", &[".json"]),
-    ("pool/", &[".json", ".svg", ".notes.md"]),
-];
+pub(crate) static ENGINE_DIRS: LazyLock<[Engine; 4]> = LazyLock::new(|| {
+    [
+        (l7r_text::data_dir::path(""), &["/buildings/types.json"]),
+        ("rust/", &[".rs", "Cargo.toml", "Cargo.lock"]),
+        // before `pool/`: the first prefix that fits decides
+        ("pool/legacy/", &[".json"]),
+        ("pool/", &[".json", ".svg", ".notes.md"]),
+    ]
+});
+
+// A directory and the endings that are engine in it.
+type Engine = (&'static str, &'static [&'static str]);
 
 // The files keyed on what runs rather than on their bytes: a `.rs` file, by its tokens without the comments. Every other file is keyed
 // by its git blob id.

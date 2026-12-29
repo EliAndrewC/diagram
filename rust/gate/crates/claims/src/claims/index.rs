@@ -24,7 +24,7 @@ use crate::record::repo::{fail, Fail};
 use crate::record::units::{digest, re};
 
 pub const INDEX: &str = "docs/generated/claims-index.json";
-pub const DEFERRED: &str = l7r_text::settings_dir::CLAIMS_DEFERRED;
+pub const DEFERRED: &str = "rust/gate/crates/claims/claims-deferred.json";
 // Why a row carried across the port of its code from Python is owed: its code is in another language, so its check is a full one.
 const PORTED: &str = "ported";
 pub const STORE: &str = "docs/generated/claims-pages.json";

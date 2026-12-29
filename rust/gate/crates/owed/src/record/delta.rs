@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use l7r_text::map_data;
+use l7r_text::data_dir;
 
 use super::history::{touching, Touch};
 use super::modals::MODALS;
@@ -114,14 +114,14 @@ fn status_by_name(
     let rows: Vec<(&str, &str)> = told.lines().filter_map(|l| l.split_once('\t')).collect();
     let paths: HashSet<&str> = rows.iter().map(|(_, path)| *path).collect();
     let twice = |path: &str| {
-        let name = map_data::named(path);
+        let name = data_dir::named(path);
         name != path && paths.contains(&*name)
     };
     if rows.iter().any(|(_, path)| twice(path)) {
         return Ok(by_name(&ask(&["--raw", "--no-abbrev"])?));
     }
     Ok(rows.iter().fold(String::new(), |text, (code, path)| {
-        text + code + "\t" + &map_data::named(path) + "\n"
+        text + code + "\t" + &data_dir::named(path) + "\n"
     }))
 }
 
@@ -138,7 +138,7 @@ fn by_name(raw: &str) -> String {
         let [_, _, was, now, code] = told[..] else {
             continue;
         };
-        let path = map_data::named(path).into_owned();
+        let path = data_dir::named(path).into_owned();
         let pair = seen.get(&path).copied().and_then(|at| {
             let (first, _, blobs) = out[at].as_ref()?;
             let same = match (*first, code) {
@@ -165,7 +165,7 @@ fn by_name(raw: &str) -> String {
 impl Delta {
     // Every path a diff or untracked listing is asked about. They hold the record's directories and the pop-ups', so one
     // listing over them answers every family.
-    pub const WATCHED: [&str; 2] = [l7r_text::map_data_path!("interactive/"), "research/"];
+    pub const WATCHED: [&str; 2] = ["map-data/interactive/", "research/"];
 
     // Every directory a revision's files are read from: the questions', the write-ups' and the pop-ups'.
     pub const LISTED: [&str; 4] = [QUESTIONS, SOURCE_DIRS[0], SOURCE_DIRS[1], MODALS];
@@ -312,11 +312,11 @@ impl Delta {
         let mut args = vec!["diff", "--name-only", base];
         args.extend(head);
         args.push("--");
-        let asked = map_data::both(specs);
+        let asked = data_dir::both(specs);
         args.extend(asked.iter().map(String::as_str));
         // over the map data's move git may tell a file at both its paths, or as a rename where nothing in it changed: each is told
         // once, and only one that differs
-        let told = map_data::named_lines(&ran(&self.root, &args)?);
+        let told = data_dir::named_lines(&ran(&self.root, &args)?);
         let told: HashSet<&str> = told.lines().collect();
         Ok(names
             .lines()
@@ -349,7 +349,7 @@ impl Delta {
         self.status
             .entry((base.to_owned(), head.map(str::to_owned)))
             .or_insert_with(|| {
-                status_by_name(root, base, head, &map_data::both(&Self::WATCHED)).or_else(
+                status_by_name(root, base, head, &data_dir::both(&Self::WATCHED)).or_else(
                     |refused| {
                         if ran(root, &["rev-parse", "--git-dir"]).is_ok() {
                             Err(refused)
@@ -371,7 +371,7 @@ impl Delta {
         let root = &self.root;
         let all = self
             .others
-            .get_or_insert_with(|| map_data::named_lines(&l7r_base::untracked::lines(root)));
+            .get_or_insert_with(|| data_dir::named_lines(&l7r_base::untracked::lines(root)));
         filtered(all, specs)
     }
 
@@ -382,13 +382,13 @@ impl Delta {
         self.flagged
             .get_or_insert_with(|| {
                 let mut args = vec!["ls-files", "-v", "--"];
-                let asked = map_data::both(&Self::LISTED);
+                let asked = data_dir::both(&Self::LISTED);
                 args.extend(asked.iter().map(String::as_str));
                 ran(root, &args).map(|out| {
                     out.lines()
                         .filter_map(|l| l.split_once(' '))
                         .filter(|(tag, _)| *tag != "H")
-                        .map(|(_, path)| map_data::named(path).into_owned())
+                        .map(|(_, path)| data_dir::named(path).into_owned())
                         .collect()
                 })
             })
@@ -400,10 +400,10 @@ impl Delta {
         let root = &self.root;
         self.trees.entry(rev.to_owned()).or_insert_with(|| {
             let mut args = vec!["ls-tree", "-r", "--name-only", rev, "--"];
-            let asked = map_data::both(&Self::LISTED);
+            let asked = data_dir::both(&Self::LISTED);
             args.extend(asked.iter().map(String::as_str));
             Tree {
-                listing: map_data::named_lines(&git(root, &args)),
+                listing: data_dir::named_lines(&git(root, &args)),
                 blobs: HashMap::new(),
             }
         })

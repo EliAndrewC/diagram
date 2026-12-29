@@ -23,6 +23,8 @@ name = "l7r_lane_facts"
 
 [dependencies]
 l7r_text = { path = "../text" }
+# the project's own names (F532.T10)
+l7r_project = { path = "../project" }
 l7r_os = { path = "../os" }
 l7r_base = { path = "../base" }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)

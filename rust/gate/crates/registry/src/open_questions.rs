@@ -288,7 +288,7 @@ fn draws(path: &str) -> bool {
             && !DRAWS_NOTHING.contains(&krate)
             && !inner.split('/').any(|p| p == "tests" || p == "tests.rs");
     }
-    path.starts_with(l7r_text::map_data_path!(""))
+    path.starts_with("map-data/")
         && path.ends_with(".md")
         && !path.ends_with("/CLAUDE.md")
         && !path.contains("/modals/hamlet/")

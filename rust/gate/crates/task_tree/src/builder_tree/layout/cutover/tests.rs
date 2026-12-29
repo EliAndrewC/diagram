@@ -763,6 +763,6 @@ fn every_moved_in_entry_s_home_is_home_of_s_answer() {
             common += 1;
         }
     }
-    assert_eq!(own, l7r_text::layout::TREE_RECORDS.len());
+    assert_eq!(own, l7r_text::layout::tree_records().len());
     assert!(common > 80, "{common}");
 }

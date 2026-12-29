@@ -1,5 +1,5 @@
 // The settings folder's two names: `.settings/`, where it stands, and `docs/settings/`, where it stood until F503 FR-027
-// (a link stood there until S2195); and the lists that stood in it and went beside the tools that read them ([`HOMES`], F503 FR-024).
+// (a link stood there until S2195); and the lists that stood in it and went beside the tools that read them ([`homes`], F503 FR-024).
 // The code names a settings file by its new path and a list by its home. An older tree, a commit made before the move and a command a
 // session typed name them by the old ones, and git follows no link: so what opens such a file in a tree, asks git for it, or compares a
 // path's text, asks here. This file goes once no pool tree stands on a base from before the moves (a7050d3c89, 503 T71).
@@ -10,19 +10,15 @@ use std::path::{Path, PathBuf};
 pub const OLD: &str = "docs/settings";
 pub const NEW: &str = ".settings";
 
-pub const CLAIMS_DEFERRED: &str = "rust/gate/crates/claims/claims-deferred.json";
 pub const LEDGER_READERS: &str = "rust/gate/crates/checks/ledger-readers.jsonl";
 pub const RATCHETS: &str = "rust/gate/crates/tree/ratchets.json";
-pub const WORK_BUDGET: &str = "rust/gate/crates/trials/work-budget.json";
 
-// Each list that is no setting: its file in the settings folder and the home it went to.
+// Each list of the tools that is no setting: its file in the settings folder and the home it went to. [`homes`] adds the project's.
 // PROCESS: DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it
-const HOMES: [(&str, &str); 10] = [
+const HOMES: [(&str, &str); 8] = [
     ("sheets/trials.jsonl", crate::logs_dir::SETTING_TRIALS),
-    ("claims-deferred.json", CLAIMS_DEFERRED),
     ("ledger-readers.jsonl", LEDGER_READERS),
     ("ratchets.json", RATCHETS),
-    ("work-budget.json", WORK_BUDGET),
     (
         "builder-steps.json",
         "rust/gate/crates/checks/builder-steps.json",
@@ -45,6 +41,13 @@ const HOMES: [(&str, &str); 10] = [
     ),
 ];
 
+// Every list that went to a home, the project's among them: its settings name the homes, and each kept its file's name.
+fn homes() -> impl Iterator<Item = (&'static str, &'static str)> {
+    let project = l7r_project::here().list("settings-moved").into_iter();
+    let named = |home: &'static str| (home.rsplit('/').next().unwrap_or(home), home);
+    HOMES.into_iter().chain(project.map(named))
+}
+
 // What follows `dir` in `path`: "" for the folder itself, else from its `/`.
 fn inside<'p>(path: &'p str, dir: &str) -> Option<&'p str> {
     path.strip_prefix(dir)
@@ -62,12 +65,10 @@ pub fn holds(path: &str) -> bool {
 pub fn names(path: &str) -> Vec<String> {
     let rest = inside(path, OLD).or_else(|| inside(path, NEW));
     let file = rest.and_then(|r| r.strip_prefix('/'));
-    let list = HOMES
-        .iter()
-        .find(|(name, home)| path == *home || file == Some(*name));
+    let list = homes().find(|(name, home)| path == *home || file == Some(*name));
     match (list, rest) {
         (Some((name, home)), _) => vec![
-            (*home).to_owned(),
+            home.to_owned(),
             format!("{NEW}/{name}"),
             format!("{OLD}/{name}"),
         ],
@@ -167,7 +168,8 @@ mod tests {
     // Asserts DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it.
     #[test]
     fn a_list_is_known_by_its_home_and_by_both_old_names() {
-        for (name, home) in HOMES {
+        assert!(homes().count() > HOMES.len());
+        for (name, home) in homes() {
             let (old, new) = (format!("{OLD}/{name}"), format!("{NEW}/{name}"));
             let dir = l7r_os::tempdir::TempDir::new("settings-list");
             let root = dir.path();

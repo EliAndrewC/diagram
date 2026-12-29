@@ -15,6 +15,8 @@ name = "l7r_paths"
 
 [dependencies]
 l7r_text = { path = "../text" }
+# the project's own names (F532.T10)
+l7r_project = { path = "../project" }
 l7r_base = { path = "../base" }
 # the spec directory's layout and the review ledger's parts, which the kept list matches
 l7r_records = { path = "../records" }

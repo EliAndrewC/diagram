@@ -252,7 +252,7 @@ fn a_tree_s_own_git_directory_is_never_the_common_one() {
     assert_eq!(own_git_dir(&bare), bare.join(".git"));
 }
 
-// The move-in sends a [`TREE_RECORDS`] record where its reader looks from the coordinator's tree, that tree's own git directory,
+// The move-in sends each of [`tree_records`] where its reader looks from the coordinator's tree, that tree's own git directory,
 // and every other entry into the common one; in the clone's shape both are the clone's `.git`.
 #[test]
 fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
@@ -262,7 +262,7 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     let clone = root.join("mirror/.clones/diagram-backlog");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     let today = Layout::of(&clone).unwrap();
-    for name in TREE_RECORDS {
+    for name in tree_records() {
         assert_eq!(today.home_of(name), own_git_dir(&clone), "{name}");
     }
     assert_eq!(today.home_of("l7r-lane"), clone.join(".git"));
@@ -279,7 +279,7 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     name_coordinator(&common, &coord);
     let l = Layout::of(&b1).unwrap();
     let builder_s = own_git_dir(&b1);
-    for name in TREE_RECORDS {
+    for name in tree_records() {
         let home = l.home_of(name);
         assert_eq!(home, own_git_dir(&coord), "{name}");
         assert_eq!(home, common.join("worktrees/coordinator"));
@@ -292,18 +292,20 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     let moving = Layout::moving_in(&common, &coord);
     assert_eq!(moving, Layout::from_common(&common));
     assert_eq!(moving.shape(), Shape::Layout);
-    for name in TREE_RECORDS
-        .iter()
-        .chain(&["l7r-lane", "task-starts.jsonl"])
+    for name in tree_records()
+        .into_iter()
+        .chain(["l7r-lane", "task-starts.jsonl"])
     {
         assert_eq!(moving.home_of(name), l.home_of(name), "{name}");
     }
 }
 
-// The research claims sheet is the main checkout's, shared by every session and tree: `<mirror>/.clones/` in the clone's shape,
-// `<checkout>/.worktrees/` once the registry names the coordinator, and outside any repository the fixed sheet.
+// The shared sheet is the main checkout's, shared by every session and tree: `<mirror>/.clones/` in the clone's shape,
+// `<checkout>/.worktrees/` once the registry names the coordinator, and outside any repository that of
+// the project the process works in.
 #[test]
-fn the_claims_sheet_stands_where_the_trees_stand_in_either_shape() {
+fn the_shared_sheet_stands_where_the_trees_stand_in_either_shape() {
+    let name = l7r_project::here().file("shared-sheet").unwrap();
     let dir = TempDir::new("layout-sheet");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     // the clone's shape: a clone and a tree beside it both read the mirror's `.clones/` sheet
@@ -315,8 +317,8 @@ fn the_claims_sheet_stands_where_the_trees_stand_in_either_shape() {
     worktree(&common, &b1, "diagram-backlog-b1");
     for at in [&clone, &b1] {
         assert_eq!(Layout::of(at).unwrap().trees_dir(), mirror.join(".clones"));
-        let (got, want) = (claims_sheet(at), mirror.join(".clones").join(CLAIMS_SHEET));
-        assert_eq!(got, want, "{at:?}");
+        let (got, want) = (shared_sheet(at), mirror.join(".clones").join(name));
+        assert_eq!(got, Some(want), "{at:?}");
     }
     // the worktree layout: every tree, and the checkout itself, read the checkout's `.worktrees/` sheet
     let checkout = root.join("new");
@@ -328,17 +330,13 @@ fn the_claims_sheet_stands_where_the_trees_stand_in_either_shape() {
     worktree(&shared, &nb1, "b1");
     name_coordinator(&shared, &coord);
     for at in [&checkout, &coord, &nb1] {
-        let (got, want) = (
-            claims_sheet(at),
-            checkout.join(".worktrees").join(CLAIMS_SHEET),
-        );
-        assert_eq!(got, want, "{at:?}");
+        let (got, want) = (shared_sheet(at), checkout.join(".worktrees").join(name));
+        assert_eq!(got, Some(want), "{at:?}");
     }
-    // no repository above: the fixed sheet
-    assert_eq!(
-        claims_sheet(Path::new("/no/such/tree")),
-        PathBuf::from("/diagram/.worktrees/RESEARCH-CLAIMS.md")
-    );
+    // no repository above: this project's
+    let own = shared_sheet(Path::new(env!("CARGO_MANIFEST_DIR")));
+    assert!(own.as_ref().is_some_and(|p| p.ends_with(name)), "{own:?}");
+    assert_eq!(shared_sheet(Path::new("/no/such/tree")), own);
 }
 
 // A `.git` file that names no directory, whatever its text, keeps `<root>/.git`; one that names a directory reads its

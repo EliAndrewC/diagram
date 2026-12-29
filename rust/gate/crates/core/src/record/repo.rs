@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_text::{map_data, settings_dir};
+use l7r_text::{data_dir, settings_dir};
 
 use crate::blobs::{at, NAMED};
 
@@ -41,11 +41,11 @@ pub fn git_out(root: &Path, args: &[&str]) -> String {
 }
 
 // The text of `path` at `rev`, or None where the revision has no such file. A file of a folder that moved is asked for by its other name
-// too, the map data's ([`map_data`]) and the settings' ([`settings_dir`]): a revision holds it by one of the two.
+// too, the map data's ([`data_dir`]) and the settings' ([`settings_dir`]): a revision holds it by one of the two.
 #[must_use]
 pub fn git_show(root: &Path, rev: &str, path: &str) -> Option<String> {
     settings_dir::either(path, |path| shown(root, rev, path))
-        .or_else(|| shown(root, rev, &map_data::other(path)?))
+        .or_else(|| shown(root, rev, &data_dir::other(path)?))
 }
 
 fn shown(root: &Path, rev: &str, path: &str) -> Option<String> {
@@ -69,7 +69,7 @@ pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
         .flat_map(|(i, object)| {
             let (rev, path) = object.split_once(':').unwrap_or_default();
             let others =
-                map_data::other(path).map_or_else(|| settings_dir::others(path), |o| vec![o]);
+                data_dir::other(path).map_or_else(|| settings_dir::others(path), |o| vec![o]);
             others
                 .into_iter()
                 .map(move |other| (i, format!("{rev}:{other}")))

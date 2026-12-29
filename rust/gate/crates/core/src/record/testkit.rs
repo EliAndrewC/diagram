@@ -38,18 +38,18 @@ pub fn commit(root: &Path, msg: &str) -> String {
 pub fn before_the_move(root: &Path) -> String {
     let old = root.join(old_name());
     std::fs::create_dir_all(old.parent().unwrap()).unwrap();
-    std::fs::rename(root.join(l7r_text::map_data::DIR), old).unwrap();
+    std::fs::rename(root.join("map-data"), old).unwrap();
     commit(root, "the map data where it was")
 }
 
 // The folder [`before_the_move`] put at its old place, moved to its own and committed: the commit.
 pub fn move_map_data(root: &Path) -> String {
-    std::fs::rename(root.join(old_name()), root.join(l7r_text::map_data::DIR)).unwrap();
+    std::fs::rename(root.join(old_name()), root.join("map-data")).unwrap();
     commit(root, "the map data moved")
 }
 
 fn old_name() -> String {
-    l7r_text::map_data::other(l7r_text::map_data::DIR).unwrap()
+    l7r_text::data_dir::other("map-data").unwrap()
 }
 
 pub const PAGE: &str = "research/questions/0094-trade.html";

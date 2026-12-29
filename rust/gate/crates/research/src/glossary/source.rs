@@ -24,7 +24,7 @@ pub const GAP: u64 = 10;
 // The prefix's minimum width.
 pub const DIGITS: usize = 4;
 // Where `base` is, from the tree's root.
-pub const HERE: &str = l7r_text::map_data_path!("interactive");
+pub const HERE: &str = "map-data/interactive";
 static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{4,})-(.+)\.json\n?\z"));
 
 fn refused(message: impl Into<String>) -> Error {

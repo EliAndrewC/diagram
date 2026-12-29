@@ -1,0 +1,38 @@
+# This project's own names, which the tools read from the tree they work in (F532.T10). The code that builds, checks and lands holds none of
+# them: it asks for each by its key here, through `rust/guard/shared/project`. A path is from the tree's top.
+
+[folders]
+# The project's data, and the name git knows it by in a revision made before 2026-12-25 (feature 503, FR-011).
+data = "map-data"
+data-before = "l7r/diagram"
+
+[files]
+# The one sheet that every session and tree shares, in the folder the trees stand in: which session searches for which claim.
+shared-sheet = "RESEARCH-CLAIMS.md"
+# The words of a procedure's sections that the claims triage judged at, and the triages it skipped.
+section-words = ".tooling/logs/claims-section-words.jsonl"
+triage-skips = ".tooling/logs/claims-triage-skips.jsonl"
+# The claims put off, each with why.
+deferred = "rust/gate/crates/claims/claims-deferred.json"
+# The time each stage of the engine may take, and the runs measured against it.
+budget-table = "rust/gate/crates/trials/work-budget.json"
+budget-runs = ".tooling/logs/work-budget"
+
+[lists]
+# The project's logs that stood in `docs/records/` until 503 T67: a commit made before that names each by its old path.
+logs = [
+  ".tooling/logs/deferred-reviews.jsonl",
+  ".tooling/logs/claims-section-words.jsonl",
+  ".tooling/logs/claims-triage-skips.jsonl",
+  ".tooling/logs/claims-refingerprint.jsonl",
+  ".tooling/logs/work-budget-changes.jsonl",
+  ".tooling/logs/work-budget",
+]
+# The project's lists that stood in the settings folder, each at its home beside the tool that reads it (F503 FR-024).
+settings-moved = [
+  "rust/gate/crates/claims/claims-deferred.json",
+  "rust/gate/crates/trials/work-budget.json",
+]
+# The records of the project's tools that are a tree's own, in that tree's git directory: the searches the claims tools kept, and the last
+# run of `make maps`, which would set the coordinator's scope from a builder's tree were it shared.
+tree-records = ["claims-searched.json", "maps-state.json"]

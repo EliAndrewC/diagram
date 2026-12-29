@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::{named, source, PLACES};
+use super::{named, places, source};
 
 #[test]
 fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
@@ -41,7 +41,8 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
         assert!(named(held), "{held}");
         // catches a guard file moved to where the look after a script does not go
         let within = |place: &&str| Path::new(&held[1..]).starts_with(place);
-        assert!(PLACES.iter().any(|p| within(&p)), "{held}: under no place");
+        let held_2 = places().iter().any(|p| within(&p));
+        assert!(held_2, "{held}: under no place");
     }
     // by the settings' link, and below the root: held by name, where git is not asked
     for held in ["/docs/settings/switches.toml", "/rust/x/Makefile"] {

@@ -78,7 +78,7 @@ fn port_state(data: &Map<String, Value>) -> Option<String> {
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile
 #[must_use]
 pub fn port_mode(root: &Path) -> String {
-    let now = if let Some(gone) = l7r_base::settings::missing(root, SWITCHES) {
+    let now = if let Some(gone) = l7r_project::settings::missing(root, SWITCHES) {
         eprintln!("port switch: {gone} - the last committed state in force");
         None
     } else {

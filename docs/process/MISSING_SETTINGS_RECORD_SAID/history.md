@@ -49,3 +49,13 @@
 - **Taken**: kept, so that `never_read_as_unset` can tell the two apart. A tree that holds only a record's old file is read from that.
 - **Rejected**: deleted: a missing file would then be a choice in one tree and a fault in another.
 - **Reopens**: a record deleted as empty.
+
+## 2026-12-28: the project's names are a record too (F532.T10)
+
+- **Weighed**: a further attempt after 477 T174 and 477 T179, not enough because nothing enforced the rule on a new record: each had its readers named one by one, and `.settings/project/names.toml` came
+  with a reader of its own that passed a missing file in silence.
+- **Taken**: the one reader says a missing file with the sentence of `missing`, and a broken one with its reason, once in each process. It goes on, with the names of the checkout or its coordinator where
+  they have the file, since a guard that stopped at a merge's conflict marks would stop the mending of them.
+- **Taken**: `missing` stands in `l7r_project`, below the crate it was in, since this reader is below it too.
+- **Rejected**: a refusal by the reader: it runs inside every guard and gate, the restoring commands among them.
+- **Reopens**: a guard or a command that lost a path the file names, with nothing said.

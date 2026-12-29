@@ -29,7 +29,7 @@ use crate::{re, Error};
 pub const USAGE_LOG_TOOL: &str = "memo_check";
 pub const USAGE: &str = "usage: l7r-gate record check record|glossary, or <name> --inputs <tree> ... [--code <file> ...] -- <command ...>\n";
 // The input trees both presets read.
-const PRESET_INPUTS: [&str; 2] = ["research", l7r_text::map_data_path!("interactive/assets")];
+const PRESET_INPUTS: [&str; 2] = ["research", "map-data/interactive/assets"];
 
 // What a call asks: a preset by its name, or the general form.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -19,7 +19,7 @@ const RECORD: &str = "research";
 const QUESTIONS: &str = "questions";
 const REGISTRY: &str = "SOURCES.html";
 const SITE: &str = "site";
-const GLOSSARY: &str = l7r_text::map_data_path!("interactive/assets/glossary.json");
+const GLOSSARY: &str = "map-data/interactive/assets/glossary.json";
 
 static STEM: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(r"^(\d{4})-[^.]+(?:\.drawing)?\.html$")

@@ -868,6 +868,7 @@ dependencies = [
  "l7r_held_git",
  "l7r_hooks",
  "l7r_os",
+ "l7r_project",
  "l7r_records",
  "l7r_text",
  "serde_json",
@@ -918,6 +919,7 @@ dependencies = [
  "l7r_lane",
  "l7r_lane_facts",
  "l7r_os",
+ "l7r_project",
  "l7r_records",
  "l7r_text",
  "serde",
@@ -962,6 +964,7 @@ dependencies = [
  "l7r_gate_tree",
  "l7r_held_git",
  "l7r_os",
+ "l7r_project",
  "l7r_records",
  "l7r_text",
  "serde",
@@ -989,6 +992,7 @@ dependencies = [
  "l7r_gate_core",
  "l7r_held_git",
  "l7r_os",
+ "l7r_project",
  "l7r_records",
  "l7r_text",
  "serde",
@@ -1518,6 +1522,7 @@ dependencies = [
  "l7r_lane",
  "l7r_lane_facts",
  "l7r_os",
+ "l7r_project",
  "l7r_records",
  "l7r_text",
  "memchr",
@@ -2605,6 +2610,7 @@ version = "0.1.0"
 dependencies = [
  "l7r_base",
  "l7r_os",
+ "l7r_project",
  "l7r_text",
  "serde_json",
 ]
@@ -2632,6 +2638,7 @@ dependencies = [
  "l7r_base",
  "l7r_check_rounds",
  "l7r_os",
+ "l7r_project",
  "l7r_records",
  "l7r_text",
  "l7r_tree_walk",
@@ -2640,6 +2647,16 @@ dependencies = [
 [[package]]
 name = "l7r_phases"
 version = "0.1.0"
+
+[[package]]
+name = "l7r_project"
+version = "0.1.0"
+dependencies = [
+ "basic-toml",
+ "l7r_os",
+ "memchr",
+ "serde_json",
+]
 
 [[package]]
 name = "l7r_queue"
@@ -2668,6 +2685,7 @@ dependencies = [
  "fancy-regex",
  "l7r_held_git",
  "l7r_os",
+ "l7r_project",
  "l7r_text",
  "memchr",
  "serde_json",
@@ -2701,6 +2719,7 @@ dependencies = [
  "basic-toml",
  "fancy-regex",
  "l7r_os",
+ "l7r_project",
  "memchr",
  "serde",
  "serde_json",

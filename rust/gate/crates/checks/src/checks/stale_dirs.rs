@@ -10,7 +10,6 @@ use l7r_text::layout::WORKTREES;
 use super::Outcome;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-stale-dirs";
-const IMPORTABLE: [&str; 2] = [l7r_text::map_data::DIR, "tests"];
 // `WORKTREES` holds the copies of other trees.
 const SKIP: [&str; 5] = [".git", WORKTREES, "node_modules", ".venv", "venv"];
 const CACHE: &str = "__pycache__";
@@ -39,9 +38,10 @@ fn scan(dir: &Path, found: &mut Vec<PathBuf>) {
     }
 }
 
+// Those of the importable trees, the project's data folder and `tests/`.
 fn stale_dirs(root: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
-    for tree in IMPORTABLE {
+    for tree in l7r_text::data_dir::dir().into_iter().chain(["tests"]) {
         scan(&root.join(tree), &mut found);
     }
     found
@@ -113,12 +113,12 @@ fn selftest() -> Outcome {
     let put = |rel: &str| {
         let _ = std::fs::write(root.join(rel), "x");
     };
-    mk(l7r_text::map_data_path!("gone/__pycache__"));
-    put(l7r_text::map_data_path!(
-        "gone/__pycache__/mod.cpython-314.pyc"
+    mk(l7r_text::data_dir::path("gone/__pycache__"));
+    put(l7r_text::data_dir::path(
+        "gone/__pycache__/mod.cpython-314.pyc",
     ));
-    mk(l7r_text::map_data_path!("alive/__pycache__"));
-    put(l7r_text::map_data_path!("alive/mod.py"));
+    mk(l7r_text::data_dir::path("alive/__pycache__"));
+    put(l7r_text::data_dir::path("alive/mod.py"));
     mk("tests/data");
     put("tests/data/fixture.json");
     mk("pool/leftover/__pycache__");
@@ -128,7 +128,7 @@ fn selftest() -> Outcome {
         .collect();
     let _ = std::fs::remove_dir_all(&root);
     Outcome::selftest(
-        got == [l7r_text::map_data_path!("gone")],
+        got == [l7r_text::data_dir::path("gone")],
         "check-stale-dirs: selftest ok (stale fires; a real package, a data dir and a non-importable tree all pass)\n",
         format!("check-stale-dirs: SELFTEST FAILED - expected exactly the stale dir, got {got:?}\n"),
     )

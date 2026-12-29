@@ -9,7 +9,7 @@ use serde_json::Value;
 use crate::{Error, Result};
 
 // Where the assets are, from the tree's root.
-pub const ASSETS: &str = l7r_text::map_data_path!("interactive/assets");
+pub const ASSETS: &str = "map-data/interactive/assets";
 
 // The parsed JSON of `<tree>/<ASSETS>/<name>`.
 //

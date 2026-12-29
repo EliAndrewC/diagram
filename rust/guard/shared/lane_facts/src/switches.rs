@@ -7,7 +7,7 @@
 // research rules bind, so a broken file never silently defers research.
 //
 // A file missing from a tree of this project reads `open` too, but does not mean that the switch was never set: research may have
-// been deferred in it. So `missing` is set and `why` is [`l7r_base::settings::missing`]'s sentence, for the guard to refuse a
+// been deferred in it. So `missing` is set and `why` is [`l7r_project::settings::missing`]'s sentence, for the guard to refuse a
 // research start with and `make switches` to show.
 
 use std::path::Path;
@@ -84,7 +84,7 @@ pub fn research_of(data: Option<&Map<String, Value>>) -> Research {
 // The research axis of the repository at `root`; no file is the default, `open`, said where `root` is a tree of this project.
 #[must_use]
 pub fn research(root: &Path) -> Research {
-    if let Some(gone) = l7r_base::settings::missing(root, SWITCHES) {
+    if let Some(gone) = l7r_project::settings::missing(root, SWITCHES) {
         return Research {
             missing: true,
             ..Research::open(gone)

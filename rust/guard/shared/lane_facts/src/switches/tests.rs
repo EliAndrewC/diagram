@@ -62,11 +62,11 @@ fn a_record_missing_from_a_tree_of_this_project_reads_open_and_says_it_is_missin
     // a scratch world: no manifest, so a missing record reads as never set
     assert_eq!(research(dir.path()), super::Research::open(String::new()));
     std::fs::create_dir_all(dir.path().join("rust")).unwrap();
-    std::fs::write(dir.path().join(l7r_base::settings::PROJECT_MARK), "").unwrap();
+    std::fs::write(dir.path().join(l7r_project::settings::PROJECT_MARK), "").unwrap();
     let r = research(dir.path());
     assert!(!r.deferred() && r.missing);
     assert_eq!(
         r.why,
-        l7r_base::settings::missing(dir.path(), SWITCHES).unwrap()
+        l7r_project::settings::missing(dir.path(), SWITCHES).unwrap()
     );
 }

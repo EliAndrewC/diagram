@@ -39,7 +39,7 @@ use crate::record::repo::{fail, Fail};
 // PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped
 const TRIAGE_SKIP_MAX: usize = 3;
 // Where each skipped triage is recorded.
-const SKIPS: &str = l7r_text::logs_dir::TRIAGE_SKIPS;
+const SKIPS: &str = ".tooling/logs/claims-triage-skips.jsonl";
 
 // Each row whose stored code is its claim's code under the old fingerprint, carried to the new one; the keys carried. Two kinds
 // of row are not found by their claim's code: an UNCLAIMED row, keyed by its decision, holds its unit's core and is carried by

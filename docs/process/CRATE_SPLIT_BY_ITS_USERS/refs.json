@@ -90,6 +90,10 @@
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
     },
     {
+      "file": "rust/guard/shared/project/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
       "file": "rust/guard/shared/queue/Cargo.toml",
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named"
     },
@@ -155,6 +159,7 @@
     "rust/guard/shared/lane_facts/Cargo.toml",
     "rust/guard/shared/os/Cargo.toml",
     "rust/guard/shared/paths/Cargo.toml",
+    "rust/guard/shared/project/Cargo.toml",
     "rust/guard/shared/queue/Cargo.toml",
     "rust/guard/shared/records/Cargo.toml",
     "rust/guard/shared/text/Cargo.toml",
@@ -6178,6 +6183,10 @@
     {
       "file": "rust/guard/shared/paths/Cargo.toml",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/guard/shared/project/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
     },
     {
       "file": "rust/guard/shared/queue/Cargo.toml",

@@ -210,6 +210,26 @@
           "no_command": "make claims-report counts the rows by verdict and not by day"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T10",
+      "rule": "new_tie_refused",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: lines of make split-count TIES=dependencies, TIES=paths and TIES=words that name rust/guard/shared/text/ or rust/guard/shared/project/ as the file that holds the tie; 0 on 2026-12-28, 67 before, above 0 is a miss, minor; and keys of .settings/project/names.toml that would mean nothing to a project with no maps, 0 on 2026-12-28, above 0 is a miss, minor",
+          "no_command": "make split-count prints a kind of tie for the whole tree, not for a folder, and what a key means is settled by reading it"
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: lines that say .settings/project/names.toml is passed over or missing, in the logs under /diagram/.git/l7r-events/ and the reports in /diagram/.git/l7r-reports/, and reports of a guard or a command that lost a path which that file names; 0 on 2026-12-28, above 0 is a miss",
+          "no_command": "the message is printed and counted nowhere",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the look's reader: git grep -l l7r_project -- 'rust/*Cargo.toml', the crate's own left out, counted; 9 on 2026-12-28, fewer than 9 is a miss, minor",
+          "no_command": "a make target for the one count would be longer than the change"
+        }
+      }
     }
   ],
   "enforcement"

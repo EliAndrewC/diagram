@@ -45,7 +45,7 @@ impl<'a> Readings<'a> {
 // never read as nothing owed.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 fn owed(root: &Path) -> Result<Vec<Review>, String> {
-    if let Some(why) = l7r_base::settings::missing(root, PROJECT) {
+    if let Some(why) = l7r_project::settings::missing(root, PROJECT) {
         return Err(why);
     }
     let text = std::fs::read_to_string(root.join(PROJECT)).unwrap_or_default();

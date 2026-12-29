@@ -19,11 +19,13 @@ name = "l7r_text"
 # and a gate crate's tests, which never name it, read the process's.
 
 [dependencies]
+# the project's own names, which this crate asks for and holds none of (F532.T10)
+l7r_project = { path = "../project" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
 serde = { version = "1", features = ["derive"] }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
-# the guards' patterns, 43 of them with lookaround or backreferences (research R8)
+# the guards' patterns, 43 of them with lookaround or backreferences (449's R8)
 fancy-regex = "0.14"
 # the settings files under `.settings/` (`settings_file.rs`, 503 T70): a TOML text read as `serde_json` values, on `serde` alone
 basic-toml = "0.1"

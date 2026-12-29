@@ -99,12 +99,13 @@ fn a_line_reads_as_its_cells_and_the_live_claims_are_each_owners_latest() {
     let checkout = top.parent().unwrap().parent().unwrap();
     assert_eq!(mirror(&top), checkout);
     assert_eq!(mirror(Path::new("/a/b")), Path::new("/a/b"));
-    // no `L7R_CLAIMS_SHEET`: the layout's sheet - the one the checkout keeps beside its trees, the fixed one outside any tree
+    // no `L7R_CLAIMS_SHEET`: the layout's sheet - the one the checkout keeps beside its trees, this project's own outside any tree
     assert_eq!(
         sheet(None, &top),
         checkout.join(".worktrees/RESEARCH-CLAIMS.md")
     );
-    assert_eq!(sheet(None, Path::new("/no/such")), Path::new(SHEET));
+    let own = sheet(None, Path::new(env!("CARGO_MANIFEST_DIR")));
+    assert_eq!(sheet(None, Path::new("/no/such")), own);
     assert_eq!(sheet(Some(String::new()), &top), Path::new("."));
     assert_eq!(asked("0246, 0060 0060").unwrap(), ["0060", "0246"]);
     assert!(asked("none")

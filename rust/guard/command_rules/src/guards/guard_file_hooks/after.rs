@@ -13,13 +13,15 @@ use l7r_hooks::after_script::{trees, unread, Look};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::log;
 use l7r_os::session::Session;
-use l7r_paths::guard_files::PLACES;
+use l7r_paths::guard_files::places;
 
-const LOOK: Look = Look {
-    name: "guard-file",
-    places: PLACES,
-    token: Some(TOKEN),
-};
+fn look() -> Look<'static> {
+    Look {
+        name: "guard-file",
+        places: places(),
+        token: Some(TOKEN),
+    }
+}
 
 // PROCESS: NONE - how much a message shows, no process decision lies behind it.
 // How many files a message names: a GUESS, enough for any edit seen.
@@ -30,7 +32,7 @@ fn text(trees: &[&str], files: &[String]) -> String {
     let lines =
         |files: &[String]| -> Vec<String> { files.iter().map(|f| format!("  {f}")).collect() };
     let (first, rest) = files.split_at(files.len().min(SHOWN));
-    let places = PLACES.join(" ");
+    let places = places().join(" ");
     let mut pointer = vec![format!("  and {} more, among those of:", rest.len())];
     pointer.extend(
         trees
@@ -56,9 +58,9 @@ pub(super) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
         if !unread(cmd) {
             return Vec::new();
         }
-        return LOOK.before(event, &trees(cmd, Path::new(field(&event.input, "cwd"))));
+        return look().before(event, &trees(cmd, Path::new(field(&event.input, "cwd"))));
     }
-    let was = LOOK.after(event);
+    let was = look().after(event);
     let reasons = reasons_used(cmd, TOKEN);
     let reasoned = reasons.iter().any(|why| enough(why));
     // the switches and the budgets have make targets of their own, which write them for a reason those targets ask

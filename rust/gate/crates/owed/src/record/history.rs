@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_text::map_data;
+use l7r_text::data_dir;
 
 use crate::record::repo::git;
 
@@ -34,7 +34,7 @@ pub fn touching(root: &Path, names: &[String]) -> Vec<Touch> {
         "--",
     ];
     // a file of the map data's folder is asked for by both its names, and told by the one the code uses
-    let asked = map_data::both(names);
+    let asked = data_dir::both(names);
     args.extend(asked.iter().map(String::as_str));
     git(root, &args)
         .split('\0')
@@ -44,7 +44,7 @@ pub fn touching(root: &Path, names: &[String]) -> Vec<Touch> {
             Some(Touch {
                 rev: rev.to_owned(),
                 at: at.parse().ok()?,
-                names: lines.map(|l| map_data::named(l).into_owned()).collect(),
+                names: lines.map(|l| data_dir::named(l).into_owned()).collect(),
             })
         })
         .collect()

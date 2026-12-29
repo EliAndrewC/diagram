@@ -50,6 +50,10 @@
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
     {
+      "file": "rust/guard/shared/project/src/lib.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused"
     }
@@ -73,6 +77,7 @@
     "docs/process/HELD_CODE_LEFT_UNCHECKED/refs.json",
     "docs/process/LARGE_FILE_EDITED_BY_TOOL/refs.json",
     "docs/process/MAPS_DRAWN_TRUE_SIZE/refs.json",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
@@ -103,17 +108,30 @@
     "rust/gate/crates/split/src/sides/tests.rs",
     "rust/gate/crates/split/src/ties/paths.rs",
     "rust/gate/crates/split/src/ties/paths/tests.rs",
+    "rust/guard/shared/project/src/lib.rs",
     "scripts/make/builder-checks.mk",
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/CLAUDE.md",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/CLAUDE.md",
       "name": ".settings/split"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/CLAUDE.md",
+      "name": "rust/guard/shared/project"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/project.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/project/names.toml"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -154,6 +172,14 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "map-data/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "rust/guard/shared/project"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "rust/guard/shared/text"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -205,6 +231,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T10"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T11"
     },
     {
@@ -222,6 +252,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": ".settings/project/names.toml"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -337,6 +371,14 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/guard/shared/project"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/guard/shared/text"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/phases"
     },
     {
@@ -370,6 +412,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T09"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T10"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -526,6 +572,10 @@
       "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
     {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
+      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
       "file": "docs/process/process-idents.md",
       "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
     },
@@ -611,6 +661,10 @@
     },
     {
       "file": "rust/gate/crates/split/src/ties/paths/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
+      "file": "rust/guard/shared/project/src/lib.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
     {

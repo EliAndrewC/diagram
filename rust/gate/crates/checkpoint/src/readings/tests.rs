@@ -71,7 +71,7 @@ fn the_projects_own_command_says_what_it_owes() {
         .unwrap_err()
         .starts_with(".settings/project.toml cannot be read: "));
     std::fs::remove_file(r.join(PROJECT)).unwrap();
-    put(&r, l7r_base::settings::PROJECT_MARK, "");
+    put(&r, l7r_project::settings::PROJECT_MARK, "");
     assert!(owed(&r).unwrap_err().contains("project.toml is missing: "));
 }
 

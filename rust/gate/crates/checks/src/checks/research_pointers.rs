@@ -54,7 +54,7 @@ const REFUSAL_DATA: &[&str] = &[
     "rust/gate/crates/checks/src/checks/research_pointers.rs",
     // these tests' made-up `research/a.html` stands for any page of the record's directory
     "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs",
-    "rust/guard/shared/text/src/map_data/tests.rs",
+    "rust/guard/shared/text/src/data_dir/tests.rs",
 ];
 // Where the tests that name a record of their own stand. A directory here allows the tests under it alone (`test_lines`), a file all of
 // itself.

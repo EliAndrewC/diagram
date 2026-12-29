@@ -30,15 +30,14 @@ pub const CLONES: &str = ".clones";
 
 // The records that are a tree's own, never the repository's: each lives in the git directory of the tree that wrote it
 // (`<root>/.git`, or the `.git/worktrees/<id>` that a linked tree's `.git` file names) and is read there through [`own_git_dir`].
-// `claims-searched.json` is the claims crate's kept searches. `maps-state.json` is the last run of
-// `rust/gate/crates/pool/src/maps.rs`; were it shared, a builder's `make maps` would set the coordinator's scope.
-// `verification-state.json` is the last green gate of `rust/gate/crates/tree/src/state.rs`, a record of that one tree's content.
-// The move into the new layout puts each where [`Layout::home_of`] says.
-pub const TREE_RECORDS: &[&str] = &[
-    "claims-searched.json",
-    "maps-state.json",
-    "verification-state.json",
-];
+// `verification-state.json` is the last green gate of `rust/gate/crates/tree/src/state.rs`, a record of that one tree's content. The
+// project's settings name those of its own tools. The move into the new layout puts each where [`Layout::home_of`] says.
+#[must_use]
+pub fn tree_records() -> Vec<&'static str> {
+    let mut all = vec!["verification-state.json"];
+    all.extend(l7r_project::here().list("tree-records"));
+    all
+}
 
 // The file that the cutover (`make layout-move STEP=cutover`) writes in the old clone's git common directory, its text a JSON
 // object naming the coordinator's tree (`coordinator`) and the time (`since`). While it stands, `clone_sync_hooks` refuses an
@@ -46,17 +45,13 @@ pub const TREE_RECORDS: &[&str] = &[
 // path.
 pub const PARKED_PENDING: &str = "layout-parked-pending";
 
-// The name of the research claims sheet, the one sheet that every session and tree shares.
-pub const CLAIMS_SHEET: &str = "RESEARCH-CLAIMS.md";
-
-// The research claims sheet seen from `at` (any path in any tree): [`Layout::claims_sheet`], or, with no repository above, the
-// fixed path `/diagram/.worktrees/RESEARCH-CLAIMS.md`.
+// The one sheet that every session and tree of the project shares, seen from `at` (any path in any tree): [`Layout::shared_sheet`], or, with
+// no repository above, that of the project this process works in. None for a project that names no such sheet.
 #[must_use]
-pub fn claims_sheet(at: &Path) -> PathBuf {
-    Layout::of(at).map_or_else(
-        || Path::new("/diagram").join(WORKTREES).join(CLAIMS_SHEET),
-        |l| l.claims_sheet(),
-    )
+pub fn shared_sheet(at: &Path) -> Option<PathBuf> {
+    let project = l7r_project::here();
+    let layout = Layout::of(at).or_else(|| Layout::of(project.top.as_deref()?))?;
+    Some(layout.shared_sheet(project.file("shared-sheet")?))
 }
 
 // Which layout a repository stands in.
@@ -188,12 +183,12 @@ impl Layout {
         }
     }
 
-    // Where an entry of the old clone's git directory goes when it is moved into this layout: a [`TREE_RECORDS`] record into the
+    // Where an entry of the old clone's git directory goes when it is moved into this layout: one of [`tree_records`] into the
     // coordinator's own git directory, where its readers look from the coordinator's tree; every other entry into the common one.
     // In [`Shape::Clone`] both are the clone's `.git`.
     #[must_use]
     pub fn home_of(&self, entry: &str) -> PathBuf {
-        if TREE_RECORDS.contains(&entry) {
+        if tree_records().contains(&entry) {
             own_git_dir(&self.coordinator())
         } else {
             self.common.clone()
@@ -211,12 +206,12 @@ impl Layout {
         self.main_checkout().join(dir)
     }
 
-    // The research claims sheet (its lock is `<sheet>.lock` beside it), in [`Self::trees_dir`]. It is in neither a tree's own git
+    // The shared sheet named `name` (its lock is `<sheet>.lock` beside it), in [`Self::trees_dir`]. It is in neither a tree's own git
     // directory nor the common one: every session writes this sheet at once, and in [`Shape::Clone`] each clone has a common
     // directory of its own, so only the main checkout is shared in both shapes.
     #[must_use]
-    pub fn claims_sheet(&self) -> PathBuf {
-        self.trees_dir().join(CLAIMS_SHEET)
+    fn shared_sheet(&self, name: &str) -> PathBuf {
+        self.trees_dir().join(name)
     }
 
     // The common directory's parent: the main checkout, or the session clone in [`Shape::Clone`].

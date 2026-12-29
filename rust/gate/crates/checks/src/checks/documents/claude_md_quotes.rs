@@ -5,17 +5,20 @@
 // refusal still sends a session to `CLAUDE.md "Session clones"`. The session would then look for a section that is not there.
 
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use super::{files_in, files_under, re, read, rel};
 
 const QUOTE: &str =
     r#"((?:[\w./-]+/)?CLAUDE\.md)`?[,:]?\s*(?:[-(]\s*)?\\?["']([A-Z][^"'\\\n]{3,80}?)\\?["']"#;
-const NESTED: [&str; 4] = [
-    "research/CLAUDE.md",
-    "tests/CLAUDE.md",
-    l7r_text::map_data_path!("CLAUDE.md"),
-    "scripts/CLAUDE.md",
-];
+static NESTED: LazyLock<[&str; 4]> = LazyLock::new(|| {
+    [
+        "research/CLAUDE.md",
+        "tests/CLAUDE.md",
+        l7r_text::data_dir::path("CLAUDE.md"),
+        "scripts/CLAUDE.md",
+    ]
+});
 
 // The tooling that may quote a CLAUDE.md: the scripts' shell, Python and text files, the agent files, the guard's sources, the
 // settings and the Makefile.

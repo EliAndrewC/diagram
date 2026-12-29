@@ -4,6 +4,7 @@
 // (`rust/gate/crates/land_hand_in/src/hand_in/light.rs`).
 
 use std::path::Path;
+use std::sync::LazyLock;
 
 use l7r_text::builder_pool;
 use l7r_text::names::own;
@@ -98,20 +99,22 @@ fn data(path: &str) -> bool {
 // and whether such a file may lie directly in the folder, its name opening with its number. Code finds these entries by reading the
 // folder, and no crate compiles one in. A table or a frame that code opens by its name is no entry: `research/contents.json` and the map
 // data's `choices.json` lie in none of the folders, `gm-copies.json` and `_front.html` directly in one whose entries lie a folder below.
-const COLLECTIONS: [(&str, bool); 4] = [
-    ("research/archive/", false),
-    ("research/sources/", false),
-    ("research/questions/", true),
-    (
-        l7r_text::map_data_path!("interactive/assets/glossary/"),
-        true,
-    ),
-];
+static COLLECTIONS: LazyLock<[(&str, bool); 4]> = LazyLock::new(|| {
+    [
+        ("research/archive/", false),
+        ("research/sources/", false),
+        ("research/questions/", true),
+        (
+            l7r_text::data_dir::path("interactive/assets/glossary/"),
+            true,
+        ),
+    ]
+});
 
 // Is `path` a data file that is an entry of one of those folders? Moved from one place there to another with its text unchanged, it is no
 // change of code; gone, it is still a deletion ([`super::deletes::read`]).
 pub(super) fn filed(path: &str) -> bool {
-    let named = l7r_text::map_data::named(path);
+    let named = l7r_text::data_dir::named(path);
     let entry = |(dir, direct): &(&str, bool)| {
         named.strip_prefix(dir).is_some_and(|rest| {
             rest.contains('/') || *direct && rest.starts_with(|c: char| c.is_ascii_digit())

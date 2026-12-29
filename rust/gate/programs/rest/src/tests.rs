@@ -227,7 +227,7 @@ fn each_push_gate_judges_every_path_the_claims_and_modal_tools_read() {
         } else {
             format!("{}/x", path.trim_end_matches('/'))
         };
-        !judged(judges(gate).unwrap().0, &[probe]).is_empty()
+        !judged(&judges(gate).unwrap().0, &[probe]).is_empty()
     };
     for p in crate::claims::read_paths() {
         assert!(covered("claims", p), "{p}");

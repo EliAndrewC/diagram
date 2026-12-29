@@ -128,7 +128,7 @@ fn an_edit_is_counted_on_both_sides_of_the_map_data_s_move() {
     assert_eq!(since(&root), json!(0));
     let text = std::fs::read_to_string(root.join(WELL)).unwrap();
     crate::record::testkit::before_the_move(&root);
-    let old = l7r_text::map_data::other(WELL).unwrap();
+    let old = l7r_text::data_dir::other(WELL).unwrap();
     put(
         &root,
         &old,

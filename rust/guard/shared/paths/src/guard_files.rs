@@ -2,6 +2,8 @@
 // builder-done` reads it because its commit is no tool call that a hook could hold to a stated reason. It stands in this crate
 // because the gate's crates may not depend on the guard's binary, and a second copy there would drift from this one.
 
+use std::sync::LazyLock;
+
 use fancy_regex::Regex;
 use l7r_text::regex::Lazy;
 
@@ -60,15 +62,24 @@ pub fn named(file: &str) -> bool {
 // Where the guard files stand in a tree, for a look by git, which `named` then picks from. Each is a path git knows, none behind a link,
 // since git reports nothing for a file behind one. A `Makefile` below the root is under none: no tree has one, and a look for it anywhere
 // takes git three times as long.
-pub const PLACES: &[&str] = &[
+const PLACES: &[&str] = &[
     "Makefile",
     "rust/guard",
     "scripts",
     ".claude/settings.json",
     "tests/rolls.py",
     l7r_text::settings_dir::NEW,
-    l7r_text::settings_dir::WORK_BUDGET,
 ];
+
+// [`PLACES`], and last the project's table of time budgets, which its settings name.
+#[must_use]
+pub fn places() -> &'static [&'static str] {
+    static ALL: LazyLock<Vec<&str>> = LazyLock::new(|| {
+        let budgets = l7r_project::here().file("budget-table");
+        PLACES.iter().copied().chain(budgets).collect()
+    });
+    &ALL
+}
 
 // Every directory a guard's module may stand in: the family crates, the shared crates that hold guards the gate reads, and two
 // where guards stood before, the binary's own directory and `queue`, so that an older commit still names its guard. The suite

@@ -121,13 +121,13 @@ fn reads(check: &str, path: &str) -> bool {
     let own = |name: &str| path == format!("scripts/gates/check-{name}.py");
     match check {
         "duplicate-defs" => {
-            own(check) || (python && under(&[l7r_text::map_data_path!(""), "tests/", "pool/"]))
+            own(check) || (python && under(&[l7r_text::data_dir::path(""), "tests/", "pool/"]))
         }
         "function-cap" => {
             own(check)
                 || path == "pyproject.toml"
                 || (python
-                    && under(&[l7r_text::map_data_path!(""), "tests/", "scripts/", "pool/"])
+                    && under(&[l7r_text::data_dir::path(""), "tests/", "scripts/", "pool/"])
                     && !under(&["pool/legacy/"]))
         }
         "partial-citations" => {
@@ -149,7 +149,7 @@ fn reads(check: &str, path: &str) -> bool {
         // a class's `Entry:` is parsed from its modal text, the registry's kinds from the Rust table and the sibling table
         "entry-headings" => under(&[
             "research/questions/",
-            l7r_text::map_data_path!("interactive/assets/"),
+            l7r_text::data_dir::path("interactive/assets/"),
             "rust/gate/crates/registry/",
         ]),
         _ => true,

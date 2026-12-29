@@ -439,21 +439,21 @@ const MIGRATED: &str = "
 ";
 
 // The move to the develop branch layout puts the clone's record where the coordinator's tree reads it: the layout resolver's home of a
-// [`TREE_RECORDS`](l7r_text::layout::TREE_RECORDS) record, the coordinator's own git directory. The move's entry ([`MIGRATED`])
+// record of [`tree_records`](l7r_text::layout::tree_records), the coordinator's own git directory. The move's entry ([`MIGRATED`])
 // names each such record, so one added to the list and not moved there is red.
 #[test]
 fn in_the_new_layout_the_move_in_puts_each_tree_record_where_the_coordinator_reads_it() {
-    use l7r_text::layout::{Layout, TREE_RECORDS};
+    use l7r_text::layout::{tree_records, Layout};
     let dir = l7r_os::tempdir::TempDir::new("gate-state-move-in");
     let common = layout_world(&dir);
     let coordinator = dir.join(".worktrees/coordinator");
     let layout = Layout::of(&dir.join(".worktrees/b1")).unwrap();
-    assert!(TREE_RECORDS.contains(&super::NAME));
+    assert!(tree_records().contains(&super::NAME));
     let home = layout.home_of(super::NAME);
     assert_eq!(state_file(&coordinator), home.join(super::NAME));
     assert_ne!(home, common);
 
-    for name in TREE_RECORDS {
+    for name in tree_records() {
         let named = format!("`{name}`");
         let bucket = MIGRATED.split("\n- **").find(|b| b.contains(&named));
         let into_own = bucket.is_some_and(|b| b.contains("worktrees/coordinator"));

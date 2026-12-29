@@ -16,6 +16,8 @@ l7r_gate_core = { path = "../core" }
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_tree = { path = "../tree" }
 l7r_text = { path = "../../../guard/shared/text" }
+# the project's own names (F532.T10)
+l7r_project = { path = "../../../guard/shared/project" }
 l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }

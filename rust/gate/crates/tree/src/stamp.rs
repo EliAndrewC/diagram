@@ -155,7 +155,7 @@ fn coverage_sources(root: &Path) -> Vec<String> {
         .map(|s| format!("{s}/"))
         .collect();
     if got.is_empty() {
-        vec![l7r_text::map_data_path!("").to_owned()]
+        vec![l7r_text::data_dir::path("").to_owned()]
     } else {
         got
     }

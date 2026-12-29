@@ -30,6 +30,7 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use super::super::{overlap, Entry};
 use super::{boxes, dir_of, Source, Tree, Work};
@@ -38,20 +39,22 @@ use l7r_text::builder_pool::crates_of;
 use l7r_text::measurements;
 
 // The repository's top directories a path in a line starts with.
-const TOPS: &[&str] = &[
-    "rust/",
-    "scripts/",
-    "tests/",
-    "dev/",
-    "docs/",
-    "specs/",
-    l7r_text::map_data_path!(""),
-    "pool/",
-    "research/",
-    ".claude/",
-    ".tooling/",
-    ".settings/",
-];
+static TOPS: LazyLock<[&str; 12]> = LazyLock::new(|| {
+    [
+        "rust/",
+        "scripts/",
+        "tests/",
+        "dev/",
+        "docs/",
+        "specs/",
+        l7r_text::data_dir::path(""),
+        "pool/",
+        "research/",
+        ".claude/",
+        ".tooling/",
+        ".settings/",
+    ]
+});
 
 // Does `word` name a dated measurement, written once and cited from then on? A line that names one names no file to edit. 25 tasks of
 // feature 491 citing one census were held back by the one of them in a tree (2026-12-24).

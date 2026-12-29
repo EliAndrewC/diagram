@@ -111,9 +111,7 @@ fn claims_citing(root: &Path, files: &[String]) -> Result<Vec<String>, Fail> {
         let pages = py_str(row.get("pages").unwrap_or(&json!("")));
         if names.iter().any(|n| pages.contains(n.as_str())) {
             let field = |k: &str, d: &str| row.get(k).map_or_else(|| d.to_owned(), py_str);
-            let unit = key
-                .split_once(l7r_text::map_data_path!(""))
-                .map_or(key.as_str(), |p| p.1);
+            let unit = key.split_once("map-data/").map_or(key.as_str(), |p| p.1);
             out.push(format!(
                 "- {} | `{unit}` | {}",
                 field("verdict", "?"),

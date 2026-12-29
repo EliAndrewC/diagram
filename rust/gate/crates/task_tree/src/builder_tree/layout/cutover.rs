@@ -38,7 +38,7 @@ use l7r_gate_review_ledger::reviews::ledger_passes::SETTLED;
 use l7r_lane::lane_hold;
 use l7r_lane::lane_log;
 use l7r_text::builder_pool::{self, Tree, CHECK, COORDINATOR, LANE};
-use l7r_text::layout::{Layout, PARKED_PENDING, TREE_RECORDS};
+use l7r_text::layout::{tree_records, Layout, PARKED_PENDING};
 use serde_json::{json, Map, Value};
 
 use super::super::{lock, refused, Env, Pool};
@@ -68,7 +68,7 @@ pub(crate) enum Rule {
 }
 
 // The entries moved, in order, the lane's log first. An append-only entry that both sides hold is merged; every other is moved in. The
-// per-tree records ([`TREE_RECORDS`]) are appended in [`entries`]. Where each goes is never this list's word but [`Layout::home_of`]'s
+// per-tree records ([`tree_records`]) are appended in [`entries`]. Where each goes is never this list's word but [`Layout::home_of`]'s
 // for the layout it moves into ([`Cut::home`]). `layout-pause`, the marker of the handouts' pause, is moved in so handouts from the new
 // registry stay paused, and `make layout-unpause` in the coordinator's tree ends the pause and says its minutes.
 const ENTRIES: &[(&str, Rule)] = &[
@@ -166,10 +166,10 @@ const ENTRIES: &[(&str, Rule)] = &[
     ("l7r-static-failed", Rule::MoveIn),
 ];
 
-// Every entry the move carries, in order: [`ENTRIES`], then each of [`TREE_RECORDS`], moved in to [`Layout::home_of`]'s answer.
+// Every entry the move carries, in order: [`ENTRIES`], then each of [`tree_records`], moved in to [`Layout::home_of`]'s answer.
 pub fn entries() -> Vec<(&'static str, Rule)> {
     let mut all = ENTRIES.to_vec();
-    all.extend(TREE_RECORDS.iter().map(|n| (*n, Rule::MoveIn)));
+    all.extend(tree_records().into_iter().map(|n| (n, Rule::MoveIn)));
     all
 }
 

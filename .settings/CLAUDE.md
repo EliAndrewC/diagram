@@ -39,6 +39,10 @@ never taking the setting as unset.
 - `project.toml` - what the tools ask of the project they work on, each by a command of its own (`reviews-owed`: the reviews it owes, for the
   hourly checkpoint). Edited by hand.
   Its place - never moved: the name of a command, and no figure judges it.
+- `project/` - what this project tells the tools about itself, a file for each kind of thing, read from the tree a command works in by
+  `rust/guard/shared/project`. `names.toml` holds its names: folders, files and lists, each under the key the code asks for. A name the tools need is
+  added there and never written in their code. Edited by hand.
+  Its place - never moved: the names of what stands in this repository, and no figure judges them.
 - `builder-policy.toml` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
   Its place - never moved: the GM's words alone set it, and nobody moves it to see how it goes.
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->

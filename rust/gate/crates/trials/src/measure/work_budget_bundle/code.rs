@@ -15,8 +15,8 @@ use serde_json::Value;
 use super::pyast::{self, Callee, Module, What};
 use super::{glob, py_re, read, rglob, R};
 
-pub(super) const HAMLET: &str = l7r_text::map_data_path!("hamletgen");
-// The package the Python in `map-data/` calls itself by, from the folder's place before 2026-12-25 (`l7r_text::map_data`).
+pub(super) const HAMLET: &str = "map-data/hamletgen";
+// The package the Python in `map-data/` calls itself by, from the folder's place before 2026-12-25 (`l7r_text::data_dir`).
 const PACKAGE: &str = "l7r.diagram";
 // The Rust workspace, which holds the phases' crate.
 pub(super) const RUST: &str = "rust";
@@ -221,7 +221,7 @@ pub fn counted_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
         !names.is_empty() && matches(if rust_file { &rust } else { &python }, text)
     };
     let mut found = Vec::new();
-    for p in rglob(&root.join(l7r_text::map_data::DIR), ".py") {
+    for p in rglob(&root.join("map-data"), ".py") {
         if defines(&read(&p)?, false) {
             found.push(p);
         }
@@ -251,7 +251,7 @@ pub(super) fn keyed_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
         .map(|k| format!("\"{k}\""))
         .collect();
     let mut out = Vec::new();
-    for p in rglob(&root.join(l7r_text::map_data::DIR), ".py") {
+    for p in rglob(&root.join("map-data"), ".py") {
         let text = read(&p)?;
         if keys.iter().any(|k| text.contains(k.as_str())) {
             out.push(p);
@@ -358,7 +358,7 @@ impl<'a> Code<'a> {
 
     fn module_file(&self, dotted: &str) -> Option<PathBuf> {
         let (top, inner) = match dotted.strip_prefix(PACKAGE) {
-            Some(rest) => (self.root.join(l7r_text::map_data::DIR), rest),
+            Some(rest) => (self.root.join("map-data"), rest),
             None => (self.root.to_owned(), dotted),
         };
         let p = inner
@@ -376,7 +376,7 @@ impl<'a> Code<'a> {
     // A module's imports from `l7r`. They are taken in the walk's order, a later binding of a name winning, as it does in Python.
     fn imports(&self, path: &Path, tree: &Module) -> Imports {
         let rel = path.strip_prefix(self.root).unwrap_or(path);
-        let (package, inner) = match rel.strip_prefix(l7r_text::map_data::DIR) {
+        let (package, inner) = match rel.strip_prefix("map-data") {
             Ok(inner) => (PACKAGE, inner),
             Err(_) => ("", rel),
         };
@@ -481,7 +481,7 @@ impl<'a> Code<'a> {
     // the calling file does not define. The names not found are reported because a bundle that silently lacks called code costs a wasted
     // audit.
     pub(super) fn called_files(&mut self, seeds: &[PathBuf]) -> R<(Vec<PathBuf>, Vec<String>)> {
-        let settlement = self.root.join(l7r_text::map_data_path!("settlement"));
+        let settlement = self.root.join("map-data/settlement");
         let mut mixins: Vec<(PathBuf, std::rc::Rc<Parsed>)> = Vec::new();
         if settlement.is_dir() {
             for q in rglob(&settlement, ".py") {
@@ -553,7 +553,7 @@ impl<'a> Code<'a> {
     // too.
     fn code_names(&mut self) -> R<(HashSet<String>, HashSet<String>)> {
         let (mut defined_names, mut allowed) = (HashSet::new(), HashSet::new());
-        for f in rglob(&self.root.join(l7r_text::map_data::DIR), ".py") {
+        for f in rglob(&self.root.join("map-data"), ".py") {
             let src = read(&f)?;
             let stem = f
                 .file_stem()
@@ -669,7 +669,7 @@ fn code_shaped(root: &Path, r: &str) -> Vec<String> {
     let repository = r.contains('/')
         && parts
             .first()
-            .is_some_and(|top| *top != l7r_text::map_data::DIR && root.join(top).is_dir());
+            .is_some_and(|top| *top != "map-data" && root.join(top).is_dir());
     let into_code = parts.len() > 1 && !repository;
     parts
         .into_iter()

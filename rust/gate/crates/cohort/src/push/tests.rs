@@ -36,7 +36,7 @@ fn repo() -> l7r_os::tempdir::Held<PathBuf> {
 
 fn ask(work: &Path, gate: &str) -> String {
     let (prefixes, what) = judges(gate).unwrap();
-    skip(work, gate, prefixes, what)
+    skip(work, gate, &prefixes, what)
 }
 
 fn pass(work: &Path, gate: &str) {
@@ -49,7 +49,7 @@ fn covered(gate: &str, path: &str) -> bool {
     } else {
         format!("{}/x", path.trim_end_matches('/'))
     };
-    !judged(judges(gate).unwrap().0, &[probe]).is_empty()
+    !judged(&judges(gate).unwrap().0, &[probe]).is_empty()
 }
 
 #[test]
@@ -89,7 +89,7 @@ fn each_gate_judges_every_path_its_own_constants_name() {
         "pool/hamlets/m/m.json",
         "pool/hamlets/m/m.gen.py",
     ] {
-        assert!(!judged(judges("cohort").unwrap().0, &[p.to_owned()]).is_empty());
+        assert!(!judged(&judges("cohort").unwrap().0, &[p.to_owned()]).is_empty());
     }
     assert!(judges("nothing").is_none());
     assert!(covered("claims", ".settings/claims-deferred.json"));

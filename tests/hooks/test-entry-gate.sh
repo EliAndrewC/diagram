@@ -21,8 +21,8 @@ GATE="$HERE/../../scripts/gates/entry-gate.sh"
 # its page, its bypass log, its guard log and its answers' store, all removed with it.
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export L7R_RECORD_PLACES_DIR="$T/places"  # its own turns, never the machine's (511 T04)
-# the clone's sparse set (fixture): what the gate reads of a tree - the record's pages and the pop-ups' files (feature 451 T40)
-SPARSE="research/questions research/sources map-data/interactive"
+# the clone's sparse set (fixture): what the gate reads of a tree - the record's pages, the pop-ups' files and the project's names (feature 451 T40, F532.T10)
+SPARSE="research/questions research/sources map-data/interactive .settings/project"
 PASS=0; FAIL=0
 ok() { if [ "$1" = "$2" ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); printf '  FAIL %s: got %s want %s\n' "$3" "$1" "$2"; fi; }
 # fixture: a fresh clone in its own directory under the part's $T, the page and its pristine copy, and throwaway stores - a suite that

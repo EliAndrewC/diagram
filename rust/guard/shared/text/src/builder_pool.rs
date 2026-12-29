@@ -62,7 +62,7 @@ pub const CHECK_DEVELOP: &str = "check-develop";
 pub const COORDINATOR: &str = "coordinator";
 
 // The trees made for a tool, by their directory's name: the coordinator's, the lane's (`land`), the correctness tier's, the map
-// reviews' (`review`), the page sessions' (`pages`) and the tooling landings' (`tooling`). None is ever a builder's, whatever the
+// reviews' (`review`), the queues of pages (`pages`) and the tooling landings' (`tooling`). None is ever a builder's, whatever the
 // registry says of it: only three of them have a reserved holder, and the others stand in the registry as free, so a reading by
 // holder alone would hand `review` to a builder.
 pub const ROLES: [&str; 7] = [
@@ -75,8 +75,8 @@ pub const ROLES: [&str; 7] = [
     "tooling",
 ];
 
-// A research queue's own tree, taken at its start and given back at its end: `pages`, then `pages2`, `pages3`, as many as the
-// knob `research-trees` says. A light tree would not do in its place: it is held by a task and handed in by it, and a queue has
+// The tree of a queue of pages, taken at its start and given back at its end: `pages`, then `pages2`, `pages3`, as many as the
+// queue's own knob says. A light tree would not do in its place: it is held by a task and handed in by it, and a queue has
 // neither; a light tree also refuses the tool builds that a queue's checks make; and a queue there would take a documents
 // builder's place.
 pub const PAGES_NAME: &str = "pages";
@@ -627,7 +627,7 @@ mod tests {
         assert!(crates_of(&common, &held.tree).is_empty());
     }
 
-    // A research queue's tree is known by its name, the first with no number.
+    // The tree of a queue of pages is known by its name, the first with no number.
     #[test]
     fn a_pages_tree_is_named_so() {
         let role = |name: &str| pages_role(&Path::new("/r/.worktrees").join(name));

@@ -357,10 +357,7 @@ fn write(
         .and_then(|()| std::fs::write(root.join("docs/generated/work-budget.md"), page))
         .map_err(text_err)?;
     let stamp = when.replace(['-', ':'], "");
-    let run = format!(
-        "{}/{stamp}-rust-{head}.json",
-        l7r_text::logs_dir::BUDGET_RUNS
-    );
+    let run = format!(".tooling/logs/work-budget/{stamp}-rust-{head}.json");
     std::fs::write(
         root.join(&run),
         pretty(&run_file(counts, rolls, &when, &head, code)),

@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use l7r_gate_registry::about::modal_rel;
 use l7r_gate_registry::kinds::{by_file, REGISTRIES};
-use l7r_text::map_data;
+use l7r_text::data_dir;
 use l7r_text::py_text::{collapse, split, strip, SPACE_CLASS};
 use serde_json::{json, Map, Value};
 
@@ -22,10 +22,10 @@ use reads::Reads;
 
 // Where the modals of the registry's kinds are (`l7r_gate_registry::kinds`), to name where no file of a modal is known.
 pub const MODAL_DIRS: [&str; 2] = [
-    l7r_text::map_data_path!("interactive/assets/modals/hamlet"),
-    l7r_text::map_data_path!("interactive/assets/modals/sheet"),
+    "map-data/interactive/assets/modals/hamlet",
+    "map-data/interactive/assets/modals/sheet",
 ];
-pub const MODALS: &str = l7r_text::map_data_path!("interactive/assets/modals");
+pub const MODALS: &str = "map-data/interactive/assets/modals";
 pub const FORM_CHECK: &str = "modal-form";
 pub const RESEARCH_CHECKS: [&str; 3] = ["modal-accuracy", "modal-references", "modal-gaps"];
 pub const DEPICTION_CHECK: &str = "modal-depiction";
@@ -363,9 +363,9 @@ impl RevReader {
     fn load(&mut self) -> &HashMap<String, String> {
         if self.files.is_none() {
             let mut args = vec!["ls-tree", "-r", "--name-only", self.rev.as_str(), "--"];
-            let asked = map_data::both(&self.dirs);
+            let asked = data_dir::both(&self.dirs);
             args.extend(asked.iter().map(String::as_str));
-            let listing = map_data::named_lines(&git(&self.root, &args));
+            let listing = data_dir::named_lines(&git(&self.root, &args));
             let names: Vec<String> = listing
                 .split('\n')
                 .filter(|n| !n.is_empty())

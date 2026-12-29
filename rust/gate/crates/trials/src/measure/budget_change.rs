@@ -38,7 +38,7 @@ mod rules;
 mod sheets;
 
 const TABLE: &str = "rust/gate/crates/trials/work-budget.json";
-const LOG: &str = l7r_text::logs_dir::BUDGET_CHANGES;
+const LOG: &str = ".tooling/logs/work-budget-changes.jsonl";
 const SOUND: &str = "SOUND";
 // The households a hamlet stage's items are counted at: its budget at a size is per thing times the derivation's own items there.
 const ITEM_SIZES: [i64; 3] = [20, 40, 80];

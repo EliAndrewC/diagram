@@ -21,7 +21,6 @@ pub mod number_ranges;
 pub mod once;
 pub mod pids;
 pub mod poll;
-pub mod settings;
 pub mod sha256;
 pub mod soft_cap;
 pub mod state;

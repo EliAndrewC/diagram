@@ -19,32 +19,40 @@ const USAGE_LOG_TOOL: &str = "push_gates";
 
 // What each gate judges: the paths its own code reads, pinned by this file's tests.
 #[must_use]
-pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
-    match gate {
-        "claims" => Some((
-            &[
-                l7r_text::map_data_path!(""),
+pub fn judges(gate: &str) -> Option<(Vec<&'static str>, &'static str)> {
+    let project = |key| l7r_project::here().file(key);
+    let (paths, what) = match gate {
+        "claims" => (
+            vec![
+                Some(l7r_text::data_dir::path("")),
                 // the Rust engine and the program sections, whose claims the claims tools read; without `rust/`, a delta of the
                 // engine alone would say "nothing to judge" and be pushed with its owed claims unrefused
-                "rust/",
-                "docs/buildings/",
-                "research/questions/",
-                "docs/generated/claims-index.json",
-                l7r_text::settings_dir::CLAIMS_DEFERRED,
-                "docs/generated/claims-pages.json",
+                Some("rust/"),
+                Some("docs/buildings/"),
+                Some("research/questions/"),
+                Some("docs/generated/claims-index.json"),
+                project("deferred"),
+                Some("docs/generated/claims-pages.json"),
                 // a procedure section's kept words, which the triage reads
-                l7r_text::logs_dir::SECTION_WORDS,
-                "specs/",
+                project("section-words"),
+                Some("specs/"),
             ],
             "engine code, building-map procedure, cited page, claims record or task row",
-        )),
-        "entry" => Some((
-            &["research/", l7r_text::map_data_path!("interactive/")],
+        ),
+        "entry" => (
+            vec![
+                Some("research/"),
+                Some(l7r_text::data_dir::path("interactive/")),
+            ],
             "research record or pop-up",
-        )),
-        "cohort" => Some((&[l7r_text::map_data_path!(""), "pool/"], "engine code")),
-        _ => None,
-    }
+        ),
+        "cohort" => (
+            vec![Some(l7r_text::data_dir::path("")), Some("pool/")],
+            "engine code",
+        ),
+        _ => return None,
+    };
+    Some((paths.into_iter().flatten().collect(), what))
 }
 
 fn split(text: &str) -> impl Iterator<Item = String> + '_ {
@@ -157,6 +165,7 @@ pub fn gate_cli(args: &[String], root: &Path) -> Reply {
     let Some((prefixes, what)) = judges(gate) else {
         return usage();
     };
+    let prefixes = &prefixes[..];
     let reply = match *verb {
         "pass" => {
             record_pass(root, gate, prefixes);

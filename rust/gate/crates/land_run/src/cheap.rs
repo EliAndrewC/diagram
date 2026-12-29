@@ -588,7 +588,7 @@ impl Land {
         let changed: Vec<String> = self
             .delta_names()?
             .into_iter()
-            .filter(|n| n.starts_with("rust/") || n.starts_with(l7r_text::map_data_path!("")))
+            .filter(|n| n.starts_with("rust/") || n.starts_with(l7r_text::data_dir::path("")))
             .collect();
         if changed.is_empty() {
             return Ok(String::new());

@@ -227,16 +227,22 @@ pub const FEATURE_RECORD_DIRS: &[&str] = &[
 ];
 
 // A conversion's own records outside its feature, each written by the checks a builder passes before its hand-in: the process claims
-// triage's index and the blocks file its save writes beside it, then the research claims triage's index, the pages and the procedure
-// sections' words it judged at, and the triages it skipped.
-pub const PROCESS_RECORDS: &[&str] = &[
+// triage's index and the blocks file its save writes beside it, then the research claims triage's index and the pages it
+// judged at. [`process_records`] adds the project's own.
+const PROCESS_RECORDS: &[&str] = &[
     "docs/process/claims-index.json",
     "docs/process/claims-blocks.json",
     "docs/generated/claims-index.json",
     "docs/generated/claims-pages.json",
-    l7r_text::logs_dir::SECTION_WORDS,
-    l7r_text::logs_dir::TRIAGE_SKIPS,
 ];
+
+// [`PROCESS_RECORDS`], and those that the project's settings name: the procedure sections' words that the triage judged at, and the triages it
+// skipped.
+fn process_records() -> impl Iterator<Item = &'static str> {
+    let named = ["section-words", "triage-skips"].into_iter();
+    let project = named.filter_map(|key| l7r_project::here().file(key));
+    PROCESS_RECORDS.iter().copied().chain(project)
+}
 
 // Every own record of a conversion whose feature's directory is `dir`, that directory's path from the tree's root where it stands
 // ([`crate::features::spec_dir::rel`]), as paths from the root; [`is_conversion_record`] knows them by the feature's name in either
@@ -249,7 +255,7 @@ pub fn conversion_records(dir: &str) -> Vec<String> {
         .iter()
         .map(|f| format!("{dir}/{f}"))
         .chain(FEATURE_RECORD_DIRS.iter().map(|d| format!("{dir}/{d}/")))
-        .chain(PROCESS_RECORDS.iter().map(|p| (*p).to_owned()))
+        .chain(process_records().map(str::to_owned))
         .collect()
 }
 
@@ -272,7 +278,8 @@ pub fn file_in<'a>(feature: &str, path: &'a str) -> Option<&'a str> {
 #[must_use]
 pub fn is_conversion_record(feature: &str, path: &str) -> bool {
     let path = path.trim_end_matches('/');
-    if PROCESS_RECORDS.contains(&&*l7r_text::logs_dir::today(path)) {
+    let today = l7r_text::logs_dir::today(path);
+    if process_records().any(|p| p == today) {
         return true;
     }
     let task = |r: lookup::PathRead| matches!(r.unit, lookup::Unit::Standalone(_));

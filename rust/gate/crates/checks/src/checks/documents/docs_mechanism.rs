@@ -5,6 +5,7 @@
 // kept missing such a sentence, so its words are searched for.
 
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use l7r_records::features::splitlines;
 use l7r_text::py_text::strip;
@@ -12,19 +13,21 @@ use l7r_text::py_text::strip;
 use super::{files_in, re, read, rel};
 
 // The files a session reads before it acts. A document not listed here is free to be a historical record; these are the ones that instruct.
-const OPERATIVE: &[&str] = &[
-    "CLAUDE.md",
-    "docs/instructions/any-session.md",
-    "docs/instructions/main-session.md",
-    "docs/instructions/any-code.md",
-    ".tooling/templates/plan-template.md",
-    "docs/process/efficiency-tooling.md",
-    l7r_text::map_data_path!("CLAUDE.md"),
-    "pool/CLAUDE.md",
-    "tests/CLAUDE.md",
-    "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md",
-    "pool/CONVERSION.md",
-];
+static OPERATIVE: LazyLock<[&str; 11]> = LazyLock::new(|| {
+    [
+        "CLAUDE.md",
+        "docs/instructions/any-session.md",
+        "docs/instructions/main-session.md",
+        "docs/instructions/any-code.md",
+        ".tooling/templates/plan-template.md",
+        "docs/process/efficiency-tooling.md",
+        l7r_text::data_dir::path("CLAUDE.md"),
+        "pool/CLAUDE.md",
+        "tests/CLAUDE.md",
+        "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md",
+        "pool/CONVERSION.md",
+    ]
+});
 
 // A moved or renamed document must be re-pointed here: passed over in silence, it would leave its check checking nothing.
 fn missing(root: &Path) -> Vec<String> {
@@ -178,7 +181,7 @@ mod tests {
     fn a_seeded_document_is_caught() {
         let dir = crate::checks::scratch("docs-mechanism");
         assert_eq!(missing(&dir).len(), OPERATIVE.len());
-        for &p in OPERATIVE {
+        for &p in OPERATIVE.iter() {
             crate::checks::tests::put(&dir, p, "");
         }
         assert_eq!(missing(&dir), Vec::<String>::new());

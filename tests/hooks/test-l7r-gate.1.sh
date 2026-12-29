@@ -30,6 +30,8 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 MAIN=$TMP/main; git init -q -b main "$MAIN"
 mkdir -p "$MAIN/scripts/hooks/lib" "$MAIN"
 echo 'echo guard' > "$MAIN/scripts/hooks/x-hooks.sh"; echo 'x = 1' > "$MAIN/m.py"; mkdir -p "$MAIN/rust/x"; echo 'pub const X: u32 = 1;' > "$MAIN/rust/x/e.rs"; echo doc > "$MAIN/README.md"
+# this project's names, which the gate reads from the repository it works in (F532.T10)
+mkdir -p "$MAIN/.settings"; cp -R "$HERE/../../.settings/project" "$MAIN/.settings/"
 git -C "$MAIN" add -A; git -C "$MAIN" commit -qm base
 W=$TMP/clone; git clone -q "$MAIN" "$W"
 

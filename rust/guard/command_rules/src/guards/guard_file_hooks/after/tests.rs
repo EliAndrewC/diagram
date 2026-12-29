@@ -12,15 +12,19 @@ use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::testkit::git;
 
-use l7r_text::settings_dir::WORK_BUDGET;
 use l7r_text::settings_file::SWITCHES;
+
+// The project's table of time budgets, as its settings name it.
+fn budgets() -> &'static str {
+    l7r_paths::guard_files::places().last().unwrap()
+}
 
 const SOURCE: &str = "rust/guard/shared/held_git/src/state.rs";
 
 // A world whose guard source, Makefile, switches and an ordinary file are committed.
 fn committed(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     let d = world(tag);
-    for f in [SOURCE, SWITCHES, WORK_BUDGET, "scripts/plain.sh"] {
+    for f in [SOURCE, SWITCHES, budgets(), "scripts/plain.sh"] {
         std::fs::create_dir_all(d.join(f).parent().unwrap()).unwrap();
         std::fs::write(d.join(f), "old\n").unwrap();
     }
@@ -148,7 +152,7 @@ fn a_file_the_script_did_not_change_is_not_told() {
     assert!(call(&d, run, &[]).is_empty());
     // the switches or the budgets a make target of the same command wrote, but not a source beside them
     let made = format!("{run} && make tiers");
-    for file in [SWITCHES, WORK_BUDGET] {
+    for file in [SWITCHES, budgets()] {
         assert!(call(&d, &made, &[file]).is_empty(), "{file}");
         assert!(refused(&call(&d, run, &[file]), &p(&d, file)), "{file}");
     }

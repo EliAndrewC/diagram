@@ -114,7 +114,7 @@ const PIPELINE_READS: &[&str] = &[
     "rust/Cargo.lock",
     "pool/",
     "pool/legacy/",
-    l7r_text::map_data_path!(""),
+    "map-data/",
     "rust/building_maps/",
     "rust/gate/crates/core/",
     "rust/gate/crates/registry/",
@@ -134,7 +134,7 @@ const BUILDING_MAPS_READS: &[&str] = &[
     "rust/Cargo.toml",
     "rust/Cargo.lock",
     "pool/",
-    l7r_text::map_data_path!("buildings/"),
+    "map-data/buildings/",
 ];
 
 fn group_reads(group: &str) -> &'static [&'static str] {

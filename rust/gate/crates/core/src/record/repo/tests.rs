@@ -106,7 +106,7 @@ fn a_map_data_file_is_read_on_both_sides_of_its_move() {
     let root = made("repo-map-data");
     let before = before_the_move(&root);
     let after = move_map_data(&root);
-    let (before, old) = (before.trim(), l7r_text::map_data::other(WELL).unwrap());
+    let (before, old) = (before.trim(), l7r_text::data_dir::other(WELL).unwrap());
     let text = git_show(&root, before, WELL).unwrap();
     assert!(!text.is_empty());
     for (rev, path) in [(before, old.as_str()), (&after, WELL), (&after, &old)] {

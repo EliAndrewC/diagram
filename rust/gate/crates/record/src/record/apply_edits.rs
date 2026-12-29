@@ -31,11 +31,11 @@ use crate::record::owed::answers::reply_text;
 use crate::Reply;
 
 const RECORD: &str = "research/";
-const MODALS: &str = l7r_text::map_data_path!("interactive/classes/");
-const SHEET_MODALS: &str = l7r_text::map_data_path!("interactive/compound_kinds/");
-const MODAL_FILES: &str = l7r_text::map_data_path!("interactive/assets/modals/");
+const MODALS: &str = "map-data/interactive/classes/";
+const SHEET_MODALS: &str = "map-data/interactive/compound_kinds/";
+const MODAL_FILES: &str = "map-data/interactive/assets/modals/";
 const ROOTS: [&str; 4] = [RECORD, MODALS, SHEET_MODALS, MODAL_FILES];
-const TERMS: &str = l7r_text::map_data_path!("interactive/assets/glossary/");
+const TERMS: &str = "map-data/interactive/assets/glossary/";
 
 static EDIT: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(

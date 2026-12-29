@@ -34,7 +34,7 @@ const SEEDS: usize = 48;
 const REFUSING: [&str; 3] = [" NEWLY FAILING", " WORSENED", " NO BASELINE"];
 
 // The paths whose bytes unchanged mean the same engine at once, the frozen maps in [`FROZEN`] apart.
-pub const ENGINE_PATHS: [&str; 2] = [l7r_text::map_data::DIR, "pool"];
+pub const ENGINE_PATHS: [&str; 2] = ["map-data", "pool"];
 // The frozen maps' folder inside the pool: no engine draws them.
 const FROZEN: &str = "pool/legacy/";
 

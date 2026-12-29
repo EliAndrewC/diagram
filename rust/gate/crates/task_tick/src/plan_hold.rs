@@ -65,7 +65,8 @@ fn engine_modules(tree: &Path) -> BTreeSet<String> {
             n.ends_with(ext) && n.len() > ext.len()
         })
     };
-    for top in [l7r_text::map_data::DIR, "pool"] {
+    let data = l7r_text::data_dir::dir();
+    for top in data.into_iter().chain(["pool"]) {
         let mut all = Vec::new();
         walk(&tree.join(top), &mut all);
         for p in all.iter().filter(|p| ends(p, ".py")) {
@@ -74,7 +75,7 @@ fn engine_modules(tree: &Path) -> BTreeSet<String> {
                 names.insert(s.strip_suffix(".gen").unwrap_or(&s).to_owned());
             }
         }
-        if top == l7r_text::map_data::DIR {
+        if Some(top) == data {
             names.extend(
                 all.iter()
                     .filter(|p| p.is_dir() && p.join("__init__.py").is_file())

@@ -58,7 +58,7 @@ pub(crate) type Blocks = [Vec<(String, FeatureClass)>; 2];
 // # Errors
 // A kind's modal file missing or refused, the hamlet registry's first.
 fn loaded(root: &Path) -> Result<Option<Blocks>> {
-    if !root.join(l7r_text::map_data::DIR).is_dir() {
+    if !root.join("map-data").is_dir() {
         return Ok(None);
     }
     Ok(Some(named(root)?))

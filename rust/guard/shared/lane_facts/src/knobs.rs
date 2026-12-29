@@ -6,7 +6,7 @@
 // git, since the Stop hook would pay for that every turn.
 //
 // The record holds only what differs from a default, so a missing file or entry reads the knob's default. A file missing from a tree of this project is no unset record, since that
-// tree tracks it: a layout may have moved it past the build reading it (`l7r_base::settings`), so it is refused. A file or an
+// tree tracks it: a layout may have moved it past the build reading it (`l7r_project::settings`), so it is refused. A file or an
 // entry that does not parse, and a value the knob does not take, are refused with the knob's values, and each caller says what it
 // does with a refusal: the hand-in stops, while the handout and the Stop rule keep their stricter reading.
 //
@@ -138,10 +138,10 @@ thread_local! {
 }
 
 // The record's file parsed: an empty object where there is none, but refused where `clone` is a tree of this project, which
-// tracks the record ([`l7r_base::settings::missing`]): a record that was moved would otherwise be read as one never set.
+// tracks the record ([`l7r_project::settings::missing`]): a record that was moved would otherwise be read as one never set.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 pub fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
-    if let Some(why) = l7r_base::settings::missing(clone, SWITCHES) {
+    if let Some(why) = l7r_project::settings::missing(clone, SWITCHES) {
         return Err(why);
     }
     let path = clone.join(SWITCHES);

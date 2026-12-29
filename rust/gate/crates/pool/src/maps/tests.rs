@@ -330,13 +330,13 @@ fn the_real_table_names_live_maps_and_covers_every_tier() {
 // the common one, which a builder's tree shares.
 #[test]
 fn in_the_new_layout_the_move_in_puts_the_record_where_the_coordinator_reads_it() {
-    use l7r_text::layout::{Layout, TREE_RECORDS};
+    use l7r_text::layout::{tree_records, Layout};
     let dir = fixture("maps-layout");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     let common = root.join("diagram/.git");
     let [(coord, _), (b1, _)] = checkout(&root.join("diagram"));
     let layout = Layout::of(&b1).unwrap();
-    assert!(TREE_RECORDS.contains(&super::NAME));
+    assert!(tree_records().contains(&super::NAME));
     assert_eq!(
         state_file(&coord),
         layout.home_of(super::NAME).join(super::NAME)
