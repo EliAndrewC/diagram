@@ -2,7 +2,7 @@
 name: claims-triage
 description: Pre-sorts the engine's research claims whose pages or code moved - for each claim, does any new, changed or removed block of its page, or any hunk of its unit's diff, bear on what the claim says the code does (TOUCHES it, or cleared) - run on the bundle `make claims-triage` writes; the claims it names go on to impl-drift.
 model: opus
-effort: medium
+effort: low
 tools: Read, Grep
 omitClaudeMd: true
 ---
