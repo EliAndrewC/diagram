@@ -10,7 +10,9 @@
 
 **Approved**: the GM, 2026-12-28, "I'd like to pull the software factory stuff we're working on now out into its own separate project and keep the map stuff here"
 
-**Input**: `request.md`, "2026-12-28, 9:42 AM ET: the split proposed", approved in the section after it; its name in the last section
+**Input**: `request.md`, "2026-12-28, 9:42 AM ET: the split proposed", approved in the section after it; one container for
+several projects, "2026-12-28, about 7 PM ET: one Karo container approved, with Karo and one other project worked at a time", which governs over the
+earlier sections on containers
 
 ## Why
 
@@ -21,13 +23,18 @@ approved them. The factory is the tooling that files, builds, checks, reviews an
 
 ## Scope
 
-In: the five stages below. Tasks are planned for stages 1 and 2 alone. Stages 3 to 5 stand as success criteria until stage 1's counts are
-in; this spec and its plan are then amended with their requirements and tasks.
+In: the five stages below, and `karo` working on itself and one other project in one container, which stages 3 to 5 need. Stages 1 and 2 are
+built.
 
 Out:
 
 - The research tools: they stay with the maps, since they serve the research record.
 - An estimate of stage 3 before stage 1 is done.
+- Two or more projects besides `karo` worked at once: later (the GM, 2026-12-28: "I'm okay with only working on one project at a time, unless we
+  are counting karo itself as a project").
+- The container's own settings, its mounts, disk and memory: the Host session's to change on the GM's word. The plan names what is asked of Host.
+- A third sort of process decision, one that a project pulls in only if it wants it (the GM, 2026-12-20: "maybe just things that can get pulled
+  in, you know?"). It stays optional: it may be added, and nothing here waits on it.
 
 ## Stage 1: draw the line
 
@@ -70,6 +77,63 @@ decisions naming maps, research or the setting (`request.md`). The program's cou
   uses a programming term such as `.map(`, and a map change that names maps. The planted text stands in a small made-up project in the
   check's tests, with lists and words of its own and none of the map project's, so the check does not refuse its own tests.
 
+## Stage 3: remove the ties
+
+"Names and folders move into each project's settings" (the same proposal). Stage 1's estimate is about 50 to 120 tasks
+(`stage-3-estimate.md`). It leaves out FR-021's work, which was asked for after it.
+
+- **FR-016**: The names, folders, words and limits of a project stand in that project's settings. `karo`'s code reads them there, from the tree it
+  is working in, and holds none itself.
+- **FR-017**: A project gives `karo` a list of its own checks, guards, reviews and commands. `karo` calls what is listed and is built on none of
+  it. Each one that runs on the map project's work today still runs on it.
+- **FR-018**: A file on the map project's side that holds factory rules or code is split, or its general part moves to the factory's side.
+- **FR-019**: Factory decisions and documents in force name nothing of the map project's. What a program writes is mended in the program, the rest
+  by rewording.
+- **FR-020**: Tests of the factory's use made-up names. The trial F532.T09 finds how many of them a program can change; the tasks for them are
+  planned after it reports, and no number is given before.
+- **FR-021**: Every lookup of a task, a path or a branch asks which project it is for. The places that assume there is only one are counted by a
+  program and their work estimated first. They are then mended in the same pass as the ties, so that no file is gone through twice.
+
+**Exception proposed, for `spec-fidelity` to rule: records are left as they are.** Read to the letter, SC-004 asks that no tie of the first five
+kinds be left anywhere, and 117,346 of them stand in records of finished work (`make split-count`, 2026-12-28, 299e883e95). About 2,900 more stand
+in histories, audits, saved measurements and open tasks (`stage-3-estimate.md`). The proposal is to rewrite none of these: they say what was done
+or asked at the time, and `karo` does not run or follow them. The GM's words do not speak of records. If it is allowed, SC-004 is read without
+them, and the program shows their number apart. If it is not, rewriting them joins stage 3, and the estimate does not hold.
+
+## One container, several projects
+
+The GM, 2026-12-28: "the karo project should just be the thing that we run, and that we probably should just have multiple different other projects
+inside the karo container, where the karo scheduler can decide which ones it's working on"; approved the same day, "Yeah, that sounds good."
+
+- **FR-022**: One `karo` container holds several projects, with one scheduler, one set of compile slots and one token budget for all of them.
+- **FR-023**: Each project keeps its own repository, branches, queue, tests, promotion and settings. A broken promotion in one does not stop
+  another's.
+- **FR-024**: `karo` is itself one of the projects. The `karo` that runs is its last good build, one that passed its own promotion, never work in
+  progress. All the projects use that one build, and it is replaced by a newer one only when we choose.
+- **FR-025**: A fault of `karo`'s found while working on another project is filed as a task in `karo`'s queue. It says which project it was found
+  in and on which build.
+- **FR-026**: First step: `karo` and one other project are worked at the same time, and a setting says which other one (the GM, 2026-12-28: "we
+  probably want to be able to be making karo fixes while we are also working on one other project").
+
+Until stage 5, `karo` and the maps share this repository and count as one project, `karo`. The other one is then stage 4's sample.
+
+## Stage 4: prove it
+
+"The factory run on a small, unrelated sample project" (the same proposal), in Python: the GM, 2026-12-28, wants "to be able to essentially do
+what we're doing, but for a Python code base as well".
+
+- **FR-027**: How a project is built, tested and linted stands in its settings. `karo` takes no language or build tool for granted.
+- **FR-028**: The sample is a small Python project that has nothing to do with maps, with a repository, build, test and lint settings of its own. It
+  is worked in the same container beside `karo`.
+
+## Stage 5: move it
+
+- **FR-029**: What is on the factory's side, its process decisions and open tasks with it, moves with its history to
+  https://github.com/EliAndrewC/karo/. The map project's side and settings stay here. Nothing is pushed there before this stage.
+- **FR-030**: `l7r` and `diagram` in the factory's own names, 64,484 mentions on 2026-12-28 with records counted, are renamed in the same pause as
+  the move, not before. The exception proposed for records covers those in them too.
+- **FR-031**: The move, renaming included, is first made on a scratch copy, so that the pause holds only steps already tried.
+
 ## Builders during the split
 
 - **FR-015**: Builders work on through stages 1 to 4 and are paused for the move alone.
@@ -81,12 +145,12 @@ decisions naming maps, research or the setting (`request.md`). The program's cou
 - **SC-002** (stage 1; FR-006, FR-008): the GM has the counts by kind and the estimate of stage 3.
 - **SC-003** (stage 2; FR-007, FR-009, FR-011, FR-012, FR-013): from the day the check lands, a second run of the count shows no tie of the first three kinds that a later change
   added.
-- **SC-004** (stage 3, the ties removed; FR-002, FR-006, FR-007): names and folders stand in each project's settings, and the program counts no tie of the first
-  five kinds.
-- **SC-005** (stage 4, proved; FR-002): on a small sample project that has nothing to do with maps, `karo` takes a task from filing to landing,
-  with only that project's settings written for it and no change to `karo`'s code.
-- **SC-006** (spec-wide) (stage 5, moved): `karo` is in a repository of its own with its history. The map project uses a fixed version of it, and
-  moves to a newer one only when we choose. A map task is built and landed on that version.
+- **SC-004** (stage 3, the ties removed; FR-002, FR-006, FR-007, FR-016 to FR-020): names and folders stand in each project's settings, and the program
+  counts no tie of the first five kinds. An exception for records is proposed under stage 3.
+- **SC-005** (stage 4, proved; FR-002, FR-027, FR-028): on a small sample project in Python that has nothing to do with maps, in the same container
+  beside `karo`, `karo` takes a task from filing to landing, with only that project's settings written for it and no change to `karo`'s code.
+- **SC-006** (stage 5, moved; FR-024, FR-029, FR-030, FR-031): `karo` is in a repository of its own with its history. The map project uses a fixed
+  version of it, the running `karo` (its last good build), and moves to a newer one only when we choose. A map task is built and landed on that version.
 - **SC-007** (spec-wide) (stage 5, the name explained): the new project's page on its name holds all three readings of `karo` with their kanji: 家老
   (*karō*), a chief retainer; 火炉 (*karo*), a furnace; 過労 (*karō*), overwork. It says which vowel is long: the *o* of the first and third,
   not of the second. The GM, 2026-12-28: "we should add this subtlety and the third meaning to our notes and whatnot which explain the
@@ -94,6 +158,15 @@ decisions naming maps, research or the setting (`request.md`). The program's cou
 - **SC-008** (stage 2; FR-010, FR-014): the check's tests show each case FR-014 names, and a change to a file that holds a standing tie
   passes.
 - **SC-009** (FR-015): no builder is paused for this feature before stage 5's move.
+- **SC-010** (stage 3; FR-021): with two made-up projects that hold the same task id and the same branch names, each command answers for the
+  project it was asked about, and the count of places that assume one project is 0.
+- **SC-011** (stage 4; FR-022, FR-023, FR-026): tasks of `karo` and of the sample are at work at the same time under one scheduler. While a planted
+  fault holds up the sample's promotion, one of `karo`'s lands, and the other way round. The setting changed to another project, that one is worked.
+- **SC-012** (stage 4; FR-024, FR-025): a fault of `karo`'s planted in the sample's work is a task in `karo`'s queue, naming the project and the
+  build. The running build stays the same while `karo`'s own work lands, until we move it.
+- **SC-013** (stage 5; FR-029): after the move every file, process decision and open task that stood before it is in exactly one of the two
+  repositories, on the side the program gives it. No push to `karo`'s repository is dated before the pause.
+- **SC-014** (stage 3; FR-017): each check, guard, review and command that ran on the map project's work before stage 3 runs on it after.
 
 ## Choices
 
@@ -104,6 +177,9 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - The check reads code alone, tests and comments included: programs, scripts and make files. Process decisions and documents are counted in
   stage 1 and mended in stage 3, but a new tie in one is not refused, since the proposal says "code".
 - The check has no escape (FR-013); a wrong side or word is corrected instead.
+- A free builder goes to whichever of the two projects has fewer at work, or to the other where that one has nothing ready. The GM's words leave
+  open how the two share.
+- The sample needs no repository on GitHub: one inside the container serves.
 - How the history goes along is left to stage 5's plan. This repository's own history is not rewritten either way
   (`HISTORY_NEVER_REWRITTEN`).
 
@@ -118,3 +194,5 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - 2026-12-28, after round 3: each criterion given the ids of the requirements it tests, or `(spec-wide)`; no wording changed.
 - 2026-12-28, after round 3: SC-008 and SC-009 added for FR-010, FR-014 and FR-015, which no criterion tested; no requirement added.
 - 2026-12-28, round 4: FAITHFUL on f6f51d854a, SC-008, SC-009 and the ids on SC-001 to SC-007 covered.
+- 2026-12-28, after round 4: stages 3 to 5 given their requirements (FR-016 to FR-031), SC-004 to SC-006 brought into line with one container for
+  several projects, SC-010 to SC-014 added; an exception for records proposed. Not yet reviewed.
