@@ -6,16 +6,16 @@
       "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.held_steps_skipped"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/map_work.rs",
-      "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.held_code_left_out"
+      "file": "rust/gate/crates/rustc/src/rustc/held_crates.rs",
+      "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.held_code_left_out, HELD_CODE_LEFT_UNCHECKED.skip_named"
     },
     {
-      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "file": "rust/gate/crates/rustc/src/rustc/held_crates.rs",
       "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.no_record_is_on"
     },
     {
       "file": "rust/guard/shared/lane/src/map_work.rs",
-      "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.shared_code_kept"
+      "citation": "// PROCESS: HELD_CODE_LEFT_UNCHECKED.no_record_is_on"
     },
     {
       "file": "rust/guard/shared/lane/src/map_work.rs",
@@ -48,8 +48,8 @@
     "docs/process/VALIDATION_STOPS_APART/refs.json",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
-    "rust/gate/crates/rustc/src/rustc/map_work.rs",
-    "rust/gate/crates/rustc/src/rustc/tests/map_work.rs",
+    "rust/gate/crates/rustc/src/rustc/held_crates.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/held_crates.rs",
     "rust/guard/shared/lane/src/map_work.rs",
     "rust/guard/shared/lane/src/map_work/tests.rs",
     "rust/guard/shared/lane/src/tiers.rs",
@@ -70,7 +70,7 @@
     },
     {
       "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/map_work.rs"
+      "name": "rust/gate/crates/rustc/src/rustc/held_crates.rs"
     },
     {
       "file": "docs/process/HELD_CODE_LEFT_UNCHECKED/ident.json",
@@ -95,20 +95,28 @@
       "rule": "HELD_CODE_LEFT_UNCHECKED.held_steps_skipped"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/map_work.rs",
+      "file": "rust/gate/crates/rustc/src/rustc/held_crates.rs",
       "rule": "HELD_CODE_LEFT_UNCHECKED.held_code_left_out"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/tests/map_work.rs",
+      "file": "rust/gate/crates/rustc/src/rustc/held_crates.rs",
+      "rule": "HELD_CODE_LEFT_UNCHECKED.no_record_is_on"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/held_crates.rs",
+      "rule": "HELD_CODE_LEFT_UNCHECKED.skip_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/held_crates.rs",
       "rule": "HELD_CODE_LEFT_UNCHECKED.held_code_left_out"
     },
     {
-      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "file": "rust/gate/crates/rustc/src/rustc/tests/held_crates.rs",
       "rule": "HELD_CODE_LEFT_UNCHECKED.no_record_is_on"
     },
     {
       "file": "rust/guard/shared/lane/src/map_work.rs",
-      "rule": "HELD_CODE_LEFT_UNCHECKED.shared_code_kept"
+      "rule": "HELD_CODE_LEFT_UNCHECKED.no_record_is_on"
     },
     {
       "file": "rust/guard/shared/lane/src/map_work.rs",
@@ -121,10 +129,6 @@
     {
       "file": "rust/guard/shared/lane/src/map_work/tests.rs",
       "rule": "HELD_CODE_LEFT_UNCHECKED.no_record_is_on"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/map_work/tests.rs",
-      "rule": "HELD_CODE_LEFT_UNCHECKED.shared_code_kept"
     },
     {
       "file": "rust/guard/shared/lane/src/map_work/tests.rs",

@@ -56,6 +56,14 @@ impl Names {
         Ok(Self { top: None, tables })
     }
 
+    // The names of the project whose tree `root` is in, for a tool told which tree it works on; a file passed over or missing is said.
+    #[must_use]
+    pub fn at(root: &Path) -> Self {
+        let (names, said) = found(&[root.to_path_buf()]);
+        said.iter().for_each(|line| eprintln!("{line}"));
+        names
+    }
+
     fn text(&self, table: &str, key: &str) -> Option<&str> {
         self.tables.get(table)?.get(key)?.as_str()
     }

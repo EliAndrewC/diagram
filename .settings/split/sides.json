@@ -205,8 +205,6 @@
     "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
     "rust/gate/crates/review_ledger/src/reviews/agent_sync/",
     "rust/gate/crates/review_owed/",
-    "rust/gate/crates/rustc/src/rustc/map_work.rs",
-    "rust/gate/crates/rustc/src/rustc/tests/map_work.rs",
     "rust/gate/crates/semantic/",
     "rust/gate/crates/task_add/src/task_add/research.rs",
     "rust/gate/crates/task_base/src/insert.rs",

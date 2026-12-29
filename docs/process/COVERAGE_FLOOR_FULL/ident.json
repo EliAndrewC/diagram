@@ -92,7 +92,7 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/changed.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/twice.rs", "why": "a library built twice in one test run, RUST_BUILD_SETTINGS's rule, asserted there"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/joined.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
-    {"tests": "rust/gate/crates/rustc/src/rustc/tests/map_work.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/held_crates.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/named.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/only.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/part.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},

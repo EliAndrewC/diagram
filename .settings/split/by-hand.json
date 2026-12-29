@@ -202,8 +202,6 @@
   {"path": "rust/gate/crates/claims/src/claims/units.rs", "factory": "held", "reason": "the reading of a Rust file's items, which the process checks use too"},
   {"path": "rust/gate/crates/core/src/record/units.rs", "factory": "held", "reason": "a digest of any text and a word of the claims check, which the builder steps and the lane's batch read, beside the record's units"},
   {"path": "rust/gate/crates/core/src/record/testkit.rs", "factory": "held", "reason": "how any test writes and commits in a scratch repository, which the factory's tests use too"},
-  {"path": "rust/gate/crates/rustc/src/rustc/map_work.rs", "factory": "used", "reason": "which map crates a run leaves out while the map work is off; it cites a factory decision and holds no rule of one"},
-  {"path": "rust/gate/crates/rustc/src/rustc/tests/map_work.rs", "factory": "used", "reason": "which map crates a run leaves out while the map work is off; it cites a factory decision and holds no rule of one"},
   {"path": "rust/gate/crates/bundle/src/arbiter/", "side": "factory", "reason": "what each round of any review found and whether an earlier round had it, which the round arbiter reads; the record's bundles use it too"},
   {"path": "rust/gate/crates/record/src/record.rs", "factory": "held", "reason": "a feature's findings listed and closed, beside the record's small tools"},
   {"path": "rust/gate/crates/record/src/record/tests.rs", "factory": "held", "reason": "the tests of the listing and closing of a feature's findings"},

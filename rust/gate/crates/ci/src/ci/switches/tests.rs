@@ -409,3 +409,14 @@ fn a_throw_outside_the_coordinator_s_tree_is_refused_and_writes_nothing() {
         0
     );
 }
+
+// Catches the project's list of held crates gone, short of one, or grown by a crate that the gate builds or runs.
+// Asserts MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out.
+// Asserts MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept.
+#[test]
+fn the_crates_held_with_the_map_work_are_the_two_that_only_draw_maps() {
+    let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let names = l7r_project::Names::at(&top);
+    let held = ["map-work rust/building_maps", "map-work rust/phases"];
+    assert_eq!(names.list("held-crates"), held);
+}

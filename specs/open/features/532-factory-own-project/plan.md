@@ -70,7 +70,9 @@ once it is public, and the maps then take the newer build.
 | T19 the general helpers moved | FR-018 | `units.rs`, `testkit.rs` and `glyph.rs` hold nothing general | T09 |
 | T20 the list of what a project hands over | FR-017 | a listed program is started and its answer kept; one that cannot start is said | T10, T11, which edits the same list of sides |
 | T21 the guards | FR-017, SC-014 | the map project's guards refuse as before, from `rust/maps/`; the time of a tool call before and after | T20 |
-| T22 the checks | FR-017, SC-014 | the map project's checks run as before, from `rust/maps/` | T19, T20 |
+| T22 the crates `rustc` leaves out, by a setting | FR-017, SC-014 | no tie of `rustc` to the map project | T19, T20 |
+| T64 a project's program built once and kept | FR-017 | `partial_citations` runs from `rust/maps/`, in a light tree too | T19, T20 |
+| T66, T67 the other checks; `ci`'s switches | FR-017, SC-014 | the map project's checks run as before, from `rust/maps/` | T64 |
 | T23 the measurements | FR-017, SC-014 | the same figures, from `rust/maps/` | T20 |
 | T24 the reviews owed | FR-017, SC-014 | the same reviews are owed, asked of the list | T19, T20 |
 | T25 the arbiter and the bundles | FR-017, SC-014 | the same bundles, the maps' part from the list | T19, T20 |

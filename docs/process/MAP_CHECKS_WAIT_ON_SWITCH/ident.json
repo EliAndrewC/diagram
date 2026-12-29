@@ -8,7 +8,7 @@
     {"kind": "event", "case": "the GM taking up the maps again; or, while the switch is off, a check that builds or tests a map crate, or a process command that fails because one was skipped"}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/gate/crates/rustc/src/rustc/map_work.rs leaves the map crates out of every run of the Rust checks"},
+    {"kind": "tool", "what": ".settings/project/names.toml, `held-crates`, by which rust/gate/crates/rustc/src/rustc/held_crates.rs leaves the map crates out of every run of the Rust checks"},
     {"kind": "tool", "what": "l7r-gate switches map-skip (rust/gate/crates/ci/src/ci/switches.rs), asked by the Makefile's three map steps and by tests/hooks/test-l7r-gate.1.sh"}
   ],
   "self_assessment": [

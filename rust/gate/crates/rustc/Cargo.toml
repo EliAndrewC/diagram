@@ -25,6 +25,8 @@ l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 # which drive a build's folder is on (`phase.rs`)
+# the crates the project holds out of the checks, from its settings (F532.T22)
+l7r_project = { path = "../../../guard/shared/project" }
 l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 serde_json = { workspace = true }

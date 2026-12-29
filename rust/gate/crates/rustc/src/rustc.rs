@@ -35,12 +35,12 @@ mod fmtfile;
 mod fn_length;
 mod git_starts;
 mod given_back;
+mod held_crates;
 mod kept;
 mod left;
 mod light;
 mod lint;
 mod manifests;
-mod map_work;
 mod named;
 mod nice;
 mod once;
@@ -546,9 +546,9 @@ fn answer_wide(
     formatting_check: bool,
     wide: usize,
 ) -> Reply {
-    let (found, mut stdout) = map_work::kept(&world.root, crates(&world.root, named));
+    let (found, mut stdout) = held_crates::kept(&world.root, crates(&world.root, named));
     if found.is_empty() && world.beside.is_empty() {
-        return map_work::nothing(&stdout, cmd);
+        return held_crates::nothing(&stdout, cmd);
     }
     let reads = kept_reads(cmd);
     if let Some(refused) = unread(world, reads, &found) {
@@ -558,7 +558,7 @@ fn answer_wide(
     let (beside, left_out) = if world.beside.is_empty() {
         (Vec::new(), String::new())
     } else {
-        map_work::kept(&world.root, crates(&world.root, &world.beside))
+        held_crates::kept(&world.root, crates(&world.root, &world.beside))
     };
     let inputs = reads.map(|r| {
         if let Some(read) = &world.read {

@@ -7,7 +7,11 @@ publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): the switches' tests read the gate's scripts. A change there runs them again.
 [package.metadata.l7r]
-reads = ["scripts/"]
+reads = ["scripts/", ".settings/project/"]
+readers = [
+  "ci::features::tests::the_merge_and_the_review_gate_read_one_verdict",
+  "ci::switches::tests::the_crates_held_with_the_map_work_are_the_two_that_only_draw_maps",
+]
 
 [dependencies]
 fancy-regex = { workspace = true }

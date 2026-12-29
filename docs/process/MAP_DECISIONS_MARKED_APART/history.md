@@ -88,3 +88,11 @@
 - **Rejected**: the old names kept as pointers to the new: a factory caller could go on using the map project's file unseen.
 - **Rejected**: the part of `glyph.rs` moved: F532.T09 had moved it to `checkpoint`'s `feature_clock.rs`. What is left there is the glyph checks' own.
 - **Reopens**: a factory file found built on `units.rs` or `testkit.rs` of the record for something that is not about the record.
+
+## The crates held out of the Rust checks named by the project (2026-12-28, F532.T22)
+
+- **Weighed**: a further attempt after F532.T09, F532.T11, F532.T14 and F532.T19, not enough because they placed the module that names the map folders and left `rustc` built on it: no setting could name them yet.
+  The cause: the factory's code held the project's folders itself.
+- **Taken**: `marked_stay_behind` for `rustc`: the list `held-crates` of `.settings/project/names.toml` puts each crate behind the knob that holds it, and `held_crates.rs` reads it.
+- **Rejected**: a program of the project's asked for the crates, as plan D8 has it for checks: started by every run of the Rust checks to learn two names.
+- **Reopens**: a held crate built by a run of the Rust checks, or a crate to be held for more than a knob at `off`.

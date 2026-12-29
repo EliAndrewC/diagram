@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/map_work.rs leaves the crates out of every run of the Rust checks"
+      "what": "rust/gate/crates/rustc/src/rustc/held_crates.rs leaves the crates the project lists (`held-crates`) out of every run of the Rust checks"
     },
     {
       "kind": "tool",

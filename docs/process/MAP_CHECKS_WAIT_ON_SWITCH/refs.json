@@ -6,14 +6,6 @@
       "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/map_work.rs",
-      "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/map_work.rs",
-      "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept"
-    },
-    {
       "file": "scripts/make/budgets.mk",
       "citation": "# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
     },
@@ -36,9 +28,6 @@
     "docs/process/audits/map-work-switch.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
-    "rust/gate/crates/rustc/src/rustc/map_work.rs",
-    "rust/gate/crates/rustc/src/rustc/tests/map_work.rs",
-    "rust/guard/shared/lane/src/map_work.rs",
     "rust/guard/shared/lane/src/map_work/tests.rs",
     "scripts/make/budgets.mk",
     "scripts/make/maps.mk",
@@ -91,6 +80,10 @@
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
       "name": "rust/gate/crates/ci/src/ci/switches.rs"
     },
     {
@@ -99,7 +92,7 @@
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/map_work.rs"
+      "name": "rust/gate/crates/rustc/src/rustc/held_crates.rs"
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
@@ -213,27 +206,19 @@
     },
     {
       "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
       "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/map_work.rs",
-      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
-    },
-    {
-      "file": "rust/gate/crates/rustc/src/rustc/tests/map_work.rs",
-      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/map_work.rs",
+      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
       "rule": "MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept"
     },
     {
       "file": "rust/guard/shared/lane/src/map_work/tests.rs",
       "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/map_work/tests.rs",
-      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept"
     },
     {
       "file": "scripts/make/budgets.mk",

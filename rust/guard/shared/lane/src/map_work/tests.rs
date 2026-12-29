@@ -1,6 +1,6 @@
-// The map-work switch: `off` only where the clone's record says so; the map crates named; the skip line names the switch.
+// The map-work switch: `off` only where the clone's record says so; the skip line names the switch.
 
-use super::{is_map_crate, off_at, skipped, MAP_CRATES};
+use super::{off_at, skipped};
 use l7r_os::tempdir::TempDir;
 
 // A clone with its own git directory and, where given, a record holding `map-work` at `state`.
@@ -23,24 +23,6 @@ fn the_switch_is_off_only_where_the_record_says_off() {
     // no entry, and a value the knob does not take, are every check whole
     assert!(!off_at(&clone(None)));
     assert!(!off_at(&clone(Some("maybe"))));
-}
-
-// Asserts MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept.
-// Asserts HELD_CODE_LEFT_UNCHECKED.shared_code_kept.
-#[test]
-fn the_map_crates_are_building_maps_and_phases_alone() {
-    assert_eq!(MAP_CRATES, ["rust/building_maps", "rust/phases"]);
-    assert!(is_map_crate("rust/building_maps"));
-    assert!(is_map_crate("rust/phases/"));
-    assert!(is_map_crate("rust/building_maps/Cargo.toml"));
-    for kept in [
-        "rust/browser",
-        "rust/embed",
-        "rust/gate/crates/pool",
-        "rust/gate/crates/registry",
-    ] {
-        assert!(!is_map_crate(kept), "{kept}");
-    }
 }
 
 // Asserts HELD_CODE_LEFT_UNCHECKED.skip_named.

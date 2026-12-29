@@ -33,7 +33,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{json, Value};
 
 use super::run::{cargo_call, run_in};
-use super::{cover, crates, family, given_back, map_work, phase, slot, World};
+use super::{cover, crates, family, given_back, held_crates, phase, slot, World};
 
 pub(super) const STEP: &str = "shared-fill";
 pub(super) const BOOK: &str = "shared-fill.json";
@@ -44,7 +44,7 @@ pub(super) fn filled(world: &World) -> String {
     let Some(since) = world.own.as_ref().and_then(|_| world.shared.filling()) else {
         return String::new();
     };
-    let (all, _) = map_work::kept(&world.root, crates(&world.root, &[]));
+    let (all, _) = held_crates::kept(&world.root, crates(&world.root, &[]));
     let mut all: Vec<(PathBuf, PathBuf)> = all
         .into_iter()
         .filter(|m| m.with_file_name("src").join("lib.rs").is_file())
