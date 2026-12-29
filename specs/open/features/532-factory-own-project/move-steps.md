@@ -109,6 +109,6 @@ Where one fails and is not mended at once: end that session, go back on step 12 
   Each call in that copy said "no karo-maps-guards is kept". No fault was seen, and none is ruled out; step 12 asks for it. `karo`'s own work does not need them.
 - `make static` in the map project's copy, and `make hooks-test` there (S2839, S2849, after the move).
 - `karo`'s `make hooks-test` to its end: it was still running at 18:21Z.
-- A session in `/karo`; the push to GitHub; steps 1 and 12 on the real `/diagram`, whose main checkout stands at `main`'s old commit and is not moved by step 12.
+- A session in `/karo`; the push to GitHub; steps 1 and 12 on the real `/diagram`, whose main checkout stands detached at `develop`'s tip and is not moved by `maps-take.sh`: see D11 of F532.T40.
 - A builder started by the lane in the map project's copy: its work is held until after the move, and it needs a sign-in too.
 - Whether a session open in `/diagram` takes up the new hook settings of step 12 by itself. A new one does.

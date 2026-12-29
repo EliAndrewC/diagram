@@ -107,7 +107,8 @@ inside the karo container, where the karo scheduler can decide which ones it's w
   today: every git write by a guard, edits by a guard in gm-assistant's main tree and in the GM's download list, and elsewhere by the root guide's rule. Tests show both, what passes and what is refused.
 
 Until stage 5, `karo` and the maps share this repository and count as one project, `karo`. From the move on the maps are the other one, then stage 4's
-sample. The move itself needs the running build (FR-024), the paths (FR-032, FR-034) and the lookups (FR-021). Working two projects at the same time comes after
+sample. The move itself needs the running build (FR-024) and the paths (FR-032, FR-034). The lookups (FR-021) are finished after it and before
+stage 4 (the GM, 2026-12-29, Q15). Working two projects at the same time comes after
 it; until then the setting says which one is worked, and they take turns.
 
 ## Stage 4: prove it, after the move
@@ -168,6 +169,8 @@ what we're doing, but for a Python code base as well".
   build. The running build stays the same while `karo`'s own work lands, until we move it.
 - **SC-013** (stage 5; FR-029): after the move every file, process decision and open task that stood before it is in exactly one of the two
   repositories, on the side the program gives it. No push to `karo`'s repository is dated before the pause.
+  **Exception, allowed by `spec-fidelity` on 2026-12-29:** six files stand in both, two that `karo`'s crates still hold, until T30, and four of the
+  container's setup, until S2909. Settings are parted between the two.
 - **SC-014** (stage 3; FR-017): each check, guard, review and command that ran on the map project's work before stage 3 runs on it after.
 - **SC-015** (stages 4 and 5; FR-032, FR-033, FR-034): the sample is added to a running container by a link and a task of it lands there, with no
   remake between. Asked by its path or by its folder, each command answers for the sample. After the next remake the same path is a mount, its
@@ -213,3 +216,5 @@ The rounds before the paths amendment: [spec/02-first-review-rounds.md](spec/02-
 - 2026-12-28, round 1 of the smaller split: CHANGES REQUIRED, 8 items (green asked after the move; price summed as tasks land; documents exception allowed; T29's
   reason; counts' commit; D14's source; T50's files; T49's packages), applied.
 - 2026-12-28, round 2 of the smaller split: FAITHFUL on 8a179d3d09, 5 mended (T52's files; T54's title; D17's exception ruled; SC-017's "any of these"; T53's green in D17).
+- 2026-12-29, round 1 of T40's section and the move's order: FAITHFUL, 9 mended (clean trees before step 12; main checkout's place; SC-013's exception;
+  way back after step 12; which sessions end; `overhaul.md`'s lines; uncommitted work; names after the move; waits of T31, T36, T41).
