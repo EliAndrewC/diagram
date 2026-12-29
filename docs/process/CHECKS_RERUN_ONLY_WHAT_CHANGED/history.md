@@ -194,3 +194,18 @@
 - **Rejected**: names by a path alone: `map(x)` in the function's own module would still be missed.
 - **Rejected**: every bare name: a variable would run the tests of a function that shares its name.
 - **Reopens**: a promotion red on a test that reaches a change and was not picked for it.
+
+## A source file read as text by a test (2026-12-28, 532 T69)
+
+- **Weighed**: a further attempt after S2225, S2511, S2562, S2567 and S2640, not enough because each mended another part of the pick. A
+  test that compiles its crate's own source in (`include_str!("../../record.rs")`) names nothing of what it reads, so an edit there did
+  not pick it: 65 of `record`'s 113 tests ran and that one was red at promotion (check-4720). Either the crate runs whole for an edit of
+  such a file, or what compiles the file in is reached.
+- **Taken**: the second, `builder_runs_reached_tests` served and unchanged. A function or an item whose text names the changed file in such
+  a macro is reached, whatever line changed, and what uses it as for any other.
+- **Rejected**: the crate run whole: one test of `record` reads that file, and the other 112 would run for it.
+- **Rejected**: a path built at compile time (`concat!`), and a macro outside every function and item, followed too: no Rust source is
+  compiled in by either today, and the head of `rust/gate/crates/rustc/src/rustc/kept/reach.rs` says both are missed.
+- **Measurements**: the pick over T18's own commit f805a0c22b against its parent, `record` alone (2026-12-28, `own_reached` in a scratch
+  clone): 5 of its 113 tests, the one that was red among them.
+- **Reopens**: a promotion red on a test that reads a changed file as text and was not picked for it.

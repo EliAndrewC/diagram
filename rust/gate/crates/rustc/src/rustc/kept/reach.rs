@@ -12,12 +12,16 @@
 // method (`.x`, only for a function taking `self`), or for a function a path or its module's `use` naming where it is - a segment of its
 // module path or its crate's name - and for an item a path or any `use` naming the crate. The tests among the reached are what runs.
 //
+// A function or an item whose own text compiles a changed file in (`include_str!("x.rs")`) is reached as well, whatever line of that file
+// changed: what it reads is the file's text, its comments too.
+//
 // Label: the algorithmically easier route - modules, imports and blocks read by lines, not a type-checked call graph: a method call
 // reaches every like-named function taking `self`, and a path's word is matched, not resolved, so it errs toward running more; a test is
 // reached by any static call path, whether or not its run takes that branch. What it can miss is a test reaching the change only through
 // a function handed on by a bare name that the body handing it on also gives a variable, a trait's function the language calls
 // (`Display::fmt`, `Drop::drop`), a re-export under another name or into a module outside its own path (an `x` of `tick::refusal` called as `other::x(`; as `tick::x(` or `<crate>::x(` it is met),
-// a call `scope.rs` names as missed, or a test outside `src/`. The landing's gate still runs every crate whole.
+// a call `scope.rs` names as missed, a file compiled in by a path built at compile time (`concat!`) or outside every function and item, or
+// a test outside `src/`. The landing's gate still runs every crate whole.
 //
 // A changed line in no function: an item's (a `struct`'s field, a `const`'s value) is that item's name, found on the line or the
 // nearest above; an attribute's is the item below it, the type holding the field or variant below it, or the one item in the
@@ -38,6 +42,7 @@ use fancy_regex::Regex;
 use l7r_base::diff::{rows, Row};
 use l7r_gate_rustc_base::uncommented;
 
+use super::code::compiled_in;
 use super::re;
 use super::readers::{fn_end, joined, modules_in, opens, Func, Source};
 
@@ -309,7 +314,8 @@ fn changed_name(source: &Source, i: usize, said: &str) -> Result<Option<Name>, (
 // through a path or a method with what it was named through - the path's segment before it (`plan` of `plan::x`), or `.` for a method
 // (`.x`); and each call as written - bare (`x(`), a method's (`.x(`) or through its path's segments (`a::b::x(`, a segment no word, as `>`
 // of `T<u8>::x(`, as `<`). A function handed on by its path (`a::x`, in a table or as an argument) is a call too, since whoever is handed it
-// calls it where no name of it stands; by its bare name (`map(x)`) it is one of `handed`, but for a name the body itself binds.
+// calls it where no name of it stands; by its bare name (`map(x)`) it is one of `handed`, but for a name the body itself binds. And the files
+// it compiles in as text, by their whole paths.
 #[derive(Default)]
 struct Said {
     words: BTreeSet<String>,
@@ -317,6 +323,7 @@ struct Said {
     through: BTreeMap<String, BTreeSet<String>>,
     called: BTreeSet<Call>,
     handed: BTreeSet<String>,
+    texts: Vec<String>,
 }
 
 // One call as written: its path's segments before the name (none for a bare call), or a method's.
@@ -398,12 +405,18 @@ fn captures(line: &str) -> Vec<&str> {
 }
 
 impl Said {
-    // This with the names that the format strings of a source's lines `start` to `end` capture (`written`), which its blanked code lacks.
-    fn with(mut self, written: &[String], (start, end): (usize, usize)) -> Self {
-        for line in written.iter().take(end + 1).skip(start) {
+    // This with what the strings of the lines `start` to `end` of the source at `file` say (`written`), which its blanked code lacks: the
+    // names its format strings capture, and the files it compiles in.
+    fn with(mut self, file: &Path, written: &[String], (start, end): (usize, usize)) -> Self {
+        let lines = &written[start.min(written.len())..written.len().min(end + 1)];
+        for line in lines {
             for name in captures(line) {
                 put(&mut self.words, name);
             }
+        }
+        // a path may stand on the line below its macro's; most texts hold no such macro
+        if lines.iter().any(|line| line.contains("include")) {
+            self.texts = compiled_in(&file.display().to_string(), &lines.join("\n")).0;
         }
         self
     }
@@ -502,9 +515,10 @@ struct Outside<'a> {
     named_by: &'a BTreeMap<String, BTreeSet<String>>,
 }
 
-// What the delta changed: each name with its kind, and each named crate's own changed functions, in the crates' order. Kept by crate,
-// as two crates can each hold a function of one module path and name, and a change of the one is none of the other's.
-type Changed = (BTreeMap<String, Kind>, Vec<BTreeSet<Id>>);
+// What the delta changed: each name with its kind; each named crate's own changed functions, in the crates' order; and the files, by their
+// whole paths. The functions are kept by crate, as two crates can each hold a function of one module path and name, and a change of the
+// one is none of the other's.
+type Changed = (BTreeMap<String, Kind>, Vec<BTreeSet<Id>>, Vec<String>);
 
 // What the delta changed in the named crates' sources, their test modules' too; `Err` the line no rule names, `<file>:<line>`.
 fn changed_in(root: &Path, named: &[PathBuf], base: &str) -> Result<Changed, String> {
@@ -522,8 +536,10 @@ fn changed_in(root: &Path, named: &[PathBuf], base: &str) -> Result<Changed, Str
             modules.entry(file).or_default().push((k, name));
         }
     }
+    let mut files = Vec::new();
     for (path, lines) in changed_lines(root, base, &dirs) {
         let file = root.join(&path);
+        files.push(file.display().to_string());
         // a file that is no Rust source makes its own crate's run whole (`reaching.rs`)
         for (k, module) in modules.get(&file).into_iter().flatten() {
             let source = Source::read(&file, module);
@@ -537,7 +553,7 @@ fn changed_in(root: &Path, named: &[PathBuf], base: &str) -> Result<Changed, Str
             }
         }
     }
-    Ok((changed, fns))
+    Ok((changed, fns, files))
 }
 
 // The names the changed `lines` of `source` change, the file at `path`; `Err` the line no rule names.
@@ -607,7 +623,7 @@ impl Fn {
 }
 
 // The items of `source` outside every function: each one's identity, whether another crate can name it, and what its text past its
-// own name says, its format strings' captures (`written`) with it; never one named `_`, which nothing names.
+// own name says, what its strings say (`written`) with it; never one named `_`, which nothing names.
 fn items_in(source: &Source, written: &[String]) -> Vec<(Id, bool, Said)> {
     let mut items = Vec::new();
     let named = |l: &&String| opens(l, &NAMED_WORDS);
@@ -626,7 +642,7 @@ fn items_in(source: &Source, written: &[String]) -> Vec<(Id, bool, Said)> {
         items.push((
             id,
             public(source, i),
-            Said::of(&text).with(written, (i, end)),
+            Said::of(&text).with(&source.file, written, (i, end)),
         ));
     }
     items
@@ -724,7 +740,8 @@ impl Unit {
         for (s, members) in sources.iter().zip(&members) {
             let written = written(s);
             for (f, member) in s.fns.iter().zip(members) {
-                let said = Said::of(&s.code[f.start..=f.end]).with(&written, (f.start, f.end));
+                let said = Said::of(&s.code[f.start..=f.end]);
+                let said = said.with(&s.file, &written, (f.start, f.end));
                 let id = (f.module.clone(), f.name.clone());
                 if s.is_test(f.start) {
                     tests.push((id.clone(), joined(&f.module, &f.name)));
@@ -754,14 +771,15 @@ impl Unit {
         }
     }
 
-    // The functions and items reached in this crate: from its own changed functions `seed` and items `items`, closed over its own
+    // The functions and items reached in this crate: from its own changed functions `seed` and items `items` and from those that compile in
+    // one of the changed `files`, closed over its own
     // functions and items by the calls each resolves to (`scope.rs`) and by the reached items each names, and from the names `passed` to
     // it by the crates it builds on, met only through a path naming one of them (`quals`), a method or an import from one of them. Each
     // round asks only the functions that `index` finds for what the round before added.
     fn close(
         &self,
         index: &Index,
-        (seed, items): (&BTreeSet<Id>, &BTreeMap<String, Kind>),
+        (seed, items, files): (&BTreeSet<Id>, &BTreeMap<String, Kind>, &[String]),
         (passed, named_by, quals): Passed<'_>,
     ) -> BTreeSet<Id> {
         let imported: BTreeSet<String> = self
@@ -788,6 +806,7 @@ impl Unit {
                 may.filter(move |i| meets(*i, p))
             })
             .collect();
+        met.extend(files.iter().flat_map(|file| of(&index.compiling, file)));
         let mut own = seed.clone();
         let mut new: Vec<&Id> = seed.iter().collect();
         let mut named: Vec<&String> = items.keys().collect();
@@ -837,12 +856,13 @@ impl Unit {
 }
 
 // Where in a crate's functions and items (`Unit::fns`) to look for what reaches a thing: those calling a function of the crate, those
-// holding a word, and those whose calls a `use` gives another crate's name.
+// holding a word, those whose calls a `use` gives another crate's name, and those compiling a file in.
 #[derive(Default)]
 struct Index<'a> {
     callers: HashMap<&'a Id, Vec<usize>>,
     saying: HashMap<&'a String, Vec<usize>>,
     importing: HashMap<&'a String, Vec<usize>>,
+    compiling: HashMap<&'a String, Vec<usize>>,
 }
 
 // The places an index holds under `key`.
@@ -865,6 +885,9 @@ impl<'a> Index<'a> {
             }
             for name in f.outside.keys() {
                 index.importing.entry(name).or_default().push(i);
+            }
+            for file in &f.said.texts {
+                index.compiling.entry(file).or_default().push(i);
             }
         }
         index
@@ -938,7 +961,7 @@ type Closed = (Vec<String>, Vec<(PathBuf, Vec<(String, bool)>)>);
 // - A passed function is met by a path or an import naming where it is, a bare call only through its own module's `use`; met by any
 //   word of any `use` naming the crate, it would be each module's own function of that name.
 pub(in super::super) fn own(root: &Path, named: &[PathBuf], base: &str) -> Result<Closed, String> {
-    let (changed, changed_fns) = changed_in(root, named, base)?;
+    let (changed, changed_fns, files) = changed_in(root, named, base)?;
     let items: BTreeMap<String, Kind> = changed
         .iter()
         .filter(|(_, k)| !k.func)
@@ -974,7 +997,7 @@ pub(in super::super) fn own(root: &Path, named: &[PathBuf], base: &str) -> Resul
             .flat_map(|u| units[*u].quals.iter().cloned())
             .collect();
         let from = (&upstream, &named_by, &quals);
-        let got = unit.close(&indexes[k], (&changed_fns[k], &items), from);
+        let got = unit.close(&indexes[k], (&changed_fns[k], &items, &files), from);
         let (on, by) = unit.passes_on(&got, &changed);
         if got != reach[k] || on.keys().ne(passed[k].keys()) {
             (reach[k], passed[k], passed_by[k]) = (got, on, by);

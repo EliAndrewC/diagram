@@ -186,6 +186,10 @@
   "names": [
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "rust/gate/crates/rustc/src/rustc/kept/reach.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "rust/gate/crates/rustc/src/rustc/tests/reach.rs"
     },
     {
@@ -309,6 +313,10 @@
       "name": "528 T53"
     },
     {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "532 T69"
+    },
+    {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "rust/gate/crates/checks/src/checks/tree_scans.rs"
     },
@@ -319,6 +327,10 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/fixup/across.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "rust/gate/crates/record/src/record.rs"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
@@ -355,6 +367,10 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "S2640"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "532 T69"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-05/468-t205-partial-rerun/results.md",

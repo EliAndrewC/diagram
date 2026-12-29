@@ -750,3 +750,51 @@ fn a_function_handed_on_by_name_reaches_what_names_it() {
     );
     assert_eq!(got[1], named(&["by_path", "by_use"]));
 }
+
+// Would catch a test that reads its own crate's source as text passed over when that source changes, as `record`'s verbs' test was
+// (check-4720): by its own body, the path on the line below the macro too, by a constant, and in the crate built on this one through
+// that constant. An edit of a comment changes the text as well; a macro named in a string or a comment, and another file's, compile none
+// of it in.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_changed_file_reaches_what_compiles_it_in_as_text() {
+    let root = shape();
+    let test = |name: &str, body: &str| {
+        format!("    #[test]\n    fn {name}() {{\n        {body}\n    }}\n")
+    };
+    let tests = [
+        test("by_text", "assert!(include_str!(\"verbs.rs\").len() > 1);"),
+        test(
+            "by_lines",
+            "let text = include_bytes!(\n            \"../src/./verbs.rs\"\n        );\n        assert!(text.len() > 1);",
+        ),
+        test("by_constant", "assert!(super::SOURCE.len() > 1);"),
+        test("by_another", "assert!(include_str!(\"other.rs\").is_empty());"),
+        test(
+            "by_word",
+            "// include_str!(\"verbs.rs\")\n        assert!(\"include_str!(verbs.rs)\".len() > 1);",
+        ),
+    ]
+    .concat();
+    let lib = format!("//! x\nmod other;\nmod verbs;\npub const SOURCE: &str = include_str!(\"verbs.rs\");\n\n#[cfg(test)]\nmod tests {{\n{tests}}}\n");
+    add(&root, "plan", &[], &lib);
+    let far = [
+        test("by_far", "assert!(plan::SOURCE.len() > 1);"),
+        test("by_neither", "assert!(true);"),
+    ]
+    .concat();
+    let far = format!("//! x\n#[cfg(test)]\nmod tests {{\n{far}}}\n");
+    add(&root, "land", &["plan"], &far);
+    let src = root.join("rust/gate/crates/plan/src");
+    std::fs::write(src.join("other.rs"), "").unwrap();
+    let verbs = "// the verbs\npub fn cli() -> u8 {\n    1\n}\n";
+    std::fs::write(src.join("verbs.rs"), verbs).unwrap();
+    commit(&root);
+    let named = ["by_constant", "by_lines", "by_text"].map(|n| format!("tests::{n}"));
+    for (from, to) in [("    1", "    2"), ("the verbs", "each verb")] {
+        std::fs::write(src.join("verbs.rs"), verbs.replace(from, to)).unwrap();
+        let got = hit(&root, &["gate/crates/plan", "gate/crates/land"]);
+        assert_eq!(got[0], named, "{to}");
+        assert_eq!(got[1], ["tests::by_far"], "{to}");
+    }
+}

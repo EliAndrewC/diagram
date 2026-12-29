@@ -177,6 +177,7 @@ pub(super) struct Func {
 // One source file as the scan reads it: its module path, each line's (the file's and every inline module around the line), its lines
 // as written and with strings, characters and comments blanked, and its functions in the order of their first lines.
 pub(super) struct Source {
+    pub(super) file: PathBuf,
     pub(super) module: String,
     pub(super) modules: Vec<String>,
     pub(super) lines: Vec<String>,
@@ -222,6 +223,7 @@ impl Source {
             })
             .collect();
         Source {
+            file: file.to_owned(),
             module: module.to_owned(),
             modules,
             lines: text.lines().map(str::to_owned).collect(),
