@@ -48,7 +48,7 @@ use l7r_gate_core::Reply;
 use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 use serde_json::json;
 
-use crate::builder_tree::{self, every_path, refused, text, Env, Pool};
+use crate::builder_tree::{self, every_path, read_rows, refused, text, Env, Pool};
 use crate::reply;
 use l7r_gate_task_base::held::{git, REFS};
 use l7r_gate_task_tree::dones::{
@@ -152,20 +152,16 @@ fn stands(tree: &Path, doors: &Doors) -> Result<Stands, String> {
         let status = ["status", "--porcelain", "--no-renames", new, "-z"];
         (doors.git)(tree, &status)
     };
-    let paths = changed(&every_path(ask, |said| said.1.as_bytes()).1);
+    let rows = read_rows(tree).unwrap_or_else(|| every_path(ask, |said| said.1.as_bytes()).1);
+    let paths = changed(&rows);
     // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tool_commits
     let marked =
         |path: &String| std::fs::read_to_string(tree.join(path)).is_ok_and(|t| has_conflict(&t));
     let marked = paths.iter().map(|(_, p)| p).find(|p| marked(p)).cloned();
-    let diff = [
-        "diff",
-        "HEAD",
-        "--no-color",
-        "--no-ext-diff",
-        "-U1",
-        "--",
-        "*.rs",
-    ];
+    let since = l7r_base::untracked::since(tree, "HEAD");
+    let since: Vec<&str> = since.iter().map(String::as_str).collect();
+    let form = ["--no-color", "--no-ext-diff", "-U1", "--", "*.rs"];
+    let diff = [&["diff"], &since[..], &form].concat();
     Ok(Stands {
         op,
         marked,

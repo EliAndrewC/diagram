@@ -23,7 +23,7 @@ use l7r_os::listed::by_name;
 use l7r_project::{listed::LANDING, Names};
 
 use super::super::Land;
-use super::own_check;
+use super::{git_dir, must, own_check, staging};
 
 // What [`written`] gives.
 type Generated = (String, Vec<String>, Option<String>);
@@ -43,6 +43,21 @@ pub fn written(
     // the untracked files read once for every reader below, none of which looks for a list just written
     l7r_base::untracked::held(|| write(tree, base, at, cache))
 }
+
+// Git's tree of all `tree` holds once [`written`] has written, `ruled` its second answer. Only the files it may have written are
+// looked at: those lists, and the two files the claims' rows stand in.
+pub fn read_again(tree: &Path, ruled: &[String]) -> Result<String, String> {
+    let lists = ruled.iter().filter_map(|r| Some(r.split_once(" (")?.0));
+    let project = Names::at(tree);
+    let rows = HELD.iter().filter_map(|key| project.file(key));
+    let paths: Vec<String> = lists.chain(rows).map(str::to_owned).collect();
+    let index = git_dir(tree)?.join("index");
+    staging::only(tree, &index, &paths)?;
+    must(tree, &["write-tree"])
+}
+
+// The names of the project's files that the claims' rows stand in.
+const HELD: [&str; 2] = ["claims-index", "deferred"];
 
 // [`written`], what the work changes asked of git once.
 fn write(tree: &Path, base: &str, at: &str, cache: Option<&Path>) -> Result<Generated, String> {
@@ -130,7 +145,7 @@ fn owed(tree: &Path, base: &str, at: &str, work: &Change) -> Result<Owed, String
     }
     let moved = changed_between(tree, &[at, base])?;
     let project = Names::at(tree);
-    let held = ["claims-index", "deferred"].map(|key| project.file(key));
+    let held = HELD.map(|key| project.file(key));
     Ok(Owed {
         lists: work.0.iter().any(|p| own_check::writes(p)) || refs_shared(tree, work, &moved),
         rows: moved

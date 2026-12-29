@@ -65,9 +65,9 @@ pub fn lines_with(file: &Path, tokens: &[&str]) -> Vec<Value> {
     if let Some(kept) = tail::lines_holding(file, tokens) {
         return kept;
     }
-    let mut out = Vec::new();
+    let (mut out, tokens) = (Vec::new(), tail::Tokens::of(tokens));
     let mut take = |line: &str| {
-        let kept = tail::holds(line.as_bytes(), tokens).then(|| tail::object(line));
+        let kept = tokens.held(line.as_bytes()).then(|| tail::object(line));
         out.extend(kept.flatten().map(|(v, _)| v));
     };
     let last = follow::Mark::default().follow(file, &mut |l| take(l.unwrap_or_default()));

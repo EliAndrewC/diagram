@@ -659,11 +659,22 @@ fn handed(
 
 // Why the tree's work may not be handed in as it stands, its scratch commit not yet made.
 fn unready(f: &Found, (tree, kept): (&Path, Option<&str>)) -> Result<Option<String>, String> {
-    let why = f.unready().or_else(|| procedure::refused(f, tree, kept));
-    if why.is_some() {
-        return Ok(why);
+    // the work was read whole as it was kept, and the tree is not looked at again to judge it
+    let read = kept.map(|sha| kept_work::tree_of(tree, Some(sha)));
+    by_reading(tree, read.transpose()?.as_deref(), || {
+        let why = f.unready().or_else(|| procedure::refused(f, tree, kept));
+        why.map_or_else(|| confirmed::refused(tree, kept), |why| Ok(Some(why)))
+    })
+}
+
+// `f` run with `read`, git's tree of all that `tree` holds, in place of each look at its files: a `git status` or a `git diff` against the
+// work tree looks at some 47,000 of them, and a hand-in asked one or the other 18 times. For a step that writes nothing in the tree
+// before it reads; none read leaves each look as it was.
+fn by_reading<T>(tree: &Path, read: Option<&str>, f: impl FnOnce() -> T) -> T {
+    match read {
+        Some(read) => l7r_base::untracked::given(&format!("{read} {}", tree.display()), f),
+        None => f(),
     }
-    confirmed::refused(tree, kept)
 }
 
 // Steps 3 and 4: the tree's work, uncommitted on its HEAD, committed as the scratch commit and placed on `hand.base`. A resume

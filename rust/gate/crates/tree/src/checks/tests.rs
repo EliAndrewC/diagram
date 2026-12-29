@@ -207,6 +207,13 @@ fn the_delta_holds_the_changed_and_the_untracked_and_git_z_is_none_outside_a_rep
     let mut got = super::delta_files(&dir);
     got.sort();
     assert_eq!(got, ["a.md", "new.md"]);
+    // and once each from the tree read whole, whether or not its new file is staged
+    let git = |args: &[&str]| l7r_gate_core::ci::fixtures::git(&dir, args);
+    git(&["add", "-A"]);
+    let read = format!("{} {}", git(&["write-tree"]), dir.display());
+    git(&["reset", "-q"]);
+    let by_read = l7r_base::untracked::given(&read, || super::delta_files(&dir));
+    assert_eq!(by_read, got);
     let nowhere = l7r_gate_core::checks::scratch("tree-not-a-repo");
     assert_eq!(super::git_z(&nowhere, &["status", "-z"]), None);
 }

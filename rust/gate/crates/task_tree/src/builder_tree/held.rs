@@ -20,6 +20,22 @@ pub fn every_path<T>(ask: impl Fn(&str) -> T, text: impl Fn(&T) -> &[u8]) -> T {
     }
 }
 
+// `git status`'s rows of `tree`, `-z`, from a reading of it that was handed on (`l7r_base::untracked`), which no file of the disk is looked
+// at for; none where none was. A file new since HEAD is `??`, whether or not it is staged.
+#[must_use]
+pub fn read_rows(tree: &Path) -> Option<String> {
+    let read = l7r_base::untracked::read_tree(tree)?;
+    let diff = ["diff", "-z", "--name-status", "--no-renames", "HEAD", &read];
+    let said = crate::git_out(tree, &diff).ok()?;
+    let said = String::from_utf8_lossy(&said.stdout).into_owned();
+    let words: Vec<&str> = said.split_terminator('\0').collect();
+    let rows = words.chunks_exact(2).map(|row| match row[0] {
+        "A" => format!("?? {}\0", row[1]),
+        letter => format!(" {letter} {}\0", row[1]),
+    });
+    Some(rows.collect())
+}
+
 // The uncommitted paths of `tree` whose content is not `target`'s: what bringing it to `target` would lose ([`held_of`]).
 pub fn held(tree: &Path, target: &str) -> Vec<String> {
     let ask = |new: &str| {
@@ -69,3 +85,6 @@ pub(super) fn held_of(
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

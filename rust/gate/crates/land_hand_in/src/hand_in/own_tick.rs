@@ -38,7 +38,7 @@ use l7r_records::features::{lookup, shelf, task_file, task_view};
 use l7r_text::names::own;
 
 use super::super::closing_report;
-use super::{must, rerun, said, staged, staging, stepped, Hand};
+use super::{by_reading, must, rerun, said, staged, stepped, Hand};
 
 // What times a part of the tick: its name and when it began, the hand-in's `Found::part`.
 pub(super) type Mark<'a> = &'a dyn Fn(&'static str, SystemTime);
@@ -76,7 +76,7 @@ pub(super) fn in_commit(
         ticked(
             &hand.tree,
             &pairs,
-            staged,
+            (staged, Some(index.trim())),
             repair.as_deref(),
             &|t, f| closing_report::write(t, f, hand.named.home),
             &|name, at| hand.f.part(name, at),
@@ -98,7 +98,7 @@ pub(super) fn in_commit(
             return Ok(Err(said(format!("hand-in: refused by the tick - nothing committed and no branch moved, the work applied onto {tree}'s base {base} uncommitted, the tick's writes put back; answer it, then run it again ({}):\n  {}\n", rerun(hand), why.trim_end().replace('\n', "\n  ")), 2)));
         }
     };
-    staging::all(&hand.tree)?;
+    // the last question, of a task id written twice, staged all that the ticks wrote, and nothing is written after it
     Ok(Ok(said_ticks))
 }
 
@@ -239,13 +239,14 @@ fn waits(tasks: &[String], done: &[String]) -> bool {
 // Each of `pairs` still open in `tree` ticked there, feature by feature, the tick's own lines returned; `Err` the first refusal,
 // said as the hand-in says it. The tree is left as the ticks wrote it either way: the caller commits it or puts it back.
 // - `changed`: the tree's changed paths against its base.
+// - `read`: git's tree of all it holds, which the first tick reads by where nothing here has written before it.
 // - `repair`: the lane repair the tree was last briefed for, whose ejected task its tick takes (`tick::Ask::repair`).
 // - `write`: the feature report's writer, run first where a feature's ticks close it ([`closing_report::written`]).
 // - `mark`: times each part as the hand-in's `tick:<part>` line: `root`, `report` and one `tick` a task ticked.
 pub fn ticked(
     tree: &Path,
     pairs: &[(String, String)],
-    changed: &[String],
+    (changed, read): (&[String], Option<&str>),
     repair: Option<&str>,
     write: closing_report::Writer,
     mark: Mark,
@@ -312,6 +313,7 @@ pub fn ticked(
         let began = l7r_os::cpu::began();
         let report = closing_report::written(tree, feature, &open, write);
         mark("report", began);
+        let wrote = report.as_ref().is_ok_and(|wrote| *wrote);
         if let Err(e) = report {
             return Err(format!(
                 "{feature}'s ticks close the feature, and its report could not be written - `make feature-report F={feature} WRITE=1` says why:\n{}",
@@ -329,7 +331,9 @@ pub fn ticked(
             ask.changed = Some(changed.to_vec());
             ask.repair = repair.map(str::to_owned);
             let began = l7r_os::cpu::began();
-            let said = tick::tick(&ask, false, true);
+            // a tick reads what the tree changes before it writes
+            let read = read.filter(|_| out.is_empty() && !wrote);
+            let said = by_reading(tree, read, || tick::tick(&ask, false, true));
             mark("tick", began);
             if said.code != 0 {
                 return Err(format!(
