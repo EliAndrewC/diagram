@@ -172,13 +172,17 @@ fn minutes_that_no_part_names_are_seen_and_none_is_below_zero() {
     assert!(none.parts.values().all(|m| m.is_sign_positive()));
     let clock = Clock::of(
         &json!({"minutes": {"wall": 5.0, "by": {"arbiter: agents": 2.0, "builders: writing code": 3.0,
-            "tests": 1.0, "checks: steps": 4.0, "checks: no step recorded": 5.0}}}),
+            "tests": 1.0, "checks: steps": 4.0, "checks: no step recorded": 5.0, "shell reads and file edits": 6.0,
+            "wait loops (held open, no work)": 7.0, "own scripts (a builder's, run by bash or timeout)": 8.0}}}),
     );
     let parts = clock.unwrap().parts;
     assert_eq!((parts[UNNAMED], parts["model-min"]), (2.0, 3.0));
     // a check's rest is told apart from its tests
     let of_checks = ["tests-min", "checks-min", NO_STEP].map(|p| parts[p]);
     assert_eq!(of_checks, [1.0, 4.0, 5.0]);
+    // a wait and a script of its own are each told beside the reading of files
+    let beside = ["files-min", "waits-min", "own-scripts-min"].map(|p| parts[p]);
+    assert_eq!(beside, [6.0, 7.0, 8.0]);
     assert_eq!(code_lines(Path::new("/no/such"), &[]).unwrap().len(), 0);
 }
 
