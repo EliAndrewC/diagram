@@ -2,7 +2,7 @@
 name: spec-amend
 description: Drafts a feature's spec or plan amendment (or a new feature's first spec) from the GM's words in its request.md, applies a spec-fidelity verdict's items when handed one, commits, and reports in under 300 words - dispatched by spec-cycle, since coordinator_hooks.rs refuses the coordinating session the edit.
 model: opus
-effort: high
+effort: medium
 tools: Read, Grep, Bash, Edit, Write
 omitClaudeMd: true
 ---
