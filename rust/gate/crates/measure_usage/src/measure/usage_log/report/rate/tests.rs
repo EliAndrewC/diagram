@@ -166,7 +166,7 @@ fn the_report_says_what_each_hour_and_week_did_and_how_sure_the_rate_is() {
     let source = |fresh: u64| json!({"claude-opus-5-5": {"turns": 1, "fresh": fresh}});
     let hour = json!({
         "utc": utc(NOW - 3600), "hour": utc(NOW - 7200),
-        "sources": {"builders": source(3_000_000), "coordinator": source(1_000_000), "other": source(1_000_000)},
+        "sources": {"builders": source(3_000_000), "coordinator": source(1_000_000), "other": {"claude-opus-5-7": {"turns": 1, "fresh": 1_000_000}}},
     });
     let log = [
         at(15_000, "Eli", RUNNING, 10),
@@ -185,7 +185,7 @@ fn the_report_says_what_each_hour_and_week_did_and_how_sure_the_rate_is() {
     for wanted in [
         "The whole account's, other projects' use with it".to_owned(),
         format!("| {first} | 5 | 1 | {} | {} |", millions(3e6), millions(2e6)),
-        format!("| {second} | 1 | 0 | - | - |"),
+        format!("| {second} | 1 | 0 | - | - |\nNo price is known for claude-opus-5-7: weighed as claude-opus-5-6.\n"),
         format!("Eli: 10% to 15% of the week that resets {}, 5 points risen.\n  Last read before the stretch at {}: some", utc(RUNNING), utc(NOW - 15_000)),
         "1 points risen.\n  Nothing was read of it before the stretch".to_owned(),
         "\n3.00 points an hour over 2.0 hours, up to 1.00 off either way".to_owned(),

@@ -151,6 +151,13 @@ pub const REPORTS: &[Report] = &[
         )],
     ),
     (
+        "builders-table",
+        &[(
+            Unmeasured,
+            "every minute (a tree's hold, its compiles and their waits; whether the builder waited on a compile is not read)",
+        )],
+    ),
+    (
         "tool-builds",
         &[(
             Unmeasured,

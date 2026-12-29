@@ -24,7 +24,9 @@ recorded beyond that.
     so a key can run past its budget by what went uncounted.
   - A builder's spending falls in the month it was started in, what it spends after the month turns too. Why, and why the clock is UTC, is
     unexplained, no source giving a reason.
-  - A model the price table does not name is priced as its first, Opus; why is unexplained, no source giving a reason.
+  - A version the price table does not name is priced as its family's newest, since releases have mostly kept their family's price (Opus and
+    Sonnet 5.6 cost what 5.5 did); a family it does not name, as Opus 5.5.
+  - Tokens are cached, never dollars, so that a price put right reaches what was counted before it.
   - The code falls short of a month's count in `L7R_SPENT_BEFORE_<ACCOUNT>`, the spending no launch records: it carries no month, so until
     it is edited it counts in every later month too, and the key is passed over early.
 - `soft_cap_not_for_keys`: the soft cap is the login's, and a builder on a key uses none of it. It is 90% of the week's usage unless

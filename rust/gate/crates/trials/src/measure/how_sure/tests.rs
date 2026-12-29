@@ -7,11 +7,12 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_os::iso::epoch;
 
 use super::known::{cut, Figure, Known};
-use super::pool::{hand_ins, read, researched, researched_for, weighed, HandIn, Kind};
+use super::pool::{hand_ins, read, researched, researched_for, unpriced, weighed, HandIn, Kind};
 use super::sums::{median, middle, range, spread, word, Block, Middle, Range, Word};
 use super::{cli, compared, stamp};
 use crate::checks::scratch;
 use crate::Reply;
+use l7r_gate_measure_usage::measure::usage_log::price::Cost;
 
 const NOW: &str = "2026-12-26T06:00:00Z";
 
@@ -131,6 +132,7 @@ fn hand_in(at: f64, compiled: bool) -> HandIn {
         light: false,
         task: String::new(),
         price: None,
+        unlisted: std::collections::BTreeMap::new(),
         red: false,
     }
 }
@@ -187,7 +189,12 @@ fn a_task_costs_once_and_only_its_own_red_is_charged_to_it() {
     let prices = [("standalone S1", 900_000.0), ("standalone S2", 300_000.0)];
     weighed(
         &mut all,
-        prices.map(|(k, p)| (k.to_owned(), p)).into(),
+        prices
+            .map(|(k, tokens)| {
+                let unlisted = [("claude-opus-5-7".to_owned(), "claude-opus-5-6")].into();
+                (k.to_owned(), Cost { tokens, unlisted })
+            })
+            .into(),
         &lane,
     );
     let told: Vec<(Option<f64>, bool)> = all.iter().map(|h| (h.price, h.red)).collect();
@@ -200,6 +207,9 @@ fn a_task_costs_once_and_only_its_own_red_is_charged_to_it() {
             (None, false)
         ]
     );
+    // Catches a comparison that rests on another model's price and does not say so: it is named once for the two tasks
+    let named = "No price is known for claude-opus-5-7: weighed as claude-opus-5-6.\n";
+    assert_eq!(unpriced(&all), named);
     let mean = |figure: &str| {
         let figure = Figure::of(figure).unwrap();
         assert!(figure.less());
@@ -399,6 +409,17 @@ fn two_short_periods_alike_by_chance_cannot_tell_and_the_higher_count_is_kept() 
     assert!(said.contains("24 of 24 tasks were compiled ones, the middle one 1.0 minutes"));
     // no count named, none to keep
     assert!(!ask(&root, &two).stdout.contains("keep the higher"));
+    // Catches a price that rests on another model's and does not say so
+    let done = r#"{"utc":"2026-12-26T05:30:00Z","event":"done","tree":"b1","commit":"","detail":"standalone S1"}"#;
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    put(&root, ".git/builder-pool.log", &format!("{log}{done}\n"));
+    let spent = r#"{"utc":"2026-12-26T05:30:00Z","feature":"standalone","tasks":["S1"],"parts":[{"model":"claude-opus-5-7","tokens":{"fresh":1000}}]}"#;
+    put(&root, ".git/l7r-events/usage/usage.jsonl", spent);
+    let named = "No price is known for claude-opus-5-7: weighed as claude-opus-5-6.\n";
+    for words in [&two[..], &["--matters", "2"]] {
+        let said = ask(&root, words).stdout;
+        assert!(said.contains(named), "{said}");
+    }
 }
 
 // Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
@@ -501,6 +522,7 @@ fn before_a_trial_it_says_what_each_length_of_run_can_show() {
     assert!(said.contains(": 10.0\n"), "{said}");
     assert!(said.contains("| 2 | 0.0 |") && said.contains("| 48 | too few such stretches |"));
     assert!(said.contains("To show a difference of 2.0: one run of 2 hours a side"));
+    assert!(!said.contains("No price is known"), "{said}");
     let none = ask(
         &root,
         &[
