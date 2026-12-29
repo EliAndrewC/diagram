@@ -114,6 +114,7 @@ fn render(
         hour += HOUR;
     }
     by_source(&mut out, &all);
+    all.name_unpriced(&mut out);
     if !all.missing.is_empty() {
         return (out, Some(unlogged(&all.missing)));
     }

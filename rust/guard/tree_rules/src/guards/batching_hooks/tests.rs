@@ -205,3 +205,35 @@ fn each_session_keeps_its_own_window() {
     };
     assert_eq!(decide(&real, &Session::from_input(&real.input)).len(), 1);
 }
+
+// Would catch an agent refused for the reads of its session or of another agent, and two agents' calls within 3 s taken for one
+// batched turn.
+// Asserts TOOL_CALLS_BATCHED.window_per_session.
+#[test]
+fn each_agent_of_a_session_keeps_a_window_of_its_own() {
+    let d = dir("agents");
+    let of = |agent: &str| {
+        let mut input = read();
+        input["agent_id"] = json!(agent);
+        input
+    };
+    for i in 1..=3 {
+        turn(&d, &read(), i * 10_000);
+    }
+    // at the session's bar, an agent's first read passes with no notice, and so does another's a moment later
+    assert!(fire(&d, "PreToolUse", &of("a1"), 40_000).is_empty());
+    assert!(fire(&d, "PreToolUse", &of("a2"), 40_100).is_empty());
+    fire(&d, "PostToolUse", &of("a1"), 40_200);
+    fire(&d, "PostToolUse", &of("a2"), 40_300);
+    // each is a turn of one bare read, not a batch of two
+    for agent in ["a1", "a2"] {
+        let said = format!("{:?}", fire(&d, "status", &of(agent), 0));
+        assert!(said.contains(" history=1 "), "{said}");
+    }
+    // the session's own window is as it was, and an agent's own run is refused still
+    assert_eq!(history(&d), "111");
+    turn(&d, &of("a1"), 50_000);
+    turn(&d, &of("a1"), 60_000);
+    assert!(refused(&fire(&d, "PreToolUse", &of("a1"), 70_000)));
+    assert!(refused(&fire(&d, "PreToolUse", &read(), 70_100)));
+}

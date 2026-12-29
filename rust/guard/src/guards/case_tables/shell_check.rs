@@ -56,6 +56,14 @@ pub(super) fn cases() -> Vec<Case> {
         ("a search for it in single quotes", cmd("cd /t; grep -rnF '$$(' docs 2>/dev/null | cut -c1-300"), "blocked"),
         ("...split as the message says", cmd("cd /t; grep -rnF '$$''(' docs 2>/dev/null | cut -c1-300"), "ok"),
         ("...and escaped as it says", cmd("cd /t; grep -rn '\\$\\$(' docs 2>/dev/null | cut -c1-300"), "ok"),
+        ("the braced form of it", cmd("cd /t; S=x; grep -rnF '$${' docs/$S"), "blocked"),
+        ("a brace in a default", cmd("n=; echo \"${n:-{}}\""), "blocked"),
+        ("a dollar that ends a continued line", cmd("echo \"see $\\\nx\""), "blocked"),
+        // ...nor an `rm` whose target could be a whole folder, stopped by the same prompt
+        // Asserts SHELL_COMMAND_CHECKED_FIRST.rm_prompt.
+        ("an rm of all under a variable", cmd("O=$(mktemp -d); rm -f $O/*"), "blocked"),
+        ("...with the variable guarded", cmd("O=$(mktemp -d); rm -f ${O:?}/*"), "ok"),
+        ("an rm of the folder a cd reached", cmd("cd /t/x && rm -rf *"), "blocked"),
         // (7) A `sed -i` SCRIPT OPENING ON A VARIABLE: an empty one leaves no address, so the edit runs on every line
         ("an address that may be empty", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n}s/$/ y/\" f"), "blocked"),
         ("...but `${n:?}` stops on an empty one", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n:?}s/$/ y/\" f"), "ok"),

@@ -296,13 +296,13 @@ fn a_key_s_spend_is_its_launches_transcripts_this_month() {
         json!({"type": "user"}).to_string(),
         turn("m1", "2026-12-20T10:00:05.250Z", "claude-opus-5-5"),
         turn("m1", "2026-12-20T10:00:06Z", "claude-opus-5-5"),
-        turn("m2", "2026-12-20T10:00:07Z", "other"),
+        turn("m2", "2026-12-20T10:00:07Z", "claude-opus-5-7"),
     ]
     .join("\n");
     std::fs::write(dir.join("s1.jsonl"), s1).unwrap();
     std::fs::write(
         dir.join("s1/subagents/a.jsonl"),
-        turn("m3", "2026-12-20T10:01:00Z", "claude-sonnet-5-5"),
+        turn("m3", "2026-12-20T10:01:00Z", "claude-sonnet-5-6"),
     )
     .unwrap();
     // s0 began before the launch, s2 past its ten minutes: neither the launch's
@@ -330,23 +330,37 @@ fn a_key_s_spend_is_its_launches_transcripts_this_month() {
         "not json".to_owned(),
     ];
     std::fs::write(&launched, lines.join("\n")).unwrap();
-    let usd = spend::spent(&common, Some(&projects), "julie", "2026-12");
-    assert!((usd - 10.0).abs() < 1e-9, "{usd}");
-    assert!(spend::spent(&common, None, "julie", "2026-12").abs() < 1e-9);
-    assert!(spend::spent(&common, Some(&projects), "eli", "2026-11").abs() < 1e-9);
+    let julie = || spend::spent(&common, Some(&projects), "julie", "2026-12");
+    let got = julie();
+    assert!((got.usd - 10.0).abs() < 1e-9, "{got:?}");
+    // the version with no row is named beside the one it was priced as
+    let unlisted = [("claude-opus-5-7".to_owned(), "claude-opus-5-6")];
+    assert_eq!(got.unlisted, unlisted.into());
+    let nothing = spend::Spent::default();
+    assert_eq!(spend::spent(&common, None, "julie", "2026-12"), nothing);
+    let eli = spend::spent(&common, Some(&projects), "eli", "2026-11");
+    assert_eq!(eli, nothing);
     // read again from the cache while a transcript's bytes stand
     let cache = launched.with_file_name(spend::CACHE);
     let mut kept: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&cache).unwrap()).unwrap();
-    kept[dir.join("s1.jsonl").to_string_lossy().as_ref()]["usd"] = json!(100.0);
+    let s1 = dir.join("s1.jsonl").to_string_lossy().into_owned();
+    kept[&s1]["tokens"] = json!({"claude-opus-5-6": [25_000_000, 0, 0, 0]});
     std::fs::write(&cache, kept.to_string()).unwrap();
-    let usd = spend::spent(&common, Some(&projects), "julie", "2026-12");
-    assert!((usd - 102.0).abs() < 1e-9, "{usd}");
+    let got = julie();
+    assert!((got.usd - 102.0).abs() < 1e-9, "{got:?}");
+    assert!(got.unlisted.is_empty(), "{got:?}");
+    // Catches dollars cached at a wrong price kept: an entry of dollars alone is counted again, the same bytes or not
+    kept[&s1] = json!({"bytes": kept[&s1]["bytes"], "usd": 100.0});
+    std::fs::write(&cache, kept.to_string()).unwrap();
+    let got = julie();
+    assert!((got.usd - 10.0).abs() < 1e-9, "{got:?}");
 }
 
 // Asserts BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts.
 #[test]
 fn a_transcript_is_priced_by_model_each_message_once() {
+    let (t, common) = clone("account-priced", "julie", Some(KEYS));
     let line = |id: &str, model: &str, u: serde_json::Value| {
         json!({"type": "assistant", "message": {"id": id, "model": model, "usage": u}}).to_string()
     };
@@ -357,8 +371,41 @@ fn a_transcript_is_priced_by_model_each_message_once() {
         "{broken".to_owned(),
     ]
     .join("\n");
-    assert!((spend::cost(&text) - 0.735).abs() < 1e-9);
-    assert!(spend::cost("").abs() < 1e-9);
+    let month = l7r_gate_core::record::repo::utc_now()[..7].to_owned();
+    let at = format!("{month}-01T00:00:00Z");
+    let spent = |text: &str| {
+        let dir = t.path().join(".claude/projects/-t");
+        std::fs::create_dir_all(&dir).unwrap();
+        let first = json!({"type": "user", "timestamp": at}).to_string();
+        std::fs::write(dir.join("s.jsonl"), format!("{first}\n{text}")).unwrap();
+        let launched = l7r_lane_facts::launched::path(&common);
+        std::fs::create_dir_all(launched.parent().unwrap()).unwrap();
+        let of = |account: &str| json!({"utc": at, "tree": "/t", "account": account}).to_string();
+        std::fs::write(&launched, [of("julie"), of("eli")].join("\n")).unwrap();
+        spend::spent(
+            &common,
+            spend::projects(&home(&common)).as_deref(),
+            "julie",
+            &month,
+        )
+    };
+    let got = spent(&text);
+    assert!((got.usd - 0.735).abs() < 1e-9, "{got:?}");
+    // a notice of Claude Code's own has no tokens and is no model without a price
+    let notice = line("n", "<synthetic>", json!({"input_tokens": 0}));
+    assert_eq!(spent(&notice), spend::Spent::default());
+    // Catches a refusal whose dollars rest on another model's price and do not say so. 100 million fresh tokens of a Sonnet not listed: $200
+    let new = line(
+        "s",
+        "claude-sonnet-5-7",
+        json!({"input_tokens": 100_000_000}),
+    );
+    assert!((spent(&new).usd - 200.0).abs() < 1e-9);
+    let why = super::at_dispatch(&common, &home(&common)).unwrap_err();
+    let held = why.contains("julie's key has spent $200.00 of $100.00");
+    assert!(held, "{why}");
+    let named = "on the logged-in account; no price is known for claude-sonnet-5-7: priced as claude-sonnet-5-6";
+    assert!(why.ends_with(named), "{why}");
 }
 
 // Asserts BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts.

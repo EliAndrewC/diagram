@@ -35,7 +35,7 @@ const BETWEEN_CAT: &str = "idle: between two builders";
 // WHAT THE MINUTES AT WORK WENT TO, each told in every look and held to no limit, since a change needs some of each: how the categories of
 // the usage log open, and the part they are told under. One that opens like none of them is told as [`UNNAMED`], so that a part that no
 // figure names is seen to grow.
-const PARTS: [(&str, &str); 13] = [
+const PARTS: [(&str, &str); 11] = [
     ("compile", "compile-min"),
     ("tests", "tests-min"),
     ("checks: no step", NO_STEP),
@@ -44,8 +44,6 @@ const PARTS: [(&str, &str); 13] = [
     ("plan review", REVIEW),
     ("builders:", MODEL),
     ("shell reads", FILES),
-    ("wait loops", WAITS),
-    ("own scripts", OWN_SCRIPTS),
     ("git", FILES),
     ("python3", FILES),
     ("Makefile", "make-other-min"),
@@ -53,13 +51,10 @@ const PARTS: [(&str, &str); 13] = [
 // What of a run of checks no step of it names: `measure_usage`'s `parts.rs` tells it from the run's own lines.
 pub const NO_STEP: &str = "no-step-min";
 const FILES: &str = "files-min";
-// Beside the files, so that waits on one's own runs and the trials themselves are not read as reading.
-const WAITS: &str = "waits-min";
-const OWN_SCRIPTS: &str = "own-scripts-min";
 pub const MODEL: &str = "model-min";
 pub const UNNAMED: &str = "unnamed-min";
 // The parts told without a limit; that of plan reviews has one.
-pub const TOLD: [&str; 11] = [
+pub const TOLD: [&str; 9] = [
     "compile-min",
     "tests-min",
     "checks-min",
@@ -67,8 +62,6 @@ pub const TOLD: [&str; 11] = [
     "slot-min",
     MODEL,
     FILES,
-    WAITS,
-    OWN_SCRIPTS,
     "make-other-min",
     UNNAMED,
 ];

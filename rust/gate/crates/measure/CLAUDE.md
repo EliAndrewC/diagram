@@ -8,6 +8,7 @@ Paths are under `src/`.
 | `measure/audit.rs`, `audit/` | `make audit`: gate runs and bypasses, guard firings, claims |
 | `measure/gatecost.rs`, `runstats.rs`, `push_check_times.rs` | what a target, a failing gate or the push's checks cost |
 | `measure/bug_origins.rs`, `bug_origins/` | `make bug-origins`: which commit brought each bug mended; `fixes.rs` the window's mends, `blame.rs` who wrote their lines, `read.rs` the small model's read |
+| `measure/builders_table.rs`, `builders_table/` | `make builders-table`: a task's time, tokens and size beside its compiles; `compiled.rs` reads the compile lines and which crates were expected |
 | `measure/tier_findings.rs` | `make tier-findings` |
 | `measure/docs_audit.rs` | `make docs-audit`: which `docs/` paths anything still names |
 | `measure/spec.rs`, `spec/` | `measure spec <feature> <name>`: the tools' past features' measurements that still run |

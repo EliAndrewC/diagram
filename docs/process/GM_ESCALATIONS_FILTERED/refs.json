@@ -86,8 +86,12 @@
       "citation": "// PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`"
     },
     {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved, BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/busy_spend.rs",
@@ -436,6 +440,8 @@
     ".tooling/logs/review-ledger/2026-12-108.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
+    "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+    "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -510,7 +516,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
     "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/kept/tests.rs",
-    "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/busy_spend.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/busy_spend/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate.rs",
@@ -1436,6 +1443,14 @@
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
       "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
     },
@@ -1624,7 +1639,11 @@
       "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
     },
     {
-      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

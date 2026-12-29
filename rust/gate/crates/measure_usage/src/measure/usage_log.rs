@@ -33,6 +33,7 @@
 mod activity;
 pub mod after;
 pub mod handed;
+pub mod list_prices;
 mod parts;
 mod phases;
 pub mod price;
@@ -40,6 +41,7 @@ mod read;
 pub mod report;
 mod rule_block;
 mod sources;
+pub mod totals;
 mod weeks;
 
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};

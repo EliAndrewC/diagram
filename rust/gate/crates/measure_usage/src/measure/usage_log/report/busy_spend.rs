@@ -205,11 +205,7 @@ fn render(
          commits are found changed {} lines each on average. Left out as no tasks: {repairs} repairs of `main` or of a batch.",
         fixed(count(changed) / count(known.max(1)), 0)
     );
-    if !all.unpriced.is_empty() {
-        let named: Vec<&str> = all.unpriced.iter().map(String::as_str).collect();
-        let named = named.join(", ");
-        let _ = writeln!(out, "No price is known for {named}: weighed as {BASE}.");
-    }
+    all.name_unpriced(&mut out);
     let missing = hours.iter().filter(|h| h.row.is_none());
     let missing: Vec<String> = missing.map(|h| h.at.clone()).collect();
     if !missing.is_empty() {
