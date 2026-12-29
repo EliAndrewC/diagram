@@ -51,8 +51,8 @@ Built on 2026-12-28. Their requirements, FR-001 to FR-014, stand in [spec/01-sta
 the factory's code that runs builds on nothing of the map project's and names none of its folders, files or words. What runs is all code but tests and
 comments. The rest of the feature is then about 30 to 45 tasks (a GUESS), in place of 90 to 125.
 
-Counted 2026-12-28 (`make split-count TIES=words` and `TIES=paths`): 1,310 lines in 274 files hold a word of the maps', with 67 different names, 25 of
-which make up 84%; 450 lines in 110 files hold a path, with 238 names. The made-up examples in tests, 8,480 lines, and the comments, 1,215, stay.
+Counted 2026-12-28 on 76b89d69dd (`make split-count TIES=words` and `TIES=paths`): 1,166 words of the maps' in 246 files, with 61 different names, 25 of
+which make up 87%; 436 paths in 105 files, with 230 names. The made-up examples in tests, 8,313, and the comments, 1,134, stay.
 
 - **FR-016**: The names, folders, words and limits of a project stand in that project's settings. `karo`'s code that runs reads them there, from the
   tree it is working in, and holds none itself.
@@ -67,7 +67,7 @@ which make up 84%; 450 lines in 110 files hold a path, with 238 names. The made-
 
 **Exception, agreed by the GM on 2026-12-28: made-up examples in tests, and comments, stay as they are.** No task changes them.
 
-**Exception, proposed: decisions and documents written by hand get no task.** Each is reworded when it is next changed after the move. The proposal the
+**Exception, allowed by `spec-fidelity` on 2026-12-28: decisions and documents written by hand get no task.** Each is reworded when it is next changed after the move. The proposal the
 GM agreed to frees "what runs", and these do not run.
 
 What a program writes (FR-019) is mended after the move, in `karo`'s own repository.
@@ -130,9 +130,10 @@ what we're doing, but for a Python code base as well".
 - **FR-030**: `l7r` and `diagram` in the factory's own names, 64,484 mentions (`make split-count`, 2026-12-28, records counted), are renamed in the same pause as
   the move, not before. The exception for records covers those in them too.
 - **FR-031**: The move, renaming included, is first made on a scratch copy, so that the pause holds only steps already tried.
-- **FR-036**: Before the move, work stops for a talk with the GM in two cases alone: the script or the move meets trouble that changes the plan, or the
-  price runs far past what they were told, 3 to 5% of a week's tokens for what was left. This is weighed at the script's first package and at the
-  move's trial. Nothing else waits for them but the container (plan D15).
+- **FR-036**: Until the move is done, work stops for a talk with the GM in two cases alone: the script or the move meets trouble that changes the plan, or the
+  price runs far past what they were told, 3 to 5% of a week's tokens for what was left. The session adds up the
+  price as each task before the move lands, in `overhaul.md`, and stops as soon as the sum, with what is left, looks to run far past it. Trouble is
+  weighed whenever it is met, the move itself included. Nothing else waits for them but the container (plan D15).
 
 ## Builders during the split
 
@@ -172,7 +173,7 @@ what we're doing, but for a Python code base as well".
   remake between. Asked by its path or by its folder, each command answers for the sample. After the next remake the same path is a mount, its
   files as they were left.
 - **SC-017** (stages 3 and 5; FR-036): the records of the script's first package and of the move's trial each say what was spent so far and what trouble was
-  met. Where either was a case for a talk, the talk is dated before the next step.
+  met. `overhaul.md` holds the running sum, a line for each task landed before the move. Where either was a case for a talk, the talk is dated before the next step.
 - **SC-016** (stage 4; FR-035): in the guards' tests a commit and an edit in a work tree of a project `karo` is told to work on pass, by its path
   and by its folder. A commit, an edit or a new branch in `karo`'s main checkout is refused by either name. A commit in the GM's notes in
   `/host-l7r-repo/setting/`, in a folder of no such project, or through a link to either is refused, and so is each edit refused today.
@@ -209,3 +210,5 @@ The rounds before the paths amendment: [spec/02-first-review-rounds.md](spec/02-
   hand-written decisions and documents proposed, and setting `karo` up elsewhere put out of scope.
 - 2026-12-28, before a review of it: the move put before the proof (stages 4 and 5, FR-015, FR-029, SC-004, SC-015), and when work stops for a talk (FR-036,
   SC-017), on the GM's words of that evening.
+- 2026-12-28, round 1 of the smaller split: CHANGES REQUIRED, 8 items (green asked after the move; price summed as tasks land; documents exception allowed; T29's
+  reason; counts' commit; D14's source; T50's files; T49's packages), applied.

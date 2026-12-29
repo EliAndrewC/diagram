@@ -65,7 +65,8 @@ told by the list, not by where it stands.
 - A free builder goes to the project with fewer at work, or to the other where that one has nothing ready (a choice, in the spec's Choices).
 
 Until the move, this repository is the project `karo`, maps included. The move needs the least of this: the path of a project and the lookups (T42, T48 to T53), and
-the running build (T33), which the map project's own small Makefile and hook settings start, since `karo`'s leave with it. `karo` and the maps are then
+the running build (T33), which the map project's own small Makefile and hook settings start, since `karo`'s leave with it. Today a hand-in
+from a tree without `scripts/gates/builder-green.sh` is asked for no green, and that script leaves too, so T53 has the running build's own ask for it. `karo` and the maps are then
 worked in turns, as T42's setting says, until T31 works both at once and T32 keeps their promotions apart.
 
 ### D10 A file that holds both is split by what is general (T14 to T16, T18, T19; FR-018)
@@ -108,7 +109,7 @@ commits and about 460 MB packed, measured 2026-12-28 (`git rev-list --count HEAD
 factory's files, which gives every commit a new id. The maps' history therefore stands in `karo`'s repository too; the GM was told, and
 leaves it to us (2026-12-28, about 8 PM).
 
-The map project's packages are built on 24 of the factory's, so its `rust/Cargo.toml` takes them from the running build's folder (T33). T39 writes that file, and the
+The map project's packages are built on 24 of the factory's (`stage-3-estimate.md`, 2026-12-28), so its `rust/Cargo.toml` takes them from the running build's folder (T33). T39 writes that file, and the
 map project's small Makefile, and shows that both repositories build. Where T39 meets trouble that changes the plan, or the price is running far past
 what the GM was told (FR-036), it says so and the session stops for a talk with them.
 
@@ -165,17 +166,17 @@ reviewed here and in T48, and change no rule. Each is checked by the compiler, t
 
 The questions of `docs/process/question-lists/overhaul.md`, answered here for the feature:
 
-**Figures.** measured 2026-12-28 (`make split-count TIES=words` and `TIES=paths`)
+**Figures.** measured 2026-12-28 (`make split-count TIES=words` and `TIES=paths`, on 76b89d69dd)
 
 | # | answer |
 |---|---|
-| 1 | 1,310 word lines in 274 files and 450 path lines in 110: at most 384 files, 15 to 25 tasks by hand (GUESS), 6 here. All of it is done, since `karo` cannot hold a name of the maps' and serve another project. What the tasks of D8 hand over goes with them |
+| 1 | 1,166 words in 246 files and 436 paths in 105: at most 351 files, 15 to 25 tasks by hand (GUESS), 6 here. All of it is done, since `karo` cannot hold a name of the maps' and serve another project. What the tasks of D8 hand over goes with them |
 | 2 | A fault in the script, or one any package would meet, counts. A line the script rightly lists for T53 does not. The trial is over when a package meets no fault that counts (GUESS) |
 | 3 | T48's package. The GM waived the look: "I don't really feel like I need to review the results beyond that" (2026-12-28) |
 | 4 | T48 runs the script over every package in a throwaway copy: lines changed, lines left, packages that then fail, one example of each |
 | 5 | A batch runs as T48's package did: one builder, one work tree, the compiler, the tests |
 | 6 | A fault is mended in the script, with a test, and T48 finishes another package before the batches start |
-| 7 | A line for each package or batch in `overhaul.md` beside this plan: minutes, tokens, lines changed, lines left, faults |
+| 7 | `overhaul.md` beside this plan: a line for each task before the move as it lands, with its minutes and tokens and the running sum, which the session weighs then (FR-036); for a package or batch also lines changed, lines left, faults |
 | 8 | A clean package, and the GM's "if you do some mechanical scripted transformation and find that it works, then great, keep doing it" |
 | 9 | A fault that counts stops the batches: the builder tells the session, which holds the others. Redone at most: the batches at work then |
 | 10 | T30's count. The script is deleted by T54, the last to use it |
@@ -186,7 +187,7 @@ The GM put the move before the Python proof on 2026-12-28 and wants it that nigh
 
 - `karo`'s repository would not build: T18 to T27 and T60.
 - Its code would name the maps, or look in the wrong project: T12, T42, T48 to T53, counted by T30.
-- The map project could not be worked from there: T33.
+- The map project could not be worked from there: T33, and T53 for the green a hand-in is asked for.
 - The pause would hold steps not tried: T38, T39, T44.
 
 After it, in `karo`'s own repository: what programs write (T28), two projects at once (T31, T32), a fault filed from another project (T34), the guards'
@@ -235,7 +236,7 @@ once it is public, and the maps then take the newer build.
 | T36 the sample project | FR-028, FR-033, SC-005, SC-015 | one command makes it in its folder and links its path, and its tests pass; no remake | T35, T42, T43, T54 to T58 |
 | T37 the proof | SC-005, SC-011, SC-012, SC-015 | the sample's task landed beside one of `karo`'s, before any remake since the sample was added; the planted faults kept apart | T31, T32, T34, T36 |
 | T38 the renaming made ready | FR-030, FR-031 | a renamed scratch copy builds and its tests pass; the program is run again on the copy T39 makes | - |
-| T39 the move tried on a copy | FR-029, FR-031, FR-036, SC-013, SC-017 | two repositories on the machine that both build, the map project's on the running build, every item in one of them, neither with the other side's settings; the steps, their times, the way back; the price so far and the trouble met | T33, T38, T49 to T53 |
+| T39 the move tried on a copy | FR-029, FR-031, FR-036, SC-013, SC-017 | two repositories on the machine that both build, the map project's on the running build, every item in one of them, neither with the other side's settings; a hand-in with no green is refused in the map project's copy; the steps, their times, the way back; the price so far and the trouble met | T33, T38, T49 to T53 |
 | T40 the move | FR-015, FR-029, FR-030, SC-009, SC-013 | both repositories pushed, builders started again; the session runs it | T30, T39, T44 |
 | T41 a map task on the running build | SC-006, SC-013 | it lands while a newer good build stands unused | T40 |
 | T42 the list of projects, and a path resolved | FR-026, FR-032 to FR-034, SC-015 | a project added by one command while the container runs; asked by its path or its folder, before a remake and after, the reader names the same project | T10 |
@@ -243,11 +244,11 @@ once it is public, and the maps then take the newer build.
 | T44 the new container tried | FR-022, FR-033, SC-015 | `/karo` and `/diagram` mounted, files as they were left; a task of `karo`'s built and landed there, builders not yet paused | T42, and Host's remake (D15) |
 | T45 the page for readers from other projects | `request.md`, the 7:50 PM section | what holds elsewhere, by subject, and apart from it what is this laptop's or this project's own | - |
 | T48 the overhaul's script and its first package | FR-016, FR-020, FR-021, FR-036, SC-017 | the script run over all packages in a copy, with counts; one package finished alone, its tests passing; the price, and whether a talk is due | T12, T42 |
-| T49 the first batch | FR-016, FR-020, FR-021 | the guards' packages hold no name of the map project's; its line in `overhaul.md` | T21, T33, T48 |
+| T49 the first batch | FR-016, FR-020, FR-021 | the guards' packages but those that T18, T27 and T60 change, which are T52's, hold no name of the map project's; its line in `overhaul.md` | T21, T33, T48 |
 | T50 the second batch | the same | the same for the packages no task of D8 or D10 changes, the shell scripts, workflows and make files | T48 |
 | T51 the third batch | the same | the same for the packages of T19 and T22 to T25 | T19, T22 to T25, T48 |
 | T52 the last batch | the same | the same for the packages of T18, T26, T27 and T60 | T18, T26, T27, T48, T60 |
-| T53 the lines left by hand | FR-016, FR-020, FR-021, SC-004, SC-010 | T48's list is empty; the factory's files build alone in a copy, their tests passing | T18 to T27, T48, T60 |
+| T53 the lines left by hand | FR-016, FR-017, FR-020, FR-021, SC-004, SC-010, SC-014 | T48's list is empty; the factory's files build alone in a copy, their tests passing; a hand-in from a tree without the factory's scripts is asked for its green | T18 to T27, T33, T48, T60 |
 | T54 a builder's checks and the hand-in | FR-027 | they run what the project lists, and a brief names it; T48's script deleted | T35 |
 | T55 promotion and its repairs | FR-027 | a red test of the sample's is named, and charged to its change | T35 |
 | T56 kinds of file | FR-027 | what is code, a test or a package comes from the settings | T35 |
