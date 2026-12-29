@@ -101,6 +101,8 @@ fn a_run_is_read_back_as_its_judgment() {
     assert_eq!(judged(&Ran::Green(true)), Judged::Green(true));
     assert_eq!(judged(&Ran::Lock("l".to_owned())), Judged::Lock("l"));
     assert_eq!(judged(&Ran::Floor("f".to_owned())), Judged::Floor("f"));
+    assert_eq!(judged(&Ran::Drive("d".to_owned())), Judged::Drive("d"));
+    assert_eq!(as_ran(&Judged::Drive("d")), Ran::Drive("d".to_owned()));
 }
 
 // The actor's answer to a run that judged after all leaves the runner be and starts the prefix's clock again: a lane with no

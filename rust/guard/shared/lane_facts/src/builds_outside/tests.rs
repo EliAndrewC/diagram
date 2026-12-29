@@ -7,14 +7,16 @@ use l7r_os::tempdir::TempDir;
 use l7r_os::testkit::knobs::recorded;
 use serde_json::json;
 
-use super::{drive, placed, removed, there, Share, LAPTOP, MARKER};
+use super::{
+    away, drive, lost, outside, placed, removed, there, Share, LAPTOP, LOST, MARKER, WENT,
+};
 
 struct World {
     dir: TempDir,
     share: Share,
 }
 
-// A drive with its marker, a build cache with a warm `b1`, and a process table with nobody in it; b1 and the lane's tree are named.
+// A drive with its marker, a build cache with a warm `b1`, and a process table with nobody in it; b1 and the coordinator's tree are named.
 fn world(name: &str) -> World {
     let dir = TempDir::new(name);
     let at = dir.path().join("ext/builds");
@@ -23,7 +25,7 @@ fn world(name: &str) -> World {
     }
     std::fs::write(at.join(MARKER), "").unwrap();
     symlink("/", dir.path().join("proc/7/cwd")).unwrap();
-    let trees = ["b1", "land"].map(str::to_owned).to_vec();
+    let trees = ["b1", "coordinator"].map(str::to_owned).to_vec();
     World {
         share: Share { at, trees },
         dir,
@@ -120,12 +122,12 @@ fn a_drive_away_gives_a_plain_folder_at_once_and_a_folder_in_use_is_not_moved() 
     assert!(!w.cache().is_symlink() && empty(&w.cache()));
 }
 
-// Would catch: the lane's folder moved because the setting was edited by hand to name it, or a tree moved that nothing names.
+// Would catch: the coordinator's folder moved because the setting was edited by hand to name it, or a tree moved that nothing names.
 // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
 #[test]
-fn a_tools_tree_and_an_unnamed_one_never_move() {
+fn the_coordinators_tree_and_an_unnamed_one_never_move() {
     let w = world("outside-roles");
-    for tree in ["land", "b7"] {
+    for tree in ["coordinator", "b7", "land"] {
         std::fs::create_dir_all(w.at("l7r-cargo-target").join(tree)).unwrap();
         assert_eq!(w.placed(tree), "");
         assert!(!w.at("l7r-cargo-target").join(tree).is_symlink());
@@ -226,4 +228,60 @@ fn a_tool_build_names_the_drive_its_target_leads_to() {
     let on = |t: &str| drive(&tools.join(t).join("tool/deps/x.rlib"));
     assert_eq!(on("side/target"), out.display().to_string());
     assert_eq!(on("target"), LAPTOP);
+}
+
+// Would catch: a red run on a drive that went away read as a red, its folder left on the dead drive, or the tree sent out again at once.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red.
+#[test]
+fn a_drive_gone_under_a_run_leaves_the_folder_at_home_for_an_hour() {
+    let w = world("outside-lost");
+    assert_eq!(outside(&w.cache()), None);
+    assert!(w.placed("b1").contains("now, empty"));
+    let was = outside(&w.cache()).unwrap();
+    // the drive there and nothing said of a disk: the red is the run's own
+    assert_eq!(lost(&w.cache(), &was, "error[E0308]"), None);
+    assert!(!away(&w.cache()));
+    std::fs::remove_file(w.share.at.join(MARKER)).unwrap();
+    assert!(away(&w.cache()));
+    let said = lost(&w.cache(), &was, "").unwrap();
+    assert!(said.contains(WENT), "{said}");
+    assert!(!w.cache().is_symlink() && !away(&w.cache()));
+    // a second run that began beside the first is told the same
+    assert!(lost(&w.cache(), &was, "").is_some());
+    // back again: it stays home, and goes out once the hour is over
+    std::fs::write(w.share.at.join(MARKER), "").unwrap();
+    assert!(w.placed("b1").contains("less than an hour ago"));
+    let mut stamp = std::fs::File::options();
+    let stamp = stamp.write(true).open(w.cache().join(LOST)).unwrap();
+    let old = std::time::SystemTime::now() - std::time::Duration::from_secs(3700);
+    stamp.set_modified(old).unwrap();
+    assert!(w.placed("b1").contains("now, empty"));
+}
+
+// Would catch: a drive that was gone for a moment, back by the time it is looked for, its builds' errors taken for the change's.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red.
+#[test]
+fn a_drive_back_already_is_known_by_what_the_run_said() {
+    let w = world("outside-back");
+    assert!(w.placed("b1").contains("now, empty"));
+    let was = outside(&w.cache()).unwrap();
+    let said = "ok\n  error: could not write: Input/output error (os error 5)\n";
+    let line = lost(&w.cache(), &was, said).unwrap();
+    assert!(line.contains("(error: could not write"), "{line}");
+    assert!(!w.cache().is_symlink());
+    // where the laptop takes no folder either, the red stands
+    std::fs::remove_dir_all(w.at("l7r-cargo-target")).unwrap();
+    assert_eq!(lost(&w.cache(), &was, said), None);
+}
+
+// Would catch: a runner's folder that the setting names and that is not moved, though the drive is there.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn a_runners_tree_is_moved_where_the_setting_names_it() {
+    let mut w = world("outside-runners");
+    w.share.trees = super::RUNNERS.map(str::to_owned).to_vec();
+    for tree in super::RUNNERS {
+        assert!(w.placed(tree).contains("now, empty"), "{tree}");
+        assert!(w.at("ext/builds").join(tree).is_dir());
+    }
 }

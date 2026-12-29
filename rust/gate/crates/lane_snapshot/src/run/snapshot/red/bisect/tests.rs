@@ -165,9 +165,18 @@ fn a_gate_refused_before_it_judged_is_answered_by_its_wait() {
         Err("the runner stopped".to_owned())
     });
     assert_eq!(floor, Err("the runner stopped".to_owned()));
+    let drive = judged_as(&Judged::Drive("gone"), |s| {
+        waited.push(format!("{s:?}"));
+        Ok(())
+    });
+    assert_eq!(drive, Ok(None));
     assert_eq!(
         waited,
-        [r#"Lock("held by b2")"#, r#"Floor("REFUSED: floor")"#]
+        [
+            r#"Lock("held by b2")"#,
+            r#"Floor("REFUSED: floor")"#,
+            r#"Drive("gone")"#
+        ]
     );
 }
 

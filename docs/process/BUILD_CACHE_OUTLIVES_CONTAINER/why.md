@@ -14,8 +14,12 @@ line in `.gitignore`, and every tree then compiled from nothing.
   - Why a folder starts empty: cargo judges a file by its time, so a half-written one from an unplugged drive would pass as built. It costs
     a tree one full rebuild at each move.
   - Why not whole `l7r-tools`: ruled out on 2026-12-25, over comparisons of paths that a link breaks.
-  - The limit: the drive is looked for before a builder starts, never during its work. One unplugged then fails that builder's builds, and
-    one unplugged and put back between two builders is not noticed, its folder kept.
+  - The limit: a drive unplugged and put back between two runs is not noticed, its folder kept.
 - `tool_targets_outside`: of 3.8 GB in the tool builds' files in five minutes, 2.0 were in `target` (2026-12-29). They are made again from the
   source, so losing them costs one full rebuild and no call. The paths stay as they were, which a link of the whole folder would not leave.
+- `lost_drive_is_no_red`: with promotion's folder outside, one loose cable would otherwise charge a sound change with a red.
+  - How it is known: the marker or a small write fails once the run has ended red; or, for a drive that is back by then, the run named a disk's
+    error. The second may take a test's own words for the drive's: that costs one run more, and the second run's red stands.
+  - Why an hour at home (a GUESS): each move costs a full rebuild, and a loose cable would cost one a run.
+  - The limit: a process that hangs on a dead drive ends no run, so nothing is asked; the stall watchdogs see it as any other.
 - `build_names_drive`: a folder removed and made again stands on the laptop whatever the setting says, so the line is read from the folder.

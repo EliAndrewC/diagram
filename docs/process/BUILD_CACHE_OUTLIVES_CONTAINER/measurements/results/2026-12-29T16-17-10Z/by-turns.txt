@@ -1,0 +1,27 @@
+libraries and all, once, laptop: 239.61 s
+libraries and all, once, outside: 419.44 s
+l7r_gate_lane_tier, 10 rounds, from 2026-12-29T16:17:10Z
+1	laptop	39.6 s	processor 36.0 s	wrote 170 MB	load 33.34
+1	outside	34.2 s	processor 33.7 s	wrote 170 MB	load 36.59
+2	outside	33.2 s	processor 33.0 s	wrote 170 MB	load 30.80
+2	laptop	39.0 s	processor 33.0 s	wrote 170 MB	load 32.18
+3	laptop	54.3 s	processor 39.1 s	wrote 170 MB	load 36.10
+3	outside	32.1 s	processor 33.7 s	wrote 170 MB	load 51.51
+4	outside	34.3 s	processor 33.8 s	wrote 170 MB	load 46.38
+4	laptop	36.6 s	processor 39.2 s	wrote 170 MB	load 43.30
+5	laptop	24.0 s	processor 30.6 s	wrote 170 MB	load 41.72
+5	outside	66.9 s	processor 42.5 s	wrote 170 MB	load 40.08
+6	outside	54.9 s	processor 37.1 s	wrote 170 MB	load 85.92
+6	laptop	29.7 s	processor 35.3 s	wrote 170 MB	load 80.19
+7	laptop	20.4 s	processor 23.6 s	wrote 170 MB	load 63.30
+7	outside	32.1 s	processor 29.8 s	wrote 171 MB	load 57.07
+8	outside	33.0 s	processor 27.9 s	wrote 170 MB	load 45.74
+8	laptop	34.5 s	processor 36.1 s	wrote 170 MB	load 41.90
+9	laptop	17.8 s	processor 21.2 s	wrote 170 MB	load 37.97
+9	outside	28.9 s	processor 31.0 s	wrote 170 MB	load 38.44
+10	outside	34.5 s	processor 32.9 s	wrote 170 MB	load 38.00
+10	laptop	25.3 s	processor 30.5 s	wrote 170 MB	load 36.96
+to 2026-12-29T16:28:58Z
+laptop	middle 32.1 s, middle half 24.3 to 38.4, ends 17.8 and 54.3; wrote 170 MB a compile; a write on the drive waited 50.7 ms
+outside	middle 33.7 s, middle half 32.3 to 34.4, ends 28.9 and 66.9; wrote 170 MB a compile; a write on the drive waited 2.0 ms
+outside to laptop: middle of the rounds 1.16, ends 0.59 and 2.78; outside slower in 5 of 10

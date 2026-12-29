@@ -1,0 +1,2 @@
+# 2026-12-29, the laptop's write limit on, builders at work. The crate is rust/gate/crates/lane_tier, one that promotion compiles, 10 rounds.
+bash docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/by-turns.sh 10 rust/gate/crates/lane_tier        # by-turns.txt

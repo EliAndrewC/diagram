@@ -286,6 +286,10 @@ fn so_far(l: &Lane, w: &Watch) -> (Vec<Red>, Vec<Change>, String) {
 
 // One reading of the running attempt: true where it owed the fix-up.
 fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
+    // what is red with the external drive gone is no change's, and the attempt is run again (`Stop::Drive`)
+    if crate::drive::away(w.tree) {
+        return Ok(false);
+    }
     let (reds, changes, _) = so_far(l, w);
     // the reds so far, as the lint head start reads them. It is made now for a gate beside the review and, where the runner starts
     // the builder, for every gate, since the builder then starts at this red with the head start made first

@@ -26,8 +26,12 @@ pub fn before_ticks(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Resul
         .rev()
         .find(|b| b.id == id)
         .is_some_and(|b| {
-            // an `again` written for a waited-out gate or for freed disk space is no rerun for the ledger row
-            let others = [super::gate_lock::WHY, super::disk_floor::WHY];
+            // an `again` written for a waited-out gate, for freed disk space or for a drive that went away is no rerun for the ledger row
+            let others = [
+                super::gate_lock::WHY,
+                super::disk_floor::WHY,
+                super::attempt::DRIVE,
+            ];
             b.lines
                 .iter()
                 .any(|x| x["event"] == "again" && !others.iter().any(|w| x["why"] == *w))

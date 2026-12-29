@@ -542,18 +542,21 @@ fn a_refused_value_names_the_command_that_sets_the_setting() {
     assert!(err.ends_with(" - make claims-clean"), "{err}");
 }
 
-// Would catch: the share set to name the lane's or a checking tree, or the drive's folder given as a relative path.
+// Would catch: the share set to name the coordinator's or a queue's tree, a runner's refused, or the drive's folder given as a relative path.
 // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
 #[test]
 fn the_builds_outside_take_builder_trees_or_none_and_an_absolute_folder() {
     let rows = tracked();
     let list = super::Knobs(std::sync::Arc::new(rows.as_object().unwrap().clone()));
     let trees = list.knob("builds-outside").unwrap();
-    for good in ["none", "b1", "b1 b2 b12"] {
+    for good in ["none", "b1", "b1 b2 b12", "b1 land check check-develop"] {
         assert_eq!(trees.takes(good), Ok(()), "{good}");
     }
-    for bad in ["", "b1 land", "check", "check-develop", "b1,b2", "b1  b2"] {
-        let held = trees.takes(bad).unwrap_err().contains("never a tool's");
+    for bad in ["", "b1 coordinator", "review", "b1,b2", "b1  b2"] {
+        let held = trees
+            .takes(bad)
+            .unwrap_err()
+            .contains("never the coordinator's");
         assert!(held, "{bad}");
     }
     let at = list.knob("builds-outside-at").unwrap();

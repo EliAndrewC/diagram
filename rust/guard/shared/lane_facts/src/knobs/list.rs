@@ -137,7 +137,7 @@ impl Knob {
             Takes::Whole => "a whole number, 0 or more".to_owned(),
             Takes::Number => "a number, 0 or more (2.5)".to_owned(),
             Takes::Trees => {
-                "pool trees, a space between (b1 b2), or none; never a tool's (land, check)"
+                "builders' and runners' trees, a space between (b1 b2 land check check-develop), or none; never the coordinator's"
                     .to_owned()
             }
             Takes::Folder => "a folder's absolute path".to_owned(),

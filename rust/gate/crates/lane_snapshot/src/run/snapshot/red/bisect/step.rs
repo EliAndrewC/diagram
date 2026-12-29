@@ -261,6 +261,8 @@ pub(in crate::run) enum Judged<'a> {
     // refused before it judged anything, by the tree's gate lock or the disk floor, its line: answered, and gated again
     Lock(&'a str),
     Floor(&'a str),
+    // the external drive went away under it
+    Drive(&'a str),
 }
 
 // A gate of exit `code` that printed `output`, red in `red`: green too where the fix-up's `fixed` units are all it is red in.
@@ -270,13 +272,16 @@ pub(in crate::run) fn judged<'a>(
     red: &[String],
     fixed: &[String],
 ) -> Judged<'a> {
-    use crate::run::{disk_floor, gate_lock};
+    use crate::run::attempt::{stop_of, Stop};
     if code == 0 {
         return Judged::Green(true);
     }
-    let floor = || disk_floor::refusal(output).map(Judged::Floor);
-    let refused = gate_lock::refusal(output).map(Judged::Lock).or_else(floor);
-    refused.unwrap_or_else(|| Judged::Green(fixed::only(fixed, red)))
+    match stop_of(output) {
+        Some(Stop::Lock(line)) => Judged::Lock(line),
+        Some(Stop::Floor(line)) => Judged::Floor(line),
+        Some(Stop::Drive(line)) => Judged::Drive(line),
+        None => Judged::Green(fixed::only(fixed, red)),
+    }
 }
 
 #[cfg(test)]

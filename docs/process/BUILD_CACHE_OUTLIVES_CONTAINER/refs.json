@@ -10,8 +10,32 @@
       "citation": "<!-- PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount -->"
     },
     {
+      "file": "rust/gate/crates/lane_base/src/ask.rs",
+      "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/drive.rs",
+      "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/attempt.rs",
+      "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot.rs",
+      "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/red_lines.rs",
+      "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
       "file": "rust/gate/crates/measure_session/src/measure/event_log/phase.rs",
       "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/drive.rs",
+      "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
@@ -24,6 +48,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/builds_outside.rs",
       "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/builds_outside.rs",
+      "citation": "// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/builds_outside.rs",
@@ -63,8 +91,21 @@
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/container.md",
+    "rust/gate/crates/lane_base/src/ask.rs",
+    "rust/gate/crates/lane_base/src/drive.rs",
+    "rust/gate/crates/lane_base/src/drive/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/attempt.rs",
+    "rust/gate/crates/lane_batch/src/run/attempt/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/stream/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/red_lines.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/red_lines/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests.rs",
     "rust/gate/crates/measure_session/src/measure/event_log/phase.rs",
     "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/drive.rs",
+    "rust/gate/crates/rustc/src/rustc/drive/tests.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/rustc/src/rustc/tests/phases.rs",
     "rust/gate/crates/task_tree/src/builder_tree.rs",
@@ -101,6 +142,10 @@
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
+      "name": "S2855"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
       "name": "489 T01"
     },
     {
@@ -117,11 +162,19 @@
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/builds_outside.rs"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
       "name": "S2737"
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
       "name": "S2840"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/ident.json",
+      "name": "S2855"
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/by-turns.sh",
@@ -138,6 +191,10 @@
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/results/2026-12-29T15-28-37Z/commands.txt",
       "name": "rust/guard/shared/text"
+    },
+    {
+      "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/results/2026-12-29T16-17-10Z/commands.txt",
+      "name": "rust/gate/crates/lane_tier"
     },
     {
       "file": "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/why.md",
@@ -170,12 +227,72 @@
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount"
     },
     {
+      "file": "rust/gate/crates/lane_base/src/ask.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/drive.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/drive/tests.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/drive/tests.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/attempt.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/attempt/tests.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/stream/tests.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step/tests.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/red_lines.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/red_lines/tests.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
+    },
+    {
       "file": "rust/gate/crates/measure_session/src/measure/event_log/phase.rs",
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive"
     },
     {
       "file": "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/drive.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/drive/tests.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
@@ -207,11 +324,19 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/builds_outside.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/builds_outside.rs",
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/builds_outside/tests.rs",
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/builds_outside/tests.rs",
+      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/builds_outside/tests.rs",

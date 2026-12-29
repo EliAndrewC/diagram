@@ -88,3 +88,59 @@ pub fn listed(t: &Repo, body: &str) {
     std::fs::create_dir_all(t.path().join(".settings")).unwrap();
     std::fs::write(t.path().join(LIST), body).unwrap();
 }
+
+// A repository of the new layout with a runner's tree `<tree>` whose build folder is on an external drive that a folder plays, for the
+// tests of what a runner does when the drive goes.
+pub struct Outside {
+    pub repo: Repo,
+    pub tree: PathBuf,
+    // the build caches' root, for `L7R_BUILDER_CACHE`, and the tree's own folder in it
+    pub caches: PathBuf,
+    pub cache: PathBuf,
+    // the drive's marker file: removed, the drive is away
+    pub marker: PathBuf,
+}
+
+// [`Outside`] named `name`, its folder's link not yet made.
+//
+// # Panics
+//
+// Where the repository cannot be written: a test's setup.
+#[must_use]
+pub fn outside(name: &str, tree: &str) -> Outside {
+    let repo = repo(name);
+    // by its real path, as a tree's `.git` file is read
+    let top = repo.checkout.canonicalize().unwrap();
+    let (at, caches) = (
+        top.join(".worktrees").join(tree),
+        top.join("l7r-cargo-target"),
+    );
+    let own = repo.common.join("worktrees").join(tree);
+    let ext = top.join("ext");
+    for d in [&at, &own, &ext, &caches.join(tree)] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    std::fs::write(own.join("commondir"), "../..\n").unwrap();
+    std::fs::write(at.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
+    let held = [("coordinator", repo.path()), (tree, &at)];
+    let trees = held.map(
+        |(who, t)| serde_json::json!({"tree": t, "feature": "", "tasks": [who], "since": "t"}),
+    );
+    let pool = serde_json::json!({ "trees": trees });
+    std::fs::write(repo.common.join("builder-pool.json"), pool.to_string()).unwrap();
+    let rows = serde_json::json!({
+        "builds-outside": {"takes": "trees", "default": tree},
+        "builds-outside-at": {"takes": "folder", "default": ext},
+    });
+    std::fs::create_dir_all(repo.path().join(".settings")).unwrap();
+    std::fs::write(repo.path().join(LIST), rows.to_string()).unwrap();
+    let marker = ext.join(".l7r-drive-present");
+    std::fs::write(&marker, "").unwrap();
+    Outside {
+        cache: caches.join(tree),
+        tree: at,
+        caches,
+        marker,
+        repo,
+    }
+}

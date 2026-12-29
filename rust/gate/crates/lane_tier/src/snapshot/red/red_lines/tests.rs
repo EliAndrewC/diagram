@@ -103,3 +103,22 @@ fn a_log_that_cannot_be_opened_is_passed_over() {
     let (dir, _) = clone("check-red-none");
     assert!(red_lines(&dir.join("none.jsonl"), SPAN).is_empty());
 }
+
+// Would catch: the reds of a run that died with the external drive placed on the snapshot's changes, or another tree's reds dropped with
+// them.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red.
+#[test]
+fn the_reds_of_a_run_the_drive_went_away_under_are_left_out() {
+    let (dir, logs) = clone("check-red-drive");
+    let a = [phase(2, "T10", "T20"), phase(3, "T21", "T30")];
+    std::fs::write(logs.join("a.jsonl"), a.join("\n")).unwrap();
+    let said = |tree: &str| serde_json::json!({"tree": tree, "t0": "T05", "t1": "T20"});
+    let codes = || -> Vec<Value> {
+        let got = events(&dir, ("T05", "T50"));
+        got.iter().map(|e| e["code"].clone()).collect()
+    };
+    crate::tier::line(&dir, super::super::super::DRIVE_LOST, &said("/other")).unwrap();
+    assert_eq!(codes(), [2, 3]);
+    crate::tier::line(&dir, super::super::super::DRIVE_LOST, &said("/c")).unwrap();
+    assert_eq!(codes(), [3]);
+}

@@ -8,6 +8,7 @@ pub mod batch_ref;
 pub mod bisect;
 pub mod check_lock;
 pub mod clone_of;
+pub mod drive;
 pub mod gate;
 pub mod git;
 pub mod hold;

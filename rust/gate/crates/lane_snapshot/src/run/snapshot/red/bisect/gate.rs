@@ -37,6 +37,7 @@ pub(in crate::run) enum Ran {
     Green(bool),
     Lock(String),
     Floor(String),
+    Drive(String),
 }
 
 // What the actor does, one call each.
@@ -181,6 +182,7 @@ fn judged(ran: &Ran) -> Judged<'_> {
         Ran::Green(green) => Judged::Green(*green),
         Ran::Lock(line) => Judged::Lock(line),
         Ran::Floor(line) => Judged::Floor(line),
+        Ran::Drive(line) => Judged::Drive(line),
     }
 }
 
@@ -281,6 +283,7 @@ fn as_ran(judged: &Judged) -> Ran {
         Judged::Green(green) => Ran::Green(*green),
         Judged::Lock(line) => Ran::Lock((*line).to_owned()),
         Judged::Floor(line) => Ran::Floor((*line).to_owned()),
+        Judged::Drive(line) => Ran::Drive((*line).to_owned()),
     }
 }
 

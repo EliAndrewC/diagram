@@ -460,6 +460,40 @@ fn the_production_make_runs_the_goal_first_and_appends_its_output() {
     assert_eq!(super::make(&w.root, "ok", &w.root.join("no/such/file")), -1);
 }
 
+// Would catch: a check that died with the external drive read as red, the dead run's words read with the second's, or a check's own red run
+// twice.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
+#[test]
+fn a_check_the_drive_went_away_under_is_made_again_on_the_laptop() {
+    let w = l7r_os::testkit::knobs::outside("check-make-drive", "check");
+    l7r_text::env::set("L7R_BUILDER_CACHE", &w.caches);
+    let marker = w.marker.display();
+    let recipe = format!(
+        "check-tier:\n\t@:\nown:\n\t@echo own; exit 3\ndies:\n\t@if [ -e {marker} ]; then rm {marker}; echo dead; exit 3; fi; echo fine\n"
+    );
+    std::fs::write(w.tree.join("Makefile"), recipe).unwrap();
+    let attempt = w.caches.join("attempt.log");
+    std::fs::write(&attempt, "").unwrap();
+    assert_eq!(super::make(&w.tree, "own", &attempt), 2);
+    assert!(w.cache.is_symlink());
+    assert_eq!(super::make(&w.tree, "dies", &attempt), 0);
+    assert!(!w.cache.is_symlink());
+    let said = std::fs::read_to_string(&attempt).unwrap();
+    let held = said.contains("now, empty") && said.contains("own\n");
+    assert!(held, "{said}");
+    let held_2 = said.contains("went away under this run") && !said.contains("dead\n");
+    assert!(held_2, "{said}");
+    let held_3 = said.ends_with("== make check-tier dies ==\nfine\n");
+    assert!(held_3, "{said}");
+    let lines = lines(&w.repo.common);
+    let lost: Vec<_> = lines
+        .iter()
+        .filter(|l| l["event"] == super::DRIVE_LOST)
+        .collect();
+    assert_eq!((lost.len(), &lost[0]["target"]), (1, &Value::from("dies")));
+}
+
 // Would catch the second tree's first build in the compiler place kept for what promotion waits on.
 #[test]
 fn a_build_nothing_waits_for_takes_no_critical_place() {

@@ -8,6 +8,7 @@ use super::{
     ticked, unowned, Attempt, Change, Command, HandIn, Lane, Path, PathBuf, Redden, Refusal,
     SystemTime, ATTEMPTS, PUSH_FAILED,
 };
+use crate::drive;
 use crate::place::Place;
 
 // The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
@@ -233,12 +234,20 @@ fn ended_as(
 pub enum Stop<'a> {
     Lock(&'a str),
     Floor(&'a str),
+    // the external drive went away under it ([`drive`]): its folder is on the laptop's by now
+    Drive(&'a str),
 }
+
+// The `why` of the `again` line a gate run again on the laptop's drive writes.
+// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red
+pub const DRIVE: &str = "drive";
 
 // The refusal a gate's `output` holds, the lock's first.
 pub fn stop_of(output: &str) -> Option<Stop<'_>> {
     let floor = || disk_floor::refusal(output).map(Stop::Floor);
-    gate_lock::refusal(output).map(Stop::Lock).or_else(floor)
+    let drive = || drive::refusal(output).map(Stop::Drive);
+    let stop = gate_lock::refusal(output).map(Stop::Lock);
+    stop.or_else(floor).or_else(drive)
 }
 
 // What follows where attempt `n` (its file `at`) of batch `id` is so refused. For the lock, its holder is waited out and the
@@ -254,6 +263,10 @@ pub fn stopped_by(
     let waited = match stop {
         Stop::Lock(line) => gate_lock::wait(l, id, n, tree, line, at),
         Stop::Floor(line) => disk_floor::freed(l, id, n, line, at),
+        Stop::Drive(line) => l.append(
+            "again",
+            &json!({"batch": id, "n": n, "why": DRIVE, "line": line, "attempt": at}),
+        ),
     };
     waited.and(Ok(Attempt::Waited))
 }

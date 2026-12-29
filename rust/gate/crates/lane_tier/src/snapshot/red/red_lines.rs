@@ -14,6 +14,8 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::Value;
 
+use crate::tier::lines;
+
 // The events directory of the clone's common git directory (`event_log_hooks::log_path_in` with no `L7R_EVENTS_DIR`).
 const EVENTS_DIR: &str = "l7r-events";
 
@@ -35,6 +37,20 @@ pub(super) fn events(common: &Path, span: (&str, &str)) -> Vec<Value> {
     for f in written_since(&common.join(EVENTS_DIR), span.0) {
         out.extend(red_lines(&f, span));
     }
+    // the lines of a run made again because its drive went away are no reds of the snapshot's
+    // PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red
+    let lost = lines(common);
+    let lost: Vec<&Value> = lost
+        .iter()
+        .filter(|l| l["event"] == super::super::DRIVE_LOST)
+        .collect();
+    let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
+    out.retain(|e| {
+        let (t0, t1) = (text(&e["t0"]), text(&e["t1"]));
+        !lost
+            .iter()
+            .any(|l| l["tree"] == e["clone"] && t0 >= text(&l["t0"]) && t1 <= text(&l["t1"]))
+    });
     out
 }
 

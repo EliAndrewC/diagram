@@ -221,6 +221,9 @@ fn a_gate_is_green_refused_or_red() {
         judged(2, &format!("{floor}\n"), &[], &[]),
         Judged::Floor(&floor)
     );
+    // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red.
+    let gone = format!("build folder: x: {}", l7r_lane_facts::builds_outside::WENT);
+    assert_eq!(judged(2, &gone, &[], &[]), Judged::Drive(&gone));
 }
 
 // A part over with its batch ends the search there, the green prefix before it landed and nothing ejected.

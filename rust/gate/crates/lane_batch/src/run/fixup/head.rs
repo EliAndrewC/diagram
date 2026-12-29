@@ -247,7 +247,11 @@ impl Making<'_> {
             Do::Fix(c) => {
                 let arg = format!("CRATE={c}");
                 let mut run = in_tree(tree, &["--no-print-directory", "lint-fix", &arg], &[]);
-                let (code, out, err) = outcome(l7r_os::spawn::output(&mut run));
+                let fix = || outcome(l7r_os::spawn::output(&mut run));
+                let red = |(code, out, err): &(i32, String, String)| {
+                    (*code != 0).then(|| format!("{out}{err}"))
+                };
+                let (code, out, err) = crate::drive::once_more(tree, fix, red);
                 let _ = writeln!(self.said, "== make lint-fix {arg}: exit {code}\n{out}{err}");
                 let _ = std::fs::write(&self.log, &self.said);
                 Outcome::Fixed(c, code == 0)

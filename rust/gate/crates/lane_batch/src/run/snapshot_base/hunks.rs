@@ -148,7 +148,7 @@ pub fn crates_of(tree: &Path, files: &str) -> Vec<String> {
 }
 
 // Checks `crates` in `tree` with one `make rust-compiles`: true where there are none, false where the check is red or cannot
-// start. Its start mark and Phase line are booked to `booked`, the lane's tree, since `tree` can be a scratch repository.
+// start, and asked once more where the external drive went away under it ([`crate::drive::once_more`]). Its start mark and Phase line are booked to `booked`, the lane's tree, since `tree` can be a scratch repository.
 #[must_use]
 pub fn rust_compiles(tree: &Path, crates: &[String], booked: &Path) -> bool {
     if crates.is_empty() {
@@ -160,11 +160,14 @@ pub fn rust_compiles(tree: &Path, crates: &[String], booked: &Path) -> bool {
         &["--no-print-directory", "rust-compiles", &words],
         &[("L7R_COMPILES_ROOT", &booked.to_string_lossy())],
     );
-    let ended = l7r_os::spawn::given(&run, "").map_or_else(
-        || run.stdout(std::process::Stdio::null()).status(),
-        |given| Ok(given.status),
-    );
-    ended.is_ok_and(|s| s.success())
+    let check = || {
+        let ended = l7r_os::spawn::given(&run, "").map_or_else(
+            || run.stdout(std::process::Stdio::null()).status(),
+            |given| Ok(given.status),
+        );
+        ended.is_ok_and(|s| s.success())
+    };
+    crate::drive::once_more(tree, check, |ok| (!ok).then(String::new))
 }
 
 // Resolves conflicted path `p`, HEAD's side where the two conflict and the fix-up's where only it changed, and stages it.

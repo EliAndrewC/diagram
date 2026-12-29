@@ -29,6 +29,7 @@ mod comments;
 mod cover;
 mod dead;
 mod drain;
+mod drive;
 mod failed;
 mod fill;
 mod fmtfile;
@@ -917,12 +918,17 @@ pub fn cli(args: &[String]) -> Reply {
         let shared = std::mem::take(&mut world.shared);
         return shared::tool(&world, shared, &args[1..]);
     }
-    checks(
-        args,
-        cmd,
-        &|| world_here(phase::run_target(&taker.run_what, cmd)),
-        &taker,
-    )
+    let run = || {
+        checks(
+            args,
+            cmd,
+            &|| world_here(phase::run_target(&taker.run_what, cmd)),
+            &taker,
+        )
+    };
+    drive::run(&world_here(String::new()).target, &run, &|line| {
+        eprint!("{line}");
+    })
 }
 
 // A run of the checks over the world `here` reads (`cli`'s, from the environment; a test's, a scratch tree).

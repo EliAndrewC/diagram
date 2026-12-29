@@ -290,7 +290,10 @@ fn run(
     ];
     let words = words(step, crates);
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
-    Ok(crate::ask::ended(in_tree(tree, &words, &env), (out, err)))
+    Ok(crate::ask::settled(
+        || in_tree(tree, &words, &env),
+        (out, err),
+    ))
 }
 
 // `make`'s words for one `step` over `crates`.

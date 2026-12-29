@@ -279,8 +279,8 @@ pub fn first_pass(
     (file, err): (std::fs::File, std::fs::File),
 ) -> Result<i32, String> {
     let args = LandArgs::of(tree, id, todo)?;
-    let pass = args.command(tree, id, &[(FIRST_PASS, "1")]);
-    Ok(crate::ask::ended(pass, (file, err)))
+    let pass = || args.command(tree, id, &[(FIRST_PASS, "1")]);
+    Ok(crate::ask::settled(pass, (file, err)))
 }
 
 #[cfg(test)]

@@ -1,6 +1,8 @@
-// The build folders kept on the external drive. A builder tree that the setting `builds-outside` names has a link where its folder in
-// the build cache (`~/.cache/l7r-cargo-target/<tree>`) would stand, to a folder of the same name under the drive's (`builds-outside-at`).
-// [`placed`] is asked as a tree is handed to a builder, so the share is changed by the setting alone and the container stays as it is.
+// The build folders kept on the external drive. A tree - a builder's, promotion's (`check`, `check-develop`) or validation's (`land`) -
+// that the setting `builds-outside` names has a link where its folder in the build cache (`~/.cache/l7r-cargo-target/<tree>`) would
+// stand, to a folder of the same name under the drive's (`builds-outside-at`). [`placed`] is asked as a tree is handed to a builder and
+// before each run of the runners' trees, so the share is changed by the setting alone and the container stays as it is. The shared tools'
+// compile folders are linked by their own refresh (`tools_target`, `scripts/hooks/lib/tool-refresh.sh`).
 //
 // - The drive is there where its [`MARKER`] is and a small file written beside it reads back once synced ([`there`]). The folder says
 //   nothing, since it stands empty with the drive away, and a dead drive still answers some reads out of memory.
@@ -8,10 +10,13 @@
 //   Every other move waits until no process uses the folder.
 // - A folder changed over starts empty, one full rebuild. What an unplugged drive last took may be half written, and cargo judges a file
 //   by its time, not by what it holds.
+// - A run that ended red in a folder of the drive asks [`lost`] whether the drive went away under it. If so the folder is on the laptop's
+//   drive by then, and the run is made again there: it is no red. It stays there for [`HOME_S`], so a loose cable costs one rebuild an hour.
 // - Whoever takes a build folder away uses [`removed`], since `remove_dir_all` of a link leaves what it leads to.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
 
 use l7r_text::builder_pool;
 
@@ -33,11 +38,30 @@ const TOOLS: &str = "l7r-tools";
 // A build's line for a folder on the machine's own drive.
 pub const LAPTOP: &str = "laptop";
 
-// Whether a tree of this name may have its folder outside: never the lane's, the correctness tier's or another tool's.
+// The runners' trees, which may have theirs outside: validation's and promotion's two.
+pub const RUNNERS: [&str; 3] = ["land", builder_pool::CHECK, builder_pool::CHECK_DEVELOP];
+// The file in a folder that says the drive went away under it, and for how many seconds it then stays on the laptop's drive.
+const LOST: &str = ".l7r-drive-lost";
+// PROCESS: GUESS - an hour, unmeasured: each move costs a full rebuild
+const HOME_S: u64 = 3600;
+// What a compiler or cargo says of a disk that is gone, for a drive that is back by the time it is looked for.
+const GONE: [&str; 6] = [
+    WENT,
+    "Input/output error",
+    "Read-only file system",
+    "(os error 5)",
+    "(os error 30)",
+    "No such device",
+];
+
+// The words of [`lost`]'s line by which a runner knows it in a gate's output.
+pub const WENT: &str = "the external drive went away under this run";
+
+// Whether a tree of this name may have its folder outside: a builder's or a runner's, never the coordinator's or another tool's.
 // PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting
 #[must_use]
 pub fn may_move(name: &str) -> bool {
-    !builder_pool::ROLES.contains(&name)
+    !builder_pool::ROLES.contains(&name) || RUNNERS.contains(&name)
 }
 
 // What the settings say.
@@ -118,6 +142,11 @@ pub fn real(cache: &Path) -> PathBuf {
     link(cache).unwrap_or_else(|| cache.to_path_buf())
 }
 
+// The drive's folder that `to`, a folder a link leads to, stands in.
+fn root(to: &Path) -> &Path {
+    to.parent().unwrap_or(to)
+}
+
 // The drive a build into `target` writes to, read from the folder and not the setting: [`LAPTOP`], or the drive's own folder.
 // PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive
 #[must_use]
@@ -179,29 +208,96 @@ pub fn placed(share: &Share, caches: &Path, tree: &Path, proc: &Path) -> String 
         return String::new();
     }
     let say = |what: &str| format!("build folder: {} {what}\n", cache.display());
+    if named && stands.is_none() && kept_home(&cache) {
+        return say("stays on the laptop's drive: the external drive went away under it less than an hour ago");
+    }
     let to = share.at.join(&*name);
-    let from = stands.as_ref().and_then(|s| s.parent());
+    let from = stands.as_deref().map(root);
     let drive = there(from.filter(|_| !named).unwrap_or(&share.at));
     let done = match &drive {
         Ok(()) if named && stands.as_ref() == Some(&to) => {
             return match std::fs::create_dir_all(&to) {
                 Ok(()) => String::new(),
-                Err(e) => say(&format!("leads to {}, which cannot be made: {e}", to.display())),
+                Err(e) => say(&format!(
+                    "leads to {}, which cannot be made: {e}",
+                    to.display()
+                )),
             };
         }
         Ok(()) if used(proc, &real(&cache)) || used(proc, tree) => {
-            return say("stays where it is: a process uses it or its tree; the next handout moves it");
+            return say(
+                "stays where it is: a process uses it or its tree; the next handout moves it",
+            );
         }
-        Ok(()) if named => outward(&cache, &to).map(|()| format!("is on {} now, empty", share.at.display())),
+        Ok(()) if named => {
+            outward(&cache, &to).map(|()| format!("is on {} now, empty", share.at.display()))
+        }
         Ok(()) => removed(&cache)
             .and_then(|()| std::fs::create_dir_all(&cache))
-            .map(|()| "is on the laptop's drive again, empty: the setting no longer names it".to_owned()),
-        Err(why) if stands.is_some() => std::fs::remove_file(&cache)
-            .and_then(|()| std::fs::create_dir_all(&cache))
-            .map(|()| format!("is on the laptop's drive again, empty: the external drive is not there ({why})")),
-        Err(why) => return say(&format!("stays on the laptop's drive: the external drive is not there ({why})")),
+            .map(|()| {
+                "is on the laptop's drive again, empty: the setting no longer names it".to_owned()
+            }),
+        Err(why) if stands.is_some() => home(&cache).map(|()| {
+            format!(
+                "is on the laptop's drive again, empty: the external drive is not there ({why})"
+            )
+        }),
+        Err(why) => {
+            return say(&format!(
+                "stays on the laptop's drive: the external drive is not there ({why})"
+            ))
+        }
     };
     say(&done.unwrap_or_else(|e| format!("could not be moved: {e}")))
+}
+
+// `cache` a plain empty folder of the laptop's drive in place of its link; what the link led to is left, as its drive is not to be trusted.
+fn home(cache: &Path) -> std::io::Result<()> {
+    std::fs::remove_file(cache)?;
+    std::fs::create_dir_all(cache)
+}
+
+// Whether the drive went away under `cache` less than [`HOME_S`] ago. A time ahead of the clock counts as now.
+fn kept_home(cache: &Path) -> bool {
+    let at = cache.join(LOST).metadata().and_then(|m| m.modified());
+    at.is_ok_and(|t| {
+        let since = SystemTime::now().duration_since(t).unwrap_or_default();
+        since < Duration::from_secs(HOME_S)
+    })
+}
+
+// The drive's folder that the build folder `cache` leads to, asked as a run begins: what [`lost`] is told at its end. None on the laptop.
+#[must_use]
+pub fn outside(cache: &Path) -> Option<PathBuf> {
+    link(cache)
+}
+
+// Whether `cache` leads to a drive that is not there.
+#[must_use]
+pub fn away(cache: &Path) -> bool {
+    link(cache).is_some_and(|to| there(root(&to)).is_err())
+}
+
+// Whether the drive went away under a run that ended red, `was` the folder of it that `cache` led to as the run began ([`outside`]) and
+// `said` what the run printed: a line that says so, the folder then an empty one on the laptop's drive, where the run is to be made again.
+// None where the drive is there and the run named no such trouble, or the folder could not be made.
+// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red
+#[must_use]
+pub fn lost(cache: &Path, was: &Path, said: &str) -> Option<String> {
+    let named = || {
+        let of = |l: &&str| GONE.iter().any(|g| l.contains(g));
+        said.lines().find(of).map(|l| l.trim().to_owned())
+    };
+    let why = there(root(was)).err().or_else(named)?;
+    // a run beside this one may have brought it home first
+    if link(cache).is_some_and(|to| to == was) {
+        home(cache).ok()?;
+    }
+    std::fs::write(cache.join(LOST), &why).ok()?;
+    Some(format!(
+        "build folder: {}: {WENT} ({why}), which is no red: it is made again on the laptop's drive\n",
+        cache.display()
+    ))
 }
 
 // `cache` made a link to an emptied `to`. The folder that stood there is set aside until the link is, so a failure puts it back.

@@ -1,4 +1,4 @@
-# `builds-outside`: which builders' build folders are on the external drive
+# `builds-outside`: which build folders are on the external drive
 
 Load this file when: you set `builds-outside`, or judge a value of it.
 
@@ -26,6 +26,9 @@ below, read by hand.
    hundred). At 7 or 8 rounds with that ratio, ask again with `by-turns.sh 20`: clear is then 15 of the 20. Anything else is not slower.
    - 2026-12-29, the write limit on: 16.1 s outside, 23.3 s on the laptop, middle ratio 0.85, outside slower in 3 of 10. Not slower, and
      CANNOT TELL whether it is faster. A smaller crate, 2 rounds: 0.66, slower in none.
+   - 2026-12-29, the limit on, a crate that promotion compiles (`by-turns.sh 10 rust/gate/crates/lane_tier`, `results/2026-12-29T16-17-10Z/`): 33.7 s
+     outside, 32.1 on the laptop, middle ratio 1.16, outside slower in 5 of 10. Not slower by the line above, and no faster: a move of promotion
+     takes writes off the laptop (170 MB a compile) and saves no time.
    - Not measured yet: the hours with the limit off, midnight to 8 AM ET. It is a second run for another day, and the one that could bring trees back.
    - `by-drive.sh <from> <to> builders` reads real builds and proves nothing alone: the trees do different work (1.52, 1.31 and 0.83 in one day).
 2. **Do writes wait on the laptop, and is the write limit on?** `bash <scripts>/drive-writes.sh 300`. The host holds the laptop's drive to 60
@@ -49,11 +52,12 @@ below, read by hand.
    - **At the next hand-out** of a tree: its marker `.l7r-drive-present` is missing, or a small file does not read back, so the tree
      gets an empty folder on the laptop at once. The builder works on, at the price of one full rebuild. Back again, the drive takes the
      tree at a later hand-out, with another rebuild.
-   - **A build under way** fails with an input or output error, and so does each later one of that builder: nothing looks at the drive during
-     its work. Its source, commits and notes are on the image and are kept. The tree has to be handed out again.
    - **The shared tools** go on: their programs are on the laptop, and a build of them that loses the drive begins again there (`tool_targets_outside`).
-   - **Promotion** (`land`, `check`, `check-develop`) and the coordinator go on, since their folders never move. Builders' large scratch in `/ext/builds/scratch/` is lost to them.
-   - So each tree outside is one more builder stopped at once. Before unplugging it: `make tiers SET=builds-outside=none REASON="<why>"`, and wait until each tree was handed out again.
+   - **A run under way** fails, and since S2855 is made again on the laptop at once, in an empty folder: a builder's checks, promotion's
+     (`check`, `check-develop`) and validation's (`land`). No change is charged. The folder stays on the laptop for an hour.
+   - **The coordinator** goes on, since its folder never moves. Large scratch in `/ext/builds/scratch/` is lost.
+   - So the price is one full rebuild for each folder outside, all at once. Better before unplugging it: `make tiers SET=builds-outside=none
+     REASON="<why>"`, and wait until each tree was handed out or run again.
 
 ## The rule
 
@@ -64,7 +68,9 @@ In this order; the first that holds settles it.
 2. Under 100 GB free outside: no more trees there.
 3. Question 1 says outside is clearly slower, limit on: `none`. Clearly slower with the limit off alone: weigh the hours, eight of the day's 24, against
    questions 2 and 5; the trees stay outside unless what is lost at night is more than what is gained by day.
-4. Else every builder tree outside, the shared compiler cache, promotion and the coordinator on the laptop: the split the GM proposed on 2026-12-29.
+4. Else every builder tree outside, the shared compiler cache and the coordinator on the laptop: the split the GM proposed on 2026-12-29.
+5. Promotion and validation (`check check-develop land`) go outside with them where question 1, asked of a crate they compile, says outside is not
+   slower: they fall back by themselves since S2855, and the GM asked for it where it measures better.
 
 By it, on 2026-12-29: `b1 b2 b3 b4 b5 b6 b7 b8 b9`. Over nine builders at once, `b10` and up are used too: name them as well, or they build on the laptop.
 

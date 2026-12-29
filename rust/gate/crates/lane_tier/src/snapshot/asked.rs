@@ -21,6 +21,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
+use l7r_lane_facts::builds_outside;
 use serde_json::{json, Value};
 
 use super::early::At;
@@ -251,10 +252,12 @@ fn looked(b: Beside, ended: &AtomicBool, tell: &mpsc::Sender<Twice>) -> Result<(
     }
 }
 
-// The whole lines `file` gained since `read` bytes of it were read, and `read` moved past them.
+// The whole lines `file` gained since `read` bytes of it were read, and `read` moved past them. A file cut shorter since, as a run made
+// again for a lost drive leaves it (`super::run_command`), is read on from its new end.
 fn gained(file: &Path, read: &mut u64) -> String {
     let mut bytes = Vec::new();
     let _ = std::fs::File::open(file).and_then(|mut f| {
+        *read = f.metadata()?.len().min(*read);
         f.seek(SeekFrom::Start(*read))?;
         f.read_to_end(&mut bytes)
     });
@@ -496,7 +499,12 @@ fn cut(part: &[&str], is: &dyn Fn(&str) -> bool) -> (String, bool) {
 
 // The second tree's build directory, its path and how large it is; none where it is not there.
 fn size_kib(cache: &Path) -> Option<u64> {
-    let said = l7r_os::tool::ask(Path::new("/"), "du", &["-sk", &cache.to_string_lossy()], "");
+    let said = l7r_os::tool::ask(
+        Path::new("/"),
+        "du",
+        &["-skD", &cache.to_string_lossy()],
+        "",
+    );
     said.out.split_whitespace().next()?.parse().ok()
 }
 
@@ -536,7 +544,7 @@ fn built(common: &Path, second: &Second, cache: &Path) -> Result<(), String> {
         }
         let _turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
         crate::tier::at(&done, std::fs::remove_file(&done))?;
-        crate::tier::at(cache, std::fs::remove_dir_all(cache))?;
+        crate::tier::at(cache, builds_outside::removed(cache))?;
     }
     let crates = crates(&log::read(common));
     if crates.is_empty() {

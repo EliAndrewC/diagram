@@ -72,3 +72,16 @@
 - **Rejected**: the whole of `l7r-tools`, or the store, outside: calls would stop with an unplugged drive. The old folders copied over: most of
   their 15 GB is state that later builds replaced.
 - **Reopens**: develop's tools stamped failed for the drive's sake, or a drive that hangs a build and does not fail it.
+
+## Promotion's and validation's folders may stand outside, and a lost drive is no red (2026-12-29, S2855)
+
+- **Weighed**: a further attempt after S2737 and S2840, not enough because the drive was looked for only between two builders, so S2737 left the
+  runners' folders inside, where they would not stop with the drive. S2854, the same day, moved the tools' folders. The GM asked that all may
+  run outside if that measures better, and on the laptop when they must.
+- **Taken**: the setting may name `land`, `check` and `check-develop`; the drive is looked for before each run; and a run that the drive
+  went away under is made again on the laptop's (`lost_drive_is_no_red`), a builder's too, with no new handout.
+- **Measurements**: whether promotion's compiles are slower there
+  - `measurements/results/2026-12-29T16-17-10Z/` - `by-turns.txt`: a crate that promotion compiles, 33.7 s outside and 32.1 on the laptop, the middle
+    ratio of the rounds 1.16, outside slower in 5 of 10: not slower by the sheet's rule, and no faster. The share is left as it was.
+- **Rejected**: the look inside cargo's run alone: a gate has other steps, and its reds would be placed on changes before the second run.
+- **Reopens**: a red charged to a change whose attempt names a disk's error; or a hang on a dead drive that a watchdog did not end.

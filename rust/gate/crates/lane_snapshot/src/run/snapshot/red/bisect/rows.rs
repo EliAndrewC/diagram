@@ -195,8 +195,8 @@ impl Asked<'_> {
         let name = format!("{}-{}-before-{k}-{target}.log", s.id, self.n);
         let (path, file, err) = attempt_named(l, &name)?;
         let code = if quick {
-            let make = crate::ask::in_tree(s.tree, &["--no-print-directory", "quick"], &[]);
-            crate::ask::ended(make, (file, err))
+            let make = || crate::ask::in_tree(s.tree, &["--no-print-directory", "quick"], &[]);
+            crate::ask::settled(make, (file, err))
         } else {
             first_pass(s.tree, s.id, &set, (file, err))?
         };

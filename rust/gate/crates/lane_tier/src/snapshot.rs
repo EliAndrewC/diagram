@@ -598,9 +598,46 @@ fn run_make(tree: &Path, target: &str, attempt: &Path, began: &dyn Fn(u32)) -> i
     run_command(command(tree, target), target, attempt, began)
 }
 
-// `c`, the check run of `target`, run as [`make`] runs it.
+// `c`, the check run of `target`, run as [`make`] runs it, its tree's build folder put first where the settings say. A red run that the
+// external drive went away under is made again at once on the laptop's drive, what it wrote taken off `attempt`; its red Phase lines are
+// left out of what a red is read from by the `drive-lost` line it leaves (`red/red_lines.rs`).
+// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red
 fn run_command(
     mut c: std::process::Command,
+    target: &str,
+    attempt: &Path,
+    began: &dyn Fn(u32),
+) -> i32 {
+    let tree = c.get_current_dir().unwrap_or(Path::new("")).to_path_buf();
+    let (folder, said) = crate::drive::begun(&tree);
+    let _ = append_to(attempt, &said);
+    let before = std::fs::metadata(attempt).map_or(0, |m| m.len());
+    let t0 = now_stamp(SystemTime::now());
+    let exit = run_once(&mut c, target, attempt, began);
+    let output = || untested::output(attempt, usize::try_from(before).unwrap_or(0));
+    let red = folder.filter(|_| exit != 0);
+    let Some(line) = red.and_then(|f| f.lost(&output())) else {
+        return exit;
+    };
+    let _ = std::fs::OpenOptions::new()
+        .write(true)
+        .open(attempt)
+        .and_then(|f| f.set_len(before));
+    let _ = append_to(attempt, &line);
+    if let Some(common) = l7r_text::layout::common_dir(&tree) {
+        let t1 = now_stamp(SystemTime::now());
+        let said = json!({"tree": tree, "target": target, "t0": t0, "t1": t1, "why": line.trim(), "attempt": attempt.to_string_lossy()});
+        let _ = self::line(&common, DRIVE_LOST, &said);
+    }
+    run_once(&mut c, target, attempt, began)
+}
+
+// The tier's line of a run made again because the external drive went away under it, over the span of the first.
+const DRIVE_LOST: &str = "drive-lost";
+
+// One run of `c`, as [`run_command`]'s.
+fn run_once(
+    c: &mut std::process::Command,
     target: &str,
     attempt: &Path,
     began: &dyn Fn(u32),

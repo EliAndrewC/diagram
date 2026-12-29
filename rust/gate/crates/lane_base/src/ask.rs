@@ -2,13 +2,14 @@
 // lane's batches and the correctness tier make.
 
 use std::fs::File;
-use std::io::Write as _;
+use std::io::{Seek as _, SeekFrom, Write as _};
+use std::os::fd::AsRawFd as _;
 use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
 
 use l7r_gate_land_base::branches;
 
-use crate::tripwire;
+use crate::{drive, tripwire};
 
 // What `make` in the lane's tree never inherits from whoever started the runner. A runner is often started by a hand-in, so it
 // carries `make builder-done`'s own variables, and `MAKEFLAGS` would hand those given on that command line to every `make` below.
@@ -173,7 +174,37 @@ pub fn ended(run: Command, kept: (File, File)) -> i32 {
     ran(run, kept, |mut c| c.wait()).map_or(-1, |s| s.code().unwrap_or(-1))
 }
 
-// [`ended`]'s run, its child waited for by `wait`, which an answer given in its place has none for.
+// [`ended`], and once more where the external drive went away under the run: for a run whose caller reads its exit and its output and no
+// more. What the first run wrote is taken off the files.
+// PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red
+#[must_use]
+pub fn settled(run: impl Fn() -> Command, (out, err): (File, File)) -> i32 {
+    let handles = || Some((out.try_clone().ok()?, err.try_clone().ok()?));
+    let began = [&out, &err].map(|f| f.metadata().map_or(0, |m| m.len()));
+    let once = || handles().map_or(-1, |kept| ended(run(), kept));
+    let code = once();
+    let gone = || {
+        [&out, &err]
+            .iter()
+            .any(|f| drive::refusal(&text_of(f)).is_some())
+    };
+    if code == 0 || !gone() {
+        return code;
+    }
+    for (mut f, at) in [&out, &err].into_iter().zip(began) {
+        let _ = f.set_len(at).and_then(|()| f.seek(SeekFrom::Start(at)));
+    }
+    once()
+}
+
+// What the file open as `f` holds, whichever way it was opened; empty where it cannot be read.
+fn text_of(f: &File) -> String {
+    let held = std::fs::read(format!("/proc/self/fd/{}", f.as_raw_fd()));
+    String::from_utf8_lossy(&held.unwrap_or_default()).into_owned()
+}
+
+// [`ended`]'s run, its child waited for by `wait`, which an answer given in its place has none for. The build folder of a runner's tree is
+// put where the settings say first, and a red run that the external drive went away under gets the line that says so ([`drive`]).
 //
 // # Errors
 //
@@ -189,7 +220,20 @@ pub fn ran(
             .and_then(|()| err.write_all(&given.stderr))
             .map(|()| given.status);
     }
-    run.stdout(out).stderr(err).spawn().and_then(wait)
+    let (folder, said) = run.get_current_dir().map(drive::begun).unwrap_or_default();
+    let _ = err.write_all(said.as_bytes());
+    let Some((folder, mut after)) = folder.zip(err.try_clone().ok()) else {
+        return run.stdout(out).stderr(err).spawn().and_then(wait);
+    };
+    let both = [out.try_clone(), err.try_clone()];
+    let status = run.stdout(out).stderr(err).spawn().and_then(wait)?;
+    if !status.success() {
+        let text: String = both.iter().flatten().map(text_of).collect();
+        if let Some(line) = folder.lost(&text) {
+            after.write_all(line.as_bytes())?;
+        }
+    }
+    Ok(status)
 }
 
 // `make arbiter-ask SUBJECT= WHY= FILES=` run in `tree` under the spec directory `spec`, its output kept beside `attempt`

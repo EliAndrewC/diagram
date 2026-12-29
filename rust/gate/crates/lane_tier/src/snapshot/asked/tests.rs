@@ -90,7 +90,7 @@ fn a_crate_whose_failures_are_gone_leaves_the_event_lines_too() {
     assert_eq!(left.events(events), want);
 }
 
-// Would catch a line read in two halves, and one read twice.
+// Would catch a line read in two halves, one read twice, or the lines of a run made again passed over because the file was cut under it.
 #[test]
 fn a_file_is_read_by_whole_lines_as_it_grows() {
     let dir = l7r_os::tempdir::TempDir::new("asked-gained");
@@ -102,6 +102,10 @@ fn a_file_is_read_by_whole_lines_as_it_grows() {
     std::fs::write(&file, "one\ntwo\n").unwrap();
     assert_eq!(gained(&file, &mut read), "two\n");
     assert_eq!(gained(&file, &mut read), "");
+    std::fs::write(&file, "one\n").unwrap();
+    assert_eq!(gained(&file, &mut read), "");
+    std::fs::write(&file, "one\nnew\n").unwrap();
+    assert_eq!(gained(&file, &mut read), "new\n");
 }
 
 // Would catch a whole crate's pass, by a `develop` older than the question by name, taken for a test's.

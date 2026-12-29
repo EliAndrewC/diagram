@@ -165,7 +165,7 @@ fn alone_on(
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("L7R_LANE_BATCH", id),
     ];
-    let green = crate::ask::ended((calls.make)(&env), (file, err)) == 0;
+    let green = crate::ask::settled(|| (calls.make)(&env), (file, err)) == 0;
     let at = rerun.to_string_lossy().into_owned();
     let line = |suites: &[String], again: bool| json!({"batch": id, "n": out.n, "suites": suites, "logs": kept(&output, suites), "rerun": at, "tree": content, "again": again});
     if green {

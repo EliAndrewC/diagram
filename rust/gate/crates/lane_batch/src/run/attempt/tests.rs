@@ -179,6 +179,24 @@ fn a_make_killed_or_refused_by_the_floor_stops_the_runner_and_ejects_nothing() {
     }
 }
 
+const GONE: &str = "build folder: /c/land: the external drive went away under this run (no marker), which is no red: it is made again on the laptop's drive";
+
+// Would catch: a gate that died with the external drive charged to a change, or the runner stopped by it.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red.
+#[test]
+fn a_gate_the_drive_went_away_under_runs_again_and_ejects_nothing() {
+    let b = bare("lane-attempt-drive");
+    let came = ended(&b, 2, false, GONE, None).unwrap();
+    assert!(matches!(came, Attempt::Waited));
+    assert_eq!(b.events(), ["run", "again"]);
+    let lines = b.lines();
+    assert_eq!(
+        (&lines[0]["red"], &lines[1]["why"]),
+        (&json!([]), &json!(DRIVE))
+    );
+    assert_eq!(lines[1]["line"], GONE);
+}
+
 // Where the runner dispatches the builders (`run-dispatch` `runner`) it parks the batch that a stop leaves and lives on. The stop's
 // `owed` line and its error then say that the batch is parked and builders are still dispatched, never that the runner stopped,
 // which would have the session start a runner that is alive. At the session's dispatch they say that it stopped.

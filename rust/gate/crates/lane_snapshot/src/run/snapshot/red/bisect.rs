@@ -318,6 +318,7 @@ fn judged_as(
         Judged::Green(green) => return Ok(Some(*green)),
         Judged::Lock(line) => Stop::Lock(line),
         Judged::Floor(line) => Stop::Floor(line),
+        Judged::Drive(line) => Stop::Drive(line),
     };
     wait(&stop)?;
     Ok(None)

@@ -89,6 +89,19 @@ fn a_reading_of_an_attempt_with_no_red_yet_owes_nothing() {
     assert!(log::read(t.path()).is_empty());
 }
 
+// Would catch: a fix-up's builder started on the reds of a drive that went away.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red.
+#[test]
+fn a_reading_with_the_external_drive_away_owes_nothing() {
+    let w = l7r_os::testkit::knobs::outside("lane-stream-drive", "land");
+    l7r_text::env::set("L7R_BUILDER_CACHE", &w.caches);
+    assert!(crate::drive::begun(&w.tree).0.is_some());
+    std::fs::remove_file(&w.marker).unwrap();
+    let l = lane(&w.repo.common);
+    let attempt = w.caches.join("lane-9-1.log");
+    assert_eq!(early(&l, &watch(&w.tree, &attempt)), Ok(false));
+}
+
 // The `sleep` that is stopped is this test's own child, its pid from the spawn.
 #[test]
 fn a_gate_still_running_at_the_second_asked_is_due_and_stopped_it_is_reaped() {

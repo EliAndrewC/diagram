@@ -131,6 +131,9 @@ pub const EVENTS: &[&str] = &[
     // a move of `develop` that promoted a hand-in owning a task id (`lane_tier/src/snapshot/promoted.rs`): `id`, `develop` (the tip it
     // stands at). It ticks nothing: a box is ticked inside the hand-in that carries its work
     "promoted",
+    // a check of the correctness tier made again at once because the external drive went away under it (`lane_tier/src/snapshot.rs`,
+    // `run_command`): `tree`, `target`, `t0` and `t1` (the dead run's span, whose reds are no snapshot's), `why`, `attempt`
+    "drive-lost",
     // the batch step declined to form a batch with hand-ins waiting (`lane_batch/src/run/declines.rs`): `why`, `at` (the runner's clock),
     // once a state; `cleared` true and `at` where a standing state ends with no batch formed
     "declines",
