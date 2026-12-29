@@ -4,7 +4,7 @@ use std::path::Path;
 
 use l7r_os::tempdir::TempDir;
 
-use super::{file, read, Listed, COMMANDS, REVIEWS};
+use super::{file, line, read, Listed, COMMANDS, REVIEWS};
 
 fn put(top: &Path, rel: &str, text: &str) {
     let at = top.join(rel);
@@ -98,4 +98,27 @@ fn this_project_s_own_commands_are_there() {
     assert!(reviews.iter().any(|l| l.name == "owed"));
     all.extend(reviews);
     assert!(all.iter().all(|l| Path::new(&l.program().0).is_file()));
+}
+
+// Catches a tree from before a line judged with no answer and nothing said, where its checkout or that checkout's coordinator has the line.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_line_an_older_list_lacks_is_its_checkouts_or_an_error() {
+    let dir = TempDir::new("listed-line");
+    let shop = dir.path().join("shop");
+    let old = shop.join(".worktrees/b1");
+    std::fs::create_dir_all(shop.join(".git/worktrees/b1")).unwrap();
+    let link = format!("gitdir: {}\n", shop.join(".git/worktrees/b1").display());
+    put(&old, ".git", &link);
+    let from = |name: &str| line(&old, "checks", name).map(|l| l.map(|l| l.top));
+    assert_eq!(from("add"), Ok(None), "no list");
+    put(&old, &file("checks"), "add = \"add\"\n");
+    assert_eq!(from("add"), Ok(Some(old.clone())));
+    let why = from("weigh").unwrap_err();
+    assert!(why.contains("no line `weigh`"), "{why}");
+    let coordinator = shop.join(".worktrees/coordinator");
+    put(&coordinator, &file("checks"), "weigh = \"weigh\"\n");
+    assert_eq!(from("weigh"), Ok(Some(coordinator)));
+    put(&shop, &file("checks"), "weigh = \"weigh\"\n");
+    assert_eq!(from("weigh"), Ok(Some(shop.clone())));
 }

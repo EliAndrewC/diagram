@@ -12,7 +12,7 @@ use l7r_gate_core::record::testkit::{edit_everything, held as record, NOTES, PAG
 use super::super::cli;
 use super::{assemblable, edit, page, run};
 use crate::record::owed::{self, answers};
-use crate::record::units;
+use l7r_maps_record::units;
 
 const KYAKHTA: &str =
     "<p>A short distance apart.<sup class=\"fn\" data-note=\"k\"></sup> More here, now.</p>";

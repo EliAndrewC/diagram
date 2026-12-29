@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::sha256;
-use l7r_check_rounds::checks::pages::read_page;
+use l7r_maps_record::pages::read_page;
 use serde_json::{Map, Value};
 
 pub use l7r_gate_process_claims::rows::{
@@ -106,7 +106,7 @@ pub fn findings_of(page_text: &str) -> String {
 }
 
 // [`findings_of`] of a page already parsed, so that a caller which also needs its blocks parses it once.
-fn findings_of_page(page: &l7r_check_rounds::checks::pages::Page) -> String {
+fn findings_of_page(page: &l7r_maps_record::pages::Page) -> String {
     let mut parts: Vec<&str> = vec![&page.heading];
     parts.extend(
         page.blocks

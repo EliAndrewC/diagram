@@ -18,8 +18,9 @@ use l7r_check_rounds::checks::reply::factual;
 use super::{apply, text, touched_questions, unapply_by_hand, words_of, Block};
 use crate::record::delta::Delta;
 use crate::record::owed::answers;
-use crate::record::{modals, owed, units};
+use crate::record::{modals, owed};
 use crate::Reply;
+use l7r_maps_record::units;
 
 // What a round read before its blocks were applied.
 pub(super) struct Round {

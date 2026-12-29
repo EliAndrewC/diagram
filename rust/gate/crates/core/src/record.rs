@@ -1,6 +1,6 @@
 // What the research record's tools and others share: a reply, a flag's value, Python's `splitlines` and `read_text`, a pattern
 // compiled, the digest of any text, and the modules every record tool reads through - the git seam (`repo`), argparse's reading
-// (`args`), a delta's units (`units`), the bundles' helpers and runner (`bundle`).
+// (`args`), the bundles' helpers and runner (`bundle`).
 
 use std::io::ErrorKind;
 use std::path::Path;
@@ -14,7 +14,6 @@ pub mod reply;
 pub mod repo;
 #[cfg(any(test, feature = "testkit"))]
 pub mod testkit;
-pub mod units;
 
 // The words that open a listing's line for what was answered at `develop`'s content alone. The lane's runner looks for them in a
 // gate's refusal, to end a snapshot batch frozen before that content; writer and reader share the one string.
@@ -24,6 +23,15 @@ pub const AT_DEVELOP: &str = "answered only at develop's content, not this";
 #[must_use]
 pub fn re(pattern: &str) -> fancy_regex::Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+}
+
+// This thread's repositories in memory handed to the threads it starts, for each of them to call; nothing outside a test build.
+#[must_use]
+pub fn sharing() -> impl Fn() + Send + Sync {
+    #[cfg(any(test, feature = "testkit"))]
+    return l7r_os::testkit::git::sharing();
+    #[cfg(not(any(test, feature = "testkit")))]
+    || ()
 }
 
 // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind

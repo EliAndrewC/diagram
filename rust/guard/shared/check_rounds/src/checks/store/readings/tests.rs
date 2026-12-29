@@ -4,6 +4,7 @@ use serde_json::json;
 
 use super::{readings_path, take_readings, READINGS};
 use crate::checks::handle::{close, handle};
+use crate::checks::project::tests::page_holds;
 use crate::checks::store::save_state;
 use crate::checks::{load, save};
 use l7r_os::tempdir::TempDir;
@@ -85,9 +86,7 @@ fn a_dispatch_reads_its_pages_file() {
     let manifest = root.join("MANIFEST.md");
     std::fs::write(&manifest, "unit: quote-check:0105.drawing#bath abc\n").unwrap();
     let state = || load(&root.join(".git/checks-open.json"));
-    std::fs::create_dir_all(root.join("research/questions")).unwrap();
-    let page = root.join("research/questions/0105-x.html");
-    std::fs::write(&page, "<p>One fact.</p>").unwrap();
+    page_holds(&root, "q:0105", &["One fact."]);
     let prompt = format!("Read {}", manifest.display());
     let sent = |tid: &str| {
         let ask = json!({"cwd": root, "tool_name": "Agent", "tool_use_id": tid, "tool_input": {"subagent_type": "quote-check", "prompt": prompt}});
@@ -107,7 +106,7 @@ fn a_dispatch_reads_its_pages_file() {
     assert!(state().get("seen").is_none());
     kept["own_edits"] = json!({"record-format|q:0105": ["A second fact."]});
     save(&file, &kept).unwrap();
-    std::fs::write(&page, "<p>One fact.</p><p>A second fact.</p>").unwrap();
+    page_holds(&root, "q:0105", &["One fact.", "A second fact."]);
     assert_eq!(sent("t2"), json!([]));
     std::fs::remove_file(&file).unwrap();
     let mut open = state();

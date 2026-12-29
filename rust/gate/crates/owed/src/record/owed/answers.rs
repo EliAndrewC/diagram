@@ -23,10 +23,10 @@ use crate::record::delta::Delta;
 use crate::record::modals;
 use crate::record::re;
 use crate::record::repo::{self, fail, git, read_universal, utc_now, Fail};
-use crate::record::units::{
+use crate::Reply;
+use l7r_maps_record::units::{
     self as ru, pairs_of, question, Unit, HREF, NOTE, ORIG_STORED, ORIG_TOKEN, PASSAGE,
 };
-use crate::Reply;
 
 mod cli;
 mod depiction;

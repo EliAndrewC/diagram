@@ -519,6 +519,7 @@
     "rust/guard/shared/check_rounds/src/checks/arbiter/to_rule.rs",
     "rust/guard/shared/check_rounds/src/checks/arbiter/to_rule/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/freeze.rs",
@@ -2149,6 +2150,14 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",

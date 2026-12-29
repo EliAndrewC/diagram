@@ -74,8 +74,9 @@ fn each_gate_judges_every_path_its_own_constants_name() {
             )
     );
     // what the record gate judges: the questions and the registry's modal files
+    let log = l7r_project::here().file("attempts-log").unwrap();
     for p in [
-        crate::record::units::QUESTIONS.rsplit_once('/').unwrap().0,
+        log,
         "map-data/interactive/assets/modals",
         "map-data/interactive/classes",
         "map-data/interactive/compound_kinds",

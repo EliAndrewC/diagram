@@ -8,9 +8,9 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use super::arbiter;
-use super::pages::subject_blocks;
 use super::passes;
 use super::planhold;
+use super::project::{subject_blocks, Blocks};
 use super::rounds::{self, Dispatch, PAGE_CHECKS};
 use super::store::page_lists::take_lists;
 use super::store::{self, holds_path, readings::take_readings, save_state};
@@ -407,6 +407,12 @@ fn concerns(
         .any(|d| d.aid == aid || (d.wave && rounds::wave_waits(&d.state, d.reply, d.t, now)))
 }
 
+// The refusal of a page check whose pages' words the project's program did not give, `why`: with none to compare, a repeated round would
+// pass for a first look at the words, and a block put back would trip nothing.
+fn unread_pages(why: &str) -> String {
+    format!("the check's round cannot be judged: {why}. Mend that, then send the check again; one that cannot wait: ARBITER_OK=\"<reason: 2+ words, 8+ characters>\" in its prompt")
+}
+
 // An Agent call before it runs: a check's dispatch put in the state, or its refusal. The state and its lock are for a check alone. The
 // cascade counts it only once every guard has let it through ([`passed_call`]).
 fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
@@ -459,7 +465,20 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
     } else {
         tid_given.to_owned()
     };
+    let subjects = match PAGE_CHECKS.contains(&check.as_str()) {
+        true => rounds::subjects_of_manifest(&body),
+        false => Vec::new(),
+    };
+    let asked = root.as_deref().map(|r| subject_blocks(r, &subjects));
+    let blocks = match asked.unwrap_or_else(|| Ok(Blocks::new())) {
+        Ok(blocks) => blocks,
+        // the escape that passes a round unjudged passes one that cannot be judged
+        Err(_) if arbiter_ok => Blocks::new(),
+        // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+        Err(why) => return unread_pages(&why),
+    };
     let ask = Dispatch {
+        blocks: &blocks,
         tid: &tid,
         check: &check,
         manifest: &manifest,
@@ -505,7 +524,7 @@ fn passed_call(payload: &Value, path: &Path, t: f64) {
 // A counted check's dispatch put into the state and saved, its lock held by the caller; its refusal, or "".
 fn count_dispatch(state: &mut Value, ask: &Dispatch, prompt: &str, path: &Path) -> String {
     let texts = match ask.root {
-        Some(r) if PAGE_CHECKS.contains(&ask.check) => versions(state, path, r, ask.text, ask.now),
+        Some(r) if PAGE_CHECKS.contains(&ask.check) => versions(state, path, r, ask),
         _ => Vec::new(),
     };
     if PAGE_CHECKS.contains(&ask.check) {
@@ -542,10 +561,10 @@ fn collapsed_len(prompt: &str) -> usize {
 
 // Each of a bundle's pages whose text is not the last kept for it, with its file and texts to write once the dispatch is counted; a
 // block an earlier text held and a later one dropped, back again, trips its trigger.
-fn versions(state: &Value, path: &Path, root: &Path, body: &str, t: f64) -> Vec<(PathBuf, Value)> {
+fn versions(state: &Value, path: &Path, root: &Path, ask: &Dispatch) -> Vec<(PathBuf, Value)> {
     let mut out = Vec::new();
-    for s in rounds::subjects_of_manifest(body) {
-        let cur = subject_blocks(root, &s);
+    for s in rounds::subjects_of_manifest(ask.text) {
+        let cur = ask.blocks.get(&s).map_or(&[][..], Vec::as_slice);
         let mut vs = store::versions_of(path, state, &s);
         let last_is_cur = vs.last().and_then(Value::as_array).is_some_and(|l| {
             l.iter().filter_map(Value::as_str).collect::<Vec<_>>()
@@ -570,7 +589,7 @@ fn versions(state: &Value, path: &Path, root: &Path, body: &str, t: f64) -> Vec<
             if !back.is_empty() {
                 let trig = format!("reversal:{s}@{}", history.len());
                 let detail = format!("{s}: a block dropped earlier is back - \"{back}...\"");
-                let _ = arbiter::trip(root, &trig, "reversal", &s, &detail, &json!(t), "");
+                let _ = arbiter::trip(root, &trig, "reversal", &s, &detail, &json!(ask.now), "");
             }
             out.push((store::versions_path(path, &s), json!(vs)));
         }

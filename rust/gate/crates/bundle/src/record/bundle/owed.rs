@@ -9,13 +9,13 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::escape::enough;
-use l7r_check_rounds::checks::pages::read_page;
+use l7r_maps_record::pages::read_page;
 
 use crate::record::modals;
 use crate::record::owed::{read_questions, units as owed_units, units_asked, FAMILIES};
 use crate::record::re;
 use crate::record::repo::{read_text, Fail};
-use crate::record::units::{self, fingerprint, link_pair, Unit, QUESTIONS};
+use l7r_maps_record::units::{self, fingerprint, link_pair, Unit, QUESTIONS};
 
 // The checks a question bundle is owed for; `record-style` is owed by a declared sweep, never by a delta.
 pub const GATED: &[&str] = &[

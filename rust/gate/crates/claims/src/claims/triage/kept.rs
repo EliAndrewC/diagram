@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
-use l7r_check_rounds::checks::pages::read_page;
+use l7r_maps_record::pages::read_page;
 use l7r_text::pyjson::{dumps, sorted};
 use serde_json::{json, Map, Value};
 

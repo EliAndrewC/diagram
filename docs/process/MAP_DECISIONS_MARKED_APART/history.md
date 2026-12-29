@@ -1,3 +1,11 @@
+## 2026-12-29: The words of the research pages and what a change of them owes leave the check rounds and the gate's core (F532.T91)
+
+- **Weighed**: a further attempt after F532.T65, not enough because it left these files for their size, and after F532.T89, F532.T90 and those F532.T65 names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `pages.rs` and `units.rs` stand in `rust/maps/record`. The check rounds are given a page's words by `subject-blocks` of `.settings/project/bundles.toml`, asked once a dispatch and before the state's lock.
+- **Taken**: a page check whose words the program does not give is refused, and `ARBITER_OK` passes it: with no words, a block put back would trip nothing. A tree whose list is from before the line is asked by its checkout's.
+- **Rejected**: the words handed in by the map project's guard, which calls the check rounds: the rounds would then hold only for a caller that knows to give them.
+- **Reopens**: a page check refused for want of that program's answer, 1 at a look.
+
 ## 2026-12-29: The size of a question, the class entries, the moved claims and nine scans leave the gate (F532.T66)
 
 - **Weighed**: a further attempt after F532.T64, not enough because it moved one check to try the way; and after F532.T09 to F532.T24, not enough because each moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.

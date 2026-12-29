@@ -16,10 +16,10 @@ use l7r_text::py_text::split;
 
 use super::super::delta::Delta;
 use super::super::repo::{git, Fail};
-use super::super::units::{question, Unit, QUESTIONS};
 use super::super::AT_DEVELOP;
 use super::answers::stands;
 use super::{units_in, zfill4};
+use l7r_maps_record::units::{question, Unit, QUESTIONS};
 
 // The branch a snapshot batch is frozen from.
 pub const DEVELOP: &str = "refs/heads/develop";

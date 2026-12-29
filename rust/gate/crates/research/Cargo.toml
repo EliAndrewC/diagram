@@ -18,8 +18,6 @@ l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_maps_record = { path = "../../../maps/record" }
-# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
 serde_json = { workspace = true }
 unicode-normalization = { workspace = true }
 

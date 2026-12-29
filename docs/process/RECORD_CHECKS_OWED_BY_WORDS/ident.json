@@ -11,7 +11,7 @@
     {"kind": "looks", "task": "F532.T93", "rule": "foreign_build_reasked", "figures": {"works": {"by_hand": "the session: lines of <git common dir>/l7r-lane/attempts/ written since the landing that hold `uncommitted code (` and name in the brackets only files, no Cargo.toml, under rust/maps/ or rust/gate/programs/ that the answer's table in rust/gate/crates/owed/src/answer_code.rs does not name; 0 on 2026-12-29, above 0 is a miss", "no_command": "no make target reads the attempts' logs or the kept answers for these words"}, "unbroken": {"by_hand": "the session: programs that record a record or claims answer (callers of `owed::answer` or `stamp_build`, or of a verb that does, outside tests) and stand under rust/maps/ or rust/gate/programs/ with no line in that answer's table; 0 on 2026-12-29, above 0 is a miss", "no_command": "which program hands a verb on is read in its code", "ongoing": true}, "used": {"by_hand": "the session: files of <git common dir>/record-checks/ whose `dirty` names a path under rust/maps/ or rust/gate/programs/; 0 of 22,002 with a `dirty` on 2026-12-29, below 1 at the third look is a miss", "no_command": "no make target reads the attempts' logs or the kept answers for these words"}}}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/gate/crates/core/src/record/units.rs decides what each change owes, and rust/gate/crates/owed/src/record/owed.rs lists it"},
+    {"kind": "tool", "what": "rust/maps/record/src/units.rs decides what each change owes, and rust/gate/crates/owed/src/record/owed.rs lists it"},
     {"kind": "tool", "what": "rust/gate/crates/owed/src/record/owed/answers.rs and answers/stored.rs beside it keep the answers and says which still stand"},
     {"kind": "tool", "what": "scripts/gates/entry-gate.sh refuses the push and the hand-in while a unit is unanswered"},
     {"kind": "tool", "what": "rust/gate/crates/bundle/src/record/bundle/owed.rs refuses a bundle for a check nothing owes"},
@@ -33,7 +33,7 @@
     {"tests": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs", "why": "which units a drawing page's bundle lists, the intro bundle's text and the modals a question is drawn on: what a bundle holds, not whether it is owed"},
     {"tests": "rust/gate/crates/core/src/build.rs", "why": "a table of crates held to the manifests; the tests that judge an answer's build state their rule"},
     {"tests": "rust/gate/crates/owed/src/answer_code/tests.rs", "why": "the project's two tables, each asked by the scan; the test that judges an answer's build states its rule"},
-    {"tests": "rust/gate/crates/core/src/record/units/tests.rs", "why": "the parsing of a page, its notes files and its originals beneath the units"},
+    {"tests": "rust/maps/record/src/units/tests.rs", "why": "the parsing of a page, its notes files and its originals beneath the units"},
     {"tests": "rust/gate/crates/lane_batch/src/run/unowned/tests.rs", "why": "the lane's other rows that name no change of the batch; the one row read from the record gate states its rule"},
     {"tests": "rust/gate/crates/owed/src/record/owed/tests.rs", "why": "the file stands at the 1,000-line bar, so no line stating a rule can be added until it is split (filed); the seven tests nearest a rule state theirs"},
     {"tests": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs", "why": "another check's fix answering a quote-check, QUOTE_CHECK_SETTLED_BY_OTHER_FIX's rule"},

@@ -28,7 +28,6 @@
 {"file":"rust/gate/crates/cohort/src/push.rs","name":"OWN_LINE","kind":"rust","init":"240"}
 {"file":"rust/gate/crates/cohort/src/push.rs","name":"OWN_FIRST","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/core/src/logs.rs","name":"SERIAL","kind":"rust","init":"AtomicU64::new(0)"}
-{"file":"rust/gate/crates/core/src/record/units.rs","name":"KEPT","kind":"rust","init":"if cfg!(test) { 8 } else { 20_000 }"}
 {"file":"rust/gate/crates/diffrun/src/run.rs","name":"SECOND","kind":"rust","init":"Duration::from_secs(1)"}
 {"file":"rust/gate/crates/diffrun/src/run.rs","name":"SECOND","kind":"rust","init":"Duration::from_millis(50)"}
 {"file":"rust/gate/crates/land/src/land.rs","name":"CLAIMS_POLL_S","kind":"rust","init":"15.0"}

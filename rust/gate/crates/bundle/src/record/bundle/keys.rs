@@ -26,8 +26,8 @@ use crate::record::owed::units as owed_units;
 use crate::record::py_lines;
 use crate::record::re;
 use crate::record::repo::{fail, git_out, read_text, Fail};
-use crate::record::units::{read_notes, Unit, QUESTIONS};
 use l7r_gate_round_marks::dispatches;
+use l7r_maps_record::units::{read_notes, Unit, QUESTIONS};
 
 type Rows = Vec<(String, String, String)>;
 

@@ -11,7 +11,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::number_ranges;
-use l7r_check_rounds::checks::pages::read_page;
+use l7r_maps_record::pages::read_page;
 use l7r_os::html_text::unescape;
 use l7r_text::py_text::collapse;
 use l7r_text::pyjson;
@@ -26,8 +26,8 @@ use crate::record::args::{parse_with, Parsed, Spec};
 use crate::record::leaves::fragments_for;
 use crate::record::owed::merge_base;
 use crate::record::repo::{cat_blobs, fail, read_text, universal, Fail};
-use crate::record::units::{read_notes, Unit};
 use crate::Reply;
+use l7r_maps_record::units::{read_notes, Unit};
 
 const REGISTRY: &str = "research/sources/010-works-cited";
 // The uncited sources' write-ups, bundled for `source-applicability` as a cited work's are.

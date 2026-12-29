@@ -78,6 +78,14 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/project.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/guard/shared/hooks/src/guards/listed_hooks.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said"
     },
@@ -181,6 +189,10 @@
     "rust/gate/programs/rest/src/tests.rs",
     "rust/gate/programs/reviews/src/reviews.rs",
     "rust/gate/programs/reviews/src/reviews/tests.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
+    "rust/guard/shared/check_rounds/src/checks/project.rs",
+    "rust/guard/shared/check_rounds/src/checks/project/tests.rs",
     "rust/guard/shared/hooks/src/guards/listed_hooks.rs",
     "rust/guard/shared/hooks/src/guards/listed_hooks/tests.rs",
     "rust/guard/shared/lane_facts/src/knobs.rs",
@@ -779,6 +791,22 @@
     },
     {
       "file": "rust/gate/programs/reviews/src/reviews/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/project.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/project/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {

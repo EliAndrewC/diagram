@@ -11,6 +11,7 @@ use super::{
     open_round, oscillation, pair_wave, record_answer, returned, running, sentences,
     subject_of_path, subject_of_unit, subjects_of_manifest, wave_key, window, Dispatch,
 };
+use crate::checks::project::Blocks;
 use crate::checks::{load, save, state_path};
 use l7r_os::testkit::{dir, memory_clone_at as clone_at};
 use l7r_os::tool::ask;
@@ -41,6 +42,7 @@ fn commit_all(root: &Path) {
     );
 }
 
+static NONE: Blocks = Blocks::new();
 const MANIFEST: &str = "unit: quote-check:0105.drawing#bath abc\nowed: a reason\n";
 
 fn req<'a>(tid: &'a str, check: &'a str, text: &'a str, root: Option<&'a Path>) -> Dispatch<'a> {
@@ -53,6 +55,7 @@ fn req<'a>(tid: &'a str, check: &'a str, text: &'a str, root: Option<&'a Path>) 
         root,
         freeze_ok: false,
         arbiter_ok: false,
+        blocks: &NONE,
         who: crate::checks::arbiter::Who::default(),
     }
 }
@@ -466,12 +469,12 @@ fn a_round_running_refuses_the_same_check_and_a_batch_is_one_round() {
 #[test]
 fn first_looks_and_fresh_readings_are_no_repeat() {
     let root = clone_at("fresh");
-    std::fs::create_dir_all(root.join("research/questions")).unwrap();
-    std::fs::write(
-        root.join("research/questions/0105-x.html"),
-        "<p>one fact. A brand new sentence.</p>",
-    )
-    .unwrap();
+    let words = vec!["one fact. A brand new sentence.".to_owned()];
+    let blocks = Blocks::from([("q:0105".to_owned(), words)]);
+    let ask = || Dispatch {
+        blocks: &blocks,
+        ..req("n", "quote-check", MANIFEST, Some(&root))
+    };
     let key = |s: &str| {
         l7r_os::sha1::hex(s.as_bytes())
             .chars()
@@ -479,33 +482,15 @@ fn first_looks_and_fresh_readings_are_no_repeat() {
             .collect::<String>()
     };
     let mut own = json!({"seen": {"quote-check|q:0105": [key("one fact.")]}, "own_edits": {"quote-check|q:0105": ["A brand   new sentence."]}, "rounds": {"quote-check|q:0105": 2}, "notes_read": {"quote-check|q:0105": ["*"]}});
-    assert_ne!(
-        dispatch(&mut own, &req("n", "quote-check", MANIFEST, Some(&root))),
-        ""
-    );
+    assert_ne!(dispatch(&mut own, &ask()), "");
     let mut first = json!({"seen": {"quote-check|q:0105": [key("one fact.")]}, "own_edits": {"record-format|q:0105": ["A brand new sentence."]}, "rounds": {"quote-check|q:0105": 2}, "notes_read": {"quote-check|q:0105": ["*"]}});
-    assert_eq!(
-        dispatch(&mut first, &req("n", "quote-check", MANIFEST, Some(&root))),
-        ""
-    );
+    assert_eq!(dispatch(&mut first, &ask()), "");
     assert_eq!(first["dispatches"]["n"]["counted"], json!([]));
     // A sentence no check's EDIT carries was written by hand between rounds: the fix loop, a repeat.
     let mut by_hand = json!({"seen": {"quote-check|q:0105": [key("one fact.")]}, "rounds": {"quote-check|q:0105": 2}, "notes_read": {"quote-check|q:0105": ["*"]}});
-    assert_ne!(
-        dispatch(
-            &mut by_hand,
-            &req("n", "quote-check", MANIFEST, Some(&root))
-        ),
-        ""
-    );
+    assert_ne!(dispatch(&mut by_hand, &ask()), "");
     let mut seen_all = json!({"seen": {"quote-check|q:0105": [key("one fact."), key("A brand new sentence.")]}, "rounds": {"quote-check|q:0105": 2}, "notes_read": {"quote-check|q:0105": ["*"]}});
-    assert_ne!(
-        dispatch(
-            &mut seen_all,
-            &req("n", "quote-check", MANIFEST, Some(&root))
-        ),
-        ""
-    );
+    assert_ne!(dispatch(&mut seen_all, &ask()), "");
     let scoped = "ONLY the notes y and the blocks that carry them\nunit: quote-check:0105#y f\n";
     let mut read_other =
         json!({"rounds": {"quote-check|q:0105": 2}, "notes_read": {"quote-check|q:0105": ["x"]}});
@@ -878,13 +863,20 @@ fn a_reversal_refuses_its_own_builders_dispatch_and_lets_another_builders_throug
 }
 
 // One round of `modal-form` on the barracks pop-up: dispatched, launched and returned with `reply`.
-fn barracks_round(state: &mut Value, root: &Path, tid: &str, reply: &str) -> String {
+fn barracks_round(state: &mut Value, at: (&Path, &str), tid: &str, reply: &str) -> String {
+    let (root, page) = at;
+    let mut blocks = Blocks::new();
     let mut ask = req(
         tid,
         "modal-form",
         "unit: modal-form:sheet/barracks fp\n",
         Some(root),
     );
+    for subject in subjects_of_manifest(ask.text) {
+        let words = page.split("\n\n").map(|p| p.replace('\n', " "));
+        blocks.insert(subject, words.collect());
+    }
+    ask.blocks = &blocks;
     ask.manifest = "/tmp/l7r-check/modal-sheet-barracks-modal-form/MANIFEST.md";
     let said = dispatch(state, &ask);
     if said.is_empty() {
@@ -902,22 +894,23 @@ fn a_session_s_own_fixes_between_rounds_count_the_next_round() {
     // The first round's EDIT is applied inside a longer sentence, and the session adds, then takes out, a Guesses bullet by hand. The
     // later rounds read that text for the first time, yet they are repeats: a first look is text that other checks' EDITs added.
     let root = clone_at("barracks");
-    let modal = root.join("map-data/interactive/assets/modals/sheet/barracks.md");
-    std::fs::create_dir_all(modal.parent().unwrap()).unwrap();
     let head = "A rowhouse was a long, narrow building. A country jin'ya's rows could be thatched, as Sayama's were,\n";
     let first = format!("{head}and a gate rowhouse tiled; one row has earth walls as it stands today, and what an office's staff row was walled with is not recorded.\n\nGuesses:\n- {{0097#many-men-share-dwelling}}\n- {{0116#stable-stands-smaller-than}}\n");
-    std::fs::write(&modal, &first).unwrap();
     let mut state = json!({"feature": "999-x"});
     let edit = "modal-form: barracks - 1 finding\n\nEDIT map-data/interactive/assets/modals/sheet/barracks.md\n<<<\nand a gate rowhouse tiled; one row has earth walls as it stands today\n===\nand a gate rowhouse was tiled; one row has earth walls as it stands today\n>>>\n";
-    assert_eq!(barracks_round(&mut state, &root, "r1", edit), "");
+    assert_eq!(barracks_round(&mut state, (&root, &first), "r1", edit), "");
     let applied = first.replace("rowhouse tiled", "rowhouse was tiled");
     let by_hand = applied.replace(
         "- {0116#",
         "- {0097#barracks-length-ceiling}\n- {0097#row-of-48-ft}\n- {0116#",
     );
-    std::fs::write(&modal, &by_hand).unwrap();
     assert_eq!(
-        barracks_round(&mut state, &root, "r2", "modal-form: barracks - 1 FIX"),
+        barracks_round(
+            &mut state,
+            (&root, &by_hand),
+            "r2",
+            "modal-form: barracks - 1 FIX"
+        ),
         ""
     );
     // the round after the session's own fixes is a repeat
@@ -925,17 +918,19 @@ fn a_session_s_own_fixes_between_rounds_count_the_next_round() {
         state["counted_at_dispatch"]["r2"],
         json!(["modal-form|modal:sheet/barracks"])
     );
-    std::fs::write(&modal, by_hand.replace("- {0097#row-of-48-ft}\n", "")).unwrap();
-    let third = barracks_round(&mut state, &root, "r3", "modal-form: barracks - 0 FIX");
+    let cut = by_hand.replace("- {0097#row-of-48-ft}\n", "");
+    let third = barracks_round(
+        &mut state,
+        (&root, &cut),
+        "r3",
+        "modal-form: barracks - 0 FIX",
+    );
     // the third round is held for the round arbiter
     assert!(third.contains("round 3 of `modal-form` on modal:sheet/barracks passes its cap of 2"));
     let other = clone_at("barracks-other");
-    let modal = other.join("map-data/interactive/assets/modals/sheet/barracks.md");
-    std::fs::create_dir_all(modal.parent().unwrap()).unwrap();
-    std::fs::write(&modal, &first).unwrap();
     let mut state = json!({"feature": "999-x"});
     assert_eq!(
-        barracks_round(&mut state, &other, "r1", "modal-form: 0 findings"),
+        barracks_round(&mut state, (&other, &first), "r1", "modal-form: 0 findings"),
         ""
     );
     let research = "modal-research: barracks\n\nEDIT map-data/interactive/assets/modals/sheet/barracks.md\n<<<\nas it stands today\n===\nas it stands today. A second row was boarded\n>>>\n";
@@ -950,16 +945,17 @@ fn a_session_s_own_fixes_between_rounds_count_the_next_round() {
     launched(&mut state, "x1", "ag-x1", true, "", None);
     returned(&mut state, "ag-x1", research, None);
     state["dispatches"]["x1"]["state"] = json!("answered");
-    std::fs::write(
-        &modal,
-        first.replace(
-            "as it stands today",
-            "as it stands today. A second row was boarded",
-        ),
-    )
-    .unwrap();
+    let researched = first.replace(
+        "as it stands today",
+        "as it stands today. A second row was boarded",
+    );
     assert_eq!(
-        barracks_round(&mut state, &other, "r2", "modal-form: 0 findings"),
+        barracks_round(
+            &mut state,
+            (&other, &researched),
+            "r2",
+            "modal-form: 0 findings"
+        ),
         ""
     );
     // a sentence only another check's EDIT added is still a first look

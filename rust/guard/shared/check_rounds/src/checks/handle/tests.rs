@@ -3,6 +3,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{batch_refusal, blocked_text, close, escape_for, escaped, escaped_by, handle};
+use crate::checks::project::tests::{lists, page_holds};
 use crate::checks::{load, save};
 use l7r_os::testkit::memory_clone_at as clone_at;
 
@@ -398,21 +399,41 @@ fn the_gate_held_and_apply_edits_are_refused_for_a_bash_call() {
     );
 }
 
+// Would catch a round counted or a reversal missed for want of the words, with nothing said, where the project's program gives none.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn a_page_check_whose_pages_cannot_be_read_is_refused() {
+    let (root, manifest) = setup("unread-pages");
+    lists(&root, "echo broken >&2; exit 1");
+    let prompt = format!("Read {}", manifest.display());
+    let sent = |check: &str, prompt: &str| {
+        let ask = agent(&root, check, prompt, "u1");
+        handle("dispatch", &ask, Some(1000.0))
+    };
+    let said = sent("quote-check", &prompt);
+    let held = said.contains("cannot be judged: the project's `subject-blocks`");
+    assert!(held, "{said}");
+    assert!(said.contains(": broken. Mend that"), "{said}");
+    // a check that reads no page asks nothing of the program, and the escape passes one that does
+    assert_eq!(sent("fix-check", &prompt), "");
+    let escaped = format!("{prompt} ARBITER_OK=\"the program is broken\"");
+    assert_eq!(sent("quote-check", &escaped), "");
+}
+
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped.
 #[test]
 fn a_cascade_and_a_reversal_owe_the_arbiter() {
     let (root, manifest) = setup("cascade");
-    std::fs::create_dir_all(root.join("research/questions")).unwrap();
-    let page = root.join("research/questions/0105-x.html");
     let prompt = format!("Read {}", manifest.display());
     for (i, body) in [
-        "<p>the first block about a bath and its water</p>",
-        "<p>another block entirely different words appear here now</p>",
-        "<p>the first block about a bath and its water</p>",
+        "the first block about a bath and its water",
+        "another block entirely different words appear here now",
+        "the first block about a bath and its water",
     ]
     .iter()
     .enumerate()
     {
-        std::fs::write(&page, body).unwrap();
+        page_holds(&root, "q:0105", &[body]);
         let said = handle(
             "dispatch",
             &agent(&root, "quote-check", &prompt, &format!("v{i}")),
@@ -580,17 +601,14 @@ fn record_round(root: &Path, prompt: &str, tid: &str, at: f64) -> String {
     said
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
 #[test]
 fn a_record_round_follows_its_unit_across_features() {
     // record-format is dispatched on 0097 under one feature after another: a change of active feature must not wipe the count, or no third
     // round is ever held
     let (root, _) = setup("unit-follows");
-    std::fs::create_dir_all(root.join("research/questions")).unwrap();
-    std::fs::write(
-        root.join("research/questions/0097-staff-rowhouses.html"),
-        "<p>Rowhouses ran about 80 to 300 ft long.</p>",
-    )
-    .unwrap();
+    let words = "Rowhouses ran about 80 to 300 ft long.";
+    page_holds(&root, "q:0097", &[words]);
     let manifest = root.join("rf/MANIFEST.md");
     std::fs::create_dir_all(manifest.parent().unwrap()).unwrap();
     std::fs::write(&manifest, "unit: record-format:0097 fp\n").unwrap();

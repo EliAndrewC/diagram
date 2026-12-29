@@ -18,7 +18,7 @@ use crate::record::delta::Delta;
 use crate::record::history::Touch;
 use crate::record::owed::answers::{answered, read_answer};
 use crate::record::repo::cat_blobs;
-use crate::record::units::{Keyed, Record};
+use l7r_maps_record::units::{Keyed, Record};
 
 // A pair a unit was asked about, with where it stands.
 type Asked<'a> = (&'a (String, String), &'a Where);

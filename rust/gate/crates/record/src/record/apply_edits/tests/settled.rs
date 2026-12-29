@@ -155,7 +155,7 @@ fn format_answered(tag: &str) -> l7r_os::tempdir::TempDir {
     let store = answers::store_in(&l7r_text::env::Rooted::with(&*root, &[]));
     let rec = owed::read_at(&root, None, Some(&std::collections::HashSet::new())).unwrap();
     let unit = "record-format:0094";
-    let fp = crate::record::units::fingerprint(&rec, unit);
+    let fp = l7r_maps_record::units::fingerprint(&rec, unit);
     answers::write_answer(&store, unit, &fp, "0 findings", None).unwrap();
     root
 }

@@ -399,7 +399,7 @@ fn what_changed_since_a_source_readers_last_round() {
         &root,
         &json!({"dispatches": {"a": {"check": "source-reader", "subjects": ["q:0094"], "t": now, "state": "returned"}}}),
     );
-    let unit = |slug: &str| crate::record::units::Unit {
+    let unit = |slug: &str| l7r_maps_record::units::Unit {
         slug: slug.to_owned(),
         occasion: String::new(),
         fingerprint: String::new(),

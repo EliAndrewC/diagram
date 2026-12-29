@@ -14,7 +14,7 @@ use l7r_text::data_dir;
 use super::history::{touching, Touch};
 use super::modals::MODALS;
 use super::repo::{cat_blobs, git, git_show, universal, Fail};
-use super::units::{Index, QUESTIONS, SOURCE_DIRS};
+use l7r_maps_record::units::{Index, QUESTIONS, SOURCE_DIRS};
 
 // The revisions the families diff against, each asked once and only when needed: HEAD, and its merge base with origin/main.
 #[derive(Default)]

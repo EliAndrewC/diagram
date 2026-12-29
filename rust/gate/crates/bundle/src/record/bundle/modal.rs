@@ -31,9 +31,9 @@ use crate::record::owed::{answered, merge_base, store_in, units as owed_units};
 use crate::record::py_lines;
 use crate::record::repo::{fail, read_text, Fail};
 use crate::record::triage;
-use crate::record::units::Unit;
 use crate::Reply;
 use l7r_gate_round_marks::{dispatches, reply_in, Transcripts};
+use l7r_maps_record::units::Unit;
 
 const QUESTIONS: &str = "research/questions";
 const VARIANTS: &str = "research/assets/glossary-variants.txt";

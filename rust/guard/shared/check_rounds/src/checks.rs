@@ -4,9 +4,9 @@
 
 pub mod arbiter;
 pub mod handle;
-pub mod pages;
 pub mod passes;
 pub mod planhold;
+mod project;
 pub mod reply;
 pub mod rounds;
 pub mod scan;

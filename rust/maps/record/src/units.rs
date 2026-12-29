@@ -1,17 +1,17 @@
 // The record checks a delta owes, decided over plain text: what counts as changed, what each change owes, and each unit's
-// fingerprint. It reads the record's text and nothing else; [`crate::record::owed`] reads the repository for it.
+// fingerprint. It reads the record's text and nothing else; the `owed` crate reads the repository for it.
 
 use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::sync::LazyLock;
 
+use crate::pages::{read_page, words, Page};
 use fancy_regex::{Captures, Regex};
-use l7r_check_rounds::checks::pages::{read_page, words, Page};
 use l7r_os::html_text::unescape;
 use l7r_text::py_text::strip;
 use serde_json::{json, Value};
 
-use super::{digest, re};
+use l7r_gate_core::record::{digest, re, sharing};
 
 // The record's directory, its questions, and every directory of registry write-ups a check can be owed on.
 pub const QUESTIONS: &str = "research/questions";
@@ -266,6 +266,7 @@ static NOTES: LazyLock<std::sync::Mutex<HashMap<NotesKey, std::sync::Arc<NotesPa
     LazyLock::new(Default::default);
 // A kept table holding this many texts is emptied before the next, so that it cannot grow without end. A run reads two revisions of
 // the record, far fewer texts than this.
+// PROCESS: NONE - a bound on memory, no process decision lies behind it.
 const KEPT: usize = if cfg!(test) { 8 } else { 20_000 };
 
 // The value kept for `key`, or the one `parse` gives, then kept. The table is locked only to look a text up and to keep its parse,
@@ -446,10 +447,8 @@ impl Index {
     // only marks are held of the whole base: bundles made at once, each holding the base's words, took some 200 MB apiece.
     pub fn read(&mut self, names: &[String], text: &(dyn Fn(&str) -> String + Sync)) {
         // a test's repositories in memory are its thread's own, and `text` asks them of git
-        #[cfg(any(test, feature = "testkit"))]
-        let share = l7r_os::testkit::git::sharing();
+        let share = sharing();
         let read_part = |k: usize| {
-            #[cfg(any(test, feature = "testkit"))]
             share();
             let mut found = Vec::new();
             for name in names.iter().skip(k).step_by(READERS) {

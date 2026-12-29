@@ -187,14 +187,33 @@ pub fn by_name(
 // As [`start`]'s and [`listed::read`]'s, or the program failed: what it said of why.
 pub fn told(root: &Path, listed: (&str, &str), input: &str) -> Result<Option<String>, String> {
     let (kind, name) = listed;
-    let all = listed::read(root, kind)?;
-    let Some(one) = all.iter().find(|l| l.name == name) else {
-        return Ok(None);
-    };
-    let said = start(root, one, input)?;
+    let one = listed::read(root, kind)?
+        .into_iter()
+        .find(|l| l.name == name);
+    one.map(|l| printed(&l, start(root, &l, input))).transpose()
+}
+
+// [`told`] inside a hook ([`start_in_hook`]), for a guard that cannot judge without the answer: a tree whose list is from before the line is
+// asked by the line of its checkout ([`listed::line`]).
+//
+// # Errors
+// As [`told`]'s and [`listed::line`]'s.
+pub fn told_in_hook(
+    root: &Path,
+    listed: (&str, &str),
+    input: &str,
+) -> Result<Option<String>, String> {
+    let one = listed::line(root, listed.0, listed.1)?;
+    one.map(|l| printed(&l, start_in_hook(root, &l, input)))
+        .transpose()
+}
+
+// What `listed` printed, given its answer; any exit but 0 is a failure.
+fn printed(listed: &Listed, said: Result<Said, String>) -> Result<String, String> {
+    let said = said?;
     match said.ok() {
-        true => Ok(Some(said.out)),
-        false => Err(one.failed(said.err.trim())),
+        true => Ok(said.out),
+        false => Err(listed.failed(said.err.trim())),
     }
 }
 

@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use l7r_check_rounds::checks::pages::read_page;
+use l7r_maps_record::pages::read_page;
 
 use super::super::owed::answers;
 use super::super::repo::{fail, read_text, Fail};

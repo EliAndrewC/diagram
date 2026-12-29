@@ -2,13 +2,13 @@
 // data-orig="<key>#<n>"></span>` where an original stood; the original lives in the question's `.originals.html`, and the assembly puts it
 // back, wrapped, so that a page's reader meets the whole note. A UNIT is `original: 「...」` with any originals joined to it in one run;
 // brackets nest, so a unit closes at depth zero. The placeholder's pattern and the reader of the stored originals are
-// `core::record::units`'.
+// `l7r_maps_record::units`'.
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_gate_core::record::units::{stored_table, ORIG_STORED, ORIG_TOKEN};
+use l7r_maps_record::units::{stored_table, ORIG_STORED, ORIG_TOKEN};
 
 use crate::{caps, re, Error, Result, SPACE_CLASS};
 

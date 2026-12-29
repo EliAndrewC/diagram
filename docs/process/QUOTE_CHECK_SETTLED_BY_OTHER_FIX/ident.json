@@ -14,7 +14,7 @@
     {"kind": "tool", "what": "the quote-check answers settled at make apply-edits and by declaration, and the check each names, counted by a run's commands.sh"}
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/core/src/record/units/tests.rs", "why": "how the record's units, notes and fingerprints are read"},
+    {"tests": "rust/maps/record/src/units/tests.rs", "why": "how the record's units, notes and fingerprints are read"},
     {"tests": "rust/gate/crates/record/src/record/apply_edits/tests.rs", "why": "how a reply's EDIT and GLOSSARY blocks are read and applied, before anything is settled"},
     {"tests": "rust/gate/crates/record/src/record/apply_edits/tests/rare.rs", "why": "a run's refusals, the glossary's reservation, and a record-format unit's own settlement"},
     {"tests": "rust/gate/crates/record/src/record/apply_edits/tests/rerun.rs", "why": "when a re-run's EDIT is held, on text answered before"},

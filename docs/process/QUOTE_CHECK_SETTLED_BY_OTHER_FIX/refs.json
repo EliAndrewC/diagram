@@ -10,10 +10,6 @@
       "citation": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles -->"
     },
     {
-      "file": "rust/gate/crates/core/src/record/units.rs",
-      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
-    },
-    {
       "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
       "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
     },
@@ -54,6 +50,10 @@
       "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
     },
     {
+      "file": "rust/maps/record/src/units.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
       "file": "scripts/make/record.mk",
       "citation": "# PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
     }
@@ -74,8 +74,6 @@
     "docs/process/audits/citation-trials/523-T86.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "rust/gate/crates/core/src/record/units.rs",
-    "rust/gate/crates/core/src/record/units/tests.rs",
     "rust/gate/crates/owed/src/record/owed/answers.rs",
     "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
     "rust/gate/crates/owed/src/record/owed/answers/stored.rs",
@@ -86,6 +84,8 @@
     "rust/gate/crates/record/src/record/apply_edits/tests/rare.rs",
     "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs",
     "rust/gate/crates/record/src/record/apply_edits/tests/variants.rs",
+    "rust/maps/record/src/units.rs",
+    "rust/maps/record/src/units/tests.rs",
     "scripts/make/record.mk"
   ],
   "names": [
@@ -127,10 +127,6 @@
     },
     {
       "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
-      "name": "rust/gate/crates/core/src/record/units/tests.rs"
-    },
-    {
-      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
       "name": "rust/gate/crates/owed/src/record/owed/answers.rs"
     },
     {
@@ -156,6 +152,10 @@
     {
       "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
       "name": "rust/gate/crates/record/src/record/apply_edits/tests/settled.rs"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
+      "name": "rust/maps/record/src/units/tests.rs"
     }
   ],
   "rules": [
@@ -186,14 +186,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
-    },
-    {
-      "file": "rust/gate/crates/core/src/record/units.rs",
-      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
-    },
-    {
-      "file": "rust/gate/crates/core/src/record/units/tests.rs",
-      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
@@ -250,6 +242,14 @@
     {
       "file": "rust/gate/crates/record/src/record/apply_edits/tests/variants.rs",
       "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
+    },
+    {
+      "file": "rust/maps/record/src/units.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
+      "file": "rust/maps/record/src/units/tests.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
     },
     {
       "file": "scripts/make/record.mk",

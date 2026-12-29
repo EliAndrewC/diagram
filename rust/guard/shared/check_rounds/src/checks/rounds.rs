@@ -9,7 +9,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use super::arbiter;
-use super::pages::subject_blocks;
+use super::project::Blocks;
 use super::reply;
 use super::{array_mut, git_stdout, map_mut, name_of, text};
 use l7r_base::sha256;
@@ -570,6 +570,8 @@ pub struct Dispatch<'a> {
     pub root: Option<&'a Path>,
     pub freeze_ok: bool,
     pub arbiter_ok: bool,
+    // What each subject's page holds now, as the project's program gave it.
+    pub blocks: &'a Blocks,
     // The asking session and builder (the payload's `session_id`, `agent_id`): a reversal holds only its own author's dispatches.
     pub who: arbiter::Who<'a>,
 }
@@ -587,12 +589,11 @@ fn view(
     subjects: &[String],
     notes: &BTreeSet<String>,
 ) -> SubjectView {
-    let current = ask.root.map_or_else(BTreeMap::new, |root| {
-        subjects
-            .iter()
-            .map(|s| (s.clone(), sentences(&subject_blocks(root, s))))
-            .collect()
-    });
+    let now = |s: &String| ask.blocks.get(s).map_or_else(Vec::new, |b| sentences(b));
+    let current = match ask.root {
+        Some(_) => subjects.iter().map(|s| (s.clone(), now(s))).collect(),
+        None => BTreeMap::new(),
+    };
     let root_of = batch_root(ask.manifest);
     let sibling = subjects
         .iter()

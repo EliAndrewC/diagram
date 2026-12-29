@@ -46,7 +46,7 @@ fn the_shared_diff_prints_what_each_narrow_diff_printed() {
     let mut delta = Delta::new(&root);
     for specs in [
         &["research/questions"][..],
-        &crate::record::units::SOURCE_DIRS[..],
+        &l7r_maps_record::units::SOURCE_DIRS[..],
         &Delta::WATCHED[..],
     ] {
         assert_eq!(
@@ -333,7 +333,7 @@ fn a_revision_s_words_are_read_once_and_another_s_apart() {
     for rev in ["a", "a", "b"] {
         let _ = delta.index_at(rev, |_| {
             read.push(rev);
-            crate::record::units::Index::default()
+            l7r_maps_record::units::Index::default()
         });
     }
     assert_eq!(read, ["a", "b"]);

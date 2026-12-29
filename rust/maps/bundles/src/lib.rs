@@ -1,7 +1,7 @@
 // What the maps and their research add to the round arbiter's work: the map project's program `l7r-maps-bundles`, whose verbs
 // `.settings/project/bundles.toml` lists. The arbiter, which is any project's, starts each at the top of the tree it judges, with an
-// object of JSON on its input (`rust/gate/crates/arbiter/src/arbiter/project.rs` says what each holds), and takes what it prints. An exit
-// other than 0 is a failure, said on its error output.
+// object of JSON on its input (`rust/gate/crates/arbiter/src/arbiter/project.rs` says what each holds), and takes what it prints. The hook
+// that counts a page check's rounds asks `subject-blocks` in the same way. An exit other than 0 is a failure, said on its error output.
 
 use std::io::Read;
 use std::path::Path;
@@ -11,6 +11,7 @@ use l7r_gate_claims::claims;
 use l7r_gate_core::record::repo::Fail;
 use l7r_gate_core::Reply;
 use l7r_gate_owed::record::owed::{answer, Named};
+use l7r_maps_record::pages::subject_blocks;
 use serde_json::Value;
 
 pub mod cause;
@@ -34,9 +35,14 @@ pub fn dispatch(args: &[String]) -> Option<Reply> {
 // A verb's work: what it prints of the tree at the root, given the object on its input.
 type Verb = fn(&Path, &Value) -> Result<String, Fail>;
 
-const VERBS: [(&str, Verb); 7] = [
+const VERBS: [(&str, Verb); 8] = [
     ("subject-files", |root, on| {
         Ok(subject_files(root, text(on, "subject")).join("\n"))
+    }),
+    ("subject-blocks", |root, on| {
+        let blocks = |s: String| (s.clone(), Value::from(subject_blocks(root, &s)));
+        let all = texts(on, "subjects").into_iter().map(blocks);
+        Ok(Value::Object(all.collect()).to_string())
     }),
     ("unit-files", |root, on| Ok(sheets(root, text(on, "unit")))),
     ("round-cause", |root, on| {

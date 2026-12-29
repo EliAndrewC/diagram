@@ -44,6 +44,15 @@ fn a_subjects_files_and_a_sheets() {
         .lines()
         .any(|f| f == "research/questions/0094-trade.html");
     assert!(held, "{files}");
+    let page = root.join("research/questions/0094-trade.html");
+    std::fs::write(page, "<h2>Trade</h2><p>One &amp; two.</p><li>three").unwrap();
+    let on = json!({"subjects": ["q:0094", "q:9999"]});
+    let blocks: Value = serde_json::from_str(&said(&root, "subject-blocks", &on)).unwrap();
+    // the question's other pages are read with it, in the order of their names
+    let all = texts(&blocks, "q:0094");
+    let held_2 = all.windows(2).any(|w| w == ["One & two.", "three"]);
+    assert!(held_2, "{all:?}");
+    assert_eq!(blocks["q:9999"], json!([]));
     let unit = json!({"unit": "building-review--inashiro"});
     assert_eq!(said(&root, "unit-files", &unit), "");
     put(&root, "pool/hamlets/inashiro/inashiro.spec.json", "{}");

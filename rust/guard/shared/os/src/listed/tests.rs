@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_project::listed::Listed;
 
-use super::{by_name, each, named, start, start_in_hook, told};
+use super::{by_name, each, named, start, start_in_hook, told, told_in_hook};
 use crate::tempdir::TempDir;
 
 fn project(name: &str, checks: &str) -> TempDir {
@@ -49,6 +49,8 @@ fn what_one_prints_is_told_and_any_other_exit_is_an_error() {
     assert_eq!(asked("none"), Ok(None));
     let why = asked("no").unwrap_err();
     assert!(why.ends_with("failed: broke"), "{why}");
+    let in_hook = told_in_hook(dir.path(), ("checks", "echo"), "a.rs\n");
+    assert_eq!(in_hook, Ok(Some("a.rs".to_owned())));
 }
 
 // Catches a program that never ran taken as one that passed, and those after it left unasked.

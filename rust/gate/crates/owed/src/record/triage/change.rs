@@ -12,8 +12,8 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::pages::{read_page, words};
 use l7r_gate_core::difflib::Tag;
+use l7r_maps_record::pages::{read_page, words};
 
 use super::super::re;
 

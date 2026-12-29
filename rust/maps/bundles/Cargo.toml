@@ -13,6 +13,7 @@ l7r_gate_bundle = { path = "../../gate/crates/bundle" }
 l7r_gate_claims = { path = "../../gate/crates/claims" }
 l7r_maps_landing = { path = "../landing" }
 l7r_gate_core = { path = "../../gate/crates/core" }
+l7r_maps_record = { path = "../record" }
 l7r_gate_owed = { path = "../../gate/crates/owed" }
 l7r_gate_pool = { path = "../../gate/crates/pool" }
 l7r_gate_program = { path = "../../gate/programs/common" }

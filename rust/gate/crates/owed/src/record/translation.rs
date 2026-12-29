@@ -15,8 +15,8 @@ use super::delta::Delta;
 use super::digest;
 use super::leaves::fragments_for;
 use super::repo::{read_universal, Fail};
-use super::units::{notes_in, restored, stem_of, stored_table, Record};
 use crate::Reply;
+use l7r_maps_record::units::{notes_in, restored, stem_of, stored_table, Record};
 
 mod answered;
 
@@ -26,7 +26,7 @@ const GLOSS_KEY: &str = "a term's gloss";
 const CACHE_VERSION: &str = "rust-translation-pairs-2";
 // The source of the modules that read the passages and the glosses, as built into this binary. It is part of a kept parse's key, so an
 // edit of these three invalidates every kept parse with no constant to remember. An edit of what else shapes a parse (`notes_in` and
-// `restored`, from `rust/gate/crates/core/src/record/units.rs`) needs [`CACHE_VERSION`] bumped.
+// `restored`, from `rust/maps/record/src/units.rs`) needs [`CACHE_VERSION`] bumped.
 const PARSER_SOURCES: [&str; 3] = [
     include_str!("../../../research/src/verbatim.rs"),
     include_str!("../../../research/src/style.rs"),

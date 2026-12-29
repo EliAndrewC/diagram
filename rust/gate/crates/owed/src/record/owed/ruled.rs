@@ -32,8 +32,8 @@ use super::{fingerprints_at, units_in, FAMILIES};
 use crate::record::delta::Delta;
 use crate::record::re;
 use crate::record::repo::{git, Fail};
-use crate::record::units::question;
 use crate::Reply;
+use l7r_maps_record::units::question;
 
 // A round trigger named in full in an ask's words.
 static ROUND: LazyLock<Regex> = LazyLock::new(|| re(r"round:[a-z]+(?:-[a-z]+)*\|q:\d{4}@\d+"));

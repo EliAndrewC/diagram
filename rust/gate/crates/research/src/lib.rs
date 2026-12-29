@@ -5,7 +5,7 @@
 // and the words of many refusals. A comment here therefore names the Python function whose behavior the code has.
 //
 // What the guards also need stands in `l7r_base`: a cited URL's id, the blocked-domain list, HTML escaping. The patterns of a stored
-// original and of its placeholder stand in `core::record::units`.
+// original and of its placeholder stand in `l7r_maps_record::units`.
 //
 // There is no cache for the whole process. A reader takes the record's directory and a loaded [`record::questions::Record`], and a caller
 // that wants a result kept keeps it.

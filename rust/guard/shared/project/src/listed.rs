@@ -114,5 +114,31 @@ pub fn read(root: &Path, kind: &str) -> Result<Vec<Listed>, String> {
     all.iter().map(one).collect()
 }
 
+// The line `name` of the list of `kind` for the tree at `root`: its own, or where its list is from before the line, that of its checkout or
+// that checkout's coordinator; none where the project has no such list. For a caller that cannot judge without the answer.
+//
+// # Errors
+// As [`read`]'s, or the project has the list and none of the three has the line.
+pub fn line(root: &Path, kind: &str, name: &str) -> Result<Option<Listed>, String> {
+    let own = read(root, kind)?;
+    if own.is_empty() {
+        return Ok(None);
+    }
+    let named = |all: Vec<Listed>| all.into_iter().find(|l| l.name == name);
+    if let Some(found) = named(own) {
+        return Ok(Some(found));
+    }
+    for top in super::trees(root) {
+        if let Some(found) = named(read(&top, kind)?) {
+            return Ok(Some(found));
+        }
+    }
+    let list = root.join(file(kind));
+    Err(format!(
+        "{} has no line `{name}`, which this build of the tools asks: take develop into the tree",
+        list.display()
+    ))
+}
+
 #[cfg(test)]
 mod tests;
