@@ -3,7 +3,7 @@ name: impl-drift
 description: Judges each research claim of a unit of engine code or a building-map procedure section against the research it cites (IN-STEP / DRIFTED / NEEDS-RESEARCH / MISLABELED / CANNOT-TELL, plus UNCLAIMED decisions) - run on the claims `make claims-owed` names, from a claims bundle.
 tools: Read, Grep
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 ---
 
