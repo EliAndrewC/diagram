@@ -2,7 +2,7 @@
 name: fix-reader
 description: Completes the FIX of each process-format finding verdict-apply set aside, reading the fact it lacks from the code once and citing its path, and names what it cannot settle or what changes code for a builder; and says which of a close-out's code faults an open task holds already - read-only.
 model: sonnet
-effort: medium
+effort: low
 tools: Read, Grep, Bash
 omitClaudeMd: true
 ---
