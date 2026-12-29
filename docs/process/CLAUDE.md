@@ -1,5 +1,9 @@
 # `docs/process/` - how the work is run, and why
 
+**Reading this from another project?** Some of what stands here is particular to this project, its maps or the one laptop it runs on: counts of
+builders and compile slots, memory, power, Rust's build. Much is not: what was tried, with its figures, on saving tokens, on where a task's time
+goes, and on reviews, in work done by Claude Code. Take the reasoning and measure again; the numbers are this machine's.
+
 **Process decisions**
 
 - `<IDENT>/` (capitals and underscores) - one decision. Newer ones open with a `CLAUDE.md`, the rules one a line, with the reasons in
