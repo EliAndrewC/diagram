@@ -461,6 +461,7 @@
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/why.md",
     "docs/process/SHELL_COMMAND_CHECKED_FIRST/refs.json",
+    "docs/process/STALE_TERMS_SEARCHED/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/why.md",
@@ -2336,6 +2337,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
       "name": "S1280"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S1430"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",

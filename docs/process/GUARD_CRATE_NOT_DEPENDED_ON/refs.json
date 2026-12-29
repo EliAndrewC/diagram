@@ -64,6 +64,8 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-28T04-30-00Z/results.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",

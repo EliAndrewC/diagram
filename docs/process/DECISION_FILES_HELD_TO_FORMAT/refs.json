@@ -130,6 +130,7 @@
     "docs/process/DECISION_SELF_ASSESSED/refs.json",
     "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
     "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/refs.json",
+    "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
@@ -145,6 +146,7 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/PROCESS_CITATION_FORM/history.md",
     "docs/process/PROCESS_CITATION_FORM/refs.json",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -592,6 +594,18 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2736-stood/results.md",
       "name": "S2736"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
+      "name": "rust/maps/guards"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
+      "name": "tests/hooks"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",

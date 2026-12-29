@@ -100,6 +100,8 @@
     "docs/process/LATER_ROUND_READS_DIFF/ident.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/why.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_VERDICT_READ_ONCE/history.md",

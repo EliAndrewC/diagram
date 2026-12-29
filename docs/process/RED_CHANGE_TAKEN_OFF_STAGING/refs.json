@@ -294,6 +294,10 @@
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/measurements/looks.jsonl",
+      "name": ".settings/project/names.toml"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/measurements/looks.jsonl",
       "name": "docs/process"
     },
     {
