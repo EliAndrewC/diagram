@@ -1,6 +1,7 @@
 # The question list for an overhaul
 
 The GM signed this list off on 2026-12-22 (495 T43; written by 500 T37). No tool reads it yet.
+[Which model each task runs on](#which-model-each-task-runs-on) was added later.
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout -->
@@ -146,6 +147,34 @@ These come after the questions of the task's own types.
 | Trials, the trial itself | Which of its faults count against it, by the three kinds in question 2? |
 | Trials, a fix between two trials | Is the cause fixed, or only the case we saw? Has the fix reached the place the next trial will use? |
 | Rollout | Did this one meet anything the trials did not? If so, who was told to stop? |
+
+# Which model each task runs on
+
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.mechanical_task_marked -->
+Added on 2026-12-29 at the GM's word, after the sign-off (S2863). Settled as each task is filed, in this order:
+
+1. **A script can do it**: the script does, and no model makes the edits. The task that runs it, mends nothing by judgment and hands it in is
+   mechanical.
+2. **Mechanical**: it moves files, renames, or puts one form of reference in place of another, by a pattern that an earlier task has settled.
+   Its title opens with `Mechanical: ` and names that task. It runs on Sonnet: the lane's runner reads the mark once S2864 has landed.
+3. **Everything else stays on Opus, unmarked**: the first task of each pattern, which settles how it is done, and any task that decides where
+   a line is cut or what a rule becomes.
+
+**What the first of a pattern leaves**, before any task is marked after it: its own change as the example, and the list of the places that
+remain. The list says for each place what starts it, what refuses or holds because of it, and who reads its answer, wherever the move changes that.
+A place where one of these is still open goes on no marked task.
+
+**A task that is part moving and part deciding is filed as two**: the deciding on Opus, then the moving, marked, waiting on it.
+
+**A marked task that meets a choice its example does not settle** stops there and says which. The choice is made on Opus, never by the builder at
+hand. It keeps the checks and the plan review that any task of its size owes.
+
+- **What happened**: of 532's 71 tasks with a line in the usage log, 8 would have been marked, 13% of the spend, and 14 more were part moving and
+  part deciding, 24%. Three of the 8 met a choice that their titles did not show, each found by the plan review: two moves would have left guards
+  unasked or edits of them unexplained, and one would have refused a push.
+- **From**: the GM, 2026-12-29: "just as getting unit tests to work could be a Sonnet task that kind of renaming things or moving things around
+  could be a Sonnet task". The figures:
+  `docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-29/s2863-mechanical-share/results.md`.
 
 # What this draft does not show
 

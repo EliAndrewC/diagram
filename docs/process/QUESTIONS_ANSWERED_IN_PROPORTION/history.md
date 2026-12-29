@@ -1,135 +1,3 @@
-## The answers are checked, and every list is attached (2026-12-25, S1090)
-
-- **Weighed**: what a task's file holds of each question, when an answer is due, what stops an empty one, and what a tool can tell of a
-  bad one.
-- **Rejected**: the whole question in the file, as S1089 wrote it: three such lists pass the size bar on a .md file by themselves.
-- **Rejected**: a raised bar for a task's file: every reader of the file would pay for words its page already holds.
-- **Rejected**: every answer due before the plan review: a third of the lists ask what came of the work.
-- **Rejected**: a task built inside another's section left unasked: a hook built so would be done with every question of it open.
-- **Rejected**: a list taken out for any reason given: with no plan review nobody would weigh it, so it names what shows it.
-- **Rejected**: an escape: "not settled" with what is missing is always taken.
-- **Taken**: `answers_checked`, `reviewer_judges`, `later_answers_void_nothing` and `first_tasks_noted`; and `attached_at_filing` for all
-  eleven lists, those the GM has not read too, as he wants them in use at once. Answers RN-041 with `reviewer_judges`.
-  Answers RN-086 with `answers_checked`. Answers RN-231 with `first_tasks_noted`.
-- **Taken**: the notes run until twenty tasks with the Hook or the Measurement list are filed, not twenty with any list: the trial counts
-  those two.
-- **Reopens**: the trial (S1092) reporting; or an answer refused that did name something.
-
-## A quick count of a cost is asked one question more (2026-12-25, S1546)
-
-- **Weighed**: whether a quick count is asked what the thing it measures should take, as the other measurements are.
-- **Taken**: `small_work_asked_less`: question 11 where the figure is a cost, named by whoever files it.
-- **Rejected**: question 11 for every quick count: the GM signed off four questions, and most counts are of no cost.
-- **Rejected**: none for a quick count: a cost found far above its floor would be told with nothing beside it.
-- **Reopens**: quick counts of a cost found filed without it.
-
-## What a task sets out to do is asked before how (2026-12-25, S1783)
-
-- **Weighed**: a row for each of the GM's three questions in the eight lists that change something, or one page asked of every task once.
-- **Rejected**: the rows: a task of three types would answer them three times, the copies would drift apart, and a list written later, or a
-  lighter way, could leave them out.
-- **Rejected**: leaving out research, measurements and maps: the coordinating session, reading the GM's word that such fixes be enforced,
-  asked for it in every list `make task-add` writes, and there one sentence answers each.
-- **Rejected**: letting the list be taken out for a reason, as a type's may be: every task has an aim.
-- **Rejected**: writing the questions into the open tasks filed before: many are being worked on, and the plan review rules on their aim
-  without the list.
-- **Taken**: `aim_asked_first`. The GM's words are in S1783's file and in `docs/process/question-lists/aim.md`, with the five cases tried.
-- **Reopens**: a task the GM says hides a fault though its three answers stood; or the answers found to be the same empty words each time.
-
-## Token efficiency has a list of its own (2026-12-25, S1816)
-
-- **Weighed**: a list for the type the GM asked for that day, or its questions added to the Speed-up list.
-- **Taken**: `attached_at_filing` for the new list, `token-efficiency.md`: six questions, no sort of work asked.
-- **Rejected**: the Speed-up list for both: its questions are of minutes and of who waits for them.
-- **Reopens**: the answers to it found to repeat those of another list on the same task.
-
-## A change under ten code lines is asked none (2026-12-25, S1839)
-
-- **Weighed**: every list answered whatever the size of the change, or none where the change is a few lines its reviewer can read whole.
-- **Taken**: `small_change_asked_none`. `make decide` had refused 689 times in 446 of 614 builders over 23 hours, and in the twelve small
-  changes read none of its refusals changed the code (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md`).
-- **Rejected**: the size said at the filing: nobody knows it then. A tree with no code changed yet is asked everything for the same reason.
-- **Rejected**: the aim's three let go with the rest: the GM asked for them (S1783), and a diff does not show whether a complaint was right. The
-  builder writes no answer to them, and the reviewer rules on each.
-- **Reopens**: a small change found to have hidden a fault, or to have mended what was not wrong, that an answer would have stopped; or
-  work cut into pieces under the bound.
-
-## The three aims of a small change that no review reads (2026-12-26, S1836)
-
-- **Weighed**: the three let go with the review that ruled on them, or answered by the builder.
-- **Taken**: `aims_answered_unreviewed`. The GM asked for them of all work (S1783).
-- **Rejected**: let go: a diff does not show whether a complaint was right.
-- **Reopens**: the look of 2027-01-02 in `PLAN_REVIEWED_BEFORE_TICK`, where these answers are found to have stopped nothing.
-
-## A change no review reads is asked its aims alone, in a paragraph (2026-12-26, S1912)
-
-- **Weighed**: from ten lines to the setting, every list, label and approach item still asked with no reviewer to read them, against the
-  three aims alone.
-- **Taken**: `small_change_asked_none` for any change whose section says `**Small change.**`, and `aims_answered_unreviewed` in one
-  paragraph. Of the 24 sections with that line on 2026-12-26, two held 21 answers, two 13, and one 11.
-- **Rejected**: the aims let go too: the GM asked for them of all work, enforced by the process (S1783). No reviewer rules on them here, so
-  the tool asks for each of the three by its number.
-- **Rejected**: a paragraph with no numbers: a part left out would not be seen.
-- **Reopens**: the look of 2027-01-02 in `PLAN_REVIEWED_BEFORE_TICK`: a change under the setting found wrong in what a dropped answer asks.
-
-## A change in tests alone is small by its section's word (2026-12-26, S1966)
-
-- **Weighed**: a tree whose code lines changed are all in tests still read as not begun, or small where its section says so.
-- **Taken**: `small_change_asked_none` lets it pass by the word `**Small change.**`. S1963 changed one number in one test file and was
-  asked the whole approach, every list and a plan review, since no line of a test is counted and none counted meant no work yet.
-- **Rejected**: small without the word: a builder who writes its tests first would be let off before its code shows how large it is.
-- **Rejected**: a bound on the lines of tests: they are counted in no other small change either.
-- **Reopens**: a change in tests alone found to have weakened what they catch, which a plan review would have stopped.
-
-## A change in documents or comments alone is small by its section's word (2026-12-26, S2009)
-
-- **Weighed**: such a tree still read as not begun, or small where its section says so.
-- **Taken**: `small_change_asked_none` lets it pass by the word, as S1966 did for tests: any file changed outside `specs/` shows the work begun.
-  S1839 had left such a tree out as not begun and S1912 kept that; S1966 mended the one case it had met.
-  `make decide` had asked S1979, S1965, S1938 and 503 T64 for the whole approach and every list, though the hand-in's own count let the
-  same tree pass without a review.
-- **Rejected**: the refusal naming the filing checklist as the way: a second form to write for work that `fix.md` says owes two lines.
-- **Rejected**: small without the word: a builder who writes its documents first would be let off before its code shows how large it is.
-- **Reopens**: a change to documents alone, passed by the word, found wrong in what a dropped answer asks.
-
-## A small change that names a process rule is asked six questions (2026-12-26, S2023)
-
-- **Weighed**: `small_change_asked_none` left to say that no list but the aim's is asked, or naming the exception that
-  `PROCESS_CHANGE_NAMES_ITS_RULE.block_asked` had made the same day (529 T05).
-- **Taken**: named on the card, in `aim.md`, in `answering.md` and in `fix.md`. What the tools ask is unchanged.
-- **Reopens**: `block_asked` coming to ask less, or nothing, of a small change.
-
-## A figure told in a message is measured or called a guess (2026-12-27, 530 T14)
-
-- **Weighed**: a further attempt after 495 T43, not enough because the rule was too loose: a figure in a message to the GM was asked what
-  was counted, and not whether it was measured (RN-060). With it, whether to ask such a figure question 7 of `measurements.md` as well.
-- **Taken**: the words added to question 3, so `small_work_asked_less` stands as it was: one question.
-- **Rejected**: question 7 as well: on 2026-12-22 the GM accepted one question for a message, not ten.
-- **Taken**: question 1 of the same list sorts a measurement into guess and check, or measure twice, cut once (RN-228), a further attempt
-  after 530 T10, not enough because the rule was too loose: it raises a limit quickly and says nothing of other changes.
-- **Reopens**: a guess told to the GM as a figure.
-
-## A task built inside a small change is asked what the change is (2026-12-27, S2172)
-
-- **Weighed**: a further attempt after 494 T79 and S152, not enough because the rule was too loose: each let a task built inside a host pass
-  without the CLEAR verdict its host does not owe, and left the Approach asked. The cause: a hand-in closes the host first, and the tick
-  then looked for its section in the open plan alone. The section read wherever it stands, or the tasks inside ticked before their host.
-- **Taken**: the section read wherever it stands, for `small_change_asked_none`. S2161, S1377 and S1471 were refused so.
-- **Rejected**: the tasks inside ticked first: each is refused while its host is neither ticked nor in the landing, and a host ticked by an
-  earlier hand-in would still be missed.
-- **Reopens**: a task found built inside a small change whose own constraint nobody asked about, and which went wrong for it.
-
-## What the hand-in would refuse is said by the builder's checks (2026-12-28, S2219)
-
-- **Weighed**: a first attempt; S1090 brought the check of the answers after the work and asked it at the tick alone. Told by
-  `make builder-checks`, refused there, or left to the hand-in. From 2026-12-26 17:07Z to 12-28 02:22Z the hand-ins were refused 19 times for
-  these answers and 15 for a process change's record, 1.9 minutes at the median to the next try.
-- **Taken**: told. A green `check process-idents --delta` ends with a line for each thing the hand-in of the tree's tasks would refuse, the
-  approach's items among them. What `answers_checked` refuses is unchanged.
-- **Rejected**: a refusal in `make builder-checks`: most of its runs come while the work goes on, when an answer due after it cannot stand.
-- **Rejected**: a hand-in with no green asked for less: 11 were refused for want of one, and that is the check itself.
-- **Reopens**: the lines printed and the hand-in still refused for the same thing.
-
 ## A change too large to be small is told its size (2026-12-27, S2229)
 
 - **Weighed**: a further attempt after S2009, not enough because of a plain bug: it mended one case the code read as "not small" in silence
@@ -226,3 +94,16 @@
   think it's fine for things like this".
 - **Rejected**: the example itself dropped: one is still made and checked before the rest, since a fault found after a rollout is redone in every piece.
 - **Reopens**: an overhaul rolled out on its checks alone whose result the GM would have refused at the example.
+
+## An overhaul's tasks say which are mechanical (2026-12-29, S2863, `mechanical_task_marked`)
+
+- **Weighed**: a first attempt for an overhaul's tasks. The nearest are of `CHECK_AGENT_PINS_ITS_TIER`: plain measurements (S2591) and small changes by
+  turns (S2596) go to Sonnet by what their filing shows, which cannot tell a settled move from one that decides something. The GM, 2026-12-29:
+  "our overhaul kind of documentation that talks about how we do overhaul features should talk about this".
+- **Taken**: the filer marks the task, in its title, which every reader of a task sees and which needs no new field.
+- **Taken**: the first of a pattern lists what starts, refuses and reads each place. In F532 three marked tasks of eight met such a choice unlisted.
+- **Rejected**: an eleventh question. The ten are answered once for the feature, and this is settled for each task as it is filed.
+- **Rejected**: the mixed tasks marked too, 24% of the spend against 13%: a cheaper model would then decide where a line is cut.
+- **Reopens**: S2864's reading of the marked tasks on Sonnet, where their price is no lower or their trouble plainly more; or marked tasks that
+  stop on a choice in more than one of five (GUESS).
+- **Measurements**: `measurements/2026-12-29/s2863-mechanical-share/results.md`.

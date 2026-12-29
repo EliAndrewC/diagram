@@ -60,5 +60,9 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   one at a time under a stopping rule set before the first, then the rollout. The GM's yes to the reference change and to the rollout is asked
   where the result is a matter of taste or has to read well to them. Where a build, a test or a count can say that it is right, that decides,
   and they are told only of trouble that changes the plan or of a cost far past what they were told.
+- `mechanical_task_marked`: a task of an overhaul that only moves files, renames, or replaces one form of reference by a pattern an earlier
+  task settled opens its title with `Mechanical: `, and is meant for Sonnet. The first of each pattern, and any task that decides where a line
+  is cut or what a rule becomes, stays on Opus and leaves its example and its list of places. What a script can do, a script does.
+  A marked task that meets a choice stops. How: `overhaul.md`, "Which model each task runs on".
 
 The tool sees that something is named, not that it is right. A list missing by mistake is added to the task's file by hand.

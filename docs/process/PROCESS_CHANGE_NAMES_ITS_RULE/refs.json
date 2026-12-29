@@ -452,7 +452,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
-    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/02.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
@@ -3733,7 +3733,7 @@
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted"
     },
     {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/02.md",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
     {
