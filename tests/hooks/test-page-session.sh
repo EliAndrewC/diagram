@@ -13,6 +13,7 @@ PS="$HERE/../../scripts/pages/page-session.sh"
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR
+TOOLS="${KARO_SCRIPTS:-$(getent passwd "$(id -u)" | cut -d: -f6)/.cache/l7r-tools/running/scripts}/.."  # by the account, for HOME is moved on the next line
 export GIT_CONFIG_NOSYSTEM=1 HOME="$T/home"; mkdir -p "$HOME"
 
 ok() { if eval "$2"; then echo "  ok      $1"; PASS=$((PASS+1)); else echo "  FAIL    $1"; echo "          out: $(cat "$T/out" 2>/dev/null)"; FAIL=$((FAIL+1)); fi; }
@@ -201,7 +202,9 @@ case "\$*" in
   *) exit 9 ;;
 esac
 EOS
-file_pages() { (cd "$N" && make -s -f "$HERE/../../Makefile" file-pages) > "$T/out" 2>&1; RC=$?; }
+# the tools' own recipe, its gate the stub: they are named at a stand-in, $N, whose Makefile is theirs
+printf 'include %s/Makefile\n' "$TOOLS" > "$N/Makefile"
+file_pages() { (cd "$N" && make -s -f "$HERE/../../Makefile" TOOLS_AT="$N" file-pages) > "$T/out" 2>&1; RC=$?; }
 role "$P
 ${P}2"; file_pages
 ok "both filed, each in its own tree, and the first's failure kept" '[ "$RC" != 0 ] && [ "$(cat "$T/runner")" = "$P

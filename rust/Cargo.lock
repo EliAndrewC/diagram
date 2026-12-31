@@ -652,7 +652,6 @@ name = "karo_base"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "karo_held_git",
  "karo_os",
  "karo_text",
  "memchr",
@@ -666,7 +665,6 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "karo_base",
- "karo_held_git",
  "karo_os",
  "karo_records",
  "karo_text",
@@ -694,32 +692,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "karo_gate"
-version = "0.1.0"
-dependencies = [
- "karo_gate_core",
- "karo_gate_land_base",
- "karo_gate_land_run",
- "karo_gate_lane_batch",
- "karo_gate_program",
- "karo_gate_program_checks",
- "karo_gate_program_land",
- "karo_gate_program_lane",
- "karo_gate_program_measure",
- "karo_gate_program_rest",
- "karo_gate_program_reviews",
- "karo_gate_program_task",
- "karo_gate_task",
- "karo_gate_task_base",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_os",
- "l7r_gate_archive",
- "l7r_gate_registry",
- "l7r_gate_research",
-]
-
-[[package]]
 name = "karo_gate_arbiter"
 version = "0.1.0"
 dependencies = [
@@ -732,7 +704,6 @@ dependencies = [
  "karo_gate_plan",
  "karo_gate_reviews",
  "karo_gate_round_marks",
- "karo_held_git",
  "karo_hooks",
  "karo_lane_facts",
  "karo_os",
@@ -744,30 +715,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "karo_gate_author"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_check_rounds",
- "karo_gate_core",
- "karo_held_git",
- "karo_hooks",
- "karo_os",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
 name = "karo_gate_checkpoint"
 version = "0.1.0"
 dependencies = [
  "karo_base",
  "karo_check_rounds",
  "karo_gate_core",
- "karo_gate_review_worlds",
  "karo_gate_reviews",
- "karo_held_git",
  "karo_hooks",
  "karo_os",
  "karo_project",
@@ -787,9 +741,7 @@ dependencies = [
  "karo_gate_core",
  "karo_gate_process_checks",
  "karo_gate_rustc_base",
- "karo_gate_split",
  "karo_gate_tree",
- "karo_held_git",
  "karo_hooks",
  "karo_lane",
  "karo_lane_facts",
@@ -812,9 +764,7 @@ dependencies = [
  "karo_gate_core",
  "karo_gate_plan",
  "karo_gate_tree",
- "karo_held_git",
  "karo_os",
- "karo_project",
  "karo_records",
  "karo_text",
  "serde",
@@ -832,7 +782,7 @@ dependencies = [
  "karo_gate_plan",
  "karo_gate_reviews",
  "karo_gate_tree",
- "karo_held_git",
+ "karo_hooks",
  "karo_os",
  "karo_project",
  "karo_records",
@@ -845,11 +795,8 @@ name = "karo_gate_comments"
 version = "0.1.0"
 dependencies = [
  "karo_gate_core",
- "karo_held_git",
- "karo_os",
  "karo_project",
  "karo_text",
- "serde_json",
 ]
 
 [[package]]
@@ -859,45 +806,12 @@ dependencies = [
  "fancy-regex",
  "karo_base",
  "karo_check_rounds",
- "karo_gate_core",
- "karo_held_git",
  "karo_os",
  "karo_project",
  "karo_records",
  "karo_text",
  "serde",
  "serde_json",
-]
-
-[[package]]
-name = "karo_gate_diffrun"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_gate_core",
- "karo_held_git",
- "karo_os",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_land"
-version = "0.1.0"
-dependencies = [
- "karo_gate_core",
- "karo_gate_land_base",
- "karo_gate_land_carry",
- "karo_gate_land_filing",
- "karo_gate_land_hand_in",
- "karo_gate_land_run",
- "karo_gate_task_base",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_os",
- "karo_text",
 ]
 
 [[package]]
@@ -908,10 +822,8 @@ dependencies = [
  "karo_gate_ci",
  "karo_gate_comments",
  "karo_gate_core",
- "karo_gate_land_base",
  "karo_gate_plan",
  "karo_git_seam",
- "karo_held_git",
  "karo_lane",
  "karo_os",
  "karo_records",
@@ -933,11 +845,7 @@ dependencies = [
  "karo_gate_process_checks",
  "karo_gate_process_claims",
  "karo_gate_review_ledger",
- "karo_gate_task_add",
  "karo_gate_task_base",
- "karo_gate_task_brief",
- "karo_gate_task_tree",
- "karo_held_git",
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
@@ -945,137 +853,6 @@ dependencies = [
  "karo_queue",
  "karo_records",
  "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_land_filing"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_gate_arbiter",
- "karo_gate_checks",
- "karo_gate_cohort",
- "karo_gate_core",
- "karo_gate_land_base",
- "karo_gate_land_carry",
- "karo_gate_plan",
- "karo_gate_process_checks",
- "karo_gate_review_ledger",
- "karo_gate_reviews",
- "karo_gate_task_add",
- "karo_gate_task_base",
- "karo_gate_task_brief",
- "karo_gate_task_tick",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_paths",
- "karo_project",
- "karo_queue",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_land_hand_in"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_gate_arbiter",
- "karo_gate_cohort",
- "karo_gate_comments",
- "karo_gate_core",
- "karo_gate_land_base",
- "karo_gate_land_carry",
- "karo_gate_land_filing",
- "karo_gate_land_run",
- "karo_gate_plan",
- "karo_gate_plan_procedure",
- "karo_gate_process_checks",
- "karo_gate_review_ledger",
- "karo_gate_reviews",
- "karo_gate_task_add",
- "karo_gate_task_base",
- "karo_gate_task_brief",
- "karo_gate_task_tick",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_hooks",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_project",
- "karo_queue",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_land_run"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_event_log",
- "karo_gate_cohort",
- "karo_gate_core",
- "karo_gate_land_base",
- "karo_gate_land_carry",
- "karo_gate_land_filing",
- "karo_gate_land_run",
- "karo_gate_memory",
- "karo_gate_plan",
- "karo_gate_review_ledger",
- "karo_gate_reviews",
- "karo_gate_task_base",
- "karo_gate_task_brief",
- "karo_gate_task_tick",
- "karo_gate_task_tree",
- "karo_git_seam",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_project",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_lane"
-version = "0.1.0"
-dependencies = [
- "karo_base",
- "karo_gate_core",
- "karo_gate_land",
- "karo_gate_land_base",
- "karo_gate_land_run",
- "karo_gate_lane_base",
- "karo_gate_lane_batch",
- "karo_gate_lane_dispatch",
- "karo_gate_lane_runner",
- "karo_gate_lane_tier",
- "karo_gate_lane_watch",
- "karo_gate_reviews",
- "karo_gate_task_base",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_queue",
- "karo_records",
- "karo_text",
- "minijinja",
  "serde_json",
 ]
 
@@ -1083,49 +860,15 @@ dependencies = [
 name = "karo_gate_lane_base"
 version = "0.1.0"
 dependencies = [
- "karo_base",
  "karo_check_rounds",
  "karo_gate_core",
  "karo_gate_land_base",
- "karo_gate_land_carry",
  "karo_gate_rustc_base",
  "karo_gate_task_base",
- "karo_held_git",
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
  "karo_paths",
- "karo_queue",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_lane_batch"
-version = "0.1.0"
-dependencies = [
- "karo_base",
- "karo_check_rounds",
- "karo_event_log",
- "karo_gate_core",
- "karo_gate_land_base",
- "karo_gate_land_carry",
- "karo_gate_land_hand_in",
- "karo_gate_land_run",
- "karo_gate_lane_base",
- "karo_gate_lane_batch",
- "karo_gate_lane_dispatch",
- "karo_gate_lane_snapshot",
- "karo_gate_lane_tier",
- "karo_gate_reviews",
- "karo_gate_task_base",
- "karo_gate_task_tree",
- "karo_gate_tree",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
  "karo_queue",
  "karo_records",
  "karo_text",
@@ -1138,7 +881,6 @@ version = "0.1.0"
 dependencies = [
  "karo_base",
  "karo_check_rounds",
- "karo_event_log",
  "karo_gate_checks",
  "karo_gate_core",
  "karo_gate_land_base",
@@ -1154,283 +896,11 @@ dependencies = [
  "karo_gate_task_brief",
  "karo_gate_task_tree",
  "karo_gate_wait_reply",
- "karo_held_git",
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
  "karo_project",
  "karo_queue",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_lane_flow"
-version = "0.1.0"
-dependencies = [
- "karo_base",
- "karo_event_log",
- "karo_gate_checks",
- "karo_gate_cohort",
- "karo_gate_core",
- "karo_gate_land",
- "karo_gate_land_base",
- "karo_gate_land_carry",
- "karo_gate_land_filing",
- "karo_gate_land_run",
- "karo_gate_lane",
- "karo_gate_lane_base",
- "karo_gate_lane_batch",
- "karo_gate_lane_dispatch",
- "karo_gate_lane_snapshot",
- "karo_gate_lane_tier",
- "karo_gate_lane_watch",
- "karo_gate_plan",
- "karo_gate_process_checks",
- "karo_gate_review_ledger",
- "karo_gate_reviews",
- "karo_gate_task_add",
- "karo_gate_task_base",
- "karo_gate_task_brief",
- "karo_gate_task_tick",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_queue",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_lane_runner"
-version = "0.1.0"
-dependencies = [
- "karo_base",
- "karo_gate_core",
- "karo_gate_land_base",
- "karo_gate_land_run",
- "karo_gate_lane_base",
- "karo_gate_lane_batch",
- "karo_gate_lane_dispatch",
- "karo_gate_lane_snapshot",
- "karo_gate_lane_tier",
- "karo_gate_memory",
- "karo_gate_rustc_base",
- "karo_gate_task_base",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_lane_snapshot"
-version = "0.1.0"
-dependencies = [
- "karo_base",
- "karo_check_rounds",
- "karo_event_log",
- "karo_gate_core",
- "karo_gate_land_base",
- "karo_gate_land_carry",
- "karo_gate_land_run",
- "karo_gate_lane_base",
- "karo_gate_lane_batch",
- "karo_gate_lane_dispatch",
- "karo_gate_lane_tier",
- "karo_gate_reviews",
- "karo_gate_rustc_base",
- "karo_gate_task_base",
- "karo_gate_task_tree",
- "karo_gate_tree",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_project",
- "karo_queue",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_lane_tier"
-version = "0.1.0"
-dependencies = [
- "karo_base",
- "karo_event_log",
- "karo_gate_checks",
- "karo_gate_core",
- "karo_gate_land_base",
- "karo_gate_land_carry",
- "karo_gate_land_filing",
- "karo_gate_land_hand_in",
- "karo_gate_land_run",
- "karo_gate_lane_base",
- "karo_gate_lane_dispatch",
- "karo_gate_measure_where",
- "karo_gate_reviews",
- "karo_gate_rustc_base",
- "karo_gate_task_base",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_project",
- "karo_queue",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_lane_watch"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_gate_core",
- "karo_gate_land_base",
- "karo_gate_lane_base",
- "karo_gate_lane_dispatch",
- "karo_gate_memory",
- "karo_gate_process_checks",
- "karo_gate_task_base",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_queue",
- "karo_records",
- "karo_set_down",
- "karo_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_measure"
-version = "0.1.0"
-dependencies = [
- "aho-corasick",
- "fancy-regex",
- "karo_base",
- "karo_event_log",
- "karo_gate_cohort",
- "karo_gate_core",
- "karo_gate_measure_lane",
- "karo_gate_measure_sampler",
- "karo_gate_measure_session",
- "karo_gate_measure_time",
- "karo_gate_measure_usage",
- "karo_gate_measure_where",
- "karo_gate_places",
- "karo_gate_plan",
- "karo_gate_review_ledger",
- "karo_gate_reviews",
- "karo_gate_tree",
- "karo_gate_trials",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_project",
- "karo_records",
- "karo_text",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_measure_lane"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_gate_core",
- "karo_gate_measure_time",
- "karo_gate_measure_where",
- "karo_gate_tree",
- "karo_held_git",
- "karo_lane",
- "karo_os",
- "karo_text",
- "karo_tree_walk",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_measure_sampler"
-version = "0.1.0"
-dependencies = [
- "karo_base",
- "karo_check_rounds",
- "karo_gate_core",
- "karo_gate_measure_usage",
- "karo_gate_measure_where",
- "karo_gate_memory",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_measure_session"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_event_log",
- "karo_gate_checkpoint",
- "karo_gate_core",
- "karo_gate_measure_where",
- "karo_gate_review_ledger",
- "karo_gate_reviews",
- "karo_gate_rustc_base",
- "karo_gate_tree",
- "karo_gate_trials",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_records",
- "karo_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_measure_time"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_gate_core",
- "karo_gate_measure_where",
- "karo_gate_tree",
- "karo_gate_trials",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
  "karo_records",
  "karo_text",
  "serde_json",
@@ -1444,10 +914,10 @@ dependencies = [
  "karo_event_log",
  "karo_gate_core",
  "karo_gate_measure_where",
- "karo_held_git",
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
+ "karo_project",
  "karo_records",
  "karo_text",
  "serde_json",
@@ -1463,7 +933,6 @@ dependencies = [
  "karo_gate_core",
  "karo_gate_review_ledger",
  "karo_gate_tree",
- "karo_held_git",
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
@@ -1478,24 +947,6 @@ dependencies = [
 name = "karo_gate_memory"
 version = "0.1.0"
 dependencies = [
- "karo_os",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_pace"
-version = "0.1.0"
-dependencies = [
- "karo_base",
- "karo_gate_core",
- "karo_gate_split",
- "karo_held_git",
- "karo_lane_facts",
- "karo_os",
- "karo_records",
- "karo_text",
- "serde",
  "serde_json",
 ]
 
@@ -1504,7 +955,6 @@ name = "karo_gate_places"
 version = "0.1.0"
 dependencies = [
  "karo_gate_core",
- "karo_held_git",
  "karo_lane",
  "karo_os",
  "karo_project",
@@ -1521,7 +971,6 @@ dependencies = [
  "karo_gate_core",
  "karo_gate_reviews",
  "karo_gate_tree",
- "karo_held_git",
  "karo_hooks",
  "karo_lane",
  "karo_lane_facts",
@@ -1542,11 +991,9 @@ dependencies = [
  "karo_gate_comments",
  "karo_gate_core",
  "karo_gate_plan",
- "karo_held_git",
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
- "karo_project",
  "karo_records",
  "karo_text",
  "serde_json",
@@ -1559,13 +1006,11 @@ dependencies = [
  "fancy-regex",
  "karo_base",
  "karo_check_rounds",
- "karo_gate_arbiter",
  "karo_gate_comments",
  "karo_gate_core",
  "karo_gate_plan",
  "karo_gate_process_claims",
  "karo_gate_tree",
- "karo_held_git",
  "karo_lane_facts",
  "karo_os",
  "karo_paths",
@@ -1584,7 +1029,6 @@ dependencies = [
  "karo_base",
  "karo_gate_comments",
  "karo_gate_core",
- "karo_held_git",
  "karo_hooks",
  "karo_os",
  "karo_project",
@@ -1602,137 +1046,9 @@ dependencies = [
  "karo_gate_core",
  "karo_gate_task_base",
  "karo_gate_tree",
- "karo_held_git",
  "karo_os",
  "karo_records",
  "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_program_checks"
-version = "0.1.0"
-dependencies = [
- "karo_gate_checks",
- "karo_gate_core",
- "karo_gate_program",
- "karo_gate_task_base",
- "karo_gate_tree",
- "karo_held_git",
-]
-
-[[package]]
-name = "karo_gate_program_land"
-version = "0.1.0"
-dependencies = [
- "karo_gate_core",
- "karo_gate_land",
- "karo_gate_land_base",
- "karo_gate_land_run",
- "karo_gate_program",
- "karo_gate_task_base",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_lane",
- "karo_os",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_program_lane"
-version = "0.1.0"
-dependencies = [
- "karo_gate_core",
- "karo_gate_land",
- "karo_gate_land_base",
- "karo_gate_land_run",
- "karo_gate_lane",
- "karo_gate_lane_batch",
- "karo_gate_lane_dispatch",
- "karo_gate_lane_runner",
- "karo_gate_program",
- "karo_gate_task",
- "karo_gate_task_base",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_lane",
- "karo_os",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_program_measure"
-version = "0.1.0"
-dependencies = [
- "karo_gate_core",
- "karo_gate_measure",
- "karo_gate_pace",
- "karo_gate_program",
- "karo_gate_split",
- "karo_gate_task_base",
- "karo_gate_tree",
- "karo_held_git",
- "karo_text",
-]
-
-[[package]]
-name = "karo_gate_program_rest"
-version = "0.1.0"
-dependencies = [
- "karo_base",
- "karo_gate_arbiter",
- "karo_gate_author",
- "karo_gate_checks",
- "karo_gate_ci",
- "karo_gate_cohort",
- "karo_gate_core",
- "karo_gate_diffrun",
- "karo_gate_places",
- "karo_gate_plan",
- "karo_gate_plan_procedure",
- "karo_gate_process_claims",
- "karo_gate_program",
- "karo_gate_reviews",
- "karo_gate_rustc",
- "karo_gate_spec_files",
- "karo_gate_task_base",
- "karo_gate_tree",
- "karo_held_git",
- "karo_os",
- "karo_project",
- "karo_records",
- "karo_text",
-]
-
-[[package]]
-name = "karo_gate_program_reviews"
-version = "0.1.0"
-dependencies = [
- "karo_gate_checkpoint",
- "karo_gate_core",
- "karo_gate_program",
- "karo_gate_review_ledger",
- "karo_gate_reviews",
- "karo_gate_task_base",
- "karo_gate_wait_reply",
- "karo_held_git",
- "karo_os",
- "karo_project",
-]
-
-[[package]]
-name = "karo_gate_program_task"
-version = "0.1.0"
-dependencies = [
- "karo_gate_core",
- "karo_gate_program",
- "karo_gate_task",
- "karo_gate_task_base",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_os",
  "serde_json",
 ]
 
@@ -1745,13 +1061,10 @@ dependencies = [
  "karo_check_rounds",
  "karo_event_log",
  "karo_gate_core",
- "karo_gate_review_worlds",
  "karo_gate_reviews",
- "karo_held_git",
  "karo_hooks",
  "karo_lane",
  "karo_os",
- "karo_project",
  "karo_records",
  "karo_text",
  "serde_json",
@@ -1762,7 +1075,6 @@ name = "karo_gate_review_worlds"
 version = "0.1.0"
 dependencies = [
  "karo_gate_core",
- "karo_held_git",
  "karo_os",
  "karo_records",
  "karo_text",
@@ -1776,8 +1088,6 @@ dependencies = [
  "fancy-regex",
  "karo_check_rounds",
  "karo_gate_core",
- "karo_gate_review_worlds",
- "karo_held_git",
  "karo_hooks",
  "karo_lane",
  "karo_os",
@@ -1794,28 +1104,6 @@ dependencies = [
  "karo_check_rounds",
  "karo_event_log",
  "karo_gate_core",
- "karo_held_git",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_rustc"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_event_log",
- "karo_gate_comments",
- "karo_gate_core",
- "karo_gate_memory",
- "karo_gate_rustc_base",
- "karo_gate_tree",
- "karo_held_git",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_project",
  "karo_text",
  "serde_json",
 ]
@@ -1827,58 +1115,8 @@ dependencies = [
  "fancy-regex",
  "karo_base",
  "karo_gate_core",
- "karo_os",
  "karo_text",
  "serde_json",
-]
-
-[[package]]
-name = "karo_gate_spec_files"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_gate_core",
- "karo_gate_review_ledger",
- "karo_held_git",
- "karo_os",
- "karo_project",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_split"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_gate_comments",
- "karo_gate_core",
- "karo_gate_tree",
- "karo_held_git",
- "karo_os",
- "karo_records",
- "karo_text",
- "serde_json",
-]
-
-[[package]]
-name = "karo_gate_task"
-version = "0.1.0"
-dependencies = [
- "karo_gate_core",
- "karo_gate_task_add",
- "karo_gate_task_base",
- "karo_gate_task_brief",
- "karo_gate_task_tick",
- "karo_gate_task_tree",
- "karo_held_git",
- "karo_lane",
- "karo_os",
- "karo_project",
- "karo_queue",
 ]
 
 [[package]]
@@ -1899,7 +1137,6 @@ dependencies = [
  "karo_gate_task_brief",
  "karo_gate_task_tick",
  "karo_gate_task_tree",
- "karo_held_git",
  "karo_hooks",
  "karo_lane",
  "karo_lane_facts",
@@ -1917,9 +1154,7 @@ dependencies = [
  "fancy-regex",
  "karo_base",
  "karo_gate_core",
- "karo_gate_task_base",
  "karo_git_seam",
- "karo_held_git",
  "karo_hooks",
  "karo_lane",
  "karo_lane_facts",
@@ -1944,15 +1179,12 @@ dependencies = [
  "karo_gate_plan_procedure",
  "karo_gate_reviews",
  "karo_gate_task_base",
- "karo_gate_task_tick",
  "karo_gate_task_tree",
- "karo_held_git",
  "karo_hooks",
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
  "karo_paths",
- "karo_project",
  "karo_queue",
  "karo_records",
  "karo_text",
@@ -1972,12 +1204,10 @@ dependencies = [
  "karo_gate_plan",
  "karo_gate_reviews",
  "karo_gate_task_base",
- "karo_held_git",
  "karo_hooks",
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
- "karo_project",
  "karo_queue",
  "karo_records",
  "karo_text",
@@ -1994,15 +1224,12 @@ dependencies = [
  "karo_gate_core",
  "karo_gate_review_ledger",
  "karo_gate_task_base",
- "karo_gate_task_tree",
  "karo_git_seam",
- "karo_held_git",
  "karo_hooks",
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
  "karo_paths",
- "karo_project",
  "karo_queue",
  "karo_records",
  "karo_set_down",
@@ -2018,7 +1245,6 @@ dependencies = [
  "karo_base",
  "karo_check_rounds",
  "karo_gate_core",
- "karo_held_git",
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
@@ -2039,7 +1265,6 @@ dependencies = [
  "karo_gate_core",
  "karo_gate_measure_usage",
  "karo_gate_tree",
- "karo_held_git",
  "karo_lane_facts",
  "karo_os",
  "karo_project",
@@ -2055,195 +1280,12 @@ version = "0.1.0"
 dependencies = [
  "karo_gate_core",
  "karo_gate_reviews",
- "karo_held_git",
- "karo_os",
- "karo_text",
  "serde_json",
 ]
 
 [[package]]
 name = "karo_git_seam"
 version = "0.1.0"
-dependencies = [
- "karo_os",
- "memchr",
-]
-
-[[package]]
-name = "karo_guard"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_event_log",
- "karo_guard_builders",
- "karo_guard_command_rules",
- "karo_guard_questions",
- "karo_guard_run_state",
- "karo_guard_session",
- "karo_guard_tree_rules",
- "karo_guard_upkeep",
- "karo_held_git",
- "karo_hooks",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_paths",
- "karo_project",
- "karo_queue",
- "karo_records",
- "karo_set_down",
- "karo_text",
- "karo_tree_walk",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "karo_guard_builders"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_event_log",
- "karo_guard_run_state",
- "karo_held_git",
- "karo_hooks",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_project",
- "karo_queue",
- "karo_records",
- "karo_set_down",
- "karo_text",
- "karo_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "karo_guard_command_rules"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_event_log",
- "karo_guard_run_state",
- "karo_held_git",
- "karo_hooks",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_paths",
- "karo_project",
- "karo_queue",
- "karo_records",
- "karo_text",
- "karo_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "karo_guard_questions"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_event_log",
- "karo_guard_run_state",
- "karo_held_git",
- "karo_hooks",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_paths",
- "karo_queue",
- "karo_records",
- "karo_set_down",
- "karo_text",
- "karo_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "karo_guard_run_state"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_event_log",
- "karo_held_git",
- "karo_hooks",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_records",
- "karo_set_down",
- "karo_text",
- "karo_tree_walk",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "karo_guard_session"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_held_git",
- "karo_hooks",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_paths",
- "karo_records",
- "karo_text",
- "karo_tree_walk",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "karo_guard_tree_rules"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_held_git",
- "karo_hooks",
- "karo_lane_facts",
- "karo_os",
- "karo_records",
- "karo_text",
- "karo_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "karo_guard_upkeep"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "karo_base",
- "karo_check_rounds",
- "karo_held_git",
- "karo_hooks",
- "karo_lane",
- "karo_lane_facts",
- "karo_os",
- "karo_project",
- "karo_records",
- "karo_text",
- "karo_tree_walk",
- "serde_json",
-]
 
 [[package]]
 name = "karo_held_git"
@@ -2251,9 +1293,6 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "karo_git_seam",
- "karo_os",
- "karo_text",
- "memchr",
 ]
 
 [[package]]
@@ -2262,7 +1301,6 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "karo_base",
- "karo_held_git",
  "karo_os",
  "karo_project",
  "karo_records",
@@ -2277,12 +1315,10 @@ version = "0.1.0"
 dependencies = [
  "karo_base",
  "karo_check_rounds",
- "karo_held_git",
  "karo_lane_facts",
  "karo_os",
  "karo_records",
  "karo_text",
- "karo_tree_walk",
  "memchr",
  "serde",
  "serde_json",
@@ -2553,11 +1589,8 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "karo_git_seam",
- "karo_held_git",
- "karo_os",
  "karo_project",
  "karo_text",
- "memchr",
  "serde",
  "serde_json",
  "unicode-normalization",
@@ -2570,11 +1603,9 @@ dependencies = [
  "fancy-regex",
  "karo_base",
  "karo_check_rounds",
- "karo_os",
  "karo_project",
  "karo_records",
  "karo_text",
- "karo_tree_walk",
 ]
 
 [[package]]
@@ -2582,8 +1613,6 @@ name = "karo_project"
 version = "0.1.0"
 dependencies = [
  "basic-toml",
- "karo_os",
- "memchr",
  "serde_json",
 ]
 
@@ -2595,7 +1624,6 @@ dependencies = [
  "karo_base",
  "karo_check_rounds",
  "karo_event_log",
- "karo_held_git",
  "karo_hooks",
  "karo_lane",
  "karo_lane_facts",
@@ -2612,7 +1640,6 @@ name = "karo_records"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "karo_held_git",
  "karo_os",
  "karo_project",
  "karo_text",
@@ -2626,11 +1653,8 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "karo_base",
- "karo_check_rounds",
  "karo_event_log",
- "karo_held_git",
  "karo_hooks",
- "karo_lane",
  "karo_lane_facts",
  "karo_os",
  "karo_project",
@@ -2647,9 +1671,7 @@ version = "0.1.0"
 dependencies = [
  "basic-toml",
  "fancy-regex",
- "karo_os",
  "karo_project",
- "memchr",
  "serde",
  "serde_json",
 ]
@@ -2659,10 +1681,7 @@ name = "karo_tree_walk"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "karo_held_git",
- "karo_os",
  "karo_text",
- "memchr",
  "serde_json",
 ]
 
@@ -3014,12 +2033,6 @@ checksum = "6b0ca1155a9ecc25aa12e8313a119f32edf0255fea2f44839c4ac0a12b2ac157"
 dependencies = [
  "libc",
 ]
-
-[[package]]
-name = "minijinja"
-version = "3.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "509eeb2603a84eccabb4d75f6ec8ba23b46bbf441aaeb863d6b83a5887fd51e4"
 
 [[package]]
 name = "minimal-lexical"

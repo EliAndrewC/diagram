@@ -23,6 +23,7 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export KARO_RECORD_PLACES_DIR="$T/places"  # its own turns, never the machine's (511 T04)
 # the clone's sparse set (fixture): what the gate reads of a tree - the record's pages, the pop-ups' files and the project's names (feature 451 T40, F532.T10)
 SPARSE="research/questions research/sources map-data/interactive .settings/project"
+TOOLS_SCRIPTS="${KARO_SCRIPTS:-$(getent passwd "$(id -u)" | cut -d: -f6)/.cache/l7r-tools/running/scripts}"  # by the account, for each part moves HOME
 PASS=0; FAIL=0
 ok() { if [ "$1" = "$2" ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); printf '  FAIL %s: got %s want %s\n' "$3" "$1" "$2"; fi; }
 # fixture: a fresh clone in its own directory under the part's $T, the page and its pristine copy, and throwaway stores - a suite that
@@ -154,7 +155,7 @@ edit "a short distance apart." "a short walk apart."
 
 case_places() {  # the wait for one of the record's places (511 T04): the gate beside a stand-in tool that says what it was handed
 local d; d="$(mktemp -d "$T/places-XXXX")"
-mkdir -p "$d/gates" "$d/hooks"; cp "$GATE" "$d/gates/"; cp -r "${KARO_SCRIPTS:-$HOME/.cache/l7r-tools/running/scripts}/hooks/lib" "$d/hooks/"
+mkdir -p "$d/gates" "$d/hooks"; cp "$GATE" "$d/gates/"; cp -r "$TOOLS_SCRIPTS/hooks/lib" "$d/hooks/"
 local -x KARO_SCRIPTS="$d"  # the gate takes its tools from there, never from beside itself (karo S2944)
 printf '#!/usr/bin/env bash\n[ "$1" = record ] || exit 1\necho "record: most=$KARO_RECORD_PLACES_MOST" >&2; echo "another word" >&2\n' > "$d/gates/karo-gate.sh"
 chmod +x "$d/gates/karo-gate.sh"
