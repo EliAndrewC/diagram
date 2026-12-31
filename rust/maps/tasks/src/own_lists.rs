@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use karo_gate_plan::plan::questions;
+use karo_os::kept_build::LAUNCHER;
 use karo_project::listed::{read, CHECKS, COMMANDS, REVIEWS};
 use karo_project::{Names, FILE};
 
@@ -56,7 +57,8 @@ fn the_agents_census_is_a_heavy_command() {
     assert!(karo_gate_places::heavy(&list, "measure", &words).is_some());
 }
 
-// Catches a program that every caller asks by its name gone from its list, or moved with its line left behind.
+// Catches a program that every caller asks by its name gone from its list, or moved with its line left behind. The launcher is the
+// tools' own to test, for this tree holds none: a line that names it is held to the package it starts.
 // Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]
 fn the_project_s_own_programs_are_listed() {
@@ -65,7 +67,12 @@ fn the_project_s_own_programs_are_listed() {
         for name in names {
             assert!(all.iter().any(|l| l.name == *name), "{kind}: {name}");
         }
-        assert!(all.iter().all(|l| Path::new(&l.program().0).is_file()));
+        for l in &all {
+            let tools = l.command.split_whitespace().next() == Some(LAUNCHER);
+            assert!(tools || Path::new(&l.program().0).is_file(), "{l:?}");
+            let package = l.folder().map(|f| top().join(f).join("Cargo.toml"));
+            assert!(package.is_none_or(|p| p.is_file()), "{l:?}");
+        }
     };
     asked(COMMANDS, &["reviews-owed"]);
     let checks = [

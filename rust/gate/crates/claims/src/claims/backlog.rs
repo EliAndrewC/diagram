@@ -228,13 +228,14 @@ pub fn filed(root: &Path, only: Option<&[String]>, from: &str) -> Result<Vec<Str
     for (path, items) in left {
         let n = items.len();
         let title = format!("research: {n} decision(s) of {path} drawn on a best guess, UNRESEARCHED, looked up in the sources");
+        let about = "Each was drawn on a best guess so that the work could go on; its page gets what a search finds, and the drawing is mended where it was wrong.";
         let whose = if from.is_empty() {
             String::new()
         } else {
             format!(" by {from}")
         };
         let call = format!("Decided{whose} without a search, so that the work could go on. The call made on each is in its own words below, and stands on our maps until this is done. A source that gives another size, place or use, for the settings the page is about, shows it wrong. For each: search (`docs/process/RESEARCH_BEFORE_GUESS/`), write what is found on its page, and relabel the decision ATTESTED or GUESS, the drawing changed where it was wrong.");
-        let id = follow_ups::file(root, Kind::Research, &title, &call, &items)?;
+        let id = follow_ups::file(root, Kind::Research, (&title, about), &call, &items)?;
         out.push(format!(
             "{id} filed: it holds {n} UNRESEARCHED decision(s) of {path}"
         ));

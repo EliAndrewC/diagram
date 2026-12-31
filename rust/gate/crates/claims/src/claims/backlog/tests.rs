@@ -180,6 +180,7 @@ fn an_unresearched_decision_is_filed_as_one_research_task_a_file() {
     for line in [
         "\ntype: Research\n",
         "\nresearch: sources\n",
+        "\ndescription: Each was drawn on a best guess",
         "Decided by 452 T7 without a search",
         "\n- Holds: `rust/phases/src/seat.rs::fence#the fence's height` - 4 ft\n",
         "\n- Holds: `research/questions/0003-tree.drawing.html#tree` - The tree: not yet searched\n",

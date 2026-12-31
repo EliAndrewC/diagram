@@ -215,6 +215,7 @@ pub fn waited(common: &Path, work: &Work) -> Option<String> {
 fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
     let clone = karo_gate_lane_base::git::pool_tree(common);
     let holds = pool_hold::read(common);
+    let labels = policy::labels_of(&clone).0;
     let mut lands = readings::Lands::new();
     let mut work = Vec::new();
     let mut replies = BTreeSet::new();
@@ -252,9 +253,11 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
                 bugfix: policy::bugfix(title),
                 blocking: policy::ranks_blocking(title),
                 detection: policy::detection(title),
-                status_line: policy::status_line::bug(title),
+                labels: labels.carried(title),
+                next: None, // `policy::rank` says it, by the labels' weights
                 measurement: policy::measurement(title),
                 benefit: None,
+                worth: policy::run::worth_of(&clone, &key, id, title, false),
             });
         }
     }

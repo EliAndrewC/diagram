@@ -142,6 +142,12 @@ fn a_free_place_is_offered_unfiled_work_first_then_the_open_tasks_in_the_policy_
     );
     let tasks = ["507 T05", "507 T02", "508 T01"].map(str::to_owned);
     assert_eq!(s.tasks(), tasks);
+    // a label the GM gave the weight `next` brings its task ahead of a bug
+    let set = s.common().join(karo_lane::class_tags::labels::FILE);
+    let boats = r#"{"label": "boats", "names": ["boats"], "weight": "next", "words": "2026-12-31: the boats first"}"#;
+    std::fs::write(&set, boats).unwrap();
+    assert_eq!(s.tasks(), ["508 T01", "507 T05", "507 T02"]);
+    std::fs::remove_file(&set).unwrap();
     let pages = s.made("pages");
     commit(&pages);
     let mut work = vec![Work::Unfiled(pages.clone())];
