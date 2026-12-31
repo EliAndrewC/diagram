@@ -38,7 +38,7 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT" || exit 0
 
 # GUARD_EDIT_OK: karo S2944 - the tools stand in karo since the split: its scripts, as its push names them, else the running build's
-# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+# PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses
 TOOLS="${KARO_SCRIPTS:-$HOME/.cache/l7r-tools/running/scripts}"
 if [ ! -x "$TOOLS/gates/karo-gate.sh" ] || [ ! -f "$TOOLS/hooks/lib/guardlog.sh" ]; then
   printf '%s: the tools are not at %s (karo-gate.sh, guardlog.sh), so nothing was checked: `make running-build` in karo\n' "$(basename "$0" .sh)" "$TOOLS" >&2; exit 1
