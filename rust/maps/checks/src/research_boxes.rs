@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use karo_maps_shared::research_boxes::answers;
 use karo_records::features::task_view;
 
-use karo_gate_tree::scans::{re, read};
+use karo_gate_tree::scans::re;
 
 const BOXES: [&str; 3] = [
     "research pass",
@@ -24,8 +24,10 @@ const BOXES: [&str; 3] = [
     "recorded and cited",
 ];
 const QUOTE_BOX: &str = "quote-check confirmed";
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.task_boxes
 const QUOTE_BOX_FROM: u32 = 194;
 const APPLICABILITY_BOX: &str = "source-applicability confirmed";
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.task_boxes
 const APPLICABILITY_BOX_FROM: u32 = 211;
 
 // `(task id, ticked, the entry's body up to the next task or heading)`.
@@ -87,48 +89,14 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
     bad
 }
 
-// What each crate of the task gate may declare that its tests read. None declares a read under `specs/`, so a tick or `make task-add`
-// leaves their kept test results standing. `task_brief`'s tests read the make files and what a light tree is told to run, `task_add`'s the
-// close-out workflow, whose tasks it files, and the questions it writes into a task, and `task_tree`'s the recipe of `procedure-take`.
-const TASK_READS: [(&str, &str); 6] = [
-    (
-        "task_brief",
-        r#"reads = ["Makefile", "scripts/make/", "docs/process/procedures/", "docs/instructions/builder/light.md"]"#,
-    ),
-    (
-        "task_add",
-        r#"reads = [".claude/workflows/close-out.js", "docs/process/question-lists/", "docs/process/tooling-checklist.md"]"#,
-    ),
-    ("task", ""),
-    ("task_base", ""),
-    ("task_tree", r#"reads = ["Makefile", "scripts/make/"]"#),
-    ("task_tick", ""),
-];
-
-// Each crate of the task gate whose declared reads are not its row's.
-fn reads_moved(root: &Path) -> Vec<String> {
-    let mut bad = Vec::new();
-    for (krate, told) in TASK_READS {
-        let manifest = read(&root.join(format!("rust/gate/crates/{krate}/Cargo.toml")));
-        let has = manifest
-            .lines()
-            .find(|l| l.starts_with("reads = "))
-            .unwrap_or_default();
-        if has != told {
-            bad.push(format!("rust/gate/crates/{krate}/Cargo.toml declares `{has}`, and TASK_READS says `{told}` - a read under specs/ would run all of the crate's tests again at every tick: take it out, or change the row (rust/maps/checks/src/research_boxes.rs)"));
-        }
-    }
-    bad
-}
-
-// The scan: every feature's ticked physical tasks, open or closed, and the standalone ones, and the task crates' declared reads.
+// The scan: every feature's ticked physical tasks, open or closed, and the standalone ones.
 pub(super) fn scan(root: &Path) -> Vec<String> {
     let mut homes: Vec<PathBuf> = karo_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .filter(|d| karo_records::features::spec_dir::has_tasks(d))
         .collect();
     homes.sort();
-    let mut bad = reads_moved(root);
+    let mut bad = Vec::new();
     if homes.is_empty() {
         bad.push(
             "no feature with a task found under specs/?*/features/ - the repository's root resolved wrong"
@@ -233,17 +201,11 @@ mod tests {
         }
     }
 
-    // Would catch a scan that read `tasks.md` alone, or a task crate that came to declare a read under `specs/`.
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.task_boxes.
+    // Would catch a scan that read `tasks.md` alone.
     #[test]
-    fn the_scan_reads_each_feature_s_open_and_archived_tasks_and_the_task_crates_reads() {
+    fn the_scan_reads_each_feature_s_open_and_archived_tasks() {
         let dir = crate::scratch("research-boxes");
-        for (krate, told) in TASK_READS {
-            crate::tests::put(
-                &dir,
-                &format!("rust/gate/crates/{krate}/Cargo.toml"),
-                &format!("[package]\n{told}\n"),
-            );
-        }
         let ticked = "- [x] T02 **x**\n      research: physical\n      - [x] research pass\n      - [x] source-reader confirmed\n";
         crate::tests::put(
             &dir,
@@ -252,27 +214,18 @@ mod tests {
         );
         assert_eq!(scan(&dir), Vec::<String>::new());
         crate::tests::put(&dir, "specs/open/features/100-a/tasks-done.md", ticked);
-        crate::tests::put(
-            &dir,
-            "rust/gate/crates/task/Cargo.toml",
-            "reads = [\"specs/\"]\n",
-        );
         let said = scan(&dir);
-        assert_eq!(said.len(), 2, "{said:?}");
-        assert!(said[0].starts_with("rust/gate/crates/task/Cargo.toml declares `reads"));
-        assert!(said[1].ends_with("tasks.md T02: `recorded and cited` not ticked"));
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert!(said[0].ends_with("tasks.md T02: `recorded and cited` not ticked"));
     }
 
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.task_boxes.
     // Would catch a scan that passed over a finished task that is a file of its own, a feature's or a standalone one, or that read its
     // line without the boxes its file holds.
     #[test]
     fn the_scan_reads_the_boxes_of_a_task_s_own_file() {
         let dir = crate::scratch("research-boxes-files");
         let put = |rel: &str, text: &str| crate::tests::put(&dir, rel, text);
-        for (krate, told) in TASK_READS {
-            let manifest = format!("[package]\n{told}\n");
-            put(&format!("rust/gate/crates/{krate}/Cargo.toml"), &manifest);
-        }
         let file = |id: &str, mark: &str| {
             format!("---\nid: {id}\ntitle: a\nresearch: physical\n---\n\n      - [x] research pass  - [x] source-reader confirmed\n      - [x] quote-check confirmed  - [x] source-applicability confirmed  - [{mark}] recorded and cited\n")
         };

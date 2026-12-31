@@ -1,5 +1,6 @@
 {
   "karo": {
+    "CHECK_PROVEN_TO_FIRE": ["subjects_counted"],
     "DEFECT_IS_WRONG_OUTCOME": ["claim_restated", "effect_named", "outside_note_filed", "wrong_outcome"],
     "FEATURE_CLOSES_WITH_REPORT": ["follow_up_held"],
     "HAND_EDIT_CHECKLIST_ANSWERED": ["answered_before_edit"],

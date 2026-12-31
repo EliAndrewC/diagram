@@ -203,6 +203,14 @@
     },
     {
       "file": "rust/maps/checks/src/research_boxes.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.task_boxes"
+    },
+    {
+      "file": "rust/maps/checks/src/research_boxes.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.task_boxes"
+    },
+    {
+      "file": "rust/maps/checks/src/research_boxes.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered, RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
     },
     {
@@ -951,6 +959,10 @@
     {
       "file": "rust/maps/checks/src/research_boxes.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
+    },
+    {
+      "file": "rust/maps/checks/src/research_boxes.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.task_boxes"
     },
     {
       "file": "rust/maps/guards/src/guards/check_bundle_hooks.rs",

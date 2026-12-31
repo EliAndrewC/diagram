@@ -137,6 +137,13 @@ run-through-make = [
   "record uncited copy-verdicts = uncited",
   "record uncited stands = uncited",
   "record uncited retire-cited = uncited",
+  "record modal-triage record = modal-triaged",
+  "research-claims claim = research-claim",
+  "research-claims move = research-claims-move",
+  "pool map = map",
+  "pool maps = maps",
+  "cohort seeds = cohort-seeds",
+  "pool index = pool-index",
 ]
 # The project's make targets that compile, which a light builder's tree refuses.
 compiling-targets = [
@@ -157,7 +164,7 @@ compiling-targets = [
 # The project's make targets by what their minutes are booked to: `minutes-<bucket>`, beside the tools' own in `buckets.rs` of the event log.
 minutes-tests = ["map", "hamlet", "compound", "sheet-render", "maps-moved", "pack-audit", "work-budget", "budget-sheets"]
 minutes-gate = ["cohort", "cohort-landing", "work-budget-review"]
-minutes-review = ["record-owed", "translation-owed", "record-checked", "record-prepass", "style-prepass", "quote-verbatim", "work-budget-bundle"]
+minutes-review = ["record-owed", "translation-owed", "record-checked", "record-prepass", "style-prepass", "quote-verbatim", "work-budget-bundle", "modal-bundle", "modal-triage", "modal-triaged", "modal-prepass"]
 minutes-docs = [
   "record",
   "render-sync",

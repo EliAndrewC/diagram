@@ -57,6 +57,7 @@ const REFUSAL_DATA: &[&str] = &[
     "rust/maps/checks/src/research_pointers/selftest.rs",
     "rust/maps/checks/src/research_pointers.rs",
     // these tests' made-up `research/a.html` stands for any page of the record's directory
+    "rust/gate/crates/core/src/record/testkit.rs",
     "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs",
     "rust/guard/shared/text/src/data_dir/tests.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/verdict.rs",
@@ -66,6 +67,7 @@ const REFUSAL_DATA: &[&str] = &[
 const FIXTURES: &[&str] = &[
     "rust/gate/crates/plan/src/plan/",
     // the claims tools' tests name records of a scratch repository
+    "rust/maps/landing/src/claims/tests.rs",
     "rust/gate/crates/claims_base/src/claims/",
     "rust/gate/crates/claims/src/claims/",
     "tests/",

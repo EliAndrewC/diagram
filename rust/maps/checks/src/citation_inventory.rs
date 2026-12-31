@@ -2,7 +2,8 @@
 //
 // The inventory lists every citation rule with the tool that holds it, so that the rules are enforced and not only remembered. A tool
 // renamed or deleted would leave a rule held by nothing while the table still claimed otherwise. So every file the table names - a script,
-// a hook, an agent contract, an engine module - is checked to exist, and every row names one or says why it is out of scope.
+// a hook, an agent contract, an engine module - is checked to exist, here or in the running build of the tools,
+// and every row names one or says why it is out of scope.
 
 use std::path::{Path, PathBuf};
 
@@ -77,9 +78,12 @@ fn tool_cell(row: &[String]) -> &str {
     row.get(2).map_or("", String::as_str)
 }
 
-fn missing(repo: &Path, rows: &[Vec<String>]) -> Vec<String> {
+// `tools` is the running build of the tools. A row names a file of theirs by its path in their repository: `scripts/` stands at the build's
+// top, the crates in its `source/`.
+fn missing(repo: &Path, tools: &Path, rows: &[Vec<String>]) -> Vec<String> {
     let path = re(PATH);
-    let roots = roots(repo);
+    let mut roots = roots(repo);
+    roots.extend([tools.to_path_buf(), tools.join("source")]);
     let mut out = Vec::new();
     for row in rows {
         for caps in path.captures_iter(tool_cell(row)).map_while(Result::ok) {
@@ -89,7 +93,7 @@ fn missing(repo: &Path, rows: &[Vec<String>]) -> Vec<String> {
                 continue;
             }
             if !roots.iter().any(|r| r.join(named).exists()) {
-                out.push(format!("rule {}: `{named}` does not exist - name the tool that holds the rule now in {DOC}", row[0]));
+                out.push(format!("rule {}: `{named}` stands neither here nor in the tools' running build - name the tool that holds the rule now in {DOC}", row[0]));
             }
         }
     }
@@ -128,19 +132,19 @@ fn inventory(repo: &Path) -> String {
     text
 }
 
-fn problems(repo: &Path) -> (Vec<String>, Vec<String>) {
+fn problems(repo: &Path, tools: &Path) -> (Vec<String>, Vec<String>) {
     rows(&inventory(repo)).map_or_else(
         || {
             let gone = vec![format!("{DOC} has no '{HEADING}' heading - restore it")];
             (gone.clone(), gone)
         },
-        |rows| (missing(repo, &rows), bare(&rows)),
+        |rows| (missing(repo, tools, &rows), bare(&rows)),
     )
 }
 
 // The scan: every file the inventory names exists, and every rule names a tool or says why not.
 pub(super) fn scan(root: &Path) -> Vec<String> {
-    let (mut gone, bare) = problems(root);
+    let (mut gone, bare) = problems(root, &crate::tree_scans::running());
     gone.extend(bare);
     gone.dedup();
     gone
@@ -161,18 +165,18 @@ mod tests {
         doc.push_str("| 2 | a\\|b | `gone.py::f` | yes |\n");
         doc.push_str("| 3 | a | nothing | no |\n| 4 | a | out of FR-005's scope | no |\n| 5 | a | private | no |\n");
         crate::tests::put(&dir, DOC, &doc);
-        let (gone, no_tool) = problems(&dir);
+        let (gone, no_tool) = problems(&dir, Path::new(""));
         assert_eq!(
             gone,
             [format!(
-                "rule 2: `gone.py` does not exist - name the tool that holds the rule now in {DOC}"
+                "rule 2: `gone.py` stands neither here nor in the tools' running build - name the tool that holds the rule now in {DOC}"
             )]
         );
         assert!(no_tool[0].contains("has 5 numbered rows, fewer than 60"));
         assert_eq!(no_tool[1..], ["rule 3 names no tool - name the file that enforces it, or say it is out of FR-005's scope"]);
         assert_eq!(cells("| 7 | a\\|b |"), ["7", "a\\|b"]);
         crate::tests::put(&dir, DOC, "# no inventory\n");
-        let (gone, no_tool) = problems(&dir);
+        let (gone, no_tool) = problems(&dir, Path::new(""));
         assert!(gone[0].contains("heading - restore it"));
         assert_eq!(gone, no_tool);
         assert_eq!(tool_cell(&["1".to_owned()]), "");
@@ -211,14 +215,28 @@ mod tests {
             &format!("{PARTS}/part-3.md"),
             "# x - part 3\n\n| 13 | a | nothing | no |\n",
         );
-        let (gone, no_tool) = problems(&dir);
+        let (gone, no_tool) = problems(&dir, Path::new(""));
         assert_eq!(
             gone,
             [format!(
-                "rule 2: `gone.sh` does not exist - name the tool that holds the rule now in {DOC}"
+                "rule 2: `gone.sh` stands neither here nor in the tools' running build - name the tool that holds the rule now in {DOC}"
             )]
         );
         assert!(no_tool[0].contains("has 3 numbered rows, fewer than 60"));
         assert_eq!(no_tool[1..], ["rule 13 names no tool - name the file that enforces it, or say it is out of FR-005's scope"]);
+    }
+
+    // Would catch a tool of the running build refused, in its scripts or its source, and a name that neither holds passed.
+    #[test]
+    fn a_tool_of_the_running_build_is_found_there() {
+        let dir = crate::scratch("citation-inventory-tools");
+        let tools = crate::scratch("citation-inventory-running");
+        crate::tests::put(&tools, "scripts/sync.sh", "");
+        crate::tests::put(&tools, "source/rust/guard/a.rs", "");
+        let row = "| 1 | a | `scripts/sync.sh`, `rust/guard/a.rs`, `rust/guard/b.rs` | yes |\n";
+        crate::tests::put(&dir, DOC, &format!("{HEADING}\n\n{row}"));
+        let (gone, _) = problems(&dir, &tools);
+        assert!(gone.len() == 1 && gone[0].contains("`rust/guard/b.rs`"));
+        assert_eq!(problems(&dir, Path::new("")).0.len(), 3);
     }
 }

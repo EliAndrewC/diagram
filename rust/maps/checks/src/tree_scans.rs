@@ -20,6 +20,12 @@ const SCANS: &[Scan] = &[
     ("source-tags", source_tags),
 ];
 
+// The running build of the tools, whose targets, scripts and `source/` serve this project: what a scan looks for here and the tools hold is
+// looked for there. An empty path, which holds nothing, where the account has no home.
+pub(super) fn running() -> PathBuf {
+    karo_os::kept_build::tools().map_or_else(PathBuf::new, |t| karo_os::kept_build::link(&t))
+}
+
 // Every engine claim on a tagged item holds its tag's class (`l7r_gate_claims::claims::item_labels`): a relabel on a page names here each
 // claim to flip, with the backing to write.
 fn item_labels(root: &Path) -> Vec<String> {

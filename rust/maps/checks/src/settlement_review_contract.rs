@@ -33,8 +33,9 @@ fn absent(name: &str, heading: &str) -> String {
     format!("{name}.md has no '## {heading}' section followed by another - restore the section")
 }
 
-// The texts by name, and a problem for each file that is gone.
-fn load(root: &Path) -> (Vec<(String, String)>, Vec<String>) {
+// The texts by name, and a problem for each file that is gone. The Makefile's holds the targets of the tools' running build, at `tools`, too:
+// this project's Makefile includes that build's.
+fn load(root: &Path, tools: &Path) -> (Vec<(String, String)>, Vec<String>) {
     let mut texts = Vec::new();
     let mut bad = Vec::new();
     for &path in READ {
@@ -44,7 +45,7 @@ fn load(root: &Path) -> (Vec<(String, String)>, Vec<String>) {
                 .trim_start_matches(".claude/agents/")
                 .trim_end_matches(".md");
             let text = if path == karo_text::makefile::ROOT {
-                makefile(root)
+                makefile(root) + "\n" + &makefile(tools)
             } else {
                 read(&full)
             };
@@ -151,7 +152,7 @@ fn verdict_last(texts: &[(String, String)]) -> Vec<String> {
             .is_match(text(texts, "Makefile"))
             .unwrap_or(false)
         {
-            bad.push(format!("the Makefile has no `{target}:` target, which the review contracts name - restore it"));
+            bad.push(format!("neither the Makefile nor the tools' running build has a `{target}:` target, which the review contracts name - restore it"));
         }
     }
     bad
@@ -159,7 +160,7 @@ fn verdict_last(texts: &[(String, String)]) -> Vec<String> {
 
 // The scan: the contracts stand, each in the order it must run.
 pub(super) fn scan(root: &Path) -> Vec<String> {
-    let (texts, mut bad) = load(root);
+    let (texts, mut bad) = load(root, &crate::tree_scans::running());
     let asks = [
         first_stage_first,
         paired_gate,
@@ -191,7 +192,7 @@ mod tests {
         );
         crate::tests::put(&dir, "Makefile", "include $(MAKE_PARTS)x.mk\n");
         crate::tests::put(&dir, "scripts/make/x.mk", "review-verdict:\n");
-        let (texts, gone) = load(&dir);
+        let (texts, gone) = load(&dir, Path::new(""));
         assert_eq!(
             gone,
             [".claude/agents/fix-check.md is gone - the review contract lives there; restore it"]
@@ -225,5 +226,11 @@ mod tests {
         let last = verdict_last(&texts);
         assert_eq!(last.len(), 5, "{last:?}");
         assert!(last[3].contains("\"last act\"") && last[4].contains("`review-paired-gate:`"));
+        // a target of the running build's Makefile counts
+        let tools = crate::scratch("review-contract-running");
+        crate::tests::put(&tools, "Makefile", "include $(MAKE_PARTS)reviews.mk\n");
+        crate::tests::put(&tools, "scripts/make/reviews.mk", "review-paired-gate:\n");
+        let served = verdict_last(&load(&dir, &tools).0);
+        assert_eq!(served, last[..4]);
     }
 }

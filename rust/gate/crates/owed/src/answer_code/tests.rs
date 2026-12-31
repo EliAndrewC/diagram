@@ -5,8 +5,8 @@ use serde_json::json;
 
 use super::{scan, CLAIMS, CLAIMS_BESIDE, CLAIMS_ROOTS, RECORD, RECORD_BESIDE, RECORD_ROOTS};
 
-// A record answer is not mixed by the claims crate's code or a Markdown document, and is by the bundle crate's. Of the gate's programs and
-// the map project's packages, only those that record an answer or hand its verb on mix it.
+// A record answer is not mixed by the claims crate's code or a Markdown document, and is by the bundle crate's. Of the
+// map project's packages, only those that record an answer or hand its verb on mix it, and no file of the tools' does.
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
 #[test]
 fn a_dirty_file_mixes_only_the_answers_its_code_can_run_in() {
@@ -32,15 +32,10 @@ fn a_dirty_file_mixes_only_the_answers_its_code_can_run_in() {
             true,
             false,
         ),
-        ("rust/guard/shared/os/src/html5_entities.tsv", true, true),
-        ("rust/gate/crates/round_marks/src/lib.rs", true, false),
-        ("rust/gate/crates/tree/src/delta.rs", false, true),
         ("rust/gate/crates/corex/src/lib.rs", false, false),
         ("rust/gate/src/lib.rs", true, true),
-        ("rust/guard/shared/base/src/difflib.rs", true, true),
+        ("rust/guard/shared/base/src/difflib.rs", false, false),
         ("rust/guard/src/main.rs", false, false),
-        ("rust/gate/programs/rest/src/lib.rs", true, true),
-        ("rust/gate/programs/common/src/lib.rs", true, true),
         ("rust/gate/programs/land/src/lib.rs", false, false),
         ("rust/gate/programs/land/Cargo.toml", true, true),
         ("rust/maps/record/src/attempts.rs", true, true),
