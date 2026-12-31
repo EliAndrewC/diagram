@@ -59,21 +59,10 @@
     }
   ],
   "named_by": [
-    ".tooling/logs/review-ledger/2026-12-120.md",
-    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/page-session-rules.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
-    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
-    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
-    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
-    "docs/process/audits/citation-trials/523-T86.md",
-    "docs/process/claims-blocks.json",
-    "docs/process/claims-index.json",
     "rust/gate/crates/owed/src/record/owed/answers.rs",
     "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
     "rust/gate/crates/owed/src/record/owed/answers/stored.rs",
@@ -92,10 +81,6 @@
     {
       "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/CLAUDE.md",
       "name": "docs/process/RECORD_CHECKS_OWED_BY_WORDS"
-    },
-    {
-      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/CLAUDE.md",
-      "name": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE"
     },
     {
       "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
@@ -170,22 +155,6 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
       "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed/answers.rs",

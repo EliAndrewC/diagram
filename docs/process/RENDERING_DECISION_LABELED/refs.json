@@ -7,8 +7,6 @@
     }
   ],
   "named_by": [
-    ".tooling/templates/spec-template.md",
-    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/MAPS_DRAWN_TRUE_SIZE/refs.json",
     "docs/process/RESEARCH_BEFORE_GUESS/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
