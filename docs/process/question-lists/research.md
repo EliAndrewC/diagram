@@ -4,7 +4,7 @@ Written on 2026-12-25 (S1101) from the questions the GM signed off on 2026-12-22
 come first. The trial of the first lists (S1092) has not run, so nothing here is tuned by it, and he has not read this page yet. `make task-add` writes its questions
 into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090).
 
-Research is a search of the internet for sources we do not have yet, and nothing else ([types.md](types.md); the GM, 2026-12-25,
+Research is a search of the internet for sources we do not have yet, and nothing else ([types.md](/home/agent/.cache/l7r-tools/running/source/docs/process/question-lists/types.md); the GM, 2026-12-25,
 S1578). This list was written when the type also took in work on the record we hold and on its tools. That work now has another type and
 answers that type's list, so its two columns and the four questions asked of it alone were taken out the same day (S1586).
 
@@ -12,7 +12,7 @@ The two collections hold no question gathered from research work itself. So this
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
-review nobody asked for. The rules are in [answering.md](answering.md). No question here starts an agent. A bar marked GUESS has not
+review nobody asked for. The rules are in [answering.md](/home/agent/.cache/l7r-tools/running/source/docs/process/question-lists/answering.md). No question here starts an agent. A bar marked GUESS has not
 been measured.
 
 **A finding** is a new question, or a new answer on a page that stands, from a source found by the search. It is the one sort there is.

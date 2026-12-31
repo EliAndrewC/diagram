@@ -117,7 +117,7 @@ fn at_a_hand_in_the_engine_and_the_form_problems_are_the_work_s() {
     put(&root, "a.rs", "x\n");
     commit_all(&root, "another task's staged batch");
     let base = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
-    put(&root, "b.rs", "x\n");
+    put(&root, "b.md", "x\n");
     let at = |f: &dyn Fn() -> bool| karo_gate_core::delta_base::with(&base, f);
     assert!(touches_engine(&root));
     assert!(!at(&|| touches_engine(&root)));
@@ -135,11 +135,11 @@ fn at_a_hand_in_the_engine_and_the_form_problems_are_the_work_s() {
         blocks: Vec::new(),
         reads: String::new(),
     };
-    let pairs = vec![(bad("a.rs"), Vec::new()), (bad("b.rs"), Vec::new())];
+    let pairs = vec![(bad("a.rs"), Vec::new()), (bad("b.md"), Vec::new())];
     let file = |p: &[String]| p.iter().map(|x| x[..4].to_owned()).collect::<Vec<_>>();
     assert_eq!(file(&delta_form_problems(&root, &pairs)), ["a.rs"]);
     let work = karo_gate_core::delta_base::with(&base, || delta_form_problems(&root, &pairs));
-    assert_eq!(file(&work), ["b.rs"]);
+    assert_eq!(file(&work), ["b.md"]);
 }
 
 // A section's `fix: code` finding, owed because the engine moved, is the landing's where the work leaves the engine as the base held it and

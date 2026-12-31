@@ -13,7 +13,7 @@ imports it. What holds for changing any code is in the file imported here; the r
 @../docs/instructions/any-code.md
 
 Every command is a `make` target at the repository root, described in
-[`docs/generated/make-targets.html`](../docs/generated/make-targets.html) (generated from the Makefile's `##` lines).
+[`docs/generated/make-targets.html`](/karo/docs/generated/make-targets.html) (generated from the Makefile's `##` lines).
 
 ## Where things live
 
@@ -29,7 +29,7 @@ history, and nothing here is Python.
 | [`interactive/`](interactive/CLAUDE.md) | the clickable page's words, style and script, and how a kind of feature is tagged | you add a kind, change what a pop-up says, or a sheet is refused for ink with no kind |
 | [`buildings/types.json`](buildings/types.json) | the building types, each declared once with its program | you add or change a building type |
 | [`tools/`](tools/CLAUDE.md) | which command answers which question about a map | a map came out wrong and you need to ask why, or a number needs measuring |
-| [`tests/`](../tests/CLAUDE.md) | the guard suites, and the fixtures the Rust tests read | you need a fixture or a guard's suite |
+| [`tests/`](../tests/) | the guard suites, and the fixtures the Rust tests read | you need a fixture or a guard's suite |
 
 `pool/` holds the maps (its `CLAUDE.md` says what each folder has).
 
@@ -40,12 +40,12 @@ history, and nothing here is Python.
 | [`docs/process/map-work-checklist.md`](../docs/process/map-work-checklist.md) | you add a kind of thing, a rule of placement, a check, a probe or a file the engine reads, change a page or the pool, or leave a decision open: the questions, each with the decision it holds |
 | [`docs/process/performance-checklist.md`](../docs/process/performance-checklist.md) | a gen or a check got slow (or "hangs"), or you are about to undo a time-for-memory trade |
 | [`rust/gate/crates/pool/cache.md`](../rust/gate/crates/pool/cache.md) | a map is drawn again, or not, and you do not see why, or you change how maps are drawn |
-| [`docs/process/when-a-fix-fails.md`](../docs/process/when-a-fix-fails.md) | a fix is not working and you are about to try another |
-| [`docs/process/reviews.md`](../docs/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
+| [`docs/process/when-a-fix-fails.md`](/home/agent/.cache/l7r-tools/running/source/docs/process/when-a-fix-fails.md) | a fix is not working and you are about to try another |
+| [`docs/process/reviews.md`](/home/agent/.cache/l7r-tools/running/source/docs/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
 | [`pool/CONVERSION.md`](../pool/CONVERSION.md) | you script a settlement map, or finish a conversion: which kinds have a generator, and what each next one must learn |
 | [`interactive/modals.md`](interactive/modals.md), [`modals-particular.md`](interactive/modals-particular.md) | you write or check what a pop-up says |
 | [`docs/process/TEST_COST_EARNED/`](../docs/process/TEST_COST_EARNED/CLAUDE.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
-| [`docs/process/rust-code.md`](../docs/process/rust-code.md) | you write or review Rust: lint exceptions, function length, tests, constants, lists that repeat code |
+| [`docs/process/rust-code.md`](/home/agent/.cache/l7r-tools/running/source/docs/process/rust-code.md) | you write or review Rust: lint exceptions, function length, tests, constants, lists that repeat code |
 | [`map-data/interactive/page-drawing.md`](interactive/page-drawing.md) | a page is slow, a merge or a hover is wrong, or you edit what the wet paddy's pop-up says |
 
 Deferred engineering is filed as features; `make open-features` lists the open ones. The append-only run

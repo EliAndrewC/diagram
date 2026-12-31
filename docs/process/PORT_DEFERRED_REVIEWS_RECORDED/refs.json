@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/process/reviews/part-1.md",
-      "citation": "<!-- PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits -->"
-    },
-    {
-      "file": "docs/process/reviews/part-1.md",
-      "citation": "<!-- PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded -->"
-    },
-    {
       "file": "rust/maps/reviews/src/reviews/owed.rs",
       "citation": "// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
     },
@@ -40,63 +32,19 @@
     {
       "file": "rust/maps/reviews/src/reviews/owed/deferred.rs",
       "citation": "// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "citation": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "citation": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "citation": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "citation": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "citation": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "citation": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "citation": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
     }
   ],
   "named_by": [
-    ".tooling/logs/review-ledger/2026-12-120.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
-    "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
-    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/history.md",
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
-    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
-    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
-    "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
-    "docs/process/audits/citation-trials/523-T82.md",
-    "docs/process/claims-blocks.json",
-    "docs/process/claims-index.json",
-    "docs/process/reviews/part-1.md",
     "rust/maps/reviews/src/reviews/owed.rs",
     "rust/maps/reviews/src/reviews/owed/deferred.rs",
-    "rust/maps/reviews/src/reviews/owed/deferred/tests.rs",
-    "scripts/gates/review-gate.sh",
-    "tests/hooks/test-review-gate.sh"
+    "rust/maps/reviews/src/reviews/owed/deferred/tests.rs"
   ],
   "names": [
     {
@@ -106,10 +54,6 @@
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/CLAUDE.md",
       "name": ".tooling/logs/deferred-reviews.jsonl"
-    },
-    {
-      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/CLAUDE.md",
-      "name": "scripts/gates/review-gate.sh"
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
@@ -156,10 +100,6 @@
       "name": "rust/maps/reviews/src/reviews/owed/tests.rs"
     },
     {
-      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",
-      "name": "scripts/gates/review-gate.sh"
-    },
-    {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/measurements/CLAUDE.md",
       "name": ".tooling/logs/deferred-reviews.jsonl"
     },
@@ -181,34 +121,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
-    },
-    {
-      "file": "docs/process/reviews/part-1.md",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits"
-    },
-    {
-      "file": "docs/process/reviews/part-1.md",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded"
-    },
     {
       "file": "rust/maps/reviews/src/reviews/owed.rs",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
@@ -259,50 +171,6 @@
     },
     {
       "file": "rust/maps/reviews/src/reviews/owed/deferred/tests.rs",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
-    },
-    {
-      "file": "scripts/gates/review-gate.sh",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
-    },
-    {
-      "file": "tests/hooks/test-review-gate.sh",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded"
-    },
-    {
-      "file": "tests/hooks/test-review-gate.sh",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits"
-    },
-    {
-      "file": "tests/hooks/test-review-gate.sh",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded"
-    },
-    {
-      "file": "tests/hooks/test-review-gate.sh",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed"
-    },
-    {
-      "file": "tests/hooks/test-review-gate.sh",
-      "rule": "PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows"
-    },
-    {
-      "file": "tests/hooks/test-review-gate.sh",
       "rule": "PORT_DEFERRED_REVIEWS_RECORDED.units_recorded"
     }
   ]

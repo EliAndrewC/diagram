@@ -4,15 +4,15 @@ Written on 2026-12-25 (S1102), at the GM's word that the lists still missing be 
 the first lists (S1092) will tune it. `make task-add` writes its questions
 into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090).
 
-Map work is a change to what the engine draws, or to the claims in its code about why ([types.md](types.md)). There are only six
+Map work is a change to what the engine draws, or to the claims in its code about why ([types.md](/home/agent/.cache/l7r-tools/running/source/docs/process/question-lists/types.md)). There are only six
 questions, because only two were ever collected about maps. The other four are asked of every type of work, and are here because each
 fits a fault that maps have had. None was made up to fill the list. They go in order: if the first answer is "nothing", the drawing is
 left as it is.
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer. The rules are in
-[answering.md](answering.md). No question here asks for another agent: the reviews a map is owed come on their own occasions
-([reviews](../reviews/part-1.md)).
+[answering.md](/home/agent/.cache/l7r-tools/running/source/docs/process/question-lists/answering.md). No question here asks for another agent: the reviews a map is owed come on their own occasions
+([reviews](/home/agent/.cache/l7r-tools/running/source/docs/process/reviews/part-1.md)).
 
 This list is about whether the map comes out right. How a kind of thing, a rule of placement or a page is built is asked by the
 [map work checklist](../map-work-checklist.md), which stands beside it and is not repeated here.
@@ -58,7 +58,7 @@ piece of map work, and has no lighter way of its own.
 
 - **SETTLED BY**: the words of the request beside what the map now shows, part by part. Any part not drawn is named, with the reason.
 - **DEEPER WHEN**: a part proved hard and was drawn another way, made smaller or left out. Then it is not done. Say what stopped it, and
-  keep it open as a task ([when a fix fails](../when-a-fix-fails.md) says how to go on).
+  keep it open as a task ([when a fix fails](/home/agent/.cache/l7r-tools/running/source/docs/process/when-a-fix-fails.md) says how to go on).
 - **What happened**: he has asked for things on the maps that turned out to be difficult, and were dropped for something that did not meet
   what he had asked.
 - **It would have caught**: those, if whoever did the work had been honest about it.
@@ -102,7 +102,7 @@ piece of map work, and has no lighter way of its own.
 
 # Tried on seven past cases
 
-This was done on paper, from the task lines alone, on 2026-12-25. The first three are the examples [types.md](types.md) gives of map
+This was done on paper, from the task lines alone, on 2026-12-25. The first three are the examples [types.md](/home/agent/.cache/l7r-tools/running/source/docs/process/question-lists/types.md) gives of map
 work. The other four were picked from a search of feature 449's finished tasks for faults in what is drawn. They were picked because they
 are plain, so they are not a fair sample. All seven were read before the list was written, though no question names any as its source: this
 shows that the list can catch them, not that it would have.

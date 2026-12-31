@@ -11,26 +11,11 @@
     }
   ],
   "named_by": [
-    ".settings/split/by-hand.json",
-    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
-    "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
-    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
-    "docs/process/TARGET_TIME_RATCHETED/refs.json",
-    "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-    "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
-    "docs/process/iteration-loop/part-1.md",
     "docs/process/map-work-checklist.md",
     "map-data/CLAUDE.md",
-    "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
-    "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
-    "tests/hooks/test-guard-file-hooks.sh",
     "tests/soak/CLAUDE.md"
   ],
   "names": [
-    {
-      "file": "docs/process/TEST_COST_EARNED/CLAUDE.md",
-      "name": "docs/process/TARGET_TIME_RATCHETED"
-    },
     {
       "file": "docs/process/TEST_COST_EARNED/CLAUDE.md",
       "name": "docs/process/map-work-checklist.md"
@@ -58,10 +43,6 @@
     {
       "file": "docs/process/TEST_COST_EARNED/ident.json",
       "name": "docs/process/map-work-checklist.md"
-    },
-    {
-      "file": "docs/process/TEST_COST_EARNED/ident.json",
-      "name": "rust/guard/command_rules/src/guards/guard_file_hooks.rs"
     },
     {
       "file": "docs/process/TEST_COST_EARNED/measurements/CLAUDE.md",

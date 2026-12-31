@@ -653,6 +653,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "karo_os",
+ "karo_project",
  "karo_text",
  "memchr",
  "serde",
@@ -666,6 +667,7 @@ dependencies = [
  "fancy-regex",
  "karo_base",
  "karo_os",
+ "karo_project",
  "karo_records",
  "karo_text",
  "karo_tree_walk",
@@ -684,6 +686,7 @@ dependencies = [
  "karo_hooks",
  "karo_lane_facts",
  "karo_os",
+ "karo_project",
  "karo_records",
  "karo_text",
  "karo_tree_walk",
@@ -765,6 +768,7 @@ dependencies = [
  "karo_gate_plan",
  "karo_gate_tree",
  "karo_os",
+ "karo_project",
  "karo_records",
  "karo_text",
  "serde",
@@ -826,6 +830,7 @@ dependencies = [
  "karo_git_seam",
  "karo_lane",
  "karo_os",
+ "karo_project",
  "karo_records",
  "karo_text",
  "serde_json",
@@ -869,6 +874,7 @@ dependencies = [
  "karo_lane_facts",
  "karo_os",
  "karo_paths",
+ "karo_project",
  "karo_queue",
  "karo_records",
  "karo_text",
@@ -935,6 +941,7 @@ dependencies = [
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
+ "karo_project",
  "karo_records",
  "karo_text",
  "memchr",
@@ -994,6 +1001,7 @@ dependencies = [
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
+ "karo_project",
  "karo_records",
  "karo_text",
  "serde_json",
@@ -1065,6 +1073,7 @@ dependencies = [
  "karo_hooks",
  "karo_lane",
  "karo_os",
+ "karo_project",
  "karo_records",
  "karo_text",
  "serde_json",
@@ -1076,6 +1085,7 @@ version = "0.1.0"
 dependencies = [
  "karo_gate_core",
  "karo_os",
+ "karo_project",
  "karo_records",
  "karo_text",
  "serde_json",
@@ -1091,6 +1101,7 @@ dependencies = [
  "karo_hooks",
  "karo_lane",
  "karo_os",
+ "karo_project",
  "karo_records",
  "karo_text",
  "serde_json",
@@ -1186,6 +1197,7 @@ dependencies = [
  "karo_lane_facts",
  "karo_os",
  "karo_paths",
+ "karo_project",
  "karo_queue",
  "karo_records",
  "karo_text",
@@ -1209,6 +1221,7 @@ dependencies = [
  "karo_lane",
  "karo_lane_facts",
  "karo_os",
+ "karo_project",
  "karo_queue",
  "karo_records",
  "karo_text",
@@ -1231,6 +1244,7 @@ dependencies = [
  "karo_lane_facts",
  "karo_os",
  "karo_paths",
+ "karo_project",
  "karo_queue",
  "karo_records",
  "karo_set_down",
@@ -1294,6 +1308,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "karo_git_seam",
+ "karo_project",
 ]
 
 [[package]]
@@ -1683,6 +1698,7 @@ name = "karo_tree_walk"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "karo_project",
  "karo_text",
  "serde_json",
 ]

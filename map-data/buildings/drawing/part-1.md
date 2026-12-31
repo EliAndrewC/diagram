@@ -86,7 +86,7 @@ For sizing - samurai per town, building footprint conventions, role hierarchies 
 Every sheet keeps a **notes file** beside it, `pool/<tier>/<map>/<map>.notes.md` (`SHEET_NOTES_HOLD_INTENT`). Its sections: the subject and its program type; every knob's setting, those left at default too; the subject's particulars; deliberate choices and tolerated stretches; and a **Review log** of findings applied and overruled.
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
-A sheet new to the pool, or declared changed as [`docs/process/reviews.md`](../../../docs/process/reviews.md) lists, is reviewed by the [`building-review`](../../../.claude/agents/building-review.md) agent, never by its author: two rounds at most, each overrule recorded with its reason in the Review log. One reviewer covers every building type, reading the type's program. A fault that a review missed is mended in the check first: [`docs/process/feature-work.md`](../../../docs/process/feature-work.md), "Subagent-check TDD".
+A sheet new to the pool, or declared changed as [`docs/process/reviews.md`](/home/agent/.cache/l7r-tools/running/source/docs/process/reviews.md) lists, is reviewed by the [`building-review`](../../../.claude/agents/building-review.md) agent, never by its author: two rounds at most, each overrule recorded with its reason in the Review log. One reviewer covers every building type, reading the type's program. A fault that a review missed is mended in the check first: [`docs/process/feature-work.md`](/home/agent/.cache/l7r-tools/running/source/docs/process/feature-work.md), "Subagent-check TDD".
 
 ## Building vocabulary
 

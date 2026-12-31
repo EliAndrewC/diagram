@@ -23,15 +23,10 @@
     }
   ],
   "named_by": [
-    ".tooling/templates/plan-template.md",
-    "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS/history.md",
     "docs/process/PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS/refs.json",
-    "docs/process/TASK_APPROACH_ANSWERED/history.md",
-    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/map-work-checklist.md",
     "map-data/CLAUDE.md",
-    "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
     "rust/phases/src/driver/check.rs"
   ],
   "names": [
@@ -46,10 +41,6 @@
     {
       "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/history.md",
       "name": "503 T80"
-    },
-    {
-      "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/ident.json",
-      "name": ".tooling/templates/plan-template.md"
     },
     {
       "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/ident.json",

@@ -2,16 +2,8 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [],
   "named_by": [
-    ".tooling/logs/review-ledger/2026-12-119.md",
-    ".tooling/logs/review-ledger/2026-12-139.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PERF_BOOKENDS_REQUIRED.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
-    "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
-    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
-    "docs/process/PERF_CALL_COUNTS_GATED/why.md",
-    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
-    "docs/process/audits/citation-trials/523-T16.md"
+    "docs/process/PERF_CALL_COUNTS_GATED/why.md"
   ],
   "names": [
     {
@@ -33,10 +25,6 @@
     {
       "file": "docs/process/PERF_BOOKENDS_REQUIRED/ident.json",
       "name": "444 T39"
-    },
-    {
-      "file": "docs/process/PERF_BOOKENDS_REQUIRED/measurements/results/2026-12-24T14-39-15Z/commands.txt",
-      "name": "docs/process/efficiency-tooling"
     }
   ],
   "rules": []

@@ -11,7 +11,7 @@ loosened, excepted or retired carries its reason at the point of change and on t
 the research or the GM set is changed only by new research or the GM.
 
 <!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit -->
-Work on our tooling answers [tooling-checklist.md](tooling-checklist.md) instead. Neither is a default: the domain in a task's
+Work on our tooling answers [tooling-checklist.md](/home/agent/.cache/l7r-tools/running/source/docs/process/tooling-checklist.md) instead. Neither is a default: the domain in a task's
 `KIND=<kind>/<domain>` picks one, and a task that names no domain is refused. A fix made by hand, with no plan section, answers
 `hand-edit-checklist.md` (RN-260).
 
@@ -112,7 +112,7 @@ step-back; the task past twice its budget; an approach about to change. Answer b
 
 ## C. Habits the audit found (execution, not approach)
 
-The habits of a task of any kind are in [work-habits.md](work-habits.md), under the numbers missing here, and hold for work on the maps too: read
+The habits of a task of any kind are in [work-habits.md](/home/agent/.cache/l7r-tools/running/source/docs/process/work-habits.md), under the numbers missing here, and hold for work on the maps too: read
 both. Those below are for the maps and the research alone.
 
 1. **A checked page is edited once per round.** Gather every suggestion, apply them together, check once (audit #5: the

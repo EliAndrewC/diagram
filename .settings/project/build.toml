@@ -1,0 +1,33 @@
+# How this project is built, tested and linted (karo's F532.T35), read by karo's `rust/guard/shared/project/src/build.rs`; the form is
+# that of karo's own file. A changed file that no line of [kinds] knows is refused at the hand-in and at promotion, as is code that no
+# package holds.
+
+# The piece that is tested by itself.
+[package]
+marker = "Cargo.toml"
+line = "[package]"
+given = "--crate"
+shared = ["rust/Cargo.toml", "rust/Cargo.lock"]
+
+# Each a folder from the tree's top (`docs/`), an ending (`.rs`) or a file's whole name (`Makefile`).
+[kinds]
+# known, and tested by no package; a folder here holds no code, whatever stands in it
+other = [
+  "docs/", "specs/", ".tooling/",
+  ".md", ".html", ".json", ".jsonl", ".toml", ".txt", ".tsv", ".lock", ".pin", ".log", ".svg", ".png", ".pdf", ".npz",
+  ".sh", ".mk", "Makefile", "LICENSE", ".js", ".css", ".gitignore", ".gitattributes",
+]
+code = [".rs"]
+tests = ["tests/", "tests.rs", "_tests.rs"]
+comment = "//"
+
+# `<step> = "<program and its words>"`, run at the tree's top, the packages it is to take given after its words. All are the tools' own runner
+# of Rust's checks. Without `test` nothing would test this project's code, and promotion refuses it.
+[commands]
+format = "scripts/gates/karo-gate.sh rust format --check"
+test = "scripts/gates/karo-gate.sh rust test"
+test-changed = "scripts/gates/karo-gate.sh rust test --own develop"
+lint = "scripts/gates/karo-gate.sh rust lint"
+lint-fix = "scripts/gates/karo-gate.sh rust lint --fix"
+compile = "scripts/gates/karo-gate.sh rust check"
+coverage = "scripts/gates/karo-gate.sh rust cover"

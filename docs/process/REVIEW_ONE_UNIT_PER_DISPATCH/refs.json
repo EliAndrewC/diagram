@@ -22,22 +22,6 @@
       "citation": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->"
     },
     {
-      "file": "docs/process/feature-work/part-4.md",
-      "citation": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->"
-    },
-    {
-      "file": "docs/process/reviews/part-1.md",
-      "citation": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->"
-    },
-    {
-      "file": "docs/process/reviews/part-1.md",
-      "citation": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit -->"
-    },
-    {
-      "file": "docs/process/reviews/part-1.md",
-      "citation": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.sent_together -->"
-    },
-    {
       "file": "rust/maps/guards/src/guards/pair_hooks.rs",
       "citation": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each"
     },
@@ -76,17 +60,9 @@
     ".claude/agents/glyph-check.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
-    ".tooling/logs/review-ledger/2026-12-121.md",
-    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
-    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/GLYPH_CHECK_HOURLY/ident.json",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
-    "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
-    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/CLAUDE.md",
@@ -95,16 +71,6 @@
     "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
-    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
-    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
-    "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
-    "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
-    "docs/process/audits/citation-trials/524-T50.md",
-    "docs/process/claims-blocks.json",
-    "docs/process/claims-index.json",
-    "docs/process/feature-work/part-4.md",
-    "docs/process/for-other-projects.md",
-    "docs/process/reviews/part-1.md",
     "rust/maps/guards/src/guards/pair_hooks.rs",
     "rust/maps/guards/src/guards/pair_hooks/review.rs",
     "rust/maps/guards/src/guards/pair_hooks/state.rs",
@@ -232,42 +198,6 @@
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/CLAUDE.md",
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
-    },
-    {
-      "file": "docs/process/claims-blocks.json",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.sent_together"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded"
-    },
-    {
-      "file": "docs/process/feature-work/part-4.md",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each"
-    },
-    {
-      "file": "docs/process/reviews/part-1.md",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each"
-    },
-    {
-      "file": "docs/process/reviews/part-1.md",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
-    },
-    {
-      "file": "docs/process/reviews/part-1.md",
-      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.sent_together"
     },
     {
       "file": "rust/maps/guards/src/guards/pair_hooks.rs",

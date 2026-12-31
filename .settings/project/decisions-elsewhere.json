@@ -1,0 +1,11 @@
+{
+  "karo": {
+    "DEFECT_IS_WRONG_OUTCOME": ["claim_restated", "effect_named", "outside_note_filed", "wrong_outcome"],
+    "FEATURE_CLOSES_WITH_REPORT": ["follow_up_held"],
+    "HAND_EDIT_CHECKLIST_ANSWERED": ["answered_before_edit"],
+    "LARGE_FILE_EDITED_BY_TOOL": ["claimed_under_lock", "forgotten_swept", "latest_line_live", "live_claims_printed", "mention_passes", "moved_under_lock", "owner_moved", "sheet_hand_refused"],
+    "QUESTIONS_ANSWERED_IN_PROPORTION": ["attached_at_filing", "small_work_asked_less"],
+    "TASK_APPROACH_ANSWERED": ["answered_before_tick", "asked_where_written", "checklist_by_domain", "map_work_questioned", "property_traced", "trigger_answered", "trigger_owes"],
+    "TIME_THE_GOAL_COUNT_THE_GATE": ["count_refuses", "time_is_the_goal"]
+  }
+}

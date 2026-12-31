@@ -299,7 +299,7 @@ pub fn report(
             if owed_n > 0 {
                 missing.push(format!(
                     "{q}: {owed_n} {} - `make claims-owed` names them",
-                    follow_ups::CLAIMS_OWED
+                    *follow_ups::CLAIMS_OWED
                 ));
             }
         } else if let Some(why) = nones.get(q) {

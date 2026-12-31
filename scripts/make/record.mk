@@ -113,3 +113,21 @@ size-table:     ## [project] every drawn rect, wall gap and stroke of a building
 ##  PLAN=<svg>     the plan's SVG, relative to the skill directory or absolute
 	@if [ -z "$(PLAN)" ]; then printf 'make size-table: PLAN=<plan svg> is required - e.g. make size-table PLAN=pool/<tier>/<name>/<name>.svg\n' >&2; exit 2; fi
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" building-maps size-table "$(abspath $(PLAN))"
+
+.PHONY: modal-bundle modal-triage modal-triaged modal-prepass
+
+modal-bundle: ## [project] the files a modal check reads (modal-form, modal-research or modal-depiction), copied out of the repository with the prepass and, for modal-research, the Entry pages, the candidates and the question record for grep; for modal-depiction, the drawing pages, the claims citing them and a crop of the glyph - feature 319; refused while a check before it in the order (form, research, depiction) is owed - feature 375 amendment 3   KIND=<class or key> FOR=modal-form|modal-research|modal-depiction [OUT=<dir>] [CHECK_ORDER_OK="<why>"]
+	@if [ -z "$$KIND" ]; then printf 'make modal-bundle: KIND=<class name or key> is required - e.g. make modal-bundle KIND=Farmhouse FOR=modal-form\n' >&2; exit 2; fi
+	$(if $(CHECK_ORDER_OK),$(LOGESCAPE) CHECK_ORDER_OK "$$CHECK_ORDER_OK",@:)
+	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" record modal-bundle "$$KIND" --for "$(or $(FOR),modal-form)" $(if $(OUT),--out "$(OUT)",) $(if $(REASON),--reason "$$REASON",)
+
+modal-triage: ## [project] the triage bundle for every pop-up owed only because a page it names moved: the changed blocks beside the kinds naming them, for the modal-triage agent (feature 375; its own agent since 383 amendment 6)   [OUT=<dir>]
+	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" record modal-triage --root . bundle $(if $(OUT),--out "$(OUT)",)
+
+modal-triaged: ## [project] record a pop-up triage reply: a kind it names (TOUCHES) is sent on to its checks, every other unit of the bundle answered `triage: untouched`   BUNDLE=<dir> REPLY=<file>
+	@if [ -z "$(BUNDLE)" ] || [ -z "$(REPLY)" ]; then printf 'make modal-triaged: BUNDLE=<dir> and REPLY=<file> are required\n' >&2; exit 2; fi
+	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" record modal-triage --root . record --bundle "$(abspath $(BUNDLE))" --reply "$(abspath $(REPLY))"
+
+modal-prepass: ## [project] the mechanical half of the modal checks for one About-form modal - word band, barred phrases, guesses, Entry files - feature 319   KIND=<class or key>
+	@if [ -z "$$KIND" ]; then printf 'make modal-prepass: KIND=<class name or key> is required - e.g. make modal-prepass KIND=Farmhouse\n' >&2; exit 2; fi
+	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" record modal-bundle "$$KIND" --prepass

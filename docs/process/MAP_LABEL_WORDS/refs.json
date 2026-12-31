@@ -38,8 +38,7 @@
     "docs/process/TIER_OWES_PLACEMENT_RULES/refs.json",
     "docs/process/map-work-checklist.md",
     "map-data/CLAUDE.md",
-    "map-data/buildings/checklist.md",
-    "rust/guard/guide/04-writing-a-guard.md"
+    "map-data/buildings/checklist.md"
   ],
   "names": [
     {

@@ -12,10 +12,7 @@
   ],
   "named_by": [
     "docs/generated/claims-index.json",
-    "docs/process/efficiency-tooling/part-3.md",
     "docs/process/map-work-checklist.md",
-    "docs/process/performance-checklist.md",
-    "docs/process/when-a-fix-fails.md",
     "map-data/CLAUDE.md",
     "rust/building_maps/src/caption_place/index.rs",
     "rust/phases/src/field/landuse.rs",

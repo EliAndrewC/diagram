@@ -15,6 +15,9 @@ panels = "interactive/assets/modals"
 terms = "interactive/assets/glossary"
 stages-kept = "docs/generated/placement-stages-frozen"
 reading-runs = "page-sessions"
+# Where the project's builds go, from the account's home: one folder a tree in it, a tree of this project's as `diagram.<tree>`. The sweeps
+# empty it and a dropped tree takes its folder with it; a project that names none has none swept.
+builds = ".cache/l7r-cargo-target"
 
 [files]
 # The one sheet that every session and tree shares, in the folder the trees stand in: which session searches for which claim.
@@ -40,6 +43,8 @@ claims-carried = "claims-carried.jsonl"
 claims-script = "claims-gate.sh"
 
 [lists]
+# What the processes of its builds are called.
+compilers = ["cargo", "rustc"]
 # The folders whose Rust packages are this project's own tools: they are checked, and their work filed, as the gate's own; the checks of a
 # setting's and a refusal's process decision read them too.
 tools = ["rust/maps"]
@@ -92,6 +97,98 @@ spec-rows-names = ["research/questions/", "research/sources/"]
 # The records of the project's tools that are a tree's own, in that tree's git directory: the searches the claims tools kept, and the last
 # run of `make maps`, which would set the coordinator's scope from a builder's tree were it shared.
 tree-records = ["claims-searched.json", "maps-state.json"]
+# When an open feature is owed, in the order the work reaches it, the first being now: `make open-features`, a spec's `**Owed at**` line.
+stages = ["now", "village", "town", "provincial city", "capital"]
+# The commands of the project's own program that only make may start, `<first words> = <target>`, beside the tools' own in their `rust/gate/crates/core/src/via_make.rs`.
+run-through-make = [
+  "record apply-edits = apply-edits",
+  "record fragment-move = fragment-move",
+  "record reserve = reserve",
+  "record access-tags set = access-tags",
+  "record sources outcome = source-outcome",
+  "record sources import = sources-import",
+  "record downloads ingest = downloads-ingest",
+  "record downloads sync = downloads-sync",
+  "record downloads tag = downloads-tag",
+  "record downloads add = download-add",
+  "record uncited set = uncited",
+  "record uncited cite = cite-uncited",
+  "record record-owed --answer = record-checked",
+  "record archive url = archive",
+  "record archive inbox = archive-inbox",
+  "record archive consulted = archive-sources",
+  "record archive backfill = archive-sources",
+  "record archive gm-copies = archive-sources",
+  "record sources mark-filled = record",
+  "record attempts add = source-outcome",
+  "record semantic build = semantic-index",
+  "record site = record",
+  "record site-stale = record",
+  "record glossary = glossary",
+  "record money-conversions = money-conversions",
+  "record source-tags-contract = source-tags-contract",
+  "record uncited fetch = uncited",
+  "record uncited apply = uncited",
+  "record uncited install = uncited",
+  "record uncited merge = uncited",
+  "record uncited dedupe = uncited",
+  "record uncited unkeep = uncited",
+  "record uncited requeue = uncited",
+  "record uncited copy-verdicts = uncited",
+  "record uncited stands = uncited",
+  "record uncited retire-cited = uncited",
+]
+# The project's make targets that compile, which a light builder's tree refuses.
+compiling-targets = [
+  "cohort",
+  "compound",
+  "hamlet",
+  "map",
+  "maps",
+  "notes-census",
+  "pack-audit",
+  "page-lit",
+  "picture-diff",
+  "render-sync",
+  "seeds",
+  "sheet-render",
+  "size-table",
+]
+# The project's make targets by what their minutes are booked to: `minutes-<bucket>`, beside the tools' own in `buckets.rs` of the event log.
+minutes-tests = ["map", "hamlet", "compound", "sheet-render", "maps-moved", "pack-audit", "work-budget", "budget-sheets"]
+minutes-gate = ["cohort", "cohort-landing", "work-budget-review"]
+minutes-review = ["record-owed", "translation-owed", "record-checked", "record-prepass", "style-prepass", "quote-verbatim", "work-budget-bundle"]
+minutes-docs = [
+  "record",
+  "render-sync",
+  "pool-index",
+  "pool-index-if-stale",
+  "building-programs",
+  "citations",
+  "footnote-census",
+  "glossary",
+  "source-tags-contract",
+  "money-candidates",
+  "money-conversions",
+  "fragment-move",
+]
+# Those whose minutes the task times book to map generation, and those they book to the checks of pages.
+drawing-targets = ["map", "hamlet", "compound", "sheet-render", "maps-moved", "cohort", "cohort-landing"]
+page-check-targets = [
+  "check-bundle",
+  "modal-bundle",
+  "record-owed",
+  "modal-triage",
+  "modal-triaged",
+  "modal-prepass",
+  "translation-owed",
+  "record-checked",
+  "record-prepass",
+  "style-prepass",
+  "quote-verbatim",
+]
+# The procedures read for words given to the GM, each by its path under the `data` folder.
+procedures = ["buildings/drawing.md", "buildings/programs/magistracies.md", "buildings/programs/country-shrines.md"]
 
 # The checks this project runs, by the key the tools ask with.
 [checks]
