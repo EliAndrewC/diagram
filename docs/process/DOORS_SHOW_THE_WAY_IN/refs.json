@@ -3,14 +3,9 @@
   "citations": [],
   "named_by": [
     ".tooling/logs/claims-section-words.jsonl",
-    "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
-    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
-    "docs/process/MAP_DECISIONS_MARKED_APART/history/01.md",
-    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-5.md",
-    "map-data/buildings/programs/magistracies/part-3.md",
-    "rust/gate/crates/split/src/sides/tests.rs"
+    "map-data/buildings/programs/magistracies/part-3.md"
   ],
   "names": [
     {
