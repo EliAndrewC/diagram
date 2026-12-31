@@ -22,14 +22,6 @@
       "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged"
     },
     {
-      "file": "rust/gate/crates/cohort/src/push.rs",
-      "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.entry_resolves"
-    },
-    {
-      "file": "rust/gate/crates/cohort/src/push.rs",
-      "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.selftest_first"
-    },
-    {
       "file": "rust/gate/crates/owed/src/record/modals.rs",
       "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
     },
@@ -90,33 +82,17 @@
     ".claude/agents/modal-form.md",
     ".claude/agents/modal-research.md",
     ".claude/agents/modal-triage.md",
-    ".tooling/logs/review-ledger/2026-12-115.md",
-    ".tooling/logs/review-ledger/2026-12-147.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
-    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
-    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
-    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
-    "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/counts.tsv",
-    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/CLAUDE.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
     "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/refs.json",
     "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
-    "docs/process/audits/citation-trials/523-T10.md",
-    "docs/process/audits/triage-text-rules.md",
-    "docs/process/claims-blocks.json",
-    "docs/process/claims-index.json",
     "map-data/interactive/modals/page-moved.md",
     "research/editing-the-record.md",
     "research/record-checks.md",
     "rust/gate/crates/bundle/src/record/bundle/modal.rs",
     "rust/gate/crates/bundle/src/record/bundle/modal/tests.rs",
-    "rust/gate/crates/cohort/src/push.rs",
-    "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/owed/src/record/modals.rs",
     "rust/gate/crates/owed/src/record/modals/labeled.rs",
     "rust/gate/crates/owed/src/record/modals/labeled/tests.rs",
@@ -140,10 +116,6 @@
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/CLAUDE.md",
       "name": "S1386"
-    },
-    {
-      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
-      "name": "docs/process/audits/triage-text-rules.md"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
@@ -243,10 +215,6 @@
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
-      "name": "rust/gate/crates/cohort/src/push/tests.rs"
-    },
-    {
-      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
       "name": "rust/gate/crates/owed/src/record/modals.rs"
     },
     {
@@ -307,14 +275,6 @@
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-12-28/s2692-triage-figures/results.md",
-      "name": "docs/process/audits/triage-text-rules.md"
-    },
-    {
-      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-12-28/s2692-triage-figures/results.md",
-      "name": "docs/process/claims-index.json"
-    },
-    {
-      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-12-28/s2692-triage-figures/results.md",
       "name": "S2692"
     },
     {
@@ -336,10 +296,6 @@
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/looks.jsonl",
       "name": "S2699"
-    },
-    {
-      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/results/2026-12-24T12-52-25Z/commands.txt",
-      "name": "scripts/gates/karo-gate.sh"
     }
   ],
   "rules": [
@@ -358,54 +314,6 @@
     {
       "file": ".claude/agents/modal-triage.md",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.push_refuses"
-    },
-    {
-      "file": "docs/process/audits/triage-text-rules.md",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.entry_resolves"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.other_checks_no_answer"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.push_refuses"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.selftest_first"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.silence_declared"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first"
     },
     {
       "file": "map-data/interactive/modals/page-moved.md",
@@ -458,18 +366,6 @@
     {
       "file": "rust/gate/crates/bundle/src/record/bundle/modal/tests.rs",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged"
-    },
-    {
-      "file": "rust/gate/crates/cohort/src/push.rs",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.entry_resolves"
-    },
-    {
-      "file": "rust/gate/crates/cohort/src/push.rs",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.selftest_first"
-    },
-    {
-      "file": "rust/gate/crates/cohort/src/push/tests.rs",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.selftest_first"
     },
     {
       "file": "rust/gate/crates/owed/src/record/modals.rs",
