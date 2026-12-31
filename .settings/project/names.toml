@@ -133,3 +133,10 @@ parked = "rust/parked"
 claims = "rust/gate/crates/claims"
 downloads = "rust/gate/crates/downloads"
 registry = "rust/gate/crates/registry"
+
+# Where `make state-push` keeps this project's tooling state (the tools' `scripts/state-sync.sh`): the private repository and the branch
+# there, for a checkout whose origin is this one. The branch is this project's alone: `coordinator` there is karo's, and a push merges.
+[state-backup]
+origin = "https://github.com/EliAndrewC/diagram"
+repository = "https://github.com/EliAndrewC/diagram-tooling-state"
+branch = "diagram"

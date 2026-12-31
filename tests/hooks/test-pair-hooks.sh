@@ -54,7 +54,10 @@ REAL_GATE="$(cd "$(dirname "$HOOK")/../.." && pwd)/scripts/gates/karo-gate.sh"
 # target from guard-shim.sh; the suite's did not, so its poll read red every time (`live` failed open) and waited out its whole
 # bound (the case below says what that cost; measured 2026-11-23).
 REAL_TREE=${REAL_GATE%/scripts/gates/karo-gate.sh}
-export KARO_GUARD_TARGET="${KARO_GUARD_TARGET:-$(getent passwd "$(id -u)" | cut -d: -f6)/.cache/l7r-cargo-target/${REAL_TREE##*/}}"
+ACCOUNT=$(getent passwd "$(id -u)" | cut -d: -f6)
+source "${KARO_SCRIPTS:-$ACCOUNT/.cache/l7r-tools/running/scripts}/hooks/lib/build-folder.sh"  # build_name: a tree of this project under .worktrees/ builds in `diagram.<tree>`; the bare name is karo's folder (S3191)
+build_name "$REAL_TREE"
+export KARO_GUARD_TARGET="${KARO_GUARD_TARGET:-$ACCOUNT/.cache/l7r-cargo-target/$BUILD_NAME}"
 printf '#!/usr/bin/env bash\n[ "$1" = check ] && exec cat "%s/figure-pattern"\n[ "$1" = reviews ] && exec "%s" "$@"   # feature 449 T89: the reviews are the real gate binary (the checks door left with T132)\n[ "$*" = "delta key worktree" ] && { echo %s; exit 0; }\n[ "$1" = hamlet ] && { echo "%s/stand-in-hamlet"; exit 0; }\n[ -f "$(git rev-parse --path-format=absolute --git-common-dir)/stub-gate-green" ]\n' "$CLONE" "$REAL_GATE" "$KEY" "$CLONE" >"$CLONE/scripts/gates/karo-gate.sh"; chmod +x "$CLONE/scripts/gates/karo-gate.sh"
 # GUARD_EDIT_OK: feature 449 T221 - THE GENERATION CACHE IS RUST, asked in process by the review gate: the fixture's stub launcher names a
 # stand-in hamlet engine (`karo-gate.sh hamlet`), and `cached` writes a real cache entry for each map - its engine id the stand-in's whole
