@@ -7,7 +7,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GATE="$HERE/../../scripts/gates/cohort-gate.sh"
-source "$HERE/makefile.sh"  # project_copy
+. "$HERE/fixture-lists.sh"  # fixture_lists (S3176)
 GUARD_LOG_DIR="$(mktemp -d)"; export GUARD_LOG_DIR
 T="$(mktemp -d)"
 trap 'rm -rf "$T" "$GUARD_LOG_DIR"' EXIT
@@ -36,7 +36,7 @@ g init -q -b main; g commit -q --allow-empty -m root
 mkdir -p "$T/map-data" "$T/pool" "$T/scripts/gates"
 # THE LANDING COHORT REFUSES AT `integrated` ONLY (feature 444 FR-023): the fixture throws the port switch there, where these cases live
 mkdir -p "$T/.settings" && printf '[port]\nstate = "integrated"\n' > "$T/.settings/switches.toml"
-project_copy "$HERE/../.." "$T"  # the cohort is answered by a program that the project lists
+fixture_lists "$T"  # the cohort is answered by a program that the project lists
 # the target stands in a piece of the Makefile, as the project's does (S1813): a gate that read the root file alone went silent
 mkdir -p "$T/scripts/make"; printf 'include $(MAKE_PARTS)maps.mk\n' > "$T/Makefile"; printf 'cohort-landing:\n\t@true\n' > "$T/scripts/make/maps.mk"
 printf '{"x": 1}\n' > "$T/pool/rows.json"; printf 'p\n' > "$T/pool/p.txt"

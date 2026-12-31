@@ -21,7 +21,7 @@ G="$C/map-data/interactive/assets/glossary"; R="$C/research/sources/010-works-ci
 mkdir -p "$G" "$R/00000" "$M/.tooling"   # the registry split into number folders, the glossary not yet
 echo '{}' > "$G/0100-old.json"; : > "$R/0100-old-key.html"
 # the reservation through the gate's own verb (feature 449 T145: `reserve-prefix.py` is `karo-gate record reserve` for make and the shell)
-. "$HERE/under-make.sh"
+. "$HERE/fixture-lists.sh"; fixture_lists "$C" || exit 1  # under_make, and this project's lists (S3176)
 under_make "$HERE/../../scripts/gates/karo-gate.sh" record reserve registry reserved-key --root "$C" --mirror "$M" >/dev/null
 call() { # call <tool> <json tool_input> -> rc in $T/rc
   jq -nc '{"session_id":"t-new-file","cwd":$ARGS.positional[2],"tool_name":$ARGS.positional[0],"tool_input":($ARGS.positional[1]|fromjson)}' --args -- "$1" "$2" "$C" \

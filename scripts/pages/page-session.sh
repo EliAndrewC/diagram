@@ -35,7 +35,11 @@ ROOT=$(git rev-parse --show-toplevel)
 #
 # THE TASKS THE SESSIONS WORK ON are claimed for the tree by the same take (rust/guard/shared/lane/src/tasks_taken.rs), which refuses a start
 # that does not say and one naming a task that another live tree has.
-GATE="$ROOT/scripts/gates/karo-gate.sh"
+# THE TOOLS ARE KARO'S (S3176): this project's tree holds none. KARO_SCRIPTS names them, else the running build's.
+TOOLS="${KARO_SCRIPTS:-$HOME/.cache/l7r-tools/running/scripts}"
+GATE="$TOOLS/gates/karo-gate.sh"
+[ -x "$GATE" ] || { echo "page-session: the tools are not at $TOOLS (gates/karo-gate.sh), so nothing started: \`make running-build\` in karo" >&2; exit 2; }
+export KARO_PROJECT_TREE="$ROOT"
 BRIEFS=${1:-}; NAME=${2:-}; MODEL=${3:-}; EFFORT=${4:-}; AGENTS=${5:-}; TREE=${6:-}; TASKS=${7:-}
 [ -n "$BRIEFS" ] || { echo "page-session: BRIEF=<file> (or several, space-separated, run one after another) is required" >&2; exit 2; }
 for b in $BRIEFS; do f=${b#then:}; case $f in resume:*) f=${f#resume:*:};; esac; [ -f "$f" ] || { echo "page-session: no brief or step at $f" >&2; exit 2; }; done
@@ -48,6 +52,7 @@ LOCK=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/l7r-pag
 { exec 9> "$LOCK" && flock -w 600 9; } || { echo "page-session: another start has held $LOCK for 10 minutes - run this again once it has ended" >&2; exit 2; }
 # shellcheck disable=SC2086 # BRIEFS is a space-separated list on purpose
 ROOT=$(cd "$ROOT" && "$GATE" page-session --take ${TASKS:+--tasks "$TASKS"} ${TREE:+--tree "$TREE"} $BRIEFS 9>&-) && [ -n "$ROOT" ] || { echo "page-session: no tree was taken, so nothing started" >&2; exit 2; }
+export KARO_PROJECT_TREE="$ROOT"  # the pages tree now, which the runner and its sessions work
 NAME=${NAME:-$(basename "$ROOT")}
 # The appended system prompt - the standing authorization, then the slim rules file in place of the root CLAUDE.md
 # (feature 274 D6) - is added by the runner's floor_flags (rust/gate/crates/pages/src/runner.rs), where its test reads it.

@@ -12,6 +12,8 @@ trap 'rm -rf "$T" "$GUARD_LOG_DIR"' EXIT
 
 pass=0; fail=0
 ok() { if [ "$1" = "$2" ]; then pass=$((pass+1)); else fail=$((fail+1)); printf '  FAIL %s: got %s want %s\n' "$3" "$1" "$2"; fi; }
+# a fixture is a repository of its own, so it is told what this project says of itself (S3176)
+. "$HERE/fixture-lists.sh"
 g() { git -C "$T" -c user.name=t -c user.email=t@t "$@" >/dev/null 2>&1; }
 
 # a tree with no engine: silent
@@ -31,6 +33,7 @@ pub fn far_row(x: u32) -> u32 {
 }
 RS
 printf '<h2 id="row-villages-resson">Row villages</h2>\n<p>Farms face the street.</p>\n' > "$S/research/questions/0033-row-villages-resson.html"
+fixture_lists "$S"
 printf '## Walls\n<!-- Research: walls - CONVENTION -->\n' > "$S/buildings.md"
 printf '### Country shrine (a village district'"'"'s shrine)\n<!-- Research: precinct - UNRESEARCHED -->\n' > "$S/buildings/programs.md"
 
@@ -49,8 +52,6 @@ ok "$(find "$S/.git/karo-records/bypass-log" -name '*.json' | wc -l | tr -d ' ')
 # (feature 449 T82: the fixture's Python over `claims.py` ported with it, `ask:449-T069-suites`)
 B="$(mktemp -d)"
 LG="$HERE/../../scripts/gates/karo-gate.sh"
-# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
-. "$HERE/under-make.sh"  # under_make: an operation that asks for make, run under one (S1977)
 "$LG" claims --root "$T" bundle --owed --out "$B/b" >/dev/null 2>&1
 jq -r 'keys[] | "VERDICT \(.) IN-STEP - the fixture [§]"' "$B/b/units.json" > "$B/reply.txt"
 under_make "$LG" claims --root "$T" record --bundle "$B/b" --reply "$B/reply.txt" >/dev/null 2>&1; ok "$?" 0 "the fixture's verdicts recorded"
@@ -98,6 +99,7 @@ pub fn far_row(x: u32) -> u32 {
 }
 RS
 cp "$R/rust/phases/src/lib.rs" "$R/rust/parked/src/lib.rs"
+fixture_lists "$R"
 cp "$S/research/questions/0033-row-villages-resson.html" "$R/research/questions/"
 out="$( cd "$R" && "$GATE" 2>&1 )"; ok "$?" 1 "an owed Rust claim refuses with no Python engine"
 case "$out" in *"owed (new): rust/phases/src/lib.rs::far_row#dry share"*) ok y y "names the Rust claim" ;; *) ok n y "names the Rust claim" ;; esac

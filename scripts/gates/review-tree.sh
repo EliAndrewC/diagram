@@ -30,14 +30,17 @@ shift 2
 EXTRA=("$@")
 ROOT=$(git rev-parse --show-toplevel) || exit 2
 MAKE=${REVIEW_TREE_MAKE:-make}
-GATE=${REVIEW_TREE_GATE:-$ROOT/scripts/gates/karo-gate.sh}
+# THE TOOLS ARE KARO'S (S3176): this project's tree holds none. KARO_SCRIPTS names them, else the running build's.
+TOOLS="${KARO_SCRIPTS:-$HOME/.cache/l7r-tools/running/scripts}"
+GATE=${REVIEW_TREE_GATE:-$TOOLS/gates/karo-gate.sh}
+export KARO_PROJECT_TREE="$ROOT"
 say() { printf 'review-tree: %s\n' "$*"; }
 die() { printf 'review-tree: refused - %s\n' "$*" >&2; exit 2; }
 # WHERE THINGS ARE is the layout resolver's answer (feature 463 T070, plan D2), asked in this tree, never derived here: the common git
 # directory (the records, the verdicts and the verify log live there, which a worktree's `.git` file is not), the review tree
 # (`<checkout>/.worktrees/review`) and the main checkout the snapshot compares against - passed only where it is another tree than
 # this one
-layout() { (cd "$ROOT" && "$GATE" layout "$@") || die "\`karo-gate.sh layout $*\` did not answer (above) - run make verify again once scripts/gates/karo-gate.sh builds"; }
+layout() { (cd "$ROOT" && "$GATE" layout "$@") || die "\`karo-gate.sh layout $*\` did not answer (above) - run make verify again once $GATE answers (\`make running-build\` in karo)"; }
 COMMON=$(layout common) || exit 2
 WT=$(layout role-tree review) || exit 2
 mirror=$(layout main-checkout) || exit 2
@@ -118,7 +121,7 @@ fi
 # (2) the bundle's own files: the gate's attribution (`rust/gate/crates/task_tick/src/own_split.rs`, 461 T36). It was land-alone's Python,
 # read out of that script's text, until 461 T30 retired land-alone's step 3 - don't read it from land-alone.sh again
 split=$("$GATE" own-split "$ROOT" "${KARO_EVENTS_DIR:-$COMMON/karo-events}" "$F" "$T") \
-  || die "the tree's uncommitted files could not be split between tasks (above) - run make verify again once scripts/gates/karo-gate.sh own-split builds"
+  || die "the tree's uncommitted files could not be split between tasks (above) - run make verify again once \`$GATE own-split\` answers"
 own=$(printf '%s\n' "$split" | sed -n 's/^own\t//p')
 for p in "${EXTRA[@]}"; do own=$(printf '%s\n%s' "$own" "${p#./}"); done
 own=$(printf '%s\n' "$own" | sed '/^$/d' | sort -u)
@@ -169,8 +172,9 @@ say "kept results seeded ($(lap) s)"
 
 # (6) every map drawn, the key, the owed units and their snapshot - all in the review tree
 cd "$WT" || exit 2
-# the review tree's own launcher: its tools are built from the snapshot's sources, never a builder's half-done edit in its tree
-GATE=${REVIEW_TREE_GATE:-$WT/scripts/gates/karo-gate.sh}
+# the project asked from here on is the review tree: the tools' programs of this project's are those of its snapshot, never a
+# builder's half-done edit in its tree
+export KARO_PROJECT_TREE="$WT"
 # the bundle's own started task, carried in (451 T166): the shared mark is any builder's last `make task-start` or `make set-down`,
 # and read here it named another feature's task, or none, under 449 T328's two runs (measured 2026-11-23); a gate built before reads
 # the mark as before

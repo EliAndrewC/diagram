@@ -8,8 +8,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REAL="$(git -C "$HERE" rev-parse --show-toplevel)"
 GATE="$HERE/../../scripts/gates/entry-gate.sh"
-# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
-. "$HERE/under-make.sh"  # under_make: an operation that asks for make, run under one (S1977)
+. "$HERE/fixture-lists.sh"  # fixture_lists: a clone is told what this project says of itself (S3176)
 # A THROWAWAY CLONE, NOT THE LIVE TREE (feature 329, found when this suite's probe text - "a short walk apart." - was
 # swept into a commit by a `git commit -a` made while hooks-test ran). The suite edits a real question page to drive
 # the guard; it now edits that page in a local clone of HEAD, whose origin/main is HEAD, so the delta the guard sees is
@@ -23,7 +22,6 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export KARO_RECORD_PLACES_DIR="$T/places"  # its own turns, never the machine's (511 T04)
 # the clone's sparse set (fixture): what the gate reads of a tree - the record's pages, the pop-ups' files and the project's names (feature 451 T40, F532.T10)
 SPARSE="research/questions research/sources map-data/interactive .settings/project"
-TOOLS_SCRIPTS="${KARO_SCRIPTS:-$(getent passwd "$(id -u)" | cut -d: -f6)/.cache/l7r-tools/running/scripts}"  # by the account, for each part moves HOME
 PASS=0; FAIL=0
 ok() { if [ "$1" = "$2" ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); printf '  FAIL %s: got %s want %s\n' "$3" "$1" "$2"; fi; }
 # fixture: a fresh clone in its own directory under the part's $T, the page and its pristine copy, and throwaway stores - a suite that
@@ -48,6 +46,7 @@ fixture() {
   # so the gate read the bundle's own record and pop-up edits as the clone's delta and cases 1, 2 and 8 went red (the gate at
   # 710e86ef1d: "no record change is quiet: got 1 want 0"); with it set, the delta is the suite's own edits wherever it runs.
   git -C "$ROOT" update-ref refs/remotes/origin/main HEAD
+  fixture_lists "$ROOT" || exit 1
   PAGE="$ROOT/research/questions/0094-rooms-for-a-parley-across-a-border.html"
   BL="$ROOT/.git/karo-records/bypass-log"
   BAK="$d/page.bak"; cp "$PAGE" "$BAK"
@@ -155,7 +154,7 @@ edit "a short distance apart." "a short walk apart."
 
 case_places() {  # the wait for one of the record's places (511 T04): the gate beside a stand-in tool that says what it was handed
 local d; d="$(mktemp -d "$T/places-XXXX")"
-mkdir -p "$d/gates" "$d/hooks"; cp "$GATE" "$d/gates/"; cp -r "$TOOLS_SCRIPTS/hooks/lib" "$d/hooks/"
+mkdir -p "$d/gates" "$d/hooks"; cp "$GATE" "$d/gates/"; cp -r "$KARO_SCRIPTS/hooks/lib" "$d/hooks/"
 local -x KARO_SCRIPTS="$d"  # the gate takes its tools from there, never from beside itself (karo S2944)
 printf '#!/usr/bin/env bash\n[ "$1" = record ] || exit 1\necho "record: most=$KARO_RECORD_PLACES_MOST" >&2; echo "another word" >&2\n' > "$d/gates/karo-gate.sh"
 chmod +x "$d/gates/karo-gate.sh"

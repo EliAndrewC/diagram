@@ -13,7 +13,8 @@ PS="$HERE/../../scripts/pages/page-session.sh"
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR
-TOOLS="${KARO_SCRIPTS:-$(getent passwd "$(id -u)" | cut -d: -f6)/.cache/l7r-tools/running/scripts}/.."  # by the account, for HOME is moved on the next line
+# the make target under case 16 is karo's own recipe, its tools named by the account's home, for HOME is a scratch one here
+TIERS="${KARO_SCRIPTS:-$(getent passwd "$(id -u)" | cut -d: -f6)/.cache/l7r-tools/running/scripts}/make/tiers.mk"
 export GIT_CONFIG_NOSYSTEM=1 HOME="$T/home"; mkdir -p "$HOME"
 
 ok() { if eval "$2"; then echo "  ok      $1"; PASS=$((PASS+1)); else echo "  FAIL    $1"; echo "          out: $(cat "$T/out" 2>/dev/null)"; FAIL=$((FAIL+1)); fi; }
@@ -29,6 +30,7 @@ BASEPATH=/usr/bin:/bin
 # $T/role.rc, the question logged to $T/asked with its working directory; any other `page-session` logs its arguments, one a line, to
 # $T/runner and exits 0. Each logs to $T/lock whether the script's lock was held as it ran, and whether the stub was handed it.
 setup() {
+  export KARO_SCRIPTS="$T/n/scripts"  # the stub tools, where the script takes its own from (S3176)
   rm -rf "$T/n" "$T/lock" "$T/forbidden" "$T/asked" "$T/runner" "$T/role" "$T/role.rc"
   N="$T/n"; R="$N/.worktrees/coordinator" P="$N/.worktrees/pages"; g init -q "$N"
   mkdir -p "$N/scripts/pages" "$N/scripts/gates" "$N/sub"
@@ -202,9 +204,7 @@ case "\$*" in
   *) exit 9 ;;
 esac
 EOS
-# the tools' own recipe, its gate the stub: they are named at a stand-in, $N, whose Makefile is theirs
-printf 'include %s/Makefile\n' "$TOOLS" > "$N/Makefile"
-file_pages() { (cd "$N" && make -s -f "$HERE/../../Makefile" TOOLS_AT="$N" file-pages) > "$T/out" 2>&1; RC=$?; }
+file_pages() { (cd "$N" && make -s -f "$TIERS" TOOLS_AT="$N" file-pages) > "$T/out" 2>&1; RC=$?; }
 role "$P
 ${P}2"; file_pages
 ok "both filed, each in its own tree, and the first's failure kept" '[ "$RC" != 0 ] && [ "$(cat "$T/runner")" = "$P
