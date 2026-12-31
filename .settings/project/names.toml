@@ -7,6 +7,14 @@ data = "map-data"
 data-before = "l7r/diagram"
 # The package of this project's own guards (`guards.toml`): its sources are guard files, whose edits state a reason.
 guards = "rust/maps/guards"
+# The names the tools ask for by their keys, each as the tools' `rust/names-in-tests.toml` has it (F532.T48).
+facts = "research"
+made = "pool"
+made-before = "pool/legacy"
+panels = "interactive/assets/modals"
+terms = "interactive/assets/glossary"
+stages-kept = "docs/generated/placement-stages-frozen"
+reading-runs = "page-sessions"
 
 [files]
 # The one sheet that every session and tree shares, in the folder the trees stand in: which session searches for which claim.
@@ -24,6 +32,12 @@ deferred = "rust/gate/crates/claims/claims-deferred.json"
 # The time each stage of the engine may take, and the runs measured against it.
 budget-table = "rust/gate/crates/trials/work-budget.json"
 budget-runs = ".tooling/logs/work-budget"
+# The names the tools ask for by their keys, each as the tools' `rust/names-in-tests.toml` has it (F532.T48).
+approach-questions = "docs/process/approach-checklist.md"
+questions-on-drawings = "docs/process/question-lists/maps.md"
+questions-on-facts = "docs/process/question-lists/research.md"
+claims-carried = "claims-carried.jsonl"
+claims-script = "claims-gate.sh"
 
 [lists]
 # The folders whose Rust packages are this project's own tools: they are checked, and their work filed, as the gate's own; the checks of a
@@ -78,3 +92,44 @@ spec-rows-names = ["research/questions/", "research/sources/"]
 # The records of the project's tools that are a tree's own, in that tree's git directory: the searches the claims tools kept, and the last
 # run of `make maps`, which would set the coordinator's scope from a builder's tree were it shared.
 tree-records = ["claims-searched.json", "maps-state.json"]
+
+# The checks this project runs, by the key the tools ask with.
+[checks]
+drawn-maps = "building-maps"
+drawn-programs = "building-programs"
+drawing = "building-review"
+symbols = "glyph-check"
+code-agrees = "impl-drift"
+page-openings = "intro-check"
+panel-truth = "modal-accuracy"
+panel-pictures = "modal-depiction"
+panel-form = "modal-form"
+panel-gaps = "modal-gaps"
+panel-sources = "modal-references"
+panel-facts = "modal-research"
+panel-choice = "modal-triage"
+reading-run = "page-session"
+quotes = "quote-check"
+quotes-exact = "quote-verbatim"
+pages = "record-checks"
+page-form = "record-format"
+pages-owed = "record-owed"
+page-prose = "record-style"
+large-drawing = "settlement-review"
+sizes = "size-audit"
+sources-fit = "source-applicability"
+sources-first = "source-filter"
+sources-read = "source-reader"
+translations = "translation-check"
+stage-times = "work-budget"
+
+# The project's packages that the tools name, each by its key.
+[packages]
+drawing = "rust/building_maps"
+likeness = "rust/embed"
+browser = "rust/browser"
+phases = "rust/phases"
+parked = "rust/parked"
+claims = "rust/gate/crates/claims"
+downloads = "rust/gate/crates/downloads"
+registry = "rust/gate/crates/registry"
