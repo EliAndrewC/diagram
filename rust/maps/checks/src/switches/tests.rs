@@ -170,16 +170,16 @@ fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
 #[test]
 fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     let dir = held_repo("tiers-kept");
-    let knob = "{\"state\":\"builder\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}";
+    let knob = "{\"state\":\"warm\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}";
     karo_os::testkit::knobs::write(
         &dir,
-        &format!("{{\"review-tier\": {knob}, \"scope\": {{\"state\": \"locked\"}}}}"),
+        &format!("{{\"builder-reuse\": {knob}, \"scope\": {{\"state\": \"locked\"}}}}"),
     );
     sets(&dir, "research", "deferred");
     let text = std::fs::read_to_string(dir.join(super::SWITCHES)).unwrap();
     let now = super::entries(&text).unwrap();
     assert_eq!(
-        now["review-tier"],
+        now["builder-reuse"],
         serde_json::from_str::<serde_json::Value>(knob).unwrap()
     );
     assert_eq!(now["research"]["state"], "deferred");
@@ -187,12 +187,12 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     assert_eq!(now["scope"]["state"], "locked");
     let shown = ask(&dir, &["show"]).stdout;
     assert!(shown.contains("\ntiers (the coordinator's tree's .settings/switches.toml;"));
-    assert!(shown.contains("  review-tier        builder                since t by E: w\n"));
+    assert!(shown.contains("  builder-reuse      warm                   since t by E: w\n"));
     // outside a repository the directory's own file is read; a malformed file is replaced whole
     let bare = scratch("tiers-kept-bare");
     assert!(ask(&bare, &["show"])
         .stdout
-        .contains("  review-tier        develop-to-main        (default)\n"));
+        .contains("  builder-reuse      fresh                  (default)\n"));
     karo_os::testkit::knobs::write(&dir, "{");
     sets(&dir, "claims", "clean");
     assert!(std::fs::read_to_string(dir.join(super::SWITCHES))
@@ -236,11 +236,11 @@ fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
     let dir = scratch("tiers-layout");
     let (_checkout, coordinator, b1) = develop_layout(&dir);
     let knob =
-        "{\"review-tier\": {\"state\":\"builder\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}}";
+        "{\"builder-reuse\": {\"state\":\"warm\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}}";
     karo_os::testkit::knobs::write(&coordinator, knob);
     for tree in [&coordinator, &b1] {
         let shown = ask(tree, &["show"]).stdout;
-        assert!(shown.contains("  review-tier        builder "), "{tree:?}");
+        assert!(shown.contains("  builder-reuse      warm "), "{tree:?}");
     }
 }
 
