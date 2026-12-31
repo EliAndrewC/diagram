@@ -37,13 +37,19 @@ set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT" || exit 0
 
-EG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# GUARD_EDIT_OK: karo S2944 - the tools stand in karo since the split: its scripts, as its push names them, else the running build's
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+TOOLS="${KARO_SCRIPTS:-$HOME/.cache/l7r-tools/running/scripts}"
+if [ ! -x "$TOOLS/gates/karo-gate.sh" ] || [ ! -f "$TOOLS/hooks/lib/guardlog.sh" ]; then
+  printf '%s: the tools are not at %s (karo-gate.sh, guardlog.sh), so nothing was checked: `make running-build` in karo\n' "$(basename "$0" .sh)" "$TOOLS" >&2; exit 1
+fi
+export KARO_PROJECT_TREE="$ROOT"
 # shellcheck source=/dev/null
-. "$EG_HERE/../hooks/lib/guardlog.sh"
+. "$TOOLS/hooks/lib/guardlog.sh"
 
 # GUARD_EDIT_OK: feature 311 - one writer of a reason to the bypass records, for either escape.
 record_bypass() {  # $1 the escape's name, $2 its reason
-  if ! "$EG_HERE/karo-gate.sh" escape reason-ok <<<"$2" >/dev/null; then
+  if ! "$TOOLS/gates/karo-gate.sh" escape reason-ok <<<"$2" >/dev/null; then
     guard_log entry-gate blocked "$2" "$1-no-reason"
     printf 'entry-gate: %s needs a REASON, not just a value - two words and eight characters.\n' "$1" >&2
     printf 'It ships with the push and is what a later audit reads: say what moved and why no check is owed.\n' >&2
@@ -56,7 +62,7 @@ record_bypass() {  # $1 the escape's name, $2 its reason
   # tooling-state repository with scripts/state-sync.sh, like every other bypass this project records.
   BL="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/karo-records/bypass-log/$(date -u +%Y-%m)"   # GUARD_EDIT_OK: 2026-10-02 - a month folder, as every log writer
   mkdir -p "$BL" 2>/dev/null || true
-  "$EG_HERE/karo-gate.sh" log gate-bypass entry-gate "$BL" "$1: $2" 2>/dev/null || true
+  "$TOOLS/gates/karo-gate.sh" log gate-bypass entry-gate "$BL" "$1: $2" 2>/dev/null || true
   printf 'entry-gate: BYPASSED (%s) - %s\n  recorded in the bypass records (<common .git>/karo-records) - `make audit` lists it\n' "$1" "$2"
 }
 
@@ -76,12 +82,12 @@ fi
 # GUARD_EDIT_OK: feature 311 - no bytecode: the push's own suite runs this in fixture trees whose `git status` must stay clean
 # GUARD_EDIT_OK: feature 430 T04 (D4) - a delta holding no research record or pop-up, or a pass already stored for its exact
 # content, is not judged again (`karo-gate push-gate`); a refusal is never stored
-if why="$("$EG_HERE/karo-gate.sh" push-gate skip entry 2>/dev/null)"; then printf '  %s\n' "$why"; exit 0; fi
+if why="$("$TOOLS/gates/karo-gate.sh" push-gate skip entry 2>/dev/null)"; then printf '  %s\n' "$why"; exit 0; fi
 # GUARD_EDIT_OK: 511 T04 - a wait for one of the record's places is said, every other word of stderr dropped as before; a landing's,
 # made with the lane held, ends after 15 minutes (a GUESS), the check then run with no place; a hand-in's (`KARO_DELTA_BASE` set) has no end
 # PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
 most=900; [ -z "${KARO_DELTA_BASE:-}" ] || most=""
-OWED="$(KARO_RECORD_PLACES_MOST=$most "$EG_HERE/karo-gate.sh" record record-owed --root "$ROOT" --unanswered $SKIP 2> >(sed -n '/^record: /p' >&2))"; rc=$?  # GUARD_EDIT_OK: 449 T87 - the port of record_owed.py
+OWED="$(KARO_RECORD_PLACES_MOST=$most "$TOOLS/gates/karo-gate.sh" record record-owed --root "$ROOT" --unanswered $SKIP 2> >(sed -n '/^record: /p' >&2))"; rc=$?  # GUARD_EDIT_OK: 449 T87 - the port of record_owed.py
 # GUARD_EDIT_OK: F532.T97 - the project's program that answers may not be built or listed: no answer was read as nothing owed, and that pass stored
 # PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 if [ "$rc" -ne 0 ]; then
@@ -90,7 +96,7 @@ if [ "$rc" -ne 0 ]; then
   printf '`make record-owed` says why: put that right and push again. RECORD_CHECKS_OK="<why>" pushes without the answer.\n\n' >&2
   exit 1
 fi
-case "$OWED" in ""|"record-owed: no record check is owed"*) [ -z "$SKIP" ] && "$EG_HERE/karo-gate.sh" push-gate pass entry 2>/dev/null; exit 0 ;; esac  # an escaped pass is never stored
+case "$OWED" in ""|"record-owed: no record check is owed"*) [ -z "$SKIP" ] && "$TOOLS/gates/karo-gate.sh" push-gate pass entry 2>/dev/null; exit 0 ;; esac  # an escaped pass is never stored
 
 # PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses
 # PROCESS: MODAL_ENTRY_DRIFT_CHECKED.push_refuses

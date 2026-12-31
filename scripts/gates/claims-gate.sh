@@ -17,9 +17,15 @@ set -uo pipefail
 
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT" || exit 0
-CG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# GUARD_EDIT_OK: karo S2944 - the tools stand in karo since the split: its scripts, as its push names them, else the running build's
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+TOOLS="${KARO_SCRIPTS:-$HOME/.cache/l7r-tools/running/scripts}"
+if [ ! -x "$TOOLS/gates/karo-gate.sh" ] || [ ! -f "$TOOLS/hooks/lib/guardlog.sh" ]; then
+  printf '%s: the tools are not at %s (karo-gate.sh, guardlog.sh), so nothing was checked: `make running-build` in karo\n' "$(basename "$0" .sh)" "$TOOLS" >&2; exit 1
+fi
+export KARO_PROJECT_TREE="$ROOT"
 # shellcheck source=/dev/null
-. "$CG_HERE/../hooks/lib/guardlog.sh"
+. "$TOOLS/hooks/lib/guardlog.sh"
 
 # A fixture tree with no engine in it has no claims to hold: silent, as entry-gate is on a tree with no record. THE ENGINE IS THE
 # RUST STAGES NOW (feature 444 T40): the Python hamlet engine is deleted, and a guard on its directory alone passed every run.
@@ -27,7 +33,7 @@ CG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # PROCESS: RESEARCH_CLAIMS_CHECKED.push_escape
 if [ -n "${CLAIMS_OK:-}" ]; then
-  if ! "$CG_HERE/karo-gate.sh" escape reason-ok <<<"$CLAIMS_OK" >/dev/null; then
+  if ! "$TOOLS/gates/karo-gate.sh" escape reason-ok <<<"$CLAIMS_OK" >/dev/null; then
     guard_log claims-gate blocked "$CLAIMS_OK" CLAIMS_OK-no-reason
     printf 'claims-gate: CLAIMS_OK needs a REASON, not just a value - two words and eight characters.\n' >&2
     printf 'It ships with the push: say which claims are owed or newly found and why they may land unchecked.\n' >&2
@@ -36,23 +42,23 @@ if [ -n "${CLAIMS_OK:-}" ]; then
   guard_log claims-gate escaped "$CLAIMS_OK" claims-ok
   BL="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/karo-records/bypass-log/$(date -u +%Y-%m)"
   mkdir -p "$BL" 2>/dev/null || true
-  "$CG_HERE/karo-gate.sh" log gate-bypass claims-gate "$BL" "CLAIMS_OK: $CLAIMS_OK" 2>/dev/null || true
+  "$TOOLS/gates/karo-gate.sh" log gate-bypass claims-gate "$BL" "CLAIMS_OK: $CLAIMS_OK" 2>/dev/null || true
   printf 'claims-gate: BYPASSED (CLAIMS_OK) - %s\n  recorded in the bypass records (<common .git>/karo-records) - `make audit` lists it\n' "$CLAIMS_OK"
   exit 0
 fi
 
 # GUARD_EDIT_OK: feature 430 T04 (D4) - a delta holding nothing this gate judges, or a pass already stored for its exact content,
 # is not judged again (`karo-gate push-gate`); a refusal is never stored, so nothing the gate would refuse is let through
-if why="$("$CG_HERE/karo-gate.sh" push-gate skip claims 2>/dev/null)"; then printf '  %s\n' "$why"; exit 0; fi
+if why="$("$TOOLS/gates/karo-gate.sh" push-gate skip claims 2>/dev/null)"; then printf '  %s\n' "$why"; exit 0; fi
 # PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused
 # PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides
-OUT="$("$CG_HERE/karo-gate.sh" claims --root "$ROOT" gate 2>&1)"; rc=$?
+OUT="$("$TOOLS/gates/karo-gate.sh" claims --root "$ROOT" gate 2>&1)"; rc=$?
 [ -n "$OUT" ] && printf '%s\n' "$OUT" | grep -v 'REFUSED' | sed 's/^/  /'
-[ "$rc" -eq 0 ] && { "$CG_HERE/karo-gate.sh" push-gate pass claims 2>/dev/null; exit 0; }
+[ "$rc" -eq 0 ] && { "$TOOLS/gates/karo-gate.sh" push-gate pass claims 2>/dev/null; exit 0; }
 
 guard_log claims-gate blocked "$(printf '%s' "$OUT" | grep 'REFUSED' | head -c 400)" claims
 printf '\n\033[1mCLAIMS GATE: research claims owed a check, a finding this delta introduced, or one to carry.\033[0m\n' >&2
-printf 'The claims switch (.settings/switches.toml) is at %s: at report only an owed claim or a form problem refuses; at clean every open finding the claims report lists does too (feature 445).\n' "$("$ROOT/scripts/gates/karo-gate.sh" switches state claims 2>/dev/null || echo "a state that make switches could not read")" >&2
+printf 'The claims switch (.settings/switches.toml) is at %s: at report only an owed claim or a form problem refuses; at clean every open finding the claims report lists does too (feature 445).\n' "$("$TOOLS/gates/karo-gate.sh" switches state claims 2>/dev/null || echo "a state that make switches could not read")" >&2
 printf '%s\n' "$OUT" | grep 'REFUSED' | sed 's/^claims-gate: REFUSED /  /' | head -40 >&2
 n="$(printf '%s\n' "$OUT" | grep -c 'REFUSED')"
 [ "$n" -gt 40 ] && printf '  ... and %s more (`make claims-owed`)\n' "$((n - 40))" >&2

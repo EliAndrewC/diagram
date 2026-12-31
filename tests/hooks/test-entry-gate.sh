@@ -154,7 +154,8 @@ edit "a short distance apart." "a short walk apart."
 
 case_places() {  # the wait for one of the record's places (511 T04): the gate beside a stand-in tool that says what it was handed
 local d; d="$(mktemp -d "$T/places-XXXX")"
-mkdir -p "$d/gates" "$d/hooks"; cp "$GATE" "$d/gates/"; cp -r "$HERE/../../scripts/hooks/lib" "$d/hooks/"
+mkdir -p "$d/gates" "$d/hooks"; cp "$GATE" "$d/gates/"; cp -r "${KARO_SCRIPTS:-$HOME/.cache/l7r-tools/running/scripts}/hooks/lib" "$d/hooks/"
+local -x KARO_SCRIPTS="$d"  # the gate takes its tools from there, never from beside itself (karo S2944)
 printf '#!/usr/bin/env bash\n[ "$1" = record ] || exit 1\necho "record: most=$KARO_RECORD_PLACES_MOST" >&2; echo "another word" >&2\n' > "$d/gates/karo-gate.sh"
 chmod +x "$d/gates/karo-gate.sh"
 git init -q "$d/tree"
