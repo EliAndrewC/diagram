@@ -18,15 +18,11 @@
     ".claude/agents/escalation-check.md",
     "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/history.md",
     "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/refs.json",
-    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
-    "docs/process/GM_ESCALATIONS_FILTERED/why.md",
     "docs/process/RESEARCH_BEFORE_GUESS/CLAUDE.md",
     "docs/process/RESEARCH_BEFORE_GUESS/history.md",
     "docs/process/RESEARCH_BEFORE_GUESS/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
-    "docs/process/TASK_APPROACH_ANSWERED/history.md",
-    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/question-lists/maps.md",
     "research/CLAUDE.md"
   ],
@@ -56,10 +52,6 @@
     {
       "file": ".claude/agents/escalation-check.md",
       "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.silent_record_easier"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/why.md",
-      "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.question_cut"
     },
     {
       "file": "research/CLAUDE.md",

@@ -163,6 +163,10 @@
     },
     {
       "file": "scripts/gates/claims-gate.sh",
+      "citation": "# PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "scripts/gates/claims-gate.sh",
       "citation": "# PROCESS: RESEARCH_CLAIMS_CHECKED.push_escape"
     },
     {

@@ -15,23 +15,12 @@
     }
   ],
   "named_by": [
-    ".settings/split/by-hand.json",
-    ".tooling/logs/review-ledger/2026-12-146.md",
-    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
-    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
-    "docs/process/DISK_SWEPT_BY_AGE/refs.json",
-    "docs/process/HELD_CODE_LEFT_UNCHECKED/history.md",
-    "docs/process/HELD_CODE_LEFT_UNCHECKED/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
-    "docs/process/RUST_BUILD_SETTINGS/refs.json",
-    "docs/process/VALIDATION_STOPS_APART/refs.json",
-    "docs/process/audits/map-work-switch.md",
     "rust/maps/checks/src/map_work/tests.rs",
     "rust/maps/checks/src/switches.rs",
     "rust/maps/checks/src/switches/tests.rs",
     "scripts/make/budgets.mk",
-    "scripts/make/maps.mk",
-    "tests/hooks/test-karo-gate.1.sh"
+    "scripts/make/maps.mk"
   ],
   "names": [
     {
@@ -49,10 +38,6 @@
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/CLAUDE.md",
       "name": "rust/phases"
-    },
-    {
-      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
-      "name": "tests/hooks/test-karo-gate.1.sh"
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
@@ -84,10 +69,6 @@
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/held_crates.rs"
-    },
-    {
-      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
       "name": "rust/maps/checks/src/switches.rs"
     },
     {
@@ -96,23 +77,11 @@
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
-      "name": "tests/hooks/test-karo-gate.1.sh"
-    },
-    {
-      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
       "name": "S1691"
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
       "name": "docs/process"
-    },
-    {
-      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
-      "name": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md"
-    },
-    {
-      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
-      "name": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/results.md"
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
@@ -144,14 +113,6 @@
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
-      "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
-      "name": "rust/guard/shared"
-    },
-    {
-      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
       "name": "rust/phases"
     },
     {
@@ -161,10 +122,6 @@
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
       "name": "rust/phases/src/driver"
-    },
-    {
-      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
-      "name": "scripts/sync-with-main.sh"
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
@@ -181,10 +138,6 @@
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/looks.jsonl",
       "name": ".settings/switches.toml"
-    },
-    {
-      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/looks.jsonl",
-      "name": "tests/hooks/test-karo-gate.1.sh"
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/looks.jsonl",
@@ -226,10 +179,6 @@
     },
     {
       "file": "scripts/make/maps.mk",
-      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
-    },
-    {
-      "file": "tests/hooks/test-karo-gate.1.sh",
       "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
     }
   ]

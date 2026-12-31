@@ -10,10 +10,6 @@
       "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->"
     },
     {
-      "file": "rust/gate/crates/cohort/src/push.rs",
-      "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
-    },
-    {
       "file": "rust/gate/crates/downloads/src/record/downloads/add.rs",
       "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links"
     },
@@ -63,18 +59,11 @@
     }
   ],
   "named_by": [
-    ".tooling/logs/review-ledger/2026-12-102.md",
     "docs/instructions/page-session-rules.md",
     "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
-    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
-    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
-    "docs/process/audits/citation-trials/519-T92.md",
-    "docs/process/claims-index.json",
     "research/citing.md",
     "research/downloads.md",
     "research/money-requests.md",
-    "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/downloads/src/record/downloads/add.rs",
     "rust/gate/crates/downloads/src/record/downloads/check.rs",
     "rust/gate/crates/downloads/src/record/downloads/ingest.rs",
@@ -125,10 +114,6 @@
     },
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/ident.json",
-      "name": "rust/gate/crates/cohort/src/push/tests.rs"
-    },
-    {
-      "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/ident.json",
       "name": "rust/maps/guards/src/guards/download_copy_hooks.rs"
     },
     {
@@ -149,10 +134,6 @@
     },
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
-      "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
-    },
-    {
-      "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
       "name": "research/downloads.md"
     }
   ],
@@ -163,22 +144,6 @@
     },
     {
       "file": "docs/instructions/page-session-rules.md",
-      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_committed_first"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {
@@ -207,10 +172,6 @@
     },
     {
       "file": "research/money-requests.md",
-      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
-    },
-    {
-      "file": "rust/gate/crates/cohort/src/push.rs",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
     },
     {

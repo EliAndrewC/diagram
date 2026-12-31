@@ -12,7 +12,6 @@
     ".claude/agents/settlement-review.md",
     ".claude/agents/spec-fidelity-verify.md",
     "CLAUDE.md",
-    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GROUNDING_AT_BOTH_ENDS/history.md",
     "docs/process/GROUNDING_AT_BOTH_ENDS/refs.json",
     "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
@@ -20,14 +19,12 @@
     "docs/process/RENDERING_DECISION_LABELED/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/approach-checklist.md",
-    "docs/process/reviews/part-1.md",
     "map-data/buildings/new-type.md",
     "map-data/interactive/modals/about.md",
     "pool/hamlets/inashiro/inashiro.notes.md",
     "research/CLAUDE.md",
     "research/questions/0048-draft-oxen-and-horses-and-their-byres-umaya.drawing.html",
-    "rust/gate/crates/claims/src/claims/backlog.rs",
-    "rust/guard/guide/04-writing-a-guard.md"
+    "rust/gate/crates/claims/src/claims/backlog.rs"
   ],
   "names": [
     {
